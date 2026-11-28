@@ -35,6 +35,11 @@ import Elements.Book11.Prop31
 import Elements.Book11.Prop32
 import Elements.Book11.Prop33
 import Elements.Book11.Prop34
+import Elements.Book11.Prop35
+import Elements.Book11.Prop36
+import Elements.Book11.Prop37
+import Elements.Book11.Prop38
+import Elements.Book11.Prop39
 
 /-
 Book 11: elementary stereometry.
@@ -117,13 +122,19 @@ the centre is not within the triangle `lmn`: Euclid's proof covers only that cas
 (the diagonals of opposite faces in one plane: Fitzpatrick's note, `Parallelepiped.diag`),
 11.34 (equal solids on equal bases have equal heights, and on unequal bases the lesser
 base the greater height: Fitzpatrick's note, `proposition_34_heights`; the proof of 11.34
-here compares by ratios and does not need them).
+here compares by ratios and does not need them), 11.37 (equal ratios have equal cubed
+ratios, and a solid equal and similar to another has equal sides: Fitzpatrick's note,
+`CubedRatio'.same`, `CubedRatio'.eq`), 11.38 (the diameter meets the common section: its
+midpoint is on it). 11.38 holds for any parallelepiped; the cube is not needed. In 11.39
+the prisms are given as the halves of the solids Euclid completes (11.28).
 
 Def. 11.10 for parallelepipeds in general (`solid_congr`, for 11.33): equal edges and
-plane angles at a corner make equal bases, and equal heights, by 11.35's corollary proved
-here in another way: the point at the height of one solid above the copy of its foot
-(`copy_point`, as in 11.26) is the other's vertex, being at the same distances from three
-points of the plane (`same_point`, from 11.5).
+plane angles at a corner make equal bases, and equal heights (`raised_height`, 11.35's
+corollary, proved in another way): the point at the height of one solid above the copy of
+its foot (`copy_point`, as in 11.26) is the other's vertex, being at the same distances
+from three points of the plane (`same_point`, from 11.5). 11.35 cites it for the point
+`h` Euclid lays on `ag`, and the feet of points on a ray are on a ray (`feet_on_ray`,
+11.6, 11.3).
 
 ## Magnitudes
 

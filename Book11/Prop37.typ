@@ -28,3 +28,4 @@
     [Thus, if four straight-lines are proportional, and so on of the proposition. (Which is) the very thing it was required to show.],
   )
 ]
+#lean-proof("/lean/Elements/Book11/Prop37.lean")

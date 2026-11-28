@@ -229,23 +229,25 @@ theorem complete_solid : ∀ (a b d e : Space.Point), SolidAngle a b d e →
 
 set_option systemE.saturateBudget 100000 in
 set_option maxHeartbeats 4000000 in
-/-- On the ray from `p` through `l`, a point `s` with `ab : ad :: pq : ps` [Prop. 6.12].
+/-- On the ray from `p` through `l`, a point `s` with `ab : cd :: pq : ps` [Prop. 6.12].
 -/
-theorem fourth_on_ray : ∀ (p l q a b d : Space.Point) (PL : Space.Line),
-    p.onLine PL ∧ l.onLine PL ∧ p ≠ l ∧ p ≠ q ∧ a ≠ b ∧ a ≠ d →
+theorem fourth_on_ray : ∀ (p l q a b c d : Space.Point) (PL : Space.Line),
+    p.onLine PL ∧ l.onLine PL ∧ p ≠ l ∧ p ≠ q ∧ a ≠ b ∧ c ≠ d →
     ∃ s : Space.Point, s.onLine PL ∧ s ≠ p ∧ ¬ Space.between s p l ∧
-      seg a b ∶ seg a d ∷ seg p q ∶ seg p s := by
-  rintro p l q a b d PL ⟨hp, hl, hpl, hpq, hab, had⟩
+      seg a b ∶ seg c d ∷ seg p q ∶ seg p s := by
+  rintro p l q a b c d PL ⟨hp, hl, hpl, hpq, hab, hcd⟩
   obtain ⟨ψ, pψ, lψ, qψ⟩ := Space.plane_from_points p l q
-  obtain ⟨π, aπ, bπ, dπ⟩ := Space.plane_from_points a b d
+  obtain ⟨π, aπ, bπ, -⟩ := Space.plane_from_points a b a
+  obtain ⟨χ, cχ, dχ, -⟩ := Space.plane_from_points c d c
   obtain ⟨p', op⟩ := Space.pull_point p ψ pψ
   obtain ⟨l', ol⟩ := Space.pull_point l ψ lψ
   obtain ⟨q', oq⟩ := Space.pull_point q ψ qψ
   obtain ⟨a', oa⟩ := Space.pull_point a π aπ
   obtain ⟨b', ob⟩ := Space.pull_point b π bπ
-  obtain ⟨d', od⟩ := Space.pull_point d π dπ
+  obtain ⟨c', oc⟩ := Space.pull_point c χ cχ
+  obtain ⟨d', od⟩ := Space.pull_point d χ dχ
   obtain ⟨PL', oPL⟩ := Space.pull_line PL ψ (by euclid_finish)
-  obtain ⟨x, y, hxy⟩ := Elements.Book6.proposition_12 a' b' a' d' p' q' (by euclid_finish)
+  obtain ⟨x, y, hxy⟩ := Elements.Book6.proposition_12 a' b' c' d' p' q' (by euclid_finish)
   have : x ≠ y := size_segment_pos.mp hxy.2.2.2.1
   obtain ⟨s', hs', hsp, hb, hd⟩ := Elements.Book6.lay_on_ray p' l' x y PL'
     ⟨⟨by euclid_finish, by euclid_finish, by euclid_finish⟩, this⟩
@@ -254,7 +256,7 @@ theorem fourth_on_ray : ∀ (p l q a b d : Space.Point) (PL : Space.Line),
     (Space.over_between' ψ _ _ _ _ _ _
     ⟨os, op, ol, h⟩), Proportional.of_size hxy ?_ ?_ ?_ ?_⟩
   · exact (Space.over_dist π a' b' a b ⟨oa, ob⟩).symm
-  · exact (Space.over_dist π a' d' a d ⟨oa, od⟩).symm
+  · exact (Space.over_dist χ c' d' c d ⟨oc, od⟩).symm
   · exact (Space.over_dist ψ p' q' p q ⟨op, oq⟩).symm
   · rw [size_seg, Space.over_dist ψ p' s' p s ⟨op, os⟩, size_segment, hd]
 
@@ -297,9 +299,9 @@ theorem proposition_27 : ∀ (p q a b c d e f g h : Space.Point)
   have hqPK := hS'.swap₂.swap₁.off_line PK hp' hk
   have hkPL := hS'.swap₁.swap₂.off_line PL hp hl
   -- `ps`, `pt` with `ab : ad :: pq : ps`, `ab : ae :: pq : pt` [Prop. 6.12]
-  obtain ⟨s, hs, hsp, hbs, hR₁⟩ := fourth_on_ray p l q a b d PL
+  obtain ⟨s, hs, hsp, hbs, hR₁⟩ := fourth_on_ray p l q a b a d PL
     ⟨hp, hl, hpl, hpq, hab, had⟩
-  obtain ⟨t, ht, htp, hbt, hR₂⟩ := fourth_on_ray p k q a b e PK
+  obtain ⟨t, ht, htp, hbt, hR₂⟩ := fourth_on_ray p k q a b a e PK
     ⟨hp', hk, hpk, hpq, hab, hae⟩
   have htPL : ¬ t.onLine PL := fun h' => hkPL (by
     have := Space.line_unique p t PL PK ⟨htp.symm, hp, h', hp', ht⟩

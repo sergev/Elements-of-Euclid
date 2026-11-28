@@ -135,11 +135,139 @@ theorem perp_on_side : ∀ (k e : Space.Point) (π : Space.Plane),
 
 set_option systemE.saturateBudget 100000 in
 set_option maxHeartbeats 32000000 in
+/-- The corollary of 11.35, proved here in another way: with equal plane angles `bac`,
+`edf`, and equal straight lines `ag`, `dm` raised on them containing equal angles with
+`ab`, `de` and `ac`, `df`, the perpendiculars `gl`, `dn` to the planes are equal, and so
+are `al`, `dn`. On `ab`, `ac`, `ab'`, `ac'` equal to `de`, `df` [Prop. 1.3]: the triangles
+at `a`, `d` have equal sides [Prop. 1.4]; the copy `k` of `n` [`copy_point`], and the
+point at the height of `m` above it on the side of `g` [Prop. 11.12], at the distances of
+`m` from `d`, `e`, `f` (`dist_from_foot`), is `g` (`same_point`), and `k` its foot. -/
+theorem raised_height : ∀ (a b c g l d e f m n : Space.Point) (AB AC DE DF : Space.Line)
+    (π ρ : Space.Plane),
+    a.onPlane π ∧ b.onPlane π ∧ c.onPlane π ∧ a.onLine AB ∧ b.onLine AB ∧ a.onLine AC ∧
+    c.onLine AC ∧ a ≠ b ∧ a ≠ c ∧ ¬ c.onLine AB ∧ d.onPlane ρ ∧ e.onPlane
+      ρ ∧ f.onPlane ρ ∧
+    d.onLine DE ∧ e.onLine DE ∧ d.onLine DF ∧ f.onLine DF ∧ d ≠ e ∧ d ≠ f ∧
+    ¬ f.onLine DE ∧ RightToPlane g l π ∧ RightToPlane m n ρ ∧
+    Space.angle b a c = Space.angle e d f ∧ Space.angle g a b = Space.angle m d e ∧
+    Space.angle g a c = Space.angle m d f ∧ Space.dist a g = Space.dist d m →
+    Space.dist g l = Space.dist m n ∧ Space.dist a l = Space.dist d n := by
+  rintro a b c g l d e f m n AB AC DE DF π ρ
+    ⟨ha, hb, hc, aAB, bAB, aAC, cAC, hab, hac, hcAB,
+    hd, he, hf, dDE, eDE, dDF, fDF, hde, hdf, hfDE, Rg, Rm, k₁, k₂, k₃, hag⟩
+  have hgπ := Rg.2.1
+  have hmρ := Rm.2.1
+  have hga : g ≠ a := fun h => hgπ (h ▸ ha)
+  have hmd : m ≠ d := fun h => hmρ (h ▸ hd)
+  -- `ab'`, `ac'` on `ab`, `ac` equal to `de`, `df`
+  obtain ⟨b', b'AB, hb'a, hbb, hab'⟩ := lay_space a b d e AB ⟨aAB, bAB, hab, hde⟩
+  obtain ⟨c', c'AC, hc'a, hcc, hac'⟩ := lay_space a c d f AC ⟨aAC, cAC, hac, hdf⟩
+  have hb'π : b'.onPlane π := by euclid_finish
+  have hc'π : c'.onPlane π := by euclid_finish
+  have hgAB : ¬ g.onLine AB := fun h => hgπ (by euclid_finish)
+  have hgAC : ¬ g.onLine AC := fun h => hgπ (by euclid_finish)
+  have hc'AB : ¬ c'.onLine AB := fun h => hcAB (by
+    have : AC = AB := Space.line_unique a c' AC AB ⟨hc'a.symm, aAC, c'AC, aAB, h⟩
+    exact this ▸ cAC)
+  have hbAC : ¬ b.onLine AC := fun h => hcAB (by
+    have : AB = AC := Space.line_unique a b AB AC ⟨hab, aAB, bAB, aAC, h⟩
+    exact this ▸ cAC)
+  have hb'AC : ¬ b'.onLine AC := fun h => hbAC (by
+    have : AB = AC := Space.line_unique a b' AB AC ⟨hb'a.symm, aAB, b'AB, aAC, h⟩
+    exact this ▸ bAB)
+  -- the same angles at `a` [`angle_same_ray`]
+  have a₁ := angle_same_ray g a b' b AB ⟨aAB, b'AB, bAB, hb'a, hab.symm, hbb, hgAB⟩
+  have a₂ := angle_same_ray g a c' c AC ⟨aAC, c'AC, cAC, hc'a, hac.symm, hcc, hgAC⟩
+  have a₃ := angle_same_ray c' a b' b AB ⟨aAB, b'AB, bAB, hb'a, hab.symm, hbb, hc'AB⟩
+  have a₄ := angle_same_ray b a c' c AC ⟨aAC, c'AC, cAC, hc'a, hac.symm, hcc, hbAC⟩
+  have := Space.angle_symm c' a b' ⟨hc'a, hb'a⟩
+  have := Space.angle_symm c' a b ⟨hc'a, hab.symm⟩
+  have hang : Space.angle b' a c' = Space.angle e d f := by linarith
+  -- the triangles at `a`, `d` [Prop. 1.4]
+  obtain ⟨AG, aAG, gAG⟩ := Space.line_from_points a g hga.symm
+  obtain ⟨DM, dDM, mDM⟩ := Space.line_from_points d m hmd.symm
+  have hmDE : ¬ m.onLine DE := fun h => hmρ (by euclid_finish)
+  have hmDF : ¬ m.onLine DF := fun h => hmρ (by euclid_finish)
+  have hb'c' := sas_dist a b' c' d e f AB DE ⟨aAB, b'AB, hb'a.symm, hc'AB, dDE, eDE, hde,
+    hfDE, hab', hac', hang⟩
+  have hgb' := sas_dist a b' g d e m AB DE
+    ⟨aAB, b'AB, hb'a.symm, hgAB, dDE, eDE, hde, hmDE,
+    hab', hag, by
+      rw [Space.angle_symm b' a g ⟨hb'a, hga⟩, Space.angle_symm e d m ⟨hde.symm, hmd⟩]
+      linarith⟩
+  have hgc' := sas_dist a c' g d f m AC DF
+    ⟨aAC, c'AC, hc'a.symm, hgAC, dDF, fDF, hdf, hmDF,
+    hac', hag, by
+      rw [Space.angle_symm c' a g ⟨hc'a, hga⟩, Space.angle_symm f d m ⟨hdf.symm, hmd⟩]
+      linarith⟩
+  -- `n`, copied at `k` [`copy_point`]
+  obtain ⟨a₀, oa⟩ := Space.pull_point a π ha
+  obtain ⟨b₀, ob⟩ := Space.pull_point b' π hb'π
+  obtain ⟨c₀, oc⟩ := Space.pull_point c' π hc'π
+  obtain ⟨AB₀, oAB⟩ := Space.pull_line AB π (by euclid_finish)
+  obtain ⟨d₀, od⟩ := Space.pull_point d ρ hd
+  obtain ⟨e₀, oe⟩ := Space.pull_point e ρ he
+  obtain ⟨f₀, of⟩ := Space.pull_point f ρ hf
+  obtain ⟨n₀, on⟩ := Space.pull_point n ρ Rm.1
+  obtain ⟨DE₀, oDE⟩ := Space.pull_line DE ρ (by euclid_finish)
+  have dπ := fun (x y : Space.Point) (x₀ y₀ : Point) (hx : π.over x₀ x)
+    (hy : π.over y₀ y) => Space.over_dist π x₀ y₀ x y ⟨hx, hy⟩
+  have dρ := fun (x y : Space.Point) (x₀ y₀ : Point) (hx : ρ.over x₀ x)
+    (hy : ρ.over y₀ y) => Space.over_dist ρ x₀ y₀ x y ⟨hx, hy⟩
+  obtain ⟨K₀, hK₁, hK₂, hK₃⟩ := copy_point a₀ b₀ c₀ d₀ e₀ f₀ n₀ AB₀ DE₀
+    ⟨⟨by euclid_finish, by euclid_finish, by euclid_finish⟩,
+      ⟨by euclid_finish, by euclid_finish, by euclid_finish⟩,
+      fun h => hc'AB (Space.over_on_line π c₀ AB₀ c' AB ⟨oc, oAB, h⟩),
+      fun h => hfDE (Space.over_on_line ρ f₀ DE₀ f DE ⟨of, oDE, h⟩),
+      by rw [← dπ _ _ _ _ oa ob, ← dρ _ _ _ _ od oe]; exact hab',
+      by rw [← dπ _ _ _ _ oa oc, ← dρ _ _ _ _ od of]; exact hac',
+      by rw [← dπ _ _ _ _ ob oc, ← dρ _ _ _ _ oe of]; exact hb'c'⟩
+  obtain ⟨K, oK⟩ := Space.push_point K₀ π
+  have hK : K.onPlane π := Space.over_on_plane π K₀ K oK
+  -- at `k`, the perpendicular on the side of `g`, as long as `nm`
+  obtain ⟨D, RD, hDg⟩ := perp_on_side K g π ⟨hK, hgπ⟩
+  have hDK : D ≠ K := fun h => RD.2.1 (h ▸ hK)
+  obtain ⟨KD, KKD, DKD⟩ := Space.line_from_points K D hDK.symm
+  have hnm : n ≠ m := fun h => hmρ (h ▸ Rm.1)
+  obtain ⟨G, hG, hGK, hGb, hGd⟩ := lay_space K D n m KD ⟨KKD, DKD, hDK.symm, hnm⟩
+  have RG := RightToPlane.of_on_line D K G KD π ⟨RD, DKD, KKD, hG, hGK⟩
+  have hGs : G.sameSide g π := Space.same_side_trans G D g π
+    ⟨same_side_on_ray G K D KD π ⟨hK, RD.2.1, KKD, DKD, hG, hGK, hGb⟩, hDg⟩
+  have fd : ∀ (y y' : Space.Point) (y₀ y₀' : Point), π.over y₀ y → ρ.over y₀' y' →
+      |(y₀─K₀)| = |(y₀'─n₀)| → Space.dist G y = Space.dist m y' := by
+    intro y y' y₀ y₀' hy hy' h
+    have h' : Space.dist K y = Space.dist n y' := by
+      rw [Space.dist_symm K y, Space.dist_symm n y', dπ _ _ _ _ hy oK, dρ _ _ _ _ hy' on]
+      exact h
+    exact dist_from_foot G K y m n y' π ρ ⟨RG, Rm, Space.over_on_plane π y₀ y hy,
+      Space.over_on_plane ρ y₀' y' hy', hGd, h'⟩
+  have hGa := fd a d a₀ d₀ oa od hK₁
+  have hGb' := fd b' e b₀ e₀ ob oe hK₂
+  have hGc' := fd c' f c₀ f₀ oc of hK₃
+  -- so `G` is `g`, and `k` its foot
+  have hgG : g = G := same_point g G a b' c' AB π
+    ⟨ha, hb'π, hc'π, aAB, b'AB, hb'a.symm, hc'AB,
+    hgπ, Space.same_side_symm G g π hGs, by
+      rw [hGa, Space.dist_symm g a, Space.dist_symm m d]; exact hag, by
+      rw [hGb', Space.dist_symm g b', Space.dist_symm m e]; exact hgb', by
+      rw [hGc', Space.dist_symm g c', Space.dist_symm m f]; exact hgc'⟩
+  subst hgG
+  have hKl : K = l := by
+    by_contra hne
+    obtain ⟨X, gX, KX⟩ := Space.line_from_points g K (fun h => hgπ (h ▸ hK))
+    obtain ⟨Y, gY, lY⟩ := Space.line_from_points g l (fun h => hgπ (h ▸ Rg.1))
+    obtain ⟨_, _, _, h⟩ := proposition_6 g K g l X Y π ⟨RG, Rg, hne, gX, KX, gY, lY⟩
+    exact h g gX gY
+  subst hKl
+  refine ⟨by rw [Space.dist_symm g K, Space.dist_symm m n]; exact hGd, ?_⟩
+  rw [dπ _ _ _ _ oa oK, dρ _ _ _ _ od on]
+  exact hK₁
+
+set_option systemE.saturateBudget 100000 in
+set_option maxHeartbeats 16000000 in
 /-- Def. 11.10 for parallelepipeds: with the edges `ab`, `ad`, `ae` and the plane angles
 at `a` equal to those at `p`, they are equal and similar. Their bases are equal [Prop.
-1.4], and so are their heights: the point at the height of `p'` above the copy of its foot
-`k'` [Props. 11.11, 11.12] is `e` itself, at the same distances from `a`, `b`, `d` as `p'`
-from `p`, `q`, `s` (`dist_from_foot`, `same_point`); so they are equal [Prop. 11.31]. -/
+1.4], and so are their heights (`raised_height`); so they are equal [Prop. 11.31]. -/
 theorem solid_congr : ∀ (a b c d e f g h p q r s p' q' r' s' : Space.Point)
     (π₁ π₂ σ₁ σ₂ τ₁ τ₂ ρ₁ ρ₂ μ₁ μ₂ ν₁ ν₂ : Space.Plane),
     Parallelepiped a b c d e f g h π₁ π₂ σ₁ σ₂ τ₁ τ₂ ∧
@@ -168,94 +296,26 @@ theorem solid_congr : ∀ (a b c d e f g h p q r s p' q' r' s' : Space.Point)
   have := hμ q qμ
   have := hν p pν
   have := hν s sν
-  have he₁ : ¬ e.onPlane π₁ := fun h => hπ e h e₂
-  have hp'₁ : ¬ p'.onPlane ρ₁ := fun h => hρ p' h p₂
   obtain ⟨AB, aAB, bAB⟩ := Space.line_from_points a b (by euclid_finish)
   obtain ⟨AD, aAD, dAD⟩ := Space.line_from_points a d (by euclid_finish)
-  obtain ⟨AE, aAE, eAE⟩ := Space.line_from_points a e (by euclid_finish)
   obtain ⟨PQ, pPQ, qPQ⟩ := Space.line_from_points p q (by euclid_finish)
   obtain ⟨PS, pPS, sPS⟩ := Space.line_from_points p s (by euclid_finish)
-  obtain ⟨PP, pPP, p'PP⟩ := Space.line_from_points p p' (by euclid_finish)
+  -- the perpendiculars from `e`, `p'` are equal (`raised_height`)
+  obtain ⟨l, Rl⟩ := proposition_11 e π₁ (hπ e · e₂)
+  obtain ⟨n, Rn⟩ := proposition_11 p' ρ₁ (hρ p' · p₂)
   have hdAB : ¬ d.onLine AB := fun h => hσ d (by euclid_finish) dσ
   have hsPQ : ¬ s.onLine PQ := fun h => hμ s (by euclid_finish) sμ
-  have heAB : ¬ e.onLine AB := fun h => he₁ (by euclid_finish)
-  have heAD : ¬ e.onLine AD := fun h => he₁ (by euclid_finish)
-  have hpPQ : ¬ p'.onLine PQ := fun h => hp'₁ (by euclid_finish)
-  have hpPS : ¬ p'.onLine PS := fun h => hp'₁ (by euclid_finish)
-  -- the edges of the tetrahedra at `a`, `p` [Prop. 1.4]
-  have hbd := sas_dist a b d p q s AB PQ ⟨aAB, bAB, by euclid_finish, hdAB, pPQ, qPQ,
-    by euclid_finish, hsPQ, hab, had, by
+  obtain ⟨hh, -⟩ := raised_height a b d e l p q s p' n AB AD PQ PS π₁ ρ₁ ⟨a₁, b₁, d₁, aAB,
+    bAB, aAD, dAD, by euclid_finish, by euclid_finish, hdAB, p₁, q₁, s₁, pPQ,
+      qPQ, pPS, sPS,
+    by euclid_finish, by euclid_finish, hsPQ, Rl, Rn, by
       rw [Space.angle_symm b a d ⟨by euclid_finish, by euclid_finish⟩,
         Space.angle_symm q p s ⟨by euclid_finish, by euclid_finish⟩]
-      exact h₁⟩
-  have hbe := sas_dist a b e p q p' AB PQ ⟨aAB, bAB, by euclid_finish, heAB, pPQ, qPQ,
-    by euclid_finish, hpPQ, hab, hae, by
-      rw [Space.angle_symm b a e ⟨by euclid_finish, by euclid_finish⟩,
-        Space.angle_symm q p p' ⟨by euclid_finish, by euclid_finish⟩]
-      exact h₂⟩
-  have hde := sas_dist a d e p s p' AD PS ⟨aAD, dAD, by euclid_finish, heAD, pPS, sPS,
-    by euclid_finish, hpPS, had, hae, by
-      rw [Space.angle_symm d a e ⟨by euclid_finish, by euclid_finish⟩,
-        Space.angle_symm s p p' ⟨by euclid_finish, by euclid_finish⟩]
-      exact h₃⟩
-  -- the foot `k'` of the perpendicular from `p'` [Prop. 11.11], copied into the plane of
-  -- `abd` at `k`
-  obtain ⟨k', Rk'⟩ := proposition_11 p' ρ₁ hp'₁
-  obtain ⟨a₀, oa⟩ := Space.pull_point a π₁ a₁
-  obtain ⟨b₀, ob⟩ := Space.pull_point b π₁ b₁
-  obtain ⟨d₀, od⟩ := Space.pull_point d π₁ d₁
-  obtain ⟨AB₀, oAB⟩ := Space.pull_line AB π₁ (by euclid_finish)
-  obtain ⟨p₀, op⟩ := Space.pull_point p ρ₁ p₁
-  obtain ⟨q₀, oq⟩ := Space.pull_point q ρ₁ q₁
-  obtain ⟨s₀, os⟩ := Space.pull_point s ρ₁ s₁
-  obtain ⟨k₀, ok⟩ := Space.pull_point k' ρ₁ Rk'.1
-  obtain ⟨PQ₀, oPQ⟩ := Space.pull_line PQ ρ₁ (by euclid_finish)
-  have dπ := fun (x y : Space.Point) (x₀ y₀ : Point) (hx : π₁.over x₀ x)
-    (hy : π₁.over y₀ y) => Space.over_dist π₁ x₀ y₀ x y ⟨hx, hy⟩
-  have dρ := fun (x y : Space.Point) (x₀ y₀ : Point) (hx : ρ₁.over x₀ x)
-    (hy : ρ₁.over y₀ y) => Space.over_dist ρ₁ x₀ y₀ x y ⟨hx, hy⟩
-  obtain ⟨K₀, hK₁, hK₂, hK₃⟩ := copy_point a₀ b₀ d₀ p₀ q₀ s₀ k₀ AB₀ PQ₀
-    ⟨⟨by euclid_finish, by euclid_finish, by euclid_finish⟩,
-      ⟨by euclid_finish, by euclid_finish, by euclid_finish⟩,
-      fun h => hdAB (Space.over_on_line π₁ d₀ AB₀ d AB ⟨od, oAB, h⟩),
-      fun h => hsPQ (Space.over_on_line ρ₁ s₀ PQ₀ s PQ ⟨os, oPQ, h⟩),
-      by rw [← dπ _ _ _ _ oa ob, ← dρ _ _ _ _ op oq]; exact hab,
-      by rw [← dπ _ _ _ _ oa od, ← dρ _ _ _ _ op os]; exact had,
-      by rw [← dπ _ _ _ _ ob od, ← dρ _ _ _ _ oq os]; exact hbd⟩
-  obtain ⟨K, oK⟩ := Space.push_point K₀ π₁
-  have hK : K.onPlane π₁ := Space.over_on_plane π₁ K₀ K oK
-  -- at `k`, the perpendicular on the side of `e`, as long as `k'p'`
-  obtain ⟨D, RD, hDe⟩ := perp_on_side K e π₁ ⟨hK, he₁⟩
-  have hDK : D ≠ K := fun h => RD.2.1 (h ▸ hK)
-  obtain ⟨KD, KKD, DKD⟩ := Space.line_from_points K D hDK.symm
-  have hk'p' : k' ≠ p' := fun h => hp'₁ (h ▸ Rk'.1)
-  obtain ⟨E, hE, hEK, hEb, hEd⟩ := lay_space K D k' p' KD ⟨KKD, DKD, hDK.symm, hk'p'⟩
-  have RE := RightToPlane.of_on_line D K E KD π₁ ⟨RD, DKD, KKD, hE, hEK⟩
-  have hEs : E.sameSide e π₁ := Space.same_side_trans E D e π₁
-    ⟨same_side_on_ray E K D KD π₁ ⟨hK, RD.2.1, KKD, DKD, hE, hEK, hEb⟩, hDe⟩
-  -- `E` is at the distances of `p'` from `p`, `q`, `s` (`dist_from_foot`), so it is `e`
-  have fd : ∀ (y y' : Space.Point) (y₀ y₀' : Point), π₁.over y₀ y → ρ₁.over y₀' y' →
-      |(y₀─K₀)| = |(y₀'─k₀)| → Space.dist E y = Space.dist p' y' := by
-    intro y y' y₀ y₀' hy hy' h
-    have h' : Space.dist K y = Space.dist k' y' := by
-      rw [Space.dist_symm K y, Space.dist_symm k' y', dπ _ _ _ _ hy oK, dρ _ _ _ _ hy' ok]
-      exact h
-    exact dist_from_foot E K y p' k' y' π₁ ρ₁ ⟨RE, Rk', Space.over_on_plane π₁ y₀ y hy,
-      Space.over_on_plane ρ₁ y₀' y' hy', hEd, h'⟩
-  have hEa := fd a p a₀ p₀ oa op hK₁
-  have hEb' := fd b q b₀ q₀ ob oq hK₂
-  have hEd' := fd d s d₀ s₀ od os hK₃
-  have heE : e = E := same_point e E a b d AB π₁ ⟨a₁, b₁, d₁, aAB, bAB, by euclid_finish,
-    hdAB, he₁, Space.same_side_symm E e π₁ hEs, by
-      rw [hEa, Space.dist_symm e a, Space.dist_symm p' p]; exact hae, by
-      rw [hEb', Space.dist_symm e b, Space.dist_symm p' q]; exact hbe, by
-      rw [hEd', Space.dist_symm e d, Space.dist_symm p' s]; exact hde⟩
-  subst heE
+      exact h₁, h₂, h₃, hae⟩
   -- equal bases and equal heights [Prop. 11.31]
   exact proposition_31 a b c d e f g h p q r s p' q' r' s' π₁ π₂ σ₁ σ₂ τ₁ τ₂
     ρ₁ ρ₂ μ₁ μ₂ ν₁
-    ν₂ (Space.dist p' k') ⟨P, Q, hbase, ⟨e, K, e₂, RE, by
-      rw [Space.dist_symm e K, Space.dist_symm p' k']; exact hEd⟩, ⟨p', k', p₂, Rk', rfl⟩⟩
+    ν₂ (Space.dist p' n) ⟨P, Q, hbase, ⟨e, l, e₂, Rl, hh⟩, ⟨p', n, p₂, Rn, rfl⟩⟩
 
 set_option systemE.saturateBudget 100000 in
 set_option maxHeartbeats 32000000 in

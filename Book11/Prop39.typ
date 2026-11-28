@@ -20,3 +20,4 @@
     [Thus, if there are two equal height prisms, and one has a parallelogram, and the other a triangle, (as a) base, and the parallelogram is double the triangle, then the prisms are equal. (Which is) the very thing it was required to show.],
   )
 ]
+#lean-proof("/lean/Elements/Book11/Prop39.lean")

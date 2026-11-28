@@ -9,7 +9,7 @@ Book 11 is the first book of solid geometry: 39 propositions, 28 definitions, on
 
 The tasks run in order. The common rules in [Roadmap.md](Roadmap.md) apply throughout, and so does Milestone 11 there.
 
-T1 and T2 are done: the design (approved) is the header of `lean/Elements/Book11.lean`; the space theory is in `lean/SystemE/Space.lean` and `lean/SystemE/Theory/*/Space.lean`. Book 11 files set `systemE.smt` false (the SMT translator knows no space sorts). T6 added the one axiom of solids, `solid_cut` (C.N. 2 for a parallelepiped cut parallel to two faces), in `lean/Elements/Book11/Axioms.lean`; parallelepipeds, their faces and volumes are in `Definitions.lean`, the tube and slabs of 11.25 in `Prop25.lean`, `complete_solid` and Def. 11.9 helpers in `Prop27.lean`. T7 needed no new axiom: prisms are cut and turned by the tetrahedron's axioms (`Prop29.lean`); a solid is the same from any corner (`Prop31.lean`); Def. 11.10 for parallelepipeds is `solid_congr` (`Prop33.lean`), with 11.35's corollary proved there in another way, which T8 can cite for 11.35.
+T1 and T2 are done: the design (approved) is the header of `lean/Elements/Book11.lean`; the space theory is in `lean/SystemE/Space.lean` and `lean/SystemE/Theory/*/Space.lean`. Book 11 files set `systemE.smt` false (the SMT translator knows no space sorts). T6 added the one axiom of solids, `solid_cut` (C.N. 2 for a parallelepiped cut parallel to two faces), in `lean/Elements/Book11/Axioms.lean`; parallelepipeds, their faces and volumes are in `Definitions.lean`, the tube and slabs of 11.25 in `Prop25.lean`, `complete_solid` and Def. 11.9 helpers in `Prop27.lean`. T7 needed no new axiom: prisms are cut and turned by the tetrahedron's axioms (`Prop29.lean`); a solid is the same from any corner (`Prop31.lean`); Def. 11.10 for parallelepipeds is `solid_congr` (`Prop33.lean`), with 11.35's corollary proved there in another way (`raised_height`). T8 needed no new axiom; its missed steps are in the header of `Book11.lean` (11.37, 11.38).
 
 ## Routine for every task
 
@@ -29,16 +29,6 @@ How Book 11 differs from the books before it:
 - **Space, not the plane.** System E is one plane, with global sorts `Point`, `Line`, `Circle`. Book 11 needs points, lines and planes in space, and it cites Books 1 and 6 for figures that lie in any plane (1.4, 1.8 and 1.26 for triangles in space, 6.2 in 11.17, 1.35 and 6.14 in 11.31).
 - **New axioms.** This is the first book since Book 3 to need them. They go in `lean/Elements/Book11/Axioms.lean`, each true in ℝ³, and the primer lists them all.
 - **Solids as magnitudes.** From 11.25 on, solids are equal, added, and in ratio (Def. 5.5 in 11.25, cubed ratio in 11.33). A volume is a Book 5 magnitude, so Book 5 is cited as Lean terms, as Books 6 and 10 do.
-
-## T8. Props. 11.35–11.39
-
-- **11.35:** equal plane angles with raised lines making equal angles: the perpendiculars from equal points make equal angles with the raised lines (1.26, 1.4, 1.47, 1.48, 1.8, 11.8), with the corollary (equal raised lines have equal perpendiculars).
-- **11.36:** the parallelepiped on three proportional lines equals the equilateral one on the mean, equiangular to it (6.14, 11.26, 11.31, 11.35).
-- **11.37:** four proportional lines and similar parallelepipeds on them. Fitzpatrick's note: equal ratios have equal cubed ratios, and conversely; prove it from Book 5 and mark it missed.
-- **11.38:** in a cube, the common section of the planes through the midpoints of opposite faces' sides and the diameter bisect one another (1.4, 1.14, 1.15, 1.26, 1.29, 1.33, 11.9). The cube is Def. 11.25; it is needed here only as a parallelepiped with equal edges at right angles.
-- **11.39:** prisms of equal height on a parallelogram and on a triangle half of it are equal (1.34, 11.28, 11.31).
-
-Risk: medium.
 
 ## T9. Primer and docs
 
