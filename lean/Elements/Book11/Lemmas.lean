@@ -10,7 +10,7 @@ set_option systemE.smt false
 
 namespace Elements.Book11
 
-open Elements.Book5
+open Elements.Book5 Elements.Book6
 
 theorem dist_pos {a b : Space.Point} (h : a ≠ b) : 0 < Space.dist a b :=
   lt_of_le_of_ne (Space.dist_nonneg a b) fun h' => h (Space.dist_zero a b h'.symm)
@@ -235,5 +235,152 @@ theorem pull_same_side : ∀ (p q : Space.Point) (L : Space.Line) (p' q' : Point
   euclid_assert Space.between p x q
   euclid_assert x.onPlane σ
   euclid_finish
+
+/-- Prop. 1.12 in space: the perpendicular from `a` to a straight line `L`, at right
+angles with all of `L`. -/
+theorem proposition_1_12 : ∀ (a : Space.Point) (L : Space.Line), ¬ a.onLine L →
+    ∃ h : Space.Point, h.onLine L ∧
+      ∀ x : Space.Point, x.onLine L → x ≠ h → Space.angle a h x = ∟ := by
+  intro a L ha
+  obtain ⟨σ, hL, haσ⟩ := Space.plane_from_line L a
+  euclid_apply Space.pull_point a σ as a'
+  euclid_apply Space.pull_line L σ as L'
+  euclid_apply line_nonempty L' as b'
+  euclid_apply exists_distincts_points_on_line L' b' as c'
+  euclid_apply Space.push_point b' σ as b
+  euclid_apply Space.push_point c' σ as c
+  obtain ⟨h', hh', hr | hr⟩ := Elements.Book1.proposition_12 b' c' a' L'
+    (by euclid_finish)
+  · euclid_apply Space.push_point h' σ as h
+    refine ⟨h, by euclid_finish, fun x hx hxh => ?_⟩
+    have : Space.angle a h b = ∟ := by euclid_finish
+    euclid_apply right_on_line a h b x L
+    euclid_finish
+  · euclid_apply Space.push_point h' σ as h
+    refine ⟨h, by euclid_finish, fun x hx hxh => ?_⟩
+    have : Space.angle a h c = ∟ := by euclid_finish
+    euclid_apply right_on_line a h c x L
+    euclid_finish
+
+/-- Prop. 1.11 in space: in a plane `π`, a straight line at right angles to a straight
+line `L` of it, at its point `d`. -/
+theorem proposition_1_11 : ∀ (d : Space.Point) (L : Space.Line) (π : Space.Plane),
+    L.inPlane π ∧ d.onLine L →
+    ∃ e : Space.Point, e.onPlane π ∧ ¬ e.onLine L ∧
+      ∀ x : Space.Point, x.onLine L → x ≠ d → Space.angle e d x = ∟ := by
+  intro d L π ⟨hL, hd⟩
+  euclid_apply Space.pull_point d π as d'
+  euclid_apply Space.pull_line L π as L'
+  euclid_apply exists_distincts_points_on_line L' d' as b'
+  euclid_apply extend_point L' b' d' as c'
+  euclid_apply Elements.Book1.proposition_11 b' c' d' L' as e'
+  euclid_apply Space.push_point e' π as e
+  euclid_apply Space.push_point b' π as b
+  refine ⟨e, by euclid_finish, by euclid_finish, fun x hx hxd => ?_⟩
+  have : Space.angle e d b = ∟ := by euclid_finish
+  euclid_apply right_on_line e d b x L
+  euclid_finish
+
+/-- Prop. 1.31 in space: in a plane `π`, through a point `f` off a straight line `L` of
+it, a straight line parallel to `L`. -/
+theorem proposition_1_31 : ∀ (f : Space.Point) (L : Space.Line) (π : Space.Plane),
+    L.inPlane π ∧ f.onPlane π ∧ ¬ f.onLine L →
+    ∃ M : Space.Line, M.inPlane π ∧ f.onLine M ∧
+      ∀ p : Space.Point, p.onLine L → ¬ p.onLine M := by
+  intro f L π ⟨hL, hf, hfL⟩
+  euclid_apply Space.pull_point f π as f'
+  euclid_apply Space.pull_line L π as L'
+  euclid_apply line_nonempty L' as b'
+  euclid_apply exists_distincts_points_on_line L' b' as c'
+  obtain ⟨M', hfM, hM⟩ := Elements.Book1.proposition_31 f' b' c' L' (by euclid_finish)
+  euclid_apply Space.push_line M' π as M
+  refine ⟨M, by euclid_finish, by euclid_finish, fun p hpL hpM => ?_⟩
+  euclid_apply push_parallel L M L' M' π
+  euclid_finish
+
+/-- A proportion holds of figures of the same sizes. -/
+theorem Proportional.of_size {X Y Z W X' Y' Z' W' K L : Type} [Magnitude K] [Kind K]
+    [Magnitude L] [Kind L] [Figure X K] [Figure Y K] [Figure Z L] [Figure W L]
+    [Figure X' K] [Figure Y' K] [Figure Z' L] [Figure W' L] {p : X} {q : Y} {r : Z}
+    {s : W} {p' : X'} {q' : Y'} {r' : Z'} {s' : W'} (h : p ∶ q ∷ r ∶ s)
+    (h₁ : size p = size p') (h₂ : size q = size q') (h₃ : size r = size r')
+    (h₄ : size s = size s') : p' ∶ q' ∷ r' ∶ s' := by
+  obtain ⟨hp, hq, hr, hs, h⟩ := h
+  refine ⟨h₁ ▸ hp, h₂ ▸ hq, h₃ ▸ hr, h₄ ▸ hs, ?_⟩
+  rwa [← mag_congr (hp := hp) h₁, ← mag_congr (hp := hq) h₂, ← mag_congr (hp := hr) h₃,
+    ← mag_congr (hp := hs) h₄]
+
+set_option systemE.saturateBudget 100000 in
+set_option maxHeartbeats 4000000 in
+/-- A straight line `bg` at right angles to one of two parallels `GH` is at right angles
+to the other, `AB` [Prop. 1.29]. -/
+theorem right_of_parallel : ∀ (b g : Space.Point) (AB GH : Space.Line),
+    Parallel AB GH ∧ b.onLine AB ∧ g.onLine GH ∧
+    (∀ x : Space.Point, x.onLine GH → x ≠ g → Space.angle b g x = ∟) →
+    ∀ y : Space.Point, y.onLine AB → y ≠ b → Space.angle g b y = ∟ := by
+  rintro b g AB GH ⟨⟨ρ, hAB, hGH, hpar⟩, hb, hg, hR⟩ y hy hyb
+  have hbGH := hpar b hb
+  have hyGH := hpar y hy
+  euclid_apply Space.line_from_points b g as BG
+  euclid_apply Space.pull_point b ρ as b'
+  euclid_apply Space.pull_point g ρ as g'
+  euclid_apply Space.pull_point y ρ as y'
+  euclid_apply Space.pull_line AB ρ as AB'
+  euclid_apply Space.pull_line GH ρ as GH'
+  euclid_apply Space.pull_line BG ρ as BG'
+  euclid_apply pull_parallel AB GH AB' GH' ρ
+  euclid_apply point_on_line_same_side BG' GH' y' as h'
+  euclid_apply Space.push_point h' ρ as h
+  have := hR h (by euclid_finish) (by euclid_finish)
+  euclid_apply extend_point AB' y' b' as x'
+  euclid_apply extend_point GH' h' g' as z'
+  euclid_apply extend_point BG' g' b' as w'
+  euclid_apply extend_point BG' b' g' as v'
+  euclid_apply Elements.Book1.proposition_29 x' y' z' h' w' v' b' g' AB' GH' BG'
+  euclid_finish
+
+/-- A straight line at right angles to a plane is so from any of its points `g`. -/
+theorem RightToPlane.of_on_line : ∀ (a b g : Space.Point) (L : Space.Line)
+    (π : Space.Plane),
+    RightToPlane a b π ∧ a.onLine L ∧ b.onLine L ∧ g.onLine L ∧ g ≠ b →
+    RightToPlane g b π := by
+  rintro a b g L π ⟨⟨hb, ha, hR⟩, haL, hbL, hgL, hgb⟩
+  have hab : a ≠ b := fun h => ha (h ▸ hb)
+  have off : ∀ x : Space.Point, x.onPlane π → x ≠ b → ¬ x.onLine L := fun x hx hxb hxL =>
+    ha (by euclid_finish)
+  refine ⟨hb, fun hg => off g hg hgb hgL, fun x hx hxb => ?_⟩
+  have h₁ := hR x hx hxb
+  have h₂ : Space.angle x b a = ∟ := by euclid_finish
+  have := right_on_line x b a g L ⟨hbL, haL, hgL, hab, hgb, off x hx hxb, h₂⟩
+  euclid_finish
+
+set_option systemE.saturateBudget 100000 in
+set_option maxHeartbeats 4000000 in
+/-- Straight lines `ab`, `gf` of a plane at right angles to its straight line `L` are
+parallel [Prop. 1.28]. -/
+theorem parallel_of_right : ∀ (a b g f : Space.Point) (AB FG L : Space.Line)
+    (σ : Space.Plane),
+    AB.inPlane σ ∧ FG.inPlane σ ∧ L.inPlane σ ∧ a.onLine AB ∧ b.onLine AB ∧
+    g.onLine FG ∧ f.onLine FG ∧ b.onLine L ∧ f.onLine L ∧ b ≠ f ∧ ¬ a.onLine L ∧
+    ¬ g.onLine L ∧ Space.angle a b f = ∟ ∧ Space.angle g f b = ∟ → Parallel AB FG := by
+  euclid_intros
+  euclid_apply Space.pull_point a σ as a'
+  euclid_apply Space.pull_point b σ as b'
+  euclid_apply Space.pull_point f σ as f'
+  euclid_apply Space.pull_point g σ as g₀'
+  euclid_apply Space.pull_line AB σ as AB'
+  euclid_apply Space.pull_line FG σ as FG'
+  euclid_apply Space.pull_line L σ as L'
+  euclid_apply point_on_line_same_side L' FG' a' as g'
+  euclid_apply Space.push_point g' σ as g₂
+  euclid_apply right_on_line b f g g₂ FG
+  euclid_apply extend_point AB' a' b' as x'
+  euclid_apply extend_point FG' g' f' as y'
+  euclid_apply extend_point L' f' b' as z'
+  euclid_apply extend_point L' b' f' as w'
+  euclid_apply Elements.Book1.proposition_28 x' a' y' g' z' w' b' f' AB' FG' L'
+  refine ⟨σ, ‹_›, ‹_›, ?_⟩
+  euclid_apply push_parallel AB FG AB' FG' σ
+  assumption
 
 end Elements.Book11

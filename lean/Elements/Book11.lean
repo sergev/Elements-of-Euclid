@@ -10,6 +10,15 @@ import Elements.Book11.Prop07
 import Elements.Book11.Prop08
 import Elements.Book11.Prop09
 import Elements.Book11.Prop10
+import Elements.Book11.Prop11
+import Elements.Book11.Prop12
+import Elements.Book11.Prop13
+import Elements.Book11.Prop14
+import Elements.Book11.Prop15
+import Elements.Book11.Prop16
+import Elements.Book11.Prop17
+import Elements.Book11.Prop18
+import Elements.Book11.Prop19
 
 /-
 Book 11: elementary stereometry.

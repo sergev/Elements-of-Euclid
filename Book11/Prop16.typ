@@ -20,3 +20,4 @@
     [Thus, if two parallel planes are cut by some plane then their common sections are parallel. (Which is) the very thing it was required to show.],
   )
 ]
+#lean-proof("/lean/Elements/Book11/Prop16.lean")

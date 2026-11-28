@@ -24,3 +24,4 @@
     [Thus, if two planes cutting one another are at right-angles to some plane then their common section will also be at right-angles to the same plane. (Which is) the very thing it was required to show.],
   )
 ]
+#lean-proof("/lean/Elements/Book11/Prop19.lean")

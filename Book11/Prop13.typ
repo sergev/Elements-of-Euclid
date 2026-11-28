@@ -16,3 +16,4 @@
     [Thus, two (different) straight-lines cannot be set up at the same point at right-angles to the same plane, on the same side. (Which is) the very thing it was required to show.],
   )
 ]
+#lean-proof("/lean/Elements/Book11/Prop13.lean")

@@ -30,16 +30,6 @@ How Book 11 differs from the books before it:
 - **New axioms.** This is the first book since Book 3 to need them. They go in `lean/Elements/Book11/Axioms.lean`, each true in ℝ³, and the primer lists them all.
 - **Solids as magnitudes.** From 11.25 on, solids are equal, added, and in ratio (Def. 5.5 in 11.25, cubed ratio in 11.33). A volume is a Book 5 magnitude, so Book 5 is cited as Lean terms, as Books 6 and 10 do.
 
-## T4. Props. 11.11–11.19: perpendiculars and planes
-
-- **11.11, 11.12:** to draw the perpendicular from a point to a plane, and to set one up at a point of a plane. Constructions, `∃` with the properties, like Book 1's.
-- **11.13:** only one such perpendicular at a point, on one side. "On the same side" of a plane needs a definition, or an axiom for the two sides of a plane (as Hilbert's plane separation); T1 should have settled it.
-- **11.14–11.16:** planes perpendicular to one line are parallel; planes through lines parallel to two cutting lines are parallel; parallel planes cut by a plane have parallel common sections.
-- **11.17:** lines cut by parallel planes are cut in the same ratios (6.2 in two planes, then 5.11). Ratios are Book 6's `p ∶ q ∷ r ∶ s` over lengths in space, or Book 5's `Proportion` over `Length`; T1 decides.
-- **11.18, 11.19:** planes through a perpendicular are perpendicular to the plane (Def. 11.4); the common section of two planes perpendicular to a plane is perpendicular to it.
-
-Risk: medium.
-
 ## T5. Props. 11.20–11.23, 11.26: solid angles
 
 - **11.20, 11.21:** in a solid angle of three plane angles any two are greater than the third (1.20, 1.25, 1.4); the three are less than four right angles (1.32, 11.20). Fitzpatrick's note: 11.21 is proved only for three plane angles. State it for three, as Euclid proves it, and say so in the doc comment; a version for any number needs a convex base polygon, and is not required.

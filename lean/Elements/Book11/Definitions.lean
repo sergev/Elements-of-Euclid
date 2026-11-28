@@ -41,4 +41,17 @@ noncomputable instance : Kind Volume where
   of_add _ _ := Subtype.ext (Positive.coe_add _ _)
   of_lt := Iff.rfl
 
+/-- A straight line of space, as a figure: a length (Book 6's `Figure`), so that Book 6's
+proportions `p ∶ q ∷ r ∶ s` take lines in space with lines of System E's plane. -/
+structure Seg where
+  a : Space.Point
+  b : Space.Point
+
+/-- The straight line `ab` of space. -/
+abbrev seg (a b : Space.Point) : Seg := ⟨a, b⟩
+
+instance : Figure Seg Length := ⟨fun s => Space.dist s.a s.b⟩
+
+theorem size_seg (a b : Space.Point) : size (seg a b) = Space.dist a b := rfl
+
 end Elements.Book11

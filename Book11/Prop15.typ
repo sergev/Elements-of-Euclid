@@ -24,3 +24,4 @@
     [Thus, if two straight-lines joined to one another are parallel (respectively) to two straight-lines joined to one another, which are not in the same plane, then the planes through them are parallel (to one another). (Which is) the very thing it was required to show.],
   )
 ]
+#lean-proof("/lean/Elements/Book11/Prop15.lean")

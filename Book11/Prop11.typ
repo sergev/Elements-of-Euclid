@@ -24,3 +24,4 @@
     [Thus, the straight-line $A F$ has been drawn from the given raised point $A$ perpendicular to the reference plane. (Which is) the very thing it was required to do.],
   )
 ]
+#lean-proof("/lean/Elements/Book11/Prop11.lean")

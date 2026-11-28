@@ -24,3 +24,4 @@
     [Thus, if a straight-line is at right-angles to some plane then all of the planes (passing) through it will also be at right-angles to the same plane. (Which is) the very thing it was required to show.],
   )
 ]
+#lean-proof("/lean/Elements/Book11/Prop18.lean")

@@ -24,3 +24,4 @@
     [Thus, if two straight-lines are cut by parallel planes then they will be cut in the same ratios. (Which is) the very thing it was required to show.],
   )
 ]
+#lean-proof("/lean/Elements/Book11/Prop17.lean")

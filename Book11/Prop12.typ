@@ -24,3 +24,4 @@
     [Thus, $A D$ has been set up at right-angles to the given plane, from the point in it, $A$. (Which is) the very thing it was required to do.],
   )
 ]
+#lean-proof("/lean/Elements/Book11/Prop12.lean")

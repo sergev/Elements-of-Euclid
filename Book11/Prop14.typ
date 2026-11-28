@@ -24,3 +24,4 @@
     [Thus, planes to which the same straight-line is at right-angles are parallel planes. (Which is) the very thing it was required to show.],
   )
 ]
+#lean-proof("/lean/Elements/Book11/Prop14.lean")
