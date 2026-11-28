@@ -117,8 +117,9 @@ at their vertices contain equal angles with the original lines, and perpendicula
 `mn` are drawn from points on them to the planes of the angles, then the lines `al`, `dn`
 joining the feet to the vertices contain equal angles with the raised lines. Euclid lays
 `ah` equal to `dm` on `ag`; its perpendicular `hk` has `k` on `al` [`feet_on_ray`], and
-`hk`, `ak` are equal to `mn`, `dn` [`raised_height`, Props. 1.26, 1.4, 1.47, 1.48, 11.8],
-so the angles at `a`, `d` are equal [Prop. 1.8]. -/
+`hk`, `ak` are equal to `mn`, `dn` [Props. 1.26, 1.4, 1.47, 1.48, 11.8; here by
+`raised_height`, proved in another way], so the angles at `a`, `d` are equal [Prop. 1.8].
+-/
 theorem proposition_35 : ∀ (a b c g l d e f m n : Space.Point)
     (AB AC DE DF : Space.Line) (π ρ : Space.Plane),
     a.onPlane π ∧ b.onPlane π ∧ c.onPlane π ∧ a.onLine AB ∧ b.onLine AB ∧ a.onLine AC ∧
@@ -178,7 +179,9 @@ theorem proposition_35 : ∀ (a b c g l d e f m n : Space.Point)
   rw [hang, this]
 
 /-- Corollary of Prop. 11.35: if equal straight lines `ag`, `dm` are raised, the
-perpendiculars `gl`, `mn` from their ends are equal [`raised_height`]. -/
+perpendiculars `gl`, `mn` from their ends are equal. Euclid's argument is the one of
+11.35 (Props. 1.26, 1.4, 1.47, 1.48); here it is `raised_height`, proved in another way.
+-/
 theorem proposition_35_corollary : ∀ (a b c g l d e f m n : Space.Point)
     (AB AC DE DF : Space.Line) (π ρ : Space.Plane),
     a.onPlane π ∧ b.onPlane π ∧ c.onPlane π ∧ a.onLine AB ∧ b.onLine AB ∧ a.onLine AC ∧

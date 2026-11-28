@@ -30,18 +30,6 @@ How Book 11 differs from the books before it:
 - **New axioms.** This is the first book since Book 3 to need them. They go in `lean/Elements/Book11/Axioms.lean`, each true in ℝ³, and the primer lists them all.
 - **Solids as magnitudes.** From 11.25 on, solids are equal, added, and in ratio (Def. 5.5 in 11.25, cubed ratio in 11.33). A volume is a Book 5 magnitude, so Book 5 is cited as Lean terms, as Books 6 and 10 do.
 
-## T9. Primer and docs
-
-- **`Book00/Lean.typ`:** a section on Book 11:
-  - the sorts of space and how they sit beside System E's plane;
-  - every axiom of `Axioms.lean`, with what Euclid assumes in its place, and Fitzpatrick's note on 11.1–11.3;
-  - the transport of a figure in a plane to System E, and what saturation does and doesn't do in Book 11;
-  - volume as a magnitude, and Def. 11.10;
-  - the steps marked missed (11.34, 11.37), and what is not formalized (Defs. 11.5–11.7, 11.14–11.28, 11.21 for more than three angles).
-- **`CLAUDE.md`:** Book 11 notes: sorts, axioms, transport, definitions and where they are, volume. Update "Books 1–10".
-- **`Roadmap.md`:** delete Milestone 11, and update the table and the opening paragraph. Record in Milestones 12 and 13 what they inherit: the sorts and axioms of space, the transport, volume (Book 12's pyramids, prisms, 12.3–12.9), 11.28 and 11.39 (12.3, 12.4), 11.33 (12.8, 12.12), and Defs. 11.14–11.28 left for them.
-- **README:** Books 1–11.
-
 ## T10. Final check
 
 - `make check` from a clean build (remove `lean/.lake/build` only), all books, under the cap. Note the time (Book 10's was 3m12s).
