@@ -24,3 +24,4 @@
     [Thus, if two straight-lines are at right-angles to the same plane then the straight-lines will be parallel. (Which is) the very thing it was required to show.],
   )
 ]
+#lean-proof("/lean/Elements/Book11/Prop06.lean")

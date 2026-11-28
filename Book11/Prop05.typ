@@ -20,3 +20,4 @@
     [Thus, if a straight-line is set up at right-angles to three straight-lines cutting one another, at the (common) point of section, then the three straight-lines are in one plane. (Which is) the very thing it was required to show.],
   )
 ]
+#lean-proof("/lean/Elements/Book11/Prop05.lean")

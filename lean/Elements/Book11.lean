@@ -1,5 +1,15 @@
 import Elements.Book11.Definitions
 import Elements.Book11.Lemmas
+import Elements.Book11.Prop01
+import Elements.Book11.Prop02
+import Elements.Book11.Prop03
+import Elements.Book11.Prop04
+import Elements.Book11.Prop05
+import Elements.Book11.Prop06
+import Elements.Book11.Prop07
+import Elements.Book11.Prop08
+import Elements.Book11.Prop09
+import Elements.Book11.Prop10
 
 /-
 Book 11: elementary stereometry.

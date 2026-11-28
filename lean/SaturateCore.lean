@@ -758,6 +758,9 @@ def arith (pool : Array (Fact × Array (Array Expr))) (ne : Expr → MetaM (Opti
           uf := uf.insert rx ry
     forest := forest.push (f, ks)
   if seeds.isEmpty then return ← arithWith (forest.map (·.1)) ne e (lines := lines)
+  -- a goal about space's measures may hold by their symmetries alone
+  if !(spaceTerms e).isEmpty then
+    if let some p ← arithWith #[] ne e (split := false) (lines := lines) then return some p
   -- facts in layers by distance from the goal's atoms; try the nearest first
   let mut pool := forest
   let mut keys : Std.HashSet (Array Expr) := seeds.foldl (·.insert ·) {}

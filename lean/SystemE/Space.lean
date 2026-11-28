@@ -7,6 +7,13 @@ import SystemE.Theory.Constructions.Space
 
 namespace Space
 
+/-- The triangle `abc` with sides on `AB`, `BC`, `CA`, as System E's `formTriangle`. -/
+@[simp]
+abbrev formTriangle (a b c : Point) (AB BC CA : Line) : Prop :=
+  a.onLine AB ∧ b.onLine AB ∧ a ≠ b ∧
+  b.onLine BC ∧ c.onLine BC ∧ c.onLine CA ∧ a.onLine CA ∧
+  AB ≠ BC ∧ BC ≠ CA ∧ CA ≠ AB
+
 theorem point_ne_symm : ∀ (a b : Point), a ≠ b → b ≠ a := fun _ _ h => h.symm
 
 theorem line_ne_symm : ∀ (L M : Line), L ≠ M → M ≠ L := fun _ _ h => h.symm
@@ -46,6 +53,30 @@ theorem not_on_line_of_triangle : ∀ (c a b : Point) (L M N : Line),
   have hac : a ≠ c := ne_of_lines_ne a c b L M ⟨haL, hbL, hbM, hcM, hab, hLM⟩
   exact hLN (line_unique a c L N ⟨hac, haL, hcL, haN, hcN⟩)
 
+theorem over_ne : ∀ (π : Plane) (a' b' : _root_.Point) (a b : Point),
+    π.over a' a ∧ π.over b' b ∧ a ≠ b → a' ≠ b' := by
+  intro π a' b' a b ⟨ha, hb, hab⟩ e
+  subst e
+  exact hab (over_unique π a' a b ⟨ha, hb⟩)
+
+theorem over_ne' : ∀ (π : Plane) (a' b' : _root_.Point) (a b : Point),
+    π.over a' a ∧ π.over b' b ∧ a' ≠ b' → a ≠ b := by
+  intro π a' b' a b ⟨ha, hb, hab⟩ e
+  subst e
+  exact hab (over_inj π a' b' a ⟨ha, hb⟩)
+
+theorem over_line_ne : ∀ (π : Plane) (L' M' : _root_.Line) (L M : Line),
+    π.overLine L' L ∧ π.overLine M' M ∧ L ≠ M → L' ≠ M' := by
+  intro π L' M' L M ⟨hL, hM, hLM⟩ e
+  subst e
+  exact hLM (over_line_unique π L' L M ⟨hL, hM⟩)
+
+theorem over_line_ne' : ∀ (π : Plane) (L' M' : _root_.Line) (L M : Line),
+    π.overLine L' L ∧ π.overLine M' M ∧ L' ≠ M' → L ≠ M := by
+  intro π L' M' L M ⟨hL, hM, hLM⟩ e
+  subst e
+  exact hLM (over_line_inj π L' M' L ⟨hL, hM⟩)
+
 end Space
 
 namespace SystemE.Saturate
@@ -55,7 +86,8 @@ initialize configRef.modify fun c => { c with
   lemmas := c.lemmas ++ #[``Space.point_ne_symm, ``Space.line_ne_symm,
     ``Space.plane_ne_symm, ``Space.point_ne_of_on_line, ``Space.line_ne_of_on_line,
     ``Space.point_ne_of_on_plane, ``Space.plane_ne_of_on_plane,
-    ``Space.line_ne_of_in_plane, ``Space.point_ne_of_same_side]
+    ``Space.line_ne_of_in_plane, ``Space.point_ne_of_same_side,
+    ``Space.over_ne, ``Space.over_ne', ``Space.over_line_ne, ``Space.over_line_ne']
   backwardLemmas := c.backwardLemmas ++
     #[``Space.ne_of_lines_ne, ``Space.not_on_line_of_triangle] }
 

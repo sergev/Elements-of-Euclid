@@ -20,3 +20,4 @@
     [Thus, if there are two parallel straight-lines, and random points are taken on each of them, then the straight-line joining the two points is in the same plane as the parallel (straight-lines). (Which is) the very thing it was required to show.],
   )
 ]
+#lean-proof("/lean/Elements/Book11/Prop07.lean")

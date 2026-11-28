@@ -20,3 +20,4 @@
     [Thus, if two planes cut one another then their common section is a straight-line. (Which is) the very thing it was required to show.],
   )
 ]
+#lean-proof("/lean/Elements/Book11/Prop03.lean")

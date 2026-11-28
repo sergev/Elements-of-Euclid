@@ -20,3 +20,4 @@
     [And since $E F$ is at right-angles to each of $G H$ and $G K$, $E F$ is thus also at right-angles to the plane through $G H$ and $G K$ [Prop.~11.4]. And $E F$ is parallel to $A B$. Thus, $A B$ is also at right-angles to the plane through $H G K$ [Prop.~11.8]. So, for the same (reasons), $C D$ is also at right-angles to the plane through $H G K$. Thus, $A B$ and $C D$ are each at right-angles to the plane through $H G K$. And if two straight-lines are at right-angles to the same plane then the straight-lines are parallel [Prop.~11.6]. Thus, $A B$ is parallel to $C D$. (Which is) the very thing it was required to show.],
   )
 ]
+#lean-proof("/lean/Elements/Book11/Prop09.lean")

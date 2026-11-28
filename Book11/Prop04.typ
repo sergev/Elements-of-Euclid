@@ -24,3 +24,4 @@
     [Thus, if a straight-line is set up at right-angles to two straight-lines cutting one another, at the common point of section, then it will also be at right-angles to the plane (passing) through them (both). (Which is) the very thing it was required to show.],
   )
 ]
+#lean-proof("/lean/Elements/Book11/Prop04.lean")

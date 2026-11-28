@@ -24,3 +24,4 @@
     [Thus, if two straight-lines joined to one another are (respectively) parallel to two straight-lines joined to one another, (but are) not in the same plane, then they will contain equal angles. (Which is) the very thing it was required to show.],
   )
 ]
+#lean-proof("/lean/Elements/Book11/Prop10.lean")

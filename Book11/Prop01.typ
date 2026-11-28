@@ -20,3 +20,4 @@
     [Thus, some part of a straight-line cannot be in a reference plane, and (some part) in a more elevated (plane). (Which is) the very thing it was required to show.],
   )
 ]
+#lean-proof("/lean/Elements/Book11/Prop01.lean")

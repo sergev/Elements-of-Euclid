@@ -30,14 +30,6 @@ How Book 11 differs from the books before it:
 - **New axioms.** This is the first book since Book 3 to need them. They go in `lean/Elements/Book11/Axioms.lean`, each true in ℝ³, and the primer lists them all.
 - **Solids as magnitudes.** From 11.25 on, solids are equal, added, and in ratio (Def. 5.5 in 11.25, cubed ratio in 11.33). A volume is a Book 5 magnitude, so Book 5 is cited as Lean terms, as Books 6 and 10 do.
 
-## T3. Props. 11.1–11.10: lines, planes, perpendiculars, parallels
-
-- **11.1–11.3:** a straight line is not partly in a plane and partly above it; two lines that cut one another are in one plane, and so is every triangle; the common section of two planes is a line. As decided in T1; Fitzpatrick's note goes in the doc comment of 11.1.
-- **11.4, 11.5:** a line at right angles to two lines at their point of section is at right angles to their plane (through 1.4, 1.8, 1.15, 1.26 in two different planes); three lines at right angles to one line at a point are in one plane.
-- **11.6–11.10:** two lines at right angles to one plane are parallel; a line joining points on two parallels is in their plane; a parallel to a perpendicular is perpendicular; parallels to one line, not in one plane with it, are parallel; angles with parallel sides are equal (through 1.33, 1.8).
-
-Risk: medium. 11.4 is the template for every later use of Def. 11.3; most of its steps are Book 1 in some plane, so it shows whether the transport is cheap enough.
-
 ## T4. Props. 11.11–11.19: perpendiculars and planes
 
 - **11.11, 11.12:** to draw the perpendicular from a point to a plane, and to set one up at a point of a plane. Constructions, `∃` with the properties, like Book 1's.

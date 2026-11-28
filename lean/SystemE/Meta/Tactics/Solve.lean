@@ -148,6 +148,13 @@ def EuclidFinish (isApply : Bool) : TacticM Unit := do
     replaceMainGoal subGoals
     if subGoals.isEmpty then
       return ()
+    -- without the solvers, no translation (it knows no sorts but System E's)
+    unless ← Saturate.getSmtOption do
+      for g in subGoals do
+        let t ← instantiateMVars (← g.getType)
+        logError m!"saturation could not prove {t}, and systemE.smt is off"
+        g.admit
+      return
     let ctx ← getESMTfromContext
     let mut unsolved : List Format := []
     for g in subGoals do
