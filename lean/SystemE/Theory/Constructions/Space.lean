@@ -17,6 +17,9 @@ axiom plane_from_line : ∀ (L : Line) (a : Point), ∃ π : Plane, L.inPlane π
 axiom planes_meet : ∀ (a : Point) (π σ : Plane), a.onPlane π ∧ a.onPlane σ →
   ∃ b : Point, b ≠ a ∧ b.onPlane π ∧ b.onPlane σ
 
+/-- I.8: there is a plane. -/
+axiom arbitrary_plane : ∃ _ : Plane, True
+
 /-- I.8: a point off a plane. -/
 axiom point_off_plane : ∀ (π : Plane), ∃ a : Point, ¬ a.onPlane π
 

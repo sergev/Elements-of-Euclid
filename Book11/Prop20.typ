@@ -24,3 +24,4 @@
     [Thus, if a solid angle is contained by three plane angles then (the sum of) any two (angles) is greater than the remaining (one), (the angles) being taken up in any (possible way). (Which is) the very thing it was required to show.],
   )
 ]
+#lean-proof("/lean/Elements/Book11/Prop20.lean")

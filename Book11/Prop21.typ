@@ -20,3 +20,4 @@
     [Thus, any solid angle is contained by plane angles (whose sum is) less [than] four right-angles. (Which is) the very thing it was required to show.],
   )
 ]
+#lean-proof("/lean/Elements/Book11/Prop21.lean")

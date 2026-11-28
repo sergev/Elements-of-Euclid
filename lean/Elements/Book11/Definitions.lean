@@ -34,6 +34,11 @@ def Parallel (L M : Space.Line) : Prop :=
   ∃ π : Space.Plane, L.inPlane π ∧ M.inPlane π ∧
     ∀ p : Space.Point, p.onLine L → ¬ p.onLine M
 
+/-- Def. 11.11, for three plane angles: the solid angle at `a` contained by the angles
+`bac`, `cad`, `dab`, the straight lines `ab`, `ac`, `ad` not in one plane. -/
+def SolidAngle (a b c d : Space.Point) : Prop :=
+  ∀ π : Space.Plane, a.onPlane π → b.onPlane π → c.onPlane π → ¬ d.onPlane π
+
 /-- Volumes are a kind of magnitude, as lengths and areas are (Book 6's `Kind`). -/
 noncomputable instance : Kind Volume where
   of x h := ⟨x, h⟩

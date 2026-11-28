@@ -24,3 +24,4 @@
     [Thus, (a solid angle) has been constructed, equal to the given solid angle at $D$, on the given straight-line $A B$, at the given point $A$ on it. (Which is) the very thing it was required to do.],
   )
 ]
+#lean-proof("/lean/Elements/Book11/Prop26.lean")

@@ -30,14 +30,6 @@ How Book 11 differs from the books before it:
 - **New axioms.** This is the first book since Book 3 to need them. They go in `lean/Elements/Book11/Axioms.lean`, each true in ℝ³, and the primer lists them all.
 - **Solids as magnitudes.** From 11.25 on, solids are equal, added, and in ratio (Def. 5.5 in 11.25, cubed ratio in 11.33). A volume is a Book 5 magnitude, so Book 5 is cited as Lean terms, as Books 6 and 10 do.
 
-## T5. Props. 11.20–11.23, 11.26: solid angles
-
-- **11.20, 11.21:** in a solid angle of three plane angles any two are greater than the third (1.20, 1.25, 1.4); the three are less than four right angles (1.32, 11.20). Fitzpatrick's note: 11.21 is proved only for three plane angles. State it for three, as Euclid proves it, and say so in the doc comment; a version for any number needs a convex base polygon, and is not required.
-- **11.22, 11.23:** a triangle from the chords of three plane angles of equal sides; to construct a solid angle from three plane angles satisfying 11.20 and 11.21. 11.23 is the longest proof of the book (1.47, 3.31, 4.1, 4.5, 5.14, 5.16, 6.2, 6.4, 11.12), with its lemma (that the side found is greater than the radius). Split the figure as T1 says for large figures.
-- **11.26:** to construct at a point of a line a solid angle equal to a given one. "Equal solid angles" needs a definition (by the three plane angles, equal and in the same order); T1 should have settled it.
-
-Risk: high for 11.23.
-
 ## T6. Props. 11.24, 11.25, 11.27, 11.28: parallelepipeds
 
 - **11.24:** a solid contained by parallel planes has opposite faces equal parallelograms (11.10, 11.16, 1.34).

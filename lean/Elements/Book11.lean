@@ -19,6 +19,11 @@ import Elements.Book11.Prop16
 import Elements.Book11.Prop17
 import Elements.Book11.Prop18
 import Elements.Book11.Prop19
+import Elements.Book11.Prop20
+import Elements.Book11.Prop21
+import Elements.Book11.Prop22
+import Elements.Book11.Prop23
+import Elements.Book11.Prop26
 
 /-
 Book 11: elementary stereometry.
@@ -40,7 +45,7 @@ saturation uses them, and each is true in ℝ³; the constructions are in
 `SystemE/Theory/Constructions/Space.lean`:
 - incidence, Hilbert I.1–I.8: two points determine a line, three points not on a line a
   plane; a line with two points on a plane is in it; two planes with a common point
-  have another; a point off any plane;
+  have another; there is a plane, and a point off any plane;
 - separation by a plane: two sides, a segment between them crosses it, a ray from it
   stays on one side;
 - every plane carries System E's plane: `π.over a' a` (`a'` of System E is the point `a`
@@ -72,6 +77,16 @@ is saturation's, or a Lean term.
   joined to it in the plane: `∀ c`, used by instantiating it.
 - Def. 11.4, `PlaneRightToPlane π σ`; Def. 11.8, `ParallelPlanes π σ`; parallel lines in
   space, `Parallel L M` (Fitzpatrick's note to 11.6: in one plane, not meeting).
+
+## Euclid's figures
+
+Where a proof depends on the figure, the statement says what the figure shows: in 11.10
+the parallels point the same way (`a`, `d` on one side of the plane of `bc`, `ef`); in
+11.17 the points of section lie between the ends. Steps marked missed: 11.4 (the line set
+up is off the plane), 11.10 (`a`, `c` on one side of the plane `def`), 11.22 (the angles
+`abc`, `ghk` together not less than two right angles), 11.23 (`ab` greater than `lo` when
+the centre is not within the triangle `lmn`: Euclid's proof covers only that case;
+`fan_lt`), 11.26 (the angle `kal` equal to `gdc`: `angle_transfer`, `copy_point`).
 
 ## Magnitudes
 

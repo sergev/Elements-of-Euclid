@@ -76,6 +76,17 @@ theorem off_line_of_right : ∀ (f e x : Point) (L : Line),
   exact Elements.Book1.not_on_line_of_angle x e f M L
     ⟨by euclid_finish, by rw [h]; exact h0, by rw [h]; linarith⟩ ‹x.onLine L›
 
+/-- In System E's plane: an angle `gde` with `g` off the line `de` is more than nothing
+and less than two right angles. -/
+theorem angle_between : ∀ (g d e : Point) (L : Line),
+    d.onLine L ∧ e.onLine L ∧ d ≠ e ∧ ¬ g.onLine L → 0 < ∠ g:d:e ∧ ∠ g:d:e < ∟ + ∟ := by
+  euclid_intros
+  have h₁ : 0 < ∠ g:d:e := by euclid_finish
+  have h₂ : ∠ g:d:e ≠ ∟ + ∟ := fun h => by
+    euclid_apply flat_angle_if g d e
+    euclid_finish
+  exact ⟨h₁, lt_of_le_of_ne (angle_range (Angle.ofPoints g d e)).2 h₂⟩
+
 /-- A right angle at `e` with the straight line `ea` is a right angle with every point
 of that line. -/
 theorem right_on_line : ∀ (f e a g : Space.Point) (L : Space.Line),
@@ -382,5 +393,141 @@ theorem parallel_of_right : ∀ (a b g f : Space.Point) (AB FG L : Space.Line)
   refine ⟨σ, ‹_›, ‹_›, ?_⟩
   euclid_apply push_parallel AB FG AB' FG' σ
   assumption
+
+/-- Prop. 1.25 for two triangles in space. -/
+theorem proposition_1_25 : ∀ (a b c d e f : Space.Point) (AB BC CA DE EF FD : Space.Line),
+    Space.formTriangle a b c AB BC CA ∧ Space.formTriangle d e f DE EF FD ∧
+    Space.dist a b = Space.dist d e ∧ Space.dist a c = Space.dist d f ∧
+    Space.dist b c > Space.dist e f → Space.angle b a c > Space.angle e d f := by
+  euclid_intros
+  obtain ⟨π, ha, hb, hc⟩ := Space.plane_from_points a b c
+  obtain ⟨σ, hd, he, hf⟩ := Space.plane_from_points d e f
+  euclid_apply Space.pull_point a π as a'
+  euclid_apply Space.pull_point b π as b'
+  euclid_apply Space.pull_point c π as c'
+  euclid_apply Space.pull_point d σ as d'
+  euclid_apply Space.pull_point e σ as e'
+  euclid_apply Space.pull_point f σ as f'
+  euclid_apply Space.pull_line AB π as AB'
+  euclid_apply Space.pull_line BC π as BC'
+  euclid_apply Space.pull_line CA π as CA'
+  euclid_apply Space.pull_line DE σ as DE'
+  euclid_apply Space.pull_line EF σ as EF'
+  euclid_apply Space.pull_line FD σ as FD'
+  euclid_apply Elements.Book1.proposition_25 a' b' c' d' e' f' AB' BC' CA' DE' EF' FD'
+  euclid_finish
+
+/-- Prop. 1.20 for a triangle in space. -/
+theorem proposition_1_20 : ∀ (a b c : Space.Point) (AB BC CA : Space.Line),
+    Space.formTriangle a b c AB BC CA →
+    Space.dist b a + Space.dist a c > Space.dist b c := by
+  euclid_intros
+  obtain ⟨π, ha, hb, hc⟩ := Space.plane_from_points a b c
+  euclid_apply Space.pull_point a π as a'
+  euclid_apply Space.pull_point b π as b'
+  euclid_apply Space.pull_point c π as c'
+  euclid_apply Space.pull_line AB π as AB'
+  euclid_apply Space.pull_line BC π as BC'
+  euclid_apply Space.pull_line CA π as CA'
+  euclid_apply Elements.Book1.proposition_20 a' b' c' AB' BC' CA'
+  euclid_finish
+
+/-- Prop. 1.32 for a triangle in space: its three angles make two right angles. -/
+theorem proposition_1_32 : ∀ (a b c : Space.Point) (AB BC CA : Space.Line),
+    Space.formTriangle a b c AB BC CA →
+    Space.angle a b c + Space.angle b c a + Space.angle c a b = ∟ + ∟ := by
+  euclid_intros
+  obtain ⟨π, ha, hb, hc⟩ := Space.plane_from_points a b c
+  euclid_apply Space.pull_point a π as a'
+  euclid_apply Space.pull_point b π as b'
+  euclid_apply Space.pull_point c π as c'
+  euclid_apply Space.pull_line AB π as AB'
+  euclid_apply Space.pull_line BC π as BC'
+  euclid_apply Space.pull_line CA π as CA'
+  euclid_apply extend_point BC' b' c' as d'
+  euclid_apply Elements.Book1.proposition_32 a' b' c' d' AB' BC' CA'
+  euclid_finish
+
+theorem SolidAngle.swap₁ {a b c d : Space.Point} (h : SolidAngle a b c d) :
+    SolidAngle a c b d := fun π ha hc hb => h π ha hb hc
+
+theorem SolidAngle.swap₂ {a b c d : Space.Point} (h : SolidAngle a b c d) :
+    SolidAngle a b d c := fun π ha hb hd hc => h π ha hb hc hd
+
+theorem SolidAngle.swap₀ {a b c d : Space.Point} (h : SolidAngle a b c d) :
+    SolidAngle b a c d := fun π hb ha hc => h π ha hb hc
+
+/-- The four points of a solid angle are distinct, and no three are on a line. -/
+theorem SolidAngle.off_line {a b c d : Space.Point} (h : SolidAngle a b c d)
+    (L : Space.Line) (ha : a.onLine L) (hb : b.onLine L) : ¬ c.onLine L := by
+  intro hc
+  obtain ⟨π, hL, hd⟩ := Space.plane_from_line L d
+  exact h π (by euclid_finish) (by euclid_finish) (by euclid_finish) hd
+
+theorem SolidAngle.ne {a b c d : Space.Point} (h : SolidAngle a b c d) : a ≠ b := by
+  intro hab
+  subst hab
+  obtain ⟨π, ha, hc, hd⟩ := Space.plane_from_points a c d
+  exact h π ha ha hc hd
+
+/-- An angle `bac` with `c` off the line `ab` is more than nothing and less than two right
+angles. -/
+theorem angle_pos : ∀ (b a c : Space.Point) (L : Space.Line),
+    a.onLine L ∧ b.onLine L ∧ a ≠ b ∧ ¬ c.onLine L →
+    0 < Space.angle b a c ∧ Space.angle b a c < ∟ + ∟ := by
+  euclid_intros
+  obtain ⟨π, hL, hc⟩ := Space.plane_from_line L c
+  euclid_apply Space.pull_point a π as a'
+  euclid_apply Space.pull_point b π as b'
+  euclid_apply Space.pull_point c π as c'
+  euclid_apply Space.pull_line L π as L'
+  have h₁ : 0 < ∠ b':a':c' := by euclid_finish
+  have h₂ : ∠ b':a':c' ≠ ∟ + ∟ := fun h => by
+    euclid_apply flat_angle_if b' a' c'
+    euclid_finish
+  have h₃ := (angle_range (Angle.ofPoints b' a' c')).2
+  have h₄ : Space.angle b a c = ∠ b':a':c' := by euclid_finish
+  constructor
+  · linarith
+  · rw [h₄]
+    exact lt_of_le_of_ne h₃ h₂
+
+/-- Prop. 1.47 for a triangle in space, right-angled at `a`. -/
+theorem proposition_1_47 : ∀ (a b c : Space.Point) (AB BC CA : Space.Line),
+    Space.formTriangle a b c AB BC CA ∧ Space.angle b a c = ∟ →
+    Space.dist b c * Space.dist b c =
+      Space.dist b a * Space.dist b a + Space.dist a c * Space.dist a c := by
+  euclid_intros
+  obtain ⟨π, ha, hb, hc⟩ := Space.plane_from_points a b c
+  euclid_apply Space.pull_point a π as a'
+  euclid_apply Space.pull_point b π as b'
+  euclid_apply Space.pull_point c π as c'
+  euclid_apply Space.pull_line AB π as AB'
+  euclid_apply Space.pull_line BC π as BC'
+  euclid_apply Space.pull_line CA π as CA'
+  euclid_apply Elements.Book1.proposition_47 a' b' c' AB' BC' CA'
+  have e₁ : Space.dist b c = |(b'─c')| := by euclid_finish
+  have e₂ : Space.dist b a = |(b'─a')| := by euclid_finish
+  have e₃ : Space.dist a c = |(a'─c')| := by euclid_finish
+  rw [e₁, e₂, e₃]
+  assumption
+
+/-- Prop. 1.8 between a triangle in space and one of System E's plane: the angle `lrm` is
+`abc` when the sides are equal. -/
+theorem angle_of_sides : ∀ (r l m : Space.Point) (RL LM MR : Space.Line) (b a c : Point)
+    (BA AC CB : Line),
+    Space.formTriangle r l m RL LM MR ∧ formTriangle b a c BA AC CB ∧
+    Space.dist r l = |(b─a)| ∧ Space.dist r m = |(b─c)| ∧ Space.dist l m = |(a─c)| →
+    Space.angle l r m = ∠ a:b:c := by
+  euclid_intros
+  obtain ⟨π, hr, hl, hm⟩ := Space.plane_from_points r l m
+  euclid_apply Space.pull_point r π as r'
+  euclid_apply Space.pull_point l π as l'
+  euclid_apply Space.pull_point m π as m'
+  euclid_apply Space.pull_line RL π as RL'
+  euclid_apply Space.pull_line LM π as LM'
+  euclid_apply Space.pull_line MR π as MR'
+  euclid_apply Elements.Book1.proposition_8 r' l' m' b a c RL' LM' MR' BA AC CB
+  euclid_finish
 
 end Elements.Book11
