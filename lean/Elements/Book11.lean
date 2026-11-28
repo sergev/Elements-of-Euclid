@@ -29,6 +29,8 @@ import Elements.Book11.Prop25
 import Elements.Book11.Prop26
 import Elements.Book11.Prop27
 import Elements.Book11.Prop28
+import Elements.Book11.Prop29
+import Elements.Book11.Prop30
 
 /-
 Book 11: elementary stereometry.
@@ -121,4 +123,12 @@ planes parallel to `adhe` (`Tube`, `section_exists`); equal slabs laid side by s
 equal (Def. 11.10: their tetrahedra have equal edges, from strips in the faces), and
 together make the whole (`solid_cut`); of bases and solids alike, equal multiples are
 compared (`Slabs.proportion`, Def. 5.5).
+
+11.29 follows Euclid too: the solids are prisms along an edge (two tetrahedra-triples
+each, `prism`), and the prism cut through a lateral edge is the two prisms
+(`prism_split`), a consequence of the tetrahedron's axioms: the tetrahedra cut at the edge
+points [`volume_split`] and turned about the crossing of the diagonals of a face
+(`flip22`). The prisms cut off at either end are equal (Def. 11.10), the rest common
+(`shear`); the points where diagonals cross are found in System E (`cross_strip`,
+`pgram_cross`). 11.30 is 11.29 twice, through a third solid.
 -/

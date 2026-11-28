@@ -20,3 +20,4 @@
     [Thus, parallelepiped solids which are on the same base, and (have) the same height, and in which the (ends of the straight-lines) standing up (are) on the same straight-lines, are equal to one another. (Which is) the very thing it was required to show.],
   )
 ]
+#lean-proof("/lean/Elements/Book11/Prop29.lean")
