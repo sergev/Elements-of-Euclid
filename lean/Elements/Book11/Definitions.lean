@@ -147,4 +147,9 @@ def SimilarSolids (a b c d e f g h a' b' c' d' e' f' g' h' : Space.Point) : Prop
   SimilarPgrams a b f e a' b' f' e' ∧ SimilarPgrams d c g h d' c' g' h' ∧
   SimilarPgrams a d h e a' d' h' e' ∧ SimilarPgrams b c g f b' c' g' f'
 
+/-- The height of the plane `σ` above the plane `π`: the perpendicular `pq` from a point
+`p` of `σ` to `π` is `t`. -/
+def Height (σ π : Space.Plane) (t : ℝ) : Prop :=
+  ∃ p q : Space.Point, p.onPlane σ ∧ RightToPlane p q π ∧ Space.dist p q = t
+
 end Elements.Book11

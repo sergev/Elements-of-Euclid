@@ -31,6 +31,8 @@ import Elements.Book11.Prop27
 import Elements.Book11.Prop28
 import Elements.Book11.Prop29
 import Elements.Book11.Prop30
+import Elements.Book11.Prop31
+import Elements.Book11.Prop32
 
 /-
 Book 11: elementary stereometry.
@@ -131,4 +133,13 @@ points [`volume_split`] and turned about the crossing of the diagonals of a face
 (`flip22`). The prisms cut off at either end are equal (Def. 11.10), the rest common
 (`shear`); the points where diagonals cross are found in System E (`cross_strip`,
 `pgram_cross`). 11.30 is 11.29 twice, through a third solid.
+
+11.31 follows Euclid for solids standing at right angles to their bases
+(`proposition_31_right`): the copy of one solid set beside the other (Def. 11.10 for right
+solids, `right_congr`, from their edges), 11.29, 1.35 in the plane of the bases, 11.25
+twice, and Book 5; any solid is equal to the one at right angles on its base with the same
+upper plane (`to_right`, 11.30), where Euclid drops the perpendiculars from the upper
+face. 11.31 and the rest use a solid seen from any of its corners: `size_solid_turn₁`,
+`size_solid_turn₂` (the order of the edges at a corner, by definition) and
+`Parallelepiped.size_mirror` (the corner `b` for `a`, by the flips of 11.29).
 -/

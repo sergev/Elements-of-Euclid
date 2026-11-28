@@ -20,3 +20,4 @@
     [Thus, parallelepiped solids which (have) the same height are to one another as their bases. (Which is) the very thing it was required to show.],
   )
 ]
+#lean-proof("/lean/Elements/Book11/Prop32.lean")

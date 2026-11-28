@@ -29,3 +29,4 @@
     [Thus, parallelepiped solids which are on equal bases, and (have) the same height, are equal to one another. (Which is) the very thing it was required to show.],
   )
 ]
+#lean-proof("/lean/Elements/Book11/Prop31.lean")
