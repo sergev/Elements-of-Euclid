@@ -30,3 +30,4 @@
     [So, (it is) clear, from this, that if four straight-lines are (continuously) proportional then as the first is to the fourth, so the parallelepiped solid on the first will be to the similar, and similarly described, parallelepiped solid on the second, since the first also has to the fourth the cubed ratio that (it has) to the second.],
   )
 ]
+#lean-proof("/lean/Elements/Book11/Prop33.lean")

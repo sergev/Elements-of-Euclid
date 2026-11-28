@@ -33,6 +33,8 @@ import Elements.Book11.Prop29
 import Elements.Book11.Prop30
 import Elements.Book11.Prop31
 import Elements.Book11.Prop32
+import Elements.Book11.Prop33
+import Elements.Book11.Prop34
 
 /-
 Book 11: elementary stereometry.
@@ -112,7 +114,16 @@ up is off the plane), 11.10 (`a`, `c` on one side of the plane `def`), 11.22 (th
 the centre is not within the triangle `lmn`: Euclid's proof covers only that case;
 `fan_lt`), 11.26 (the angle `kal` equal to `gdc`: `angle_transfer`, `copy_point`), 11.25
 (a greater base on the strip, a greater solid: Fitzpatrick's note, `Slabs.compare`), 11.28
-(the diagonals of opposite faces in one plane: Fitzpatrick's note, `Parallelepiped.diag`).
+(the diagonals of opposite faces in one plane: Fitzpatrick's note, `Parallelepiped.diag`),
+11.34 (equal solids on equal bases have equal heights, and on unequal bases the lesser
+base the greater height: Fitzpatrick's note, `proposition_34_heights`; the proof of 11.34
+here compares by ratios and does not need them).
+
+Def. 11.10 for parallelepipeds in general (`solid_congr`, for 11.33): equal edges and
+plane angles at a corner make equal bases, and equal heights, by 11.35's corollary proved
+here in another way: the point at the height of one solid above the copy of its foot
+(`copy_point`, as in 11.26) is the other's vertex, being at the same distances from three
+points of the plane (`same_point`, from 11.5).
 
 ## Magnitudes
 

@@ -152,4 +152,18 @@ def SimilarSolids (a b c d e f g h a' b' c' d' e' f' g' h' : Space.Point) : Prop
 def Height (σ π : Space.Plane) (t : ℝ) : Prop :=
   ∃ p q : Space.Point, p.onPlane σ ∧ RightToPlane p q π ∧ Space.dist p q = t
 
+/-- Def. 5.10: when four magnitudes are continuously proportional, the first has to the
+fourth the cubed ratio of that it has to the second. `CubedRatio c d a b`: `c : d` is the
+cubed ratio of `a : b`, `c`, `x`, `y`, `d` continuously proportional in that ratio (Book
+8's `CubedRatio`, for magnitudes). -/
+def CubedRatio {M N : Type} [Magnitude M] [Magnitude N] (c d : N) (a b : M) : Prop :=
+  ∃ x y : N, Proportion c x a b ∧ Proportion x y a b ∧ Proportion y d a b
+
+/-- `p : q` is the cubed ratio of `r : s`, the four figures not degenerate. -/
+def CubedRatio' {X Y Z W K L : Type} [Magnitude K] [Kind K] [Magnitude L] [Kind L]
+    [Figure X K] [Figure Y K] [Figure Z L] [Figure W L] (p : X) (q : Y) (r : Z) (s : W) :
+    Prop :=
+  ∃ (hp : 0 < size p) (hq : 0 < size q) (hr : 0 < size r) (hs : 0 < size s),
+    CubedRatio (mag p hp) (mag q hq) (mag r hr) (mag s hs)
+
 end Elements.Book11
