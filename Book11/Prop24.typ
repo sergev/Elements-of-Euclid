@@ -24,3 +24,4 @@
     [Thus, if a solid (figure) is contained by (six) parallel planes then its opposite planes are both equal and parallelogramic. (Which is) the very thing it was required to show.],
   )
 ]
+#lean-proof("/lean/Elements/Book11/Prop24.lean")

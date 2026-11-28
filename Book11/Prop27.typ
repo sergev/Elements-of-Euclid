@@ -24,3 +24,4 @@
     [Thus, $A L$, similar, and similarly laid out, to the given parallelepiped solid $C D$, has been described on the given straight-line $A B$. (Which is) the very thing it was required to do.],
   )
 ]
+#lean-proof("/lean/Elements/Book11/Prop27.lean")

@@ -1,4 +1,5 @@
 import Elements.Book11.Definitions
+import Elements.Book11.Axioms
 import Elements.Book11.Lemmas
 import Elements.Book11.Prop01
 import Elements.Book11.Prop02
@@ -23,15 +24,19 @@ import Elements.Book11.Prop20
 import Elements.Book11.Prop21
 import Elements.Book11.Prop22
 import Elements.Book11.Prop23
+import Elements.Book11.Prop24
+import Elements.Book11.Prop25
 import Elements.Book11.Prop26
+import Elements.Book11.Prop27
+import Elements.Book11.Prop28
 
 /-
 Book 11: elementary stereometry.
 
 ## Space
 
-System E is one plane, with global sorts `Point`, `Line`, `Circle`. Space has its own,
-in namespace `Space` (`SystemE/Theory/Sorts/Space.lean`): `Space.Point`, `Space.Line`,
+System E is one plane, with global sorts `Point`, `Line`, `Circle`. Space has its own, in
+namespace `Space` (`SystemE/Theory/Sorts/Space.lean`): `Space.Point`, `Space.Line`,
 `Space.Plane`; `p.onLine L`, `p.onPlane π`, `L.inPlane π`, `Space.between`,
 `p.sameSide q π` (sides of a plane); the measures `Space.dist`, `Space.angle`,
 `Space.area` (a triangle) and `Space.volume` (a tetrahedron), reals as in System E, the
@@ -44,32 +49,37 @@ The rules (`SystemE/Theory/Inferences/Space.lean`) are in System E's form, so th
 saturation uses them, and each is true in ℝ³; the constructions are in
 `SystemE/Theory/Constructions/Space.lean`:
 - incidence, Hilbert I.1–I.8: two points determine a line, three points not on a line a
-  plane; a line with two points on a plane is in it; two planes with a common point
-  have another; there is a plane, and a point off any plane;
-- separation by a plane: two sides, a segment between them crosses it, a ray from it
-  stays on one side;
+  plane; a line with two points on a plane is in it; two planes with a common point have
+  another; there is a plane, and a point off any plane;
+- separation by a plane: two sides, a segment between them crosses it, a ray from it stays
+  on one side;
 - every plane carries System E's plane: `π.over a' a` (`a'` of System E is the point `a`
   of `π`) and `π.overLine L' L`, one-to-one both ways and onto, preserving incidence,
   `between`, length, angle and area. ℝ³: an isometry from ℝ² onto the plane;
-- volume of a tetrahedron, as System E's area of a triangle: nonnegative, symmetric,
-  zero on a plane and positive off it, additive when cut through an edge and a point of
-  the opposite edge, and equal for tetrahedra with equal edges (Def. 11.10, "equal and
+- volume of a tetrahedron, as System E's area of a triangle: nonnegative, symmetric, zero
+  on a plane and positive off it, additive when cut through an edge and a point of the
+  opposite edge, and equal for tetrahedra with equal edges (Def. 11.10, "equal and
   similar", the solid counterpart of superposition). ℝ³: |det|/6.
 
-Fitzpatrick's note to 11.1: Euclid's proofs of 11.1–11.3 are not rigorous, and they
-are properly axioms. They are proved from the incidence axioms, and their doc comments
-say that Euclid's argument is not followed.
+One axiom of solids (`Elements/Book11/Axioms.lean`), `solid_cut`: a parallelepiped cut by
+a plane parallel to two opposite faces is the two parallelepipeds together (C.N. 2, which
+Euclid uses in 11.25). True in ℝ³; it follows in principle from the axioms of the
+tetrahedron by re-triangulating the solid, which is not done.
+
+Fitzpatrick's note to 11.1: Euclid's proofs of 11.1–11.3 are not rigorous, and they are
+properly axioms. They are proved from the incidence axioms, and their doc comments say
+that Euclid's argument is not followed.
 
 ## Saturation
 
 The engine (`SaturateCore.lean`) takes its object sorts from its configuration;
 `SystemE/Space.lean` adds space's, and the space versions of the lemmas it uses for
 distinct points and lines. Space's measures are metric atoms, with their symmetries.
-Because transport is a relation, saturation moves facts between space and a plane:
-pull the points of a figure back (`Space.pull_point`, `Space.pull_line`), apply Book 1
-or Book 6 to the System E figure with `euclid_apply`, and its conclusions come back
-through `over_dist`, `over_angle`. Book 11 has no SMT (`systemE.smt` is off): every step
-is saturation's, or a Lean term.
+Because transport is a relation, saturation moves facts between space and a plane: pull
+the points of a figure back (`Space.pull_point`, `Space.pull_line`), apply Book 1 or Book
+6 to the System E figure with `euclid_apply`, and its conclusions come back through
+`over_dist`, `over_angle`. Book 11 has no SMT (`systemE.smt` is off): every step is
+saturation's, or a Lean term.
 
 ## Definitions (`Definitions.lean`)
 
@@ -77,6 +87,16 @@ is saturation's, or a Lean term.
   joined to it in the plane: `∀ c`, used by instantiating it.
 - Def. 11.4, `PlaneRightToPlane π σ`; Def. 11.8, `ParallelPlanes π σ`; parallel lines in
   space, `Parallel L M` (Fitzpatrick's note to 11.6: in one plane, not meeting).
+- Def. 11.9 for parallelepipeds, `SimilarSolids`: the six faces similar in order, each by
+  Def. 6.1 (`SimilarPgrams`: equal angles, the sides about them proportional).
+- Def. 11.11 for three plane angles, `SolidAngle a b c d`: `ab`, `ac`, `ad` not in a
+  plane.
+- The solid of 11.24, `Parallelepiped a b c d e f g h π₁ π₂ σ₁ σ₂ τ₁ τ₂`: contained by
+  three pairs of parallel planes, base `abcd`, `efgh` over it; `IsPgram` for its faces.
+- Figures (Book 6's `Figure`): `seg a b` (a length), `pgram a b c d` (an area, the
+  triangles `abc`, `acd`), `prism a b c d e f` (a volume, three tetrahedra) and
+  `solid a b c d e f g h` (the two prisms cut off by the plane through `ac`, `eg` [11.28],
+  six tetrahedra about the diagonal `ag`).
 
 ## Euclid's figures
 
@@ -86,11 +106,19 @@ the parallels point the same way (`a`, `d` on one side of the plane of `bc`, `ef
 up is off the plane), 11.10 (`a`, `c` on one side of the plane `def`), 11.22 (the angles
 `abc`, `ghk` together not less than two right angles), 11.23 (`ab` greater than `lo` when
 the centre is not within the triangle `lmn`: Euclid's proof covers only that case;
-`fan_lt`), 11.26 (the angle `kal` equal to `gdc`: `angle_transfer`, `copy_point`).
+`fan_lt`), 11.26 (the angle `kal` equal to `gdc`: `angle_transfer`, `copy_point`), 11.25
+(a greater base on the strip, a greater solid: Fitzpatrick's note, `Slabs.compare`), 11.28
+(the diagonals of opposite faces in one plane: Fitzpatrick's note, `Parallelepiped.diag`).
 
 ## Magnitudes
 
 `Volume` (positive reals, `Elements/Book5/Plane.lean`) is a Book 5 magnitude, with
 `Length` and `Area`; `len a b h` is the length of a straight line in space. Ratios are
-Book 5's `Proportion`.
+Book 5's `Proportion`, and Book 6's `p ∶ q ∷ r ∶ s` of figures.
+
+11.25 follows Euclid, and 6.1: the parallelepiped is a tube along its edge `ab`, cut by
+planes parallel to `adhe` (`Tube`, `section_exists`); equal slabs laid side by side are
+equal (Def. 11.10: their tetrahedra have equal edges, from strips in the faces), and
+together make the whole (`solid_cut`); of bases and solids alike, equal multiples are
+compared (`Slabs.proportion`, Def. 5.5).
 -/

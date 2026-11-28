@@ -16,3 +16,4 @@
     [For since triangle $C G F$ is equal to triangle $C F B$, and $A D E$ (is equal) to $D E H$ [Prop.~1.34], and parallelogram $C A$ is also equal to $E B$---for (they are) opposite [Prop.~11.24]---and $G E$ (equal) to $C H$, thus the prism contained by the two triangles $C G F$ and $A D E$, and the three parallelograms $G E$, $A C$, and $C E$, is also equal to the prism contained by the two triangles $C F B$ and $D E H$, and the three parallelograms $C H$, $B E$, and $C E$. For they are contained by planes (which are) equal in number and in magnitude [Def.~11.10].#content-box-note[However, strictly speaking, the prisms are not similarly arranged, being mirror images of one another.] Thus, the whole of solid $A B$ is cut in half by the plane $C D E F$. (Which is) the very thing it was required to show.],
   )
 ]
+#lean-proof("/lean/Elements/Book11/Prop28.lean")

@@ -59,4 +59,92 @@ instance : Figure Seg Length := ⟨fun s => Space.dist s.a s.b⟩
 
 theorem size_seg (a b : Space.Point) : size (seg a b) = Space.dist a b := rfl
 
+/-- A parallelogram `abcd` in space: `ab` parallel to `dc`, and `ad` to `bc`. -/
+def IsPgram (a b c d : Space.Point) : Prop :=
+  ∃ AB DC AD BC : Space.Line, a.onLine AB ∧ b.onLine AB ∧ d.onLine DC ∧ c.onLine DC ∧
+    a.onLine AD ∧ d.onLine AD ∧ b.onLine BC ∧ c.onLine BC ∧ Parallel AB DC ∧
+      Parallel AD BC
+
+/-- A solid contained by parallel planes (11.24), the parallelepiped `abcd`-`efgh`: the
+base `abcd` on `π₁`, and `e`, `f`, `g`, `h` over `a`, `b`, `c`, `d` on `π₂`; the faces
+`abfe`, `dcgh` on `σ₁`, `σ₂`, and `adhe`, `bcgf` on `τ₁`, `τ₂`. -/
+@[simp] abbrev Parallelepiped (a b c d e f g h : Space.Point)
+    (π₁ π₂ σ₁ σ₂ τ₁ τ₂ : Space.Plane) : Prop :=
+  ParallelPlanes π₁ π₂ ∧ ParallelPlanes σ₁ σ₂ ∧ ParallelPlanes τ₁ τ₂ ∧
+  a.onPlane π₁ ∧ b.onPlane π₁ ∧ c.onPlane π₁ ∧ d.onPlane π₁ ∧
+  e.onPlane π₂ ∧ f.onPlane π₂ ∧ g.onPlane π₂ ∧ h.onPlane π₂ ∧
+  a.onPlane σ₁ ∧ b.onPlane σ₁ ∧ f.onPlane σ₁ ∧ e.onPlane σ₁ ∧
+  d.onPlane σ₂ ∧ c.onPlane σ₂ ∧ g.onPlane σ₂ ∧ h.onPlane σ₂ ∧
+  a.onPlane τ₁ ∧ d.onPlane τ₁ ∧ h.onPlane τ₁ ∧ e.onPlane τ₁ ∧
+  b.onPlane τ₂ ∧ c.onPlane τ₂ ∧ g.onPlane τ₂ ∧ f.onPlane τ₂
+
+/-- The parallelogram `abcd` of space, as a figure: an area, the triangles `abc`, `acd`.
+-/
+structure Pgram where
+  a : Space.Point
+  b : Space.Point
+  c : Space.Point
+  d : Space.Point
+
+abbrev pgram (a b c d : Space.Point) : Pgram := ⟨a, b, c, d⟩
+
+instance : Figure Pgram Area := ⟨fun p => Space.area p.a p.b p.c + Space.area p.a p.c p.d⟩
+
+theorem size_pgram (a b c d : Space.Point) :
+    size (pgram a b c d) = Space.area a b c + Space.area a c d := rfl
+
+/-- The prism on the triangle `abc` with the opposite triangle `def` (`d`, `e`, `f` over
+`a`, `b`, `c`), as a figure: a volume, the tetrahedra `abcf`, `abef`, `adef`. -/
+structure Prism where
+  a : Space.Point
+  b : Space.Point
+  c : Space.Point
+  d : Space.Point
+  e : Space.Point
+  f : Space.Point
+
+abbrev prism (a b c d e f : Space.Point) : Prism := ⟨a, b, c, d, e, f⟩
+
+instance : Figure Prism Volume := ⟨fun p => Space.volume p.a p.b p.c p.f +
+  Space.volume p.a p.b p.e p.f + Space.volume p.a p.d p.e p.f⟩
+
+theorem size_prism (a b c d e f : Space.Point) : size (prism a b c d e f) =
+    Space.volume a b c f + Space.volume a b e f + Space.volume a d e f := rfl
+
+/-- The parallelepiped `abcd`-`efgh` as a figure: a volume, the two prisms `abc`-`efg`,
+`adc`-`ehg` cut off by the plane through the diagonals `ac`, `eg` (11.28), the six
+tetrahedra about the diagonal `ag`. -/
+structure Solid where
+  a : Space.Point
+  b : Space.Point
+  c : Space.Point
+  d : Space.Point
+  e : Space.Point
+  f : Space.Point
+  g : Space.Point
+  h : Space.Point
+
+abbrev solid (a b c d e f g h : Space.Point) : Solid := ⟨a, b, c, d, e, f, g, h⟩
+
+instance : Figure Solid Volume := ⟨fun s => size (prism s.a s.b s.c s.e s.f s.g) +
+  size (prism s.a s.d s.c s.e s.h s.g)⟩
+
+theorem size_solid (a b c d e f g h : Space.Point) : size (solid a b c d e f g h) =
+    size (prism a b c e f g) + size (prism a d c e h g) := rfl
+
+/-- Def. 6.1 for the parallelograms `abcd`, `efgh` of space: equal angles in order, and
+the sides about the equal angles proportional. -/
+def SimilarPgrams (a b c d e f g h : Space.Point) : Prop :=
+  Space.angle d a b = Space.angle h e f ∧ Space.angle a b c = Space.angle e f g ∧
+  Space.angle b c d = Space.angle f g h ∧ Space.angle c d a = Space.angle g h e ∧
+  seg d a ∶ seg a b ∷ seg h e ∶ seg e f ∧ seg a b ∶ seg b c ∷ seg e f ∶ seg f g ∧
+  seg b c ∶ seg c d ∷ seg f g ∶ seg g h ∧ seg c d ∶ seg d a ∷ seg g h ∶ seg h e
+
+/-- Def. 11.9 for parallelepipeds: similar solid figures are contained by similar planes
+equal in number; the faces of `abcd`-`efgh`, `a'b'c'd'`-`e'f'g'h'` similar in order. -/
+def SimilarSolids (a b c d e f g h a' b' c' d' e' f' g' h' : Space.Point) : Prop :=
+  SimilarPgrams a b c d a' b' c' d' ∧ SimilarPgrams e f g h e' f' g' h' ∧
+  SimilarPgrams a b f e a' b' f' e' ∧ SimilarPgrams d c g h d' c' g' h' ∧
+  SimilarPgrams a d h e a' d' h' e' ∧ SimilarPgrams b c g f b' c' g' f'
+
 end Elements.Book11

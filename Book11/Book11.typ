@@ -23,6 +23,8 @@
 
 #lean-proof("/lean/Elements/Book11/Definitions.lean", title: [Definitions, for the Lean proofs])
 
+#lean-proof("/lean/Elements/Book11/Axioms.lean", title: [The axiom of solids])
+
 #lean-proof("/lean/Elements/Book11/Lemmas.lean", title: [Lemmas for the Lean proofs])
 
 #pagebreak()

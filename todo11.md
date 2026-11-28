@@ -9,7 +9,7 @@ Book 11 is the first book of solid geometry: 39 propositions, 28 definitions, on
 
 The tasks run in order. The common rules in [Roadmap.md](Roadmap.md) apply throughout, and so does Milestone 11 there.
 
-T1 and T2 are done: the design (approved) is the header of `lean/Elements/Book11.lean`; the space theory is in `lean/SystemE/Space.lean` and `lean/SystemE/Theory/*/Space.lean`. Book 11 files set `systemE.smt` false (the SMT translator knows no space sorts).
+T1 and T2 are done: the design (approved) is the header of `lean/Elements/Book11.lean`; the space theory is in `lean/SystemE/Space.lean` and `lean/SystemE/Theory/*/Space.lean`. Book 11 files set `systemE.smt` false (the SMT translator knows no space sorts). T6 added the one axiom of solids, `solid_cut` (C.N. 2 for a parallelepiped cut parallel to two faces), in `lean/Elements/Book11/Axioms.lean`; parallelepipeds, their faces and volumes are in `Definitions.lean`, the tube and slabs of 11.25 in `Prop25.lean`, `complete_solid` and Def. 11.9 helpers in `Prop27.lean`.
 
 ## Routine for every task
 
@@ -29,15 +29,6 @@ How Book 11 differs from the books before it:
 - **Space, not the plane.** System E is one plane, with global sorts `Point`, `Line`, `Circle`. Book 11 needs points, lines and planes in space, and it cites Books 1 and 6 for figures that lie in any plane (1.4, 1.8 and 1.26 for triangles in space, 6.2 in 11.17, 1.35 and 6.14 in 11.31).
 - **New axioms.** This is the first book since Book 3 to need them. They go in `lean/Elements/Book11/Axioms.lean`, each true in ℝ³, and the primer lists them all.
 - **Solids as magnitudes.** From 11.25 on, solids are equal, added, and in ratio (Def. 5.5 in 11.25, cubed ratio in 11.33). A volume is a Book 5 magnitude, so Book 5 is cited as Lean terms, as Books 6 and 10 do.
-
-## T6. Props. 11.24, 11.25, 11.27, 11.28: parallelepipeds
-
-- **11.24:** a solid contained by parallel planes has opposite faces equal parallelograms (11.10, 11.16, 1.34).
-- **11.25:** a parallelepiped cut by a plane parallel to two opposite faces is to the parts as base to base. Euclid's proof is Def. 5.5 with equimultiples of the solids, laid side by side and equal by Def. 11.10; follow it, as 6.1 does in Book 6.
-- **11.27:** to describe on a line a parallelepiped similar to a given one (11.26, 6.12, 5.22). Similar solids are Def. 11.9.
-- **11.28:** a parallelepiped cut by the plane through diagonals of opposite faces is halved (Def. 11.10 for the two prisms, 1.34).
-
-Risk: high. The first use of volume: the additivity of cuts by a plane must be in place.
 
 ## T7. Props. 11.29–11.34: equal and proportional parallelepipeds
 
