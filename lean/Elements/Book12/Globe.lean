@@ -272,6 +272,45 @@ theorem above_pair {π : Space.Plane} {f f' s s' : Space.Point} (Rs : RightToPla
   rw [Space.dist_symm s f, Space.dist_symm s' f']
   exact this
 
+/-- `s`, `s'` above `f`, `f'` of `π` on one side at equal heights: `ss'` is `ff'`. -/
+theorem above_equal {π : Space.Plane} {f f' s s' : Space.Point} (Rs : RightToPlane s f π)
+    (Rs' : RightToPlane s' f' π) (hss : s.sameSide s' π) (hff : f ≠ f')
+    (he : Space.dist s' f' = Space.dist s f) : Space.dist s s' = Space.dist f f' := by
+  have hsf : s ≠ f := fun e => Rs.2.1 (e ▸ Rs.1)
+  have hsf' : s' ≠ f' := fun e => Rs'.2.1 (e ▸ Rs'.1)
+  obtain ⟨S, sS, fS⟩ := Space.line_from_points s f hsf
+  obtain ⟨S', sS', fS'⟩ := Space.line_from_points s' f' hsf'
+  obtain ⟨ρ, hSρ, hS'ρ, -⟩ := Elements.Book11.proposition_6 s f s' f' S S' π
+    ⟨Rs, Rs', hff, sS, fS, sS', fS'⟩
+  have on := fun (x : Space.Point) (X : Space.Line) (hx : x.onLine X)
+      (hX : X.inPlane ρ) => Space.on_plane_of_in_plane x X ρ ⟨hx, hX⟩
+  obtain ⟨F, fF, f'F⟩ := Space.line_from_points f f' hff
+  have hFρ := Space.line_in_plane f f' F ρ
+    ⟨hff, fF, f'F, on f S fS hSρ, on f' S' fS' hS'ρ⟩
+  have hFπ := Space.line_in_plane f f' F π ⟨hff, fF, f'F, Rs.1, Rs'.1⟩
+  obtain ⟨s₂, os⟩ := Space.pull_point s ρ (on s S sS hSρ)
+  obtain ⟨f₂, of⟩ := Space.pull_point f ρ (on f S fS hSρ)
+  obtain ⟨s₂', os'⟩ := Space.pull_point s' ρ (on s' S' sS' hS'ρ)
+  obtain ⟨f₂', of'⟩ := Space.pull_point f' ρ (on f' S' fS' hS'ρ)
+  obtain ⟨F₂, oF⟩ := Space.pull_line F ρ hFρ
+  have a₁ : ∠ s₂:f₂:f₂' = ∟ := by
+    rw [← Space.over_angle ρ s₂ f₂ f₂' s f f' ⟨os, of, of'⟩]
+    exact Rs.2.2 f' Rs'.1 hff.symm
+  have a₂ : ∠ s₂':f₂':f₂ = ∟ := by
+    rw [← Space.over_angle ρ s₂' f₂' f₂ s' f' f ⟨os', of', of⟩]
+    exact Rs'.2.2 f Rs.1 hff
+  have sd := pull_same_side s s' F s₂ s₂' F₂ ρ π ⟨os, os', oF, hFπ, hss⟩
+  have := perp_equal f₂ f₂' s₂ s₂' F₂ ⟨⟨Space.over_on_line' ρ f₂ F₂ f F ⟨of, oF, fF⟩,
+    Space.over_on_line' ρ f₂' F₂ f' F ⟨of', oF, f'F⟩,
+    fun e => hff (Space.over_unique ρ f₂ f f' ⟨of, e ▸ of'⟩)⟩, sd, a₁, a₂, by
+      rw [← Space.over_dist ρ f₂' s₂' f' s' ⟨of', os'⟩,
+        ← Space.over_dist ρ f₂ s₂ f s ⟨of, os⟩, Space.dist_symm f' s',
+        Space.dist_symm f s]
+      exact he.symm⟩
+  rw [← Space.over_dist ρ s₂ s₂' s s' ⟨os, os'⟩,
+    ← Space.over_dist ρ f₂ f₂' f f' ⟨of, of'⟩] at this
+  exact this
+
 /-- The polygon of `4 · 2ᵏ` sides. -/
 theorem gonN_add (k : ℕ) : gonN k + 3 = 4 * 2 ^ k := by
   induction k with
@@ -378,6 +417,299 @@ theorem foot (E : Equator π o o' α k v L K) (j i : ℕ) (h₁ : 1 ≤ i) (h₂
   exact ⟨m, hb, hr, right_angle_on_lines o' m (v (j + i)) (v j) (v (j + i)) M N
     (by euclid_finish)⟩
 
+/-- Vertices within a quarter on from `v j` are on one side of its radius. -/
+theorem side (E : Equator π o o' α k v L K) (j i i' : ℕ) (h₁ : 1 ≤ i) (h₂ : i < i')
+    (h₃ : i' ≤ 2 ^ k) (M : Line) (hoM : o'.onLine M) (hvM : (v j).onLine M) :
+    (v (j + i)).sameSide (v (j + i')) M := by
+  have hj := E.G.2.2.1 j
+  have hi := E.G.2.2.1 (j + i)
+  have hi' := E.G.2.2.1 (j + i')
+  have := E.ho
+  have q₁ := E.angle j i h₁ (by omega)
+  have q₂ := E.angle j i' (by omega) (by omega)
+  have q₃ := E.angle (j + i) (i' - i) (by omega) (by omega)
+  have e : j + i + (i' - i) = j + i' := by omega
+  rw [e] at q₃
+  have hvo : v (j + i') ≠ o' := by euclid_finish
+  obtain ⟨M', hoM', hvM'⟩ := line_from_points o' (v (j + i')) hvo.symm
+  have x₁ := E.off j i h₁ (by omega) M hoM hvM
+  have x₂ := E.off j i' (by omega) (by omega) M hoM hvM
+  have x₃ : ¬ (v (j + i)).onLine M' := by
+    have := E.off (j + i) (i' - i) (by omega) (by omega)
+    rw [e] at this
+    intro h
+    have hio : v (j + i) ≠ o' := by euclid_finish
+    obtain ⟨M'', h₁', h₂'⟩ := line_from_points o' (v (j + i)) hio.symm
+    have : M'' = M' := by euclid_finish
+    subst this
+    exact this M'' h₁' h₂' hvM'
+  have hs : ∠ (v j):o':(v (j + i')) =
+      ∠ (v j):o':(v (j + i)) + ∠ (v (j + i)):o':(v (j + i')) := by
+    rw [q₁.1, q₂.1, q₃.1]; push_cast [Nat.cast_sub h₂.le]; ring
+  have := (sum_angles_if o' (v j) (v (j + i')) (v (j + i)) M M' ⟨hoM, hoM', hvM, hvM',
+    by euclid_finish, hvo.symm, x₁, x₃, fun h => x₂ (h ▸ hvM'), hs⟩).2
+  euclid_finish
+
 end Equator
+
+/-- The points of the equator turned up about the radii towards the pole `P`: the foot
+`f j i` of the perpendicular from `v (j + i)` on the radius to `v j`, placed at `F j i`,
+and `S j i` above it at the height of `v (j + i)` from it, on the side of `P`. -/
+def Turned (π : Space.Plane) (o' : Point) (v : ℕ → Point) (P : Space.Point) (n : ℕ)
+    (f : ℕ → ℕ → Point) (F S : ℕ → ℕ → Space.Point) : Prop :=
+  ∀ j i, 1 ≤ i → i < n → between o' (f j i) (v j) ∧ ∠ (v j):(f j i):(v (j + i)) = ∟ ∧
+    π.over (f j i) (F j i) ∧ RightToPlane (S j i) (F j i) π ∧ (S j i).sameSide P π ∧
+    Space.dist (S j i) (F j i) = |(f j i─v (j + i))|
+
+theorem Equator.exists_turned {π : Space.Plane} {o : Space.Point} {o' : Point}
+    {α : Circle} {k : ℕ} {v : ℕ → Point} {L : ℕ → Line} {K : ℕ → Space.Point}
+    (E : Equator π o o' α k v L K) (P : Space.Point) (hP : ¬ P.onPlane π) :
+    ∃ (f : ℕ → ℕ → Point) (F S : ℕ → ℕ → Space.Point), Turned π o' v P (2 ^ k) f F S := by
+  have H : ∀ j i, ∃ (x : Point) (X Y : Space.Point), 1 ≤ i → i < 2 ^ k →
+      between o' x (v j) ∧ ∠ (v j):x:(v (j + i)) = ∟ ∧ π.over x X ∧
+      RightToPlane Y X π ∧ Y.sameSide P π ∧ Space.dist Y X = |(x─v (j + i))| := by
+    intro j i
+    by_cases hi : 1 ≤ i ∧ i < 2 ^ k
+    · obtain ⟨x, hb, -, hr⟩ := E.foot j i hi.1 hi.2
+      obtain ⟨X, oX⟩ := Space.push_point x π
+      obtain ⟨Kx, oKx⟩ := Space.push_point (v (j + i)) π
+      have hxv : X ≠ Kx := by
+        intro e
+        rw [e] at oX
+        have := Space.over_inj π x (v (j + i)) Kx ⟨oX, oKx⟩
+        subst this
+        have h₁ := E.G.2.2.1 (j + i)
+        have h₂ := E.G.2.2.1 j
+        have := E.ho
+        have hin := circle_points_between o' (v j) (v (j + i)) α
+          ⟨by euclid_finish, by euclid_finish, hb⟩
+        euclid_finish
+      obtain ⟨Y, RY, sY, hY⟩ := raise (Space.over_on_plane π x X oX) hP hxv
+      refine ⟨x, X, Y, fun _ _ => ⟨hb, hr, oX, RY, sY, ?_⟩⟩
+      rw [hY, Space.over_dist π x (v (j + i)) X Kx ⟨oX, oKx⟩]
+    · obtain ⟨x⟩ : Nonempty Point := ⟨o'⟩
+      obtain ⟨X⟩ : Nonempty Space.Point := ⟨P⟩
+      exact ⟨x, X, X, fun h₁ h₂ => absurd ⟨h₁, h₂⟩ hi⟩
+  choose f F S h using H
+  exact ⟨f, F, S, fun j i h₁ h₂ => h j i h₁ h₂⟩
+
+/-- The point `i` of the meridian through `v j`: the equator at `0`, the pole at `n`. -/
+def merid (n : ℕ) (K : ℕ → Space.Point) (P : Space.Point) (S : ℕ → ℕ → Space.Point)
+    (j i : ℕ) : Space.Point :=
+  if i = 0 then K j else if i = n then P else S j i
+
+/-- The foot for the point `i` of the meridian: the centre at the pole. -/
+def ftE (n : ℕ) (o' : Point) (f : ℕ → ℕ → Point) (j i : ℕ) : Point :=
+  if i = n then o' else f j i
+
+/-- The foot placed on `π`. -/
+def FtE (n : ℕ) (o : Space.Point) (F : ℕ → ℕ → Space.Point) (j i : ℕ) : Space.Point :=
+  if i = n then o else F j i
+
+/-- The square on `xs` is those on `xf`, `fs`, `s` above `f` [Prop. 1.47]. -/
+theorem above_dist {π : Space.Plane} {s f x : Space.Point} (Rs : RightToPlane s f π)
+    (hx : x.onPlane π) (hxf : x ≠ f) :
+    Space.dist x s * Space.dist x s =
+      Space.dist x f * Space.dist x f + Space.dist f s * Space.dist f s := by
+  have hsf : s ≠ f := fun e => Rs.2.1 (e ▸ Rs.1)
+  have hsx : s ≠ x := fun e => Rs.2.1 (e ▸ hx)
+  obtain ⟨T⟩ := (⟨tri_of_off Rs.1 hx (Ne.symm hxf) Rs.2.1⟩ :
+    Nonempty (∃ AB BT TA : Space.Line, Space.formTriangle f x s AB BT TA))
+  obtain ⟨AB, BT, TA, hT⟩ := T
+  have := Elements.Book11.proposition_1_47 f x s AB BT TA ⟨hT, by
+    rw [Space.angle_symm x f s ⟨hxf, hsf⟩]; exact Rs.2.2 x hx hxf⟩
+  exact this
+
+theorem sq_inj {x y : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y) (h : x * x = y * y) : x = y := by
+  nlinarith [sq_nonneg (x - y), sq_nonneg (x + y)]
+
+/-- Points `x`, `x'` of `π` at right angles to `M` at `a`, `a'`, on one side, turned up
+to `s`, `s'` above `a`, `a'` at the same heights, on one side of `π`: `ss'` is `xx'`
+(`perp_pair`, `above_pair`). -/
+theorem turn_pair {π : Space.Plane} {a a' x x' : Point} {A A' s s' : Space.Point}
+    {M : Line} (oA : π.over a A) (oA' : π.over a' A') (haM : a.onLine M)
+    (ha'M : a'.onLine M) (hne : a ≠ a') (hxs : x.sameSide x' M) (r₁ : ∠ x:a:a' = ∟)
+    (r₂ : ∠ x':a':a = ∟) (Rs : RightToPlane s A π) (Rs' : RightToPlane s' A' π)
+    (hss : s.sameSide s' π) (d₁ : Space.dist s A = |(a─x)|)
+    (d₂ : Space.dist s' A' = |(a'─x')|) : Space.dist s s' = |(x─x')| := by
+  have hAA : A ≠ A' := fun e => hne (Space.over_inj π a a' A ⟨oA, e ▸ oA'⟩)
+  have eAA := Space.over_dist π a a' A A' ⟨oA, oA'⟩
+  have hM : distinctPointsOnLine a a' M := ⟨haM, ha'M, hne⟩
+  have n₁ := Space.dist_nonneg s s'
+  have n₂ : 0 ≤ |(x─x')| := segment_gte_zero (x─x')
+  rcases lt_trichotomy |(a'─x')| |(a─x)| with h | h | h
+  · have p₁ := perp_pair a a' x x' M ⟨hM, hxs, r₁, r₂, h⟩
+    have p₂ := above_pair Rs Rs' hss hAA (by rw [d₁, d₂]; exact h)
+    rw [d₁, d₂, eAA] at p₂
+    exact sq_inj n₁ n₂ (by rw [p₂, p₁])
+  · have := above_equal Rs Rs' hss hAA (by rw [d₁, d₂, h])
+    rw [this, eAA]
+    exact (perp_equal a a' x x' M ⟨hM, hxs, r₁, r₂, h.symm⟩).symm
+  · have p₁ := perp_pair a' a x' x M ⟨⟨ha'M, haM, hne.symm⟩, by euclid_finish, r₂, r₁, h⟩
+    have p₂ := above_pair Rs' Rs (Space.same_side_symm s s' π hss) hAA.symm
+      (by rw [d₁, d₂]; exact h)
+    rw [d₁, d₂, Space.over_dist π a' a A' A ⟨oA', oA⟩] at p₂
+    have e₁ := Space.dist_symm s' s
+    have e₂ : |(x'─x)| = |(x─x')| := by euclid_finish
+    have e₃ : |(a'─a)| = |(a─a')| := by euclid_finish
+    rw [e₁, e₃] at p₂
+    rw [e₂, e₃] at p₁
+    exact sq_inj n₁ n₂ (by rw [p₂, p₁])
+
+section
+variable {π : Space.Plane} {o : Space.Point} {o' : Point} {α : Circle} {k : ℕ}
+  {v : ℕ → Point} {L : ℕ → Line} {K : ℕ → Space.Point} {P : Space.Point}
+  {f : ℕ → ℕ → Point} {F S : ℕ → ℕ → Space.Point}
+
+/-- The point `i` of a meridian, `1 ≤ i ≤ n`, is above its foot. -/
+theorem col (E : Equator π o o' α k v L K) (T : Turned π o' v P (2 ^ k) f F S)
+    (RP : RightToPlane P o π) (hP : Space.dist P o = |(o'─v 0)|) (j i : ℕ) (h₁ : 1 ≤ i)
+    (h₂ : i ≤ 2 ^ k) :
+    (ftE (2 ^ k) o' f j i = o' ∨ between o' (ftE (2 ^ k) o' f j i) (v j)) ∧
+    ∠ (v j):(ftE (2 ^ k) o' f j i):(v (j + i)) = ∟ ∧
+    π.over (ftE (2 ^ k) o' f j i) (FtE (2 ^ k) o F j i) ∧
+    RightToPlane (merid (2 ^ k) K P S j i) (FtE (2 ^ k) o F j i) π ∧
+    (merid (2 ^ k) K P S j i).sameSide P π ∧
+    Space.dist (merid (2 ^ k) K P S j i) (FtE (2 ^ k) o F j i) =
+      |(ftE (2 ^ k) o' f j i─v (j + i))| := by
+  have hi0 : i ≠ 0 := by omega
+  unfold merid ftE FtE
+  rcases lt_or_eq_of_le h₂ with h | h
+  · have hn : i ≠ 2 ^ k := by omega
+    simp only [hi0, hn, ↓reduceIte]
+    obtain ⟨a, b, c, d, e, g⟩ := T j i h₁ h
+    exact ⟨Or.inr a, b, c, d, e, g⟩
+  · subst h
+    simp only [hi0, ↓reduceIte]
+    refine ⟨Or.inl trivial, ?_, E.oo, RP, Space.same_side_refl P π RP.2.1, ?_⟩
+    · exact E.quarter j
+    · rw [hP]
+      have := E.ho
+      have := E.G.2.2.1 0
+      have := E.G.2.2.1 (j + 2 ^ k)
+      euclid_finish
+
+variable (E : Equator π o o' α k v L K) (T : Turned π o' v P (2 ^ k) f F S)
+  (RP : RightToPlane P o π) (hP : Space.dist P o = |(o'─v 0)|)
+include E T RP hP
+
+/-- The foot of the point `i` of the meridian, `1 ≤ i ≤ n`, is on the radius, inside the
+circle, and not at `v j`. -/
+theorem foot_on (j i : ℕ) (h₁ : 1 ≤ i) (h₂ : i ≤ 2 ^ k) (M : Line) (hoM : o'.onLine M)
+    (hvM : (v j).onLine M) :
+    (ftE (2 ^ k) o' f j i).onLine M ∧ ftE (2 ^ k) o' f j i ≠ v j ∧
+      (ftE (2 ^ k) o' f j i).insideCircle α := by
+  have h := (col E T RP hP j i h₁ h₂).1
+  have := E.ho
+  have := E.G.2.2.1 j
+  rcases h with e | e
+  · rw [e]; exact ⟨hoM, by euclid_finish, by euclid_finish⟩
+  · exact ⟨by euclid_finish, by euclid_finish,
+      circle_points_between o' (v j) _ α ⟨by euclid_finish, by euclid_finish, e⟩⟩
+
+/-- The points of the meridian are on the sphere. -/
+theorem merid_radius (j i : ℕ) (h : i ≤ 2 ^ k) :
+    Space.dist o (merid (2 ^ k) K P S j i) = |(o'─v (j + i))| := by
+  rcases Nat.eq_zero_or_pos i with rfl | hi
+  · simp only [merid, ↓reduceIte, add_zero]
+    exact Space.over_dist π o' (v j) o (K j) ⟨E.oo, E.oK j⟩
+  obtain ⟨-, r, oA, R, -, d⟩ := col E T RP hP j i hi h
+  have := E.ho
+  have hj := E.G.2.2.1 j
+  have hvo : v j ≠ o' := by euclid_finish
+  obtain ⟨M, hoM, hvM⟩ := line_from_points o' (v j) hvo.symm
+  obtain ⟨aM, avj, ain⟩ := foot_on E T RP hP j i hi h M hoM hvM
+  by_cases ha : ftE (2 ^ k) o' f j i = o'
+  · have hA : FtE (2 ^ k) o F j i = o := by
+      rw [ha] at oA; exact Space.over_unique π o' _ _ ⟨oA, E.oo⟩
+    rw [hA] at d
+    rw [Space.dist_symm, d, ha]
+  · set a := ftE (2 ^ k) o' f j i
+    set A := FtE (2 ^ k) o F j i
+    have hAo : o ≠ A := fun e => ha (Space.over_inj π a o' o ⟨e ▸ oA, E.oo⟩)
+    have e₁ := above_dist R (Space.over_on_plane π o' o E.oo) hAo
+    rw [Space.dist_symm A, d, Space.over_dist π o' a o A ⟨E.oo, oA⟩] at e₁
+    have hi' := E.G.2.2.1 (j + i)
+    have hxM : ¬ (v (j + i)).onLine M := by
+      rcases lt_or_eq_of_le h with h' | h'
+      · exact E.off j i hi (by omega) M hoM hvM
+      · subst h'; exact E.off j (2 ^ k) hi (by omega) M hoM hvM
+    have hax : a ≠ v (j + i) := fun e => hxM (e ▸ aM)
+    obtain ⟨AX, hAX⟩ := line_from_points a (v (j + i)) hax
+    have r' := right_angle_on_lines (v j) a (v (j + i)) o' (v (j + i)) M AX
+      (by euclid_finish)
+    obtain ⟨OX, hOX⟩ := line_from_points o' (v (j + i)) (by euclid_finish)
+    have q := Elements.Book1.proposition_47 a o' (v (j + i)) M OX AX
+      ⟨by euclid_finish, r'⟩
+    exact sq_inj (Space.dist_nonneg _ _) (segment_gte_zero _) (by
+      rw [e₁, q])
+
+omit T RP hP in
+/-- The vertices a quarter on or less are off the radius. -/
+theorem vert_off (j i : ℕ) (hi : 1 ≤ i) (h : i ≤ 2 ^ k) (M : Line) (hoM : o'.onLine M)
+    (hvM : (v j).onLine M) : ¬ (v (j + i)).onLine M := by
+  rcases lt_or_eq_of_le h with h' | h'
+  · exact E.off j i hi (by omega) M hoM hvM
+  · subst h'; exact E.off j (2 ^ k) hi (by omega) M hoM hvM
+
+/-- The points of a meridian are as far apart as the vertices of the equator they are
+turned up from. -/
+theorem merid_dist (j i i' : ℕ) (h₁ : i < i') (h₂ : i' ≤ 2 ^ k) :
+    Space.dist (merid (2 ^ k) K P S j i) (merid (2 ^ k) K P S j i') =
+      |(v (j + i)─v (j + i'))| := by
+  have := E.ho
+  have hj := E.G.2.2.1 j
+  have hvo : v j ≠ o' := by euclid_finish
+  obtain ⟨M, hoM, hvM⟩ := line_from_points o' (v j) hvo.symm
+  obtain ⟨-, r', oA', R', s', d'⟩ := col E T RP hP j i' (by omega) h₂
+  obtain ⟨a'M, a'v, a'in⟩ := foot_on E T RP hP j i' (by omega) h₂ M hoM hvM
+  have hx' := vert_off E j i' (by omega) h₂ M hoM hvM
+  have hi' := E.G.2.2.1 (j + i')
+  set a' := ftE (2 ^ k) o' f j i'
+  set A' := FtE (2 ^ k) o F j i'
+  have ha'x : a' ≠ v (j + i') := fun e => hx' (e ▸ a'M)
+  obtain ⟨AX', hAX'⟩ := line_from_points a' (v (j + i')) ha'x
+  rcases Nat.eq_zero_or_pos i with rfl | hi
+  · -- from the equator
+    have hm : merid (2 ^ k) K P S j 0 = K j := by simp [merid]
+    rw [hm, add_zero]
+    have hKA : K j ≠ A' := fun e => a'v (Space.over_inj π a' (v j) A' ⟨oA', e ▸ E.oK j⟩)
+    have e₁ := above_dist R' (Space.over_on_plane π (v j) (K j) (E.oK j)) hKA
+    rw [Space.dist_symm A', d', Space.over_dist π (v j) a' (K j) A' ⟨E.oK j, oA'⟩] at e₁
+    obtain ⟨VX, hVX⟩ := line_from_points (v j) (v (j + i')) (by euclid_finish)
+    have q := Elements.Book1.proposition_47 a' (v j) (v (j + i')) M VX AX'
+      ⟨by euclid_finish, r'⟩
+    exact sq_inj (Space.dist_nonneg _ _) (segment_gte_zero _) (by rw [e₁, q])
+  · obtain ⟨-, r, oA, R, s₀, d⟩ := col E T RP hP j i hi (by omega)
+    obtain ⟨aM, av, ain⟩ := foot_on E T RP hP j i hi (by omega) M hoM hvM
+    have hx := vert_off E j i hi (by omega) M hoM hvM
+    have hxs := E.side j i i' hi h₁ h₂ M hoM hvM
+    have hii := E.G.2.2.1 (j + i)
+    set a := ftE (2 ^ k) o' f j i
+    set A := FtE (2 ^ k) o F j i
+    have hax : a ≠ v (j + i) := fun e => hx (e ▸ aM)
+    obtain ⟨AX, hAX⟩ := line_from_points a (v (j + i)) hax
+    have hne : a ≠ a' := by
+      intro e
+      have hxx : v (j + i) ≠ v (j + i') := by
+        have := (E.angle (j + i) (i' - i) (by omega) (by omega)).2
+        rwa [show j + i + (i' - i) = j + i' by omega] at this
+      have e' : AX = AX' := by
+        rw [← e] at hAX'
+        exact perp_unique a (v j) (v (j + i)) (v (j + i')) M AX AX'
+          ⟨aM, hvM, av, hx, hx', by euclid_finish, by rw [e]; euclid_finish,
+            ⟨hAX.2, hAX.1, hax.symm⟩, ⟨hAX'.2, hAX'.1, by rw [e]; exact ha'x.symm⟩⟩
+      rw [← e'] at hAX'
+      have := circle_line_intersections a (v (j + i)) (v (j + i')) AX α
+        ⟨hAX.1, hAX.2, hAX'.2, ain, hii, hi', hxx⟩
+      euclid_finish
+    have q₁ := right_angle_on_lines (v j) a (v (j + i)) a' (v (j + i)) M AX
+      (by euclid_finish)
+    have q₂ := right_angle_on_lines (v j) a' (v (j + i')) a (v (j + i')) M AX'
+      (by euclid_finish)
+    exact turn_pair oA oA' aM a'M hne hxs (by euclid_finish) (by euclid_finish) R R'
+      (Space.same_side_trans _ P _ π ⟨s₀, Space.same_side_symm _ P π s'⟩) d d'
+
+end
 
 end Elements.Book12
