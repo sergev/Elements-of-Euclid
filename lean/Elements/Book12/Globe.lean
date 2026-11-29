@@ -1023,4 +1023,136 @@ theorem isosceles_circle : ∀ (a b p x : Point) (AB : Line),
   exact tri_alg (u := |(m─a)|) (p := |(x─m)|) (h := |(p─m)|) (by euclid_finish)
     (by euclid_finish) (by euclid_finish) (by euclid_finish) q₁ q₂ hH (by linarith)
 
+/-! Latitudes -/
+section
+variable {π : Space.Plane} {o : Space.Point} {o' : Point} {α : Circle} {k : ℕ}
+  {v : ℕ → Point} {L : ℕ → Line} {K : ℕ → Space.Point} {P : Space.Point}
+  {f : ℕ → ℕ → Point} {F S : ℕ → ℕ → Space.Point}
+
+/-- The foot of the perpendicular from `v (j + i)` makes with it the angle `i θ` at the
+centre, and a right angle at the foot. -/
+theorem foot_angle (E : Equator π o o' α k v L K) (T : Turned π o' v P (2 ^ k) f F S)
+    (j i : ℕ) (h₁ : 1 ≤ i) (h₂ : i < 2 ^ k) :
+    ∃ M : Line, o'.onLine M ∧ (f j i).onLine M ∧ ¬ (v (j + i)).onLine M ∧
+      ∠ (v (j + i)):o':(f j i) = i * (∟ / 2 ^ k) ∧ ∠ o':(f j i):(v (j + i)) = ∟ := by
+  obtain ⟨hb, r, -⟩ := T j i h₁ h₂
+  have := E.ho
+  have hj := E.G.2.2.1 j
+  have hji := E.G.2.2.1 (j + i)
+  have hvo : v j ≠ o' := by euclid_finish
+  obtain ⟨M, hoM, hvM⟩ := line_from_points o' (v j) hvo.symm
+  have hx := E.off j i h₁ (by omega) M hoM hvM
+  have hfM : (f j i).onLine M := by euclid_finish
+  have hfx : f j i ≠ v (j + i) := fun e => hx (e ▸ hfM)
+  obtain ⟨N, hN⟩ := line_from_points (f j i) (v (j + i)) hfx
+  have r' := right_angle_on_lines (v j) (f j i) (v (j + i)) o' (v (j + i)) M N
+    (by euclid_finish)
+  have a := (E.angle j i h₁ (by omega)).1
+  have hxo : v (j + i) ≠ o' := by euclid_finish
+  have hfo : f j i ≠ o' := by euclid_finish
+  obtain ⟨X, hX⟩ := line_from_points o' (v (j + i)) hxo.symm
+  have e₀ := equal_angles o' (f j i) (v j) (v (j + i)) (v (j + i)) M X
+    ⟨hoM, hfM, hvM, hX.1, hX.2, hX.2, hfo, hvo, hxo, hxo, by euclid_finish,
+      by euclid_finish⟩
+  have e₁ := angle_symm (v (j + i)) o' (f j i) ⟨hxo, hfo.symm⟩
+  have e₂ := angle_symm (v (j + i)) o' (v j) ⟨hxo, hvo.symm⟩
+  exact ⟨M, hoM, hfM, hx, by rw [e₁, e₀, a], r'⟩
+
+/-- The feet on the radii from two vertices `i` on from them are equally far from the
+centre, and the vertices from them [Prop. 1.26]. -/
+theorem feet_congr (E : Equator π o o' α k v L K) (T : Turned π o' v P (2 ^ k) f F S)
+    (j j' i : ℕ) (h₁ : 1 ≤ i) (h₂ : i < 2 ^ k) :
+    |(o'─f j i)| = |(o'─f j' i)| ∧ |(f j i─v (j + i))| = |(f j' i─v (j' + i))| := by
+  obtain ⟨M, hoM, hfM, hxM, a₁, r₁⟩ := foot_angle E T j i h₁ h₂
+  obtain ⟨M', hoM', hfM', hxM', a₂, r₂⟩ := foot_angle E T j' i h₁ h₂
+  have := E.ho
+  have hx := E.G.2.2.1 (j + i)
+  have hx' := E.G.2.2.1 (j' + i)
+  have hb := (T j i h₁ h₂).1
+  have hb' := (T j' i h₁ h₂).1
+  have hj := E.G.2.2.1 j
+  have hj' := E.G.2.2.1 j'
+  have hxo : v (j + i) ≠ o' := by euclid_finish
+  have hxo' : v (j' + i) ≠ o' := by euclid_finish
+  have hfo : f j i ≠ o' := by euclid_finish
+  have hfo' : f j' i ≠ o' := by euclid_finish
+  have hfx : f j i ≠ v (j + i) := by euclid_finish
+  have hfx' : f j' i ≠ v (j' + i) := by euclid_finish
+  obtain ⟨XO, hXO⟩ := line_from_points (v (j + i)) o' hxo
+  obtain ⟨XF, hXF⟩ := line_from_points (v (j + i)) (f j i) hfx.symm
+  obtain ⟨XO', hXO'⟩ := line_from_points (v (j' + i)) o' hxo'
+  obtain ⟨XF', hXF'⟩ := line_from_points (v (j' + i)) (f j' i) hfx'.symm
+  have c := Elements.Book1.proposition_26 (v (j + i)) o' (f j i) (v (j' + i)) o' (f j' i)
+    XO M XF XO' M' XF' ⟨by euclid_finish, by euclid_finish, by rw [a₁, a₂],
+      by rw [r₁, r₂], Or.inr (by euclid_finish)⟩
+  exact ⟨c.2.1, by
+    have := c.2.2.1
+    have e₁ : |(f j i─v (j + i))| = |(v (j + i)─f j i)| := by euclid_finish
+    have e₂ : |(f j' i─v (j' + i))| = |(v (j' + i)─f j' i)| := by euclid_finish
+    rw [e₁, e₂, this]⟩
+
+end
+
+section
+variable {X Y Z W K : Type} [Magnitude K] [Kind K] [Figure X K] [Figure Y K] [Figure Z K]
+  [Figure W K]
+
+/-- If the third is less than the fourth, the first is less than the second [Def. 5.5].
+-/
+theorem Proportional.lt_of_lt {p : X} {q : Y} {r : Z} {s : W} (h : p ∶ q ∷ r ∶ s)
+    (hrs : size r < size s) : size p < size q := by
+  obtain ⟨hp, hq, hr, hs, H⟩ := h
+  have := (H.lt 1 1).mpr (by
+    rw [Magnitude.one_mult, Magnitude.one_mult]; exact mag_lt.mpr hrs)
+  rw [Magnitude.one_mult, Magnitude.one_mult] at this
+  exact mag_lt.mp this
+
+end
+
+section
+variable {π : Space.Plane} {o : Space.Point} {o' : Point} {α : Circle} {k : ℕ}
+  {v : ℕ → Point} {L : ℕ → Line} {K : ℕ → Space.Point} {P : Space.Point}
+  {f : ℕ → ℕ → Point} {F S : ℕ → ℕ → Space.Point}
+
+/-- The feet on two radii `i` back from the vertices: the straight line joining them is
+less than the side [Props. 6.4, 5.14]. -/
+theorem feet_chord (E : Equator π o o' α k v L K) (T : Turned π o' v P (2 ^ k) f F S)
+    (j i : ℕ) (h₁ : 1 ≤ i) (h₂ : i < 2 ^ k) :
+    f j i ≠ f (j + 1) i ∧ |(f j i─f (j + 1) i)| < |(v j─v (j + 1))| := by
+  have := E.ho
+  obtain ⟨e₁, -⟩ := feet_congr E T j (j + 1) i h₁ h₂
+  have hb := (T j i h₁ h₂).1
+  have hb' := (T (j + 1) i h₁ h₂).1
+  have hj := E.G.2.2.1 j
+  have hj' := E.G.2.2.1 (j + 1)
+  have hvo : v j ≠ o' := by euclid_finish
+  have hvo' : v (j + 1) ≠ o' := by euclid_finish
+  obtain ⟨M, hoM, hvM⟩ := line_from_points o' (v j) hvo.symm
+  obtain ⟨M', hoM', hvM'⟩ := line_from_points o' (v (j + 1)) hvo'.symm
+  have x₁ := E.off j 1 le_rfl (by have := Nat.one_le_two_pow (n := k); omega) M hoM hvM
+  have hfM : (f j i).onLine M := by euclid_finish
+  have hfM' : (f (j + 1) i).onLine M' := by euclid_finish
+  have hfo : f j i ≠ o' := by euclid_finish
+  have hfo' : f (j + 1) i ≠ o' := by euclid_finish
+  have hMM : M ≠ M' := fun e => x₁ (e ▸ hvM')
+  have hne : f j i ≠ f (j + 1) i := by
+    intro e
+    rw [← e] at hfM'
+    exact hfo (by
+      by_contra h
+      exact hMM (two_points_determine_line o' (f j i) M M' ⟨⟨hoM, hfM, (Ne.symm h)⟩,
+        hoM', hfM'⟩))
+  refine ⟨hne, ?_⟩
+  obtain ⟨FF, hFF⟩ := line_from_points (f j i) (f (j + 1) i) hne
+  obtain ⟨VV, hVV⟩ := line_from_points (v j) (v (j + 1)) (E.G.2.2.2.1 j).2.2
+  have ea := equal_angles o' (f j i) (v j) (f (j + 1) i) (v (j + 1)) M M'
+    ⟨hoM, hfM, hvM, hoM', hfM', hvM', hfo, hvo, hfo', hvo', by euclid_finish,
+      by euclid_finish⟩
+  have r := chord_ratio o' (f j i) (f (j + 1) i) o' (v j) (v (j + 1)) FF VV
+    ⟨⟨hFF.1, hFF.2, hne⟩, by euclid_finish, ⟨hVV.1, hVV.2, (E.G.2.2.2.1 j).2.2⟩,
+      by euclid_finish, e₁, by euclid_finish, ea⟩
+  exact Proportional.lt_of_lt r (by show |(o'─f j i)| < |(o'─v j)|; euclid_finish)
+
+end
+
 end Elements.Book12
