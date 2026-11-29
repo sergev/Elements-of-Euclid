@@ -3431,4 +3431,98 @@ theorem column_cells (c : ℕ) {τ₁ τ₂ : Space.Plane} (oτ₁ : o.onPlane �
 
 end
 
+theorem sumTo_split (f : ℕ → ℝ) (a b : ℕ) :
+    sumTo f (a + b) = sumTo f a + sumTo (fun i => f (a + i)) b := by
+  induction b with
+  | zero => simp [sumTo]
+  | succ b ih => rw [← Nat.add_assoc]; simp only [sumTo, ih]; ring
+
+section
+variable {π : Space.Plane} {o : Space.Point} {o' : Point} {α : Circle} {k : ℕ}
+  {v : ℕ → Point} {L : ℕ → Line} {K : ℕ → Space.Point}
+
+/-- The planes of the meridians: one for each diameter of the equator, at right angles
+to `π` on it. -/
+theorem meridian_planes (E : Equator π o o' α k v L K) :
+    ∃ Mp : ℕ → Space.Plane, (∀ c, Mp (c + 2 * 2 ^ k) = Mp c) ∧
+      ∀ c, ∃ (M : Space.Line) (M' : Line), π.overLine M' M ∧ M.inPlane (Mp c) ∧
+        π ≠ Mp c ∧ (∀ p q : Space.Point, RightToPlane p q π → (p.onPlane (Mp c) ↔
+          q.onLine M)) ∧ o'.onLine M' ∧ (v c).onLine M' ∧ (v (c + 2 * 2 ^ k)).onLine M'
+              := by
+  have H : ∀ j, ∃ (σ : Space.Plane) (M : Space.Line) (M' : Line), π.overLine M' M ∧
+      M.inPlane σ ∧ π ≠ σ ∧ (∀ p q : Space.Point, RightToPlane p q π → (p.onPlane σ ↔
+        q.onLine M)) ∧ o'.onLine M' ∧ (v j).onLine M' := exists_meridian E
+  choose σ M M' oM hMσ hne V hoM hvM using H
+  set N := 2 * 2 ^ k
+  have hN : 0 < N := by positivity
+  have on : ∀ j q, (v (j + N * q)).onLine (M' j) := by
+    intro j q
+    induction q with
+    | zero => simpa using hvM j
+    | succ q ih =>
+      have := (E.antipode (j + N * q) (M' j) (hoM j) ih).1
+      rwa [show j + N * q + N = j + N * (q + 1) by ring] at this
+  refine ⟨fun c => σ (c % N), fun c => by simp, fun c => ⟨M (c % N), M' (c % N), oM _,
+    hMσ _, hne _, V _, hoM _, ?_, ?_⟩⟩
+  · have := on (c % N) (c / N); rwa [Nat.mod_add_div] at this
+  · have := on (c % N) (c / N + 1)
+    rwa [show c % N + N * (c / N + 1) = c + N by
+      rw [Nat.mul_add, mul_one, ← Nat.add_assoc, Nat.mod_add_div]] at this
+
+end
+
+section
+variable {π : Space.Plane} {o : Space.Point} {o' : Point} {α : Circle} {k : ℕ}
+  {v : ℕ → Point} {L : ℕ → Line} {K : ℕ → Space.Point} {P : Space.Point}
+  {f : ℕ → ℕ → Point} {F S : ℕ → ℕ → Space.Point}
+variable (E : Equator π o o' α k v L K) (T : Turned π o' v P (2 ^ k) f F S)
+  (RP : RightToPlane P o π) (hP : Space.dist P o = |(o'─v 0)|)
+  (hS : ∀ j i, S (j + (gonN k + 3)) i = S j i)
+  {Mp : ℕ → Space.Plane} (hMp : ∀ c, Mp (c + 2 * 2 ^ k) = Mp c)
+  (DM : ∀ c, ∃ (M : Space.Line) (M' : Line), π.overLine M' M ∧ M.inPlane (Mp c) ∧
+    π ≠ Mp c ∧ (∀ p q : Space.Point, RightToPlane p q π → (p.onPlane (Mp c) ↔
+      q.onLine M)) ∧ o'.onLine M' ∧ (v c).onLine M' ∧ (v (c + 2 * 2 ^ k)).onLine M')
+
+include E hS in
+theorem merid_period (c i : ℕ) :
+    merid (2 ^ k) K P S (c + 4 * 2 ^ k) i = merid (2 ^ k) K P S c i := by
+  rw [← gonN_add]
+  unfold merid
+  rw [E.K_period, hS]
+
+include E T RP hP DM in
+/-- The meridian through `v c` is in its plane, and so is the opposite one. -/
+theorem merid_in_plane (c i : ℕ) (hi : i ≤ 2 ^ k) :
+    (merid (2 ^ k) K P S c i).onPlane (Mp c) ∧
+      (merid (2 ^ k) K P S (c + 2 * 2 ^ k) i).onPlane (Mp c) := by
+  obtain ⟨M, M', oM, hMσ, hne, V, hoM, hv, hv'⟩ := DM c
+  exact ⟨merid_on E T RP hP oM hMσ V c hoM hv i hi,
+    merid_on E T RP hP oM hMσ V (c + 2 * 2 ^ k) hoM hv' i hi⟩
+
+include E T DM in
+/-- The meridians within half the polygon after `v l` are on the side of `K (l + 1)` of
+the plane through `v l`. -/
+theorem merid_after (l m i : ℕ) (h₁ : l < m) (h₂ : m < l + 2 * 2 ^ k) (hi : i < 2 ^ k) :
+    (merid (2 ^ k) K P S m i).sameSide (K (l + 1)) (Mp l) := by
+  obtain ⟨M, M', oM, hMσ, hne, V, hoM, hv, -⟩ := DM l
+  exact merid_side E T oM hMσ hne V l hoM hv m i h₁ h₂ hi
+
+include E T hS hMp DM in
+/-- The meridian through `v c` is on the side of `K c` of the plane through `v (c + 1)`.
+-/
+theorem merid_before (c i : ℕ) (hi : i < 2 ^ k) :
+    (merid (2 ^ k) K P S c i).sameSide (K c) (Mp (c + 1)) := by
+  have e := hMp (c + 1)
+  have h₁ := merid_after E T DM (c + 1 + 2 * 2 ^ k) (c + 4 * 2 ^ k) i (by omega)
+    (by omega) hi
+  have h₂ := merid_after E T DM (c + 1 + 2 * 2 ^ k) (c + 4 * 2 ^ k) 0 (by omega)
+    (by omega) (by positivity)
+  rw [merid_period E hS, e] at h₁
+  rw [merid_period E hS, e] at h₂
+  have hK : merid (2 ^ k) K P S c 0 = K c := by simp [merid]
+  rw [hK] at h₂
+  exact Space.same_side_trans _ _ _ _ ⟨h₁, Space.same_side_symm _ _ _ h₂⟩
+
+end
+
 end Elements.Book12
