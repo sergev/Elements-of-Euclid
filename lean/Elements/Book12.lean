@@ -1,6 +1,10 @@
+import Elements.Book12.Definitions
+import Elements.Book12.Axioms
+import Elements.Book12.Lemmas
+
 /-
-Book 12: proportional stereometry by the method of exhaustion. Design note; the files
-of the book are added below it as they are written.
+Book 12: proportional stereometry by the method of exhaustion. Design note; the
+propositions are imported above as they are written.
 
 ## Curved figures: regions
 
@@ -46,7 +50,7 @@ lines); the same for a plane. So closed pieces that share a side add up, and not
 said of open figures.
 
 No axiom for the fourth proportional: `Area.fourth` (`Positive.fourth`) is a fact of the
-model, as in 6.31, and `Volume.fourth` is added beside it in `Elements/Book5/Plane.lean`.
+model, as in 6.31, and `volume_fourth` is the same for volumes, in `Lemmas.lean`.
 Euclid's "let it be contrived that as `S` is to the circle `ABCD`, so the circle `EFGH`
 to `T`" is that, with a comment where it is used (12.2's lemma, 12.5, 12.10–12.12,
 12.18). No axiom for curved solids either: they are regions (below), and `solid_cut` of
@@ -64,9 +68,9 @@ the hypotheses (Book 4's `square`), as 6.22 takes its figures.
 ## Definitions (`Elements/Book12/Definitions.lean`)
 
 Curved solids stand on a region of System E's plane, carried to a plane `π` of space by
-Book 11's `π.over`: `onPlane π R`. Two solids on it:
-- `coneOver t π R`: `t`, and the points of the straight lines from `t` to `onPlane π R`;
-- `columnOver π s h R`: the points at most `h` above `onPlane π R` on the side of `s`,
+Book 11's `π.over`: `placed π R`. Two solids on it:
+- `coneOver t π R`: `t`, and the points of the straight lines from `t` to `placed π R`;
+- `columnOver π s h R`: the points at most `h` above `placed π R` on the side of `s`,
   on the perpendiculars to `π`.
 
 Both are monotone in `R` and take a cut of `R` by a line to a cut by a plane (through
@@ -191,8 +195,16 @@ theorem proposition_17 : ∀ (o : Space.Point) (r s : ℝ), 0 < s ∧ s < r →
 
 ## Open points
 
-- The lemma that carries every cut: a triangle (a tetrahedron) lies in a half-plane
-  (half-space) that has its vertices. It is not yet tried; T2 proves it first, with the
-  first half of 12.2's argument.
 - 12.17's two comparisons with the spheres (above).
+- Still to prove where they are first used: the cut of a segment into a triangle and
+  two segments (12.2), the cuts of `coneOver` and `columnOver`, and the anchors on a
+  triangle (12.10).
+
+Done in `Lemmas.lean`: the lemma that carries every cut, `triangle_side` (a triangle is
+on one side of a straight line when its angles are); `disc_quadrilateral` (the circle is
+the inscribed quadrilateral and four segments); and the two comparisons of 12.2,
+`square_gt_half` and `triangle_gt_half`, both strict.
+
+Files with several theorems set `Elab.async false`: the saturation engine keeps the
+state of a step in global refs, and theorems elaborated at once disturb one another.
 -/

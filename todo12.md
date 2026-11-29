@@ -30,17 +30,6 @@ How Book 12 differs from the books before it:
 - **Exhaustion.** "Doing this continually" is 10.1 on a sequence of remainders (`Elements.Book10.proposition_1`, `proposition_1'` for halves), and the polygons and polyhedra it produces have 4·2ⁿ sides. They are indexed, not drawn one at a time, as Book 8's sequences are.
 - **Fourth proportionals.** Euclid's "let it be contrived that as S is to circle ABCD, so circle EFGH is to area T" (12.2's lemma, and the same step in 12.5, 12.10–12.12, 12.18) assumes a fourth proportional to curved magnitudes. Like 6.31's area fourth proportional (`Positive.fourth`), it is a fact of the model, with a comment.
 
-## T2. Axioms, definitions and scaffolding
-
-- `lean/Elements/Book12/Axioms.lean`: the axioms approved in T1, each with a doc comment naming what Euclid assumes.
-- `lean/Elements/Book12/Definitions.lean`: the definitions of T1 (Defs. 11.14, 11.17–11.24 and Def. 11.9 for pyramids, pyramids, inscribed polygons and polyhedra), each with its number. Put `@[simp] abbrev`s where saturation should see through them, as in Books 3, 4, 6 and 11.
-- `lean/Elements/Book12/Lemmas.lean`: the containments (an inscribed polygon in its circle, a triangle in its segment, a prism in its cylinder, a pyramid in its cone), the fan area of a polygon, and the fourth proportional if it is a fact of the model.
-- Typeset `Axioms.lean` and `Definitions.lean` at the start of `Book12/Book12.typ`, after the title, with `#lean-proof(..., title: [...])`. Any page break goes in the Lean edition only.
-- `lean/Elements/Book12.lean` with the header comment of T1, imported in `lean/Elements.lean`. Add `12` to `lean-books` in `functions.typ`; the subtitle becomes "Books 1–12". Check that `ElementsEnglish.pdf` and `ElementsGreekEnglish.pdf` don't change (compare their `pdftotext` output). Add the Book 12 names to `lean/lean4.sublime-syntax`.
-- Prove the first half of 12.2's argument end to end (the inscribed square more than half the circle, the triangle more than half its segment) as a test, before going on.
-
-Risk: high.
-
 ## T3. Props. 12.1, 12.2: circles
 
 - **12.1:** similar polygons in circles are as the squares on the diameters (3.27, 3.31, 1.32, 6.4, 6.6, 6.20, Def. 6.1). Planar, System E with Book 6's ratios. For polygons of any number of sides, as T1 decides; 6.20 for any number is needed, and is proved here if Book 6 has it only for a fixed number.

@@ -1,4 +1,4 @@
-#import "../functions.typ": parallel, no-footer, chapter, content-box, content-box-note, running-header
+#import "../functions.typ": parallel, no-footer, chapter, content-box, content-box-note, running-header, lean-proof, with-lean
 
 #chapter([Book 12], [ELEMENTS BOOK 12])
 
@@ -12,6 +12,14 @@
 #pagebreak()
 
 #set page(header: running-header([ΣΤΟΙΧΕΙΩΝ ιβʹ.], [ELEMENTS BOOK 12]))
+
+#lean-proof("/lean/Elements/Book12/Definitions.lean", title: [Definitions, for the Lean proofs])
+
+#lean-proof("/lean/Elements/Book12/Axioms.lean", title: [Axioms of area and volume])
+
+#lean-proof("/lean/Elements/Book12/Lemmas.lean", title: [Lemmas for the Lean proofs])
+
+#if with-lean { pagebreak() }
 
 #include "Prop01.typ"
 #include "Prop02.typ"
