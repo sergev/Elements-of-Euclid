@@ -504,8 +504,10 @@ def oracle (hyps : Array Expr) (e : Expr) : Option (Option (Array Nat)) := Id.ru
       if k < idx.size && !used.contains idx[k]! then used := used.push idx[k]!
   return some (some used)
 
-/-- Goals and hypothesis sets (hashed) `arithWith` failed on in this step. -/
-initialize arithFails : IO.Ref (Std.HashSet (Expr × UInt64 × Bool)) ← IO.mkRef {}
+/-- Goals and hypothesis sets (hashed) `arithWith` failed on in this step, by
+thread: declarations are elaborated in parallel, a step on one thread. -/
+initialize arithFails : IO.Ref (Std.HashMap UInt64 (Std.HashSet (Expr × UInt64 × Bool))) ←
+  IO.mkRef {}
 
 /-- Products `u * v` of non-constant terms occurring in `e`. -/
 partial def products (e : Expr) (acc : Array Expr := #[]) : Array Expr :=
@@ -706,10 +708,13 @@ def arithWith (hyps : Array Fact) (ne : Expr → MetaM (Option Expr)) (e : Expr)
       lin0 ps e
   -- failed already
   let key := (e, hash (hyps.map (·.type)), split)
-  if (← arithFails.get).contains key then return none
+  let tid ← IO.getTID
+  let failed := fun (m : Std.HashMap UInt64 (Std.HashSet (Expr × UInt64 × Bool))) =>
+    m.insert tid ((m.getD tid {}).insert key)
+  if ((← arithFails.get).getD tid {}).contains key then return none
   if let some p ← lin proofs.toList types then return some p
   unless split do
-    arithFails.modify (·.insert key)
+    arithFails.modify failed
     return none
   -- by cases on `x ≠ y` about the goal's quantities: `x < y` or `x > y`
   let ks := atoms e
@@ -721,7 +726,7 @@ def arithWith (hyps : Array Fact) (ne : Expr → MetaM (Option Expr)) (e : Expr)
     let some p1 ← branch (← mkAppM ``LT.lt #[x, y]) | continue
     let some p2 ← branch (← mkAppM ``GT.gt #[x, y]) | continue
     return some (← mkAppM ``Or.elim #[← mkAppM `lt_or_gt_of_ne #[n.proof], p1, p2])
-  arithFails.modify (·.insert key)
+  arithFails.modify failed
   return none
 
 /-- An atom with a repeated point, like `∠aba`. -/
@@ -1708,11 +1713,19 @@ structure Closure where
   out : Array Fact
 deriving Inhabited
 
-/-- Closures computed in recent declarations (keyed by their start). -/
-initialize closuresRef : IO.Ref (Std.HashMap Nat (Array Closure)) ← IO.mkRef {}
+/-- What saturation keeps through a declaration. -/
+structure DeclState where
+  /-- The declaration (its start heartbeats, which are per thread). -/
+  decl : Nat := 0
+  /-- Heartbeats saturation spent in it. -/
+  spent : Nat := 0
+  /-- Closures computed in it. -/
+  closures : Array Closure := #[]
+deriving Inhabited
 
-/-- The declaration being elaborated (its start heartbeats). -/
-initialize declRef : IO.Ref Nat ← IO.mkRef 0
+/-- The declaration each thread is elaborating. Declarations are elaborated in
+parallel, each on one thread, so this state is kept by thread. -/
+initialize declsRef : IO.Ref (Std.HashMap UInt64 DeclState) ← IO.mkRef {}
 
 /-- Most closures kept per declaration. -/
 def maxClosures : Nat := 16
@@ -1722,12 +1735,12 @@ same declaration whose facts are all among them, only the consequences of the
 new facts and objects are derived. Hypotheses reintroduced since (by `simp_all`)
 are matched by type, and the closure's proofs moved to them. -/
 def closure (objs : Objects) (facts0 : Array Fact) : MetaM (Array Fact) := do
-  let decl ← declRef.get
+  let tid ← IO.getTID
   let have_ : Std.HashMap Expr Expr :=
     facts0.foldl (fun m f => if m.contains f.type then m else m.insert f.type f.proof) {}
   let sub := fun (a b : Objects) => a.all fun (n, xs) =>
     xs.all fun x => (b.find? (·.1 == n)).any (·.2.contains x)
-  let cs := (← closuresRef.get).getD decl #[]
+  let cs := ((← declsRef.get).getD tid {}).closures
   let mut best : Option Closure := none
   for c in cs do
     if c.inputs.size > (best.map (·.inputs.size)).getD 0 &&
@@ -1749,18 +1762,19 @@ def closure (objs : Objects) (facts0 : Array Fact) : MetaM (Array Fact) := do
   else
     out ← saturate objs facts0 (mkConst ``False) (conflict := true) (metric := false)
   let c : Closure := ⟨have_, objs, out⟩
-  closuresRef.modify fun m =>
-    let m := if m.size > 8 && !m.contains decl then {} else m
-    m.insert decl (((m.getD decl #[]).push c).toList.drop
-      (((m.getD decl #[]).size + 1) - maxClosures)).toArray
+  declsRef.modify fun m =>
+    let d := m.getD tid {}
+    m.insert tid { d with closures :=
+      ((d.closures.push c).toList.drop ((d.closures.size + 1) - maxClosures)).toArray }
   return out
 
 /-- Replace the result of the declaration's latest closure (extended by facts). -/
 def setLastClosure (out : Array Fact) : MetaM Unit := do
-  let decl ← declRef.get
-  closuresRef.modify fun m => match m[decl]? with
-    | some cs => if cs.isEmpty then m else
-      m.insert decl (cs.set! (cs.size - 1) { cs.back! with out })
+  let tid ← IO.getTID
+  declsRef.modify fun m => match m[tid]? with
+    | some d => if d.closures.isEmpty then m else
+      let c := d.closures.back!
+      m.insert tid { d with closures := d.closures.set! (d.closures.size - 1) { c with out } }
     | none => m
 
 /-- An equality between distinct objects among the facts. -/
@@ -1825,25 +1839,25 @@ partial def attempt (g : MVarId) (phase : IO.Ref MessageData) (last : IO.Ref Exp
   let g3 ← subst g2 h
   attempt g3 phase last (fuel - 1)
 
-/-- Heartbeats saturation spent in the current declaration (keyed by its start). -/
-initialize spentRef : IO.Ref (Nat × Nat) ← IO.mkRef (0, 0)
-
 /-- Try to close `g` by saturation; leave the state unchanged on failure. -/
 def close (g : MVarId) : TacticM Bool := do
   let s ← Tactic.saveState
   let budget := systemE.saturateBudget.get (← getOptions)
   -- saturation may spend at most 30% of a declaration's heartbeats
   let core ← readThe Core.Context
-  let (decl, spent) ← spentRef.get
-  let spent := if decl == core.initHeartbeats then spent else 0
-  declRef.set core.initHeartbeats
+  let tid ← IO.getTID
+  -- a new declaration on this thread: drop the state of the last one
+  declsRef.modify fun m =>
+    if (m.getD tid {}).decl == core.initHeartbeats && m.contains tid then m
+    else m.insert tid { decl := core.initHeartbeats }
+  let spent := ((← declsRef.get).getD tid {}).spent
   let budget := if core.maxHeartbeats == 0 then budget else
     min budget ((3 * core.maxHeartbeats / 10 - min spent (3 * core.maxHeartbeats / 10)) / 1000)
   if budget * 10 < systemE.saturateBudget.get (← getOptions) then
     stat m!"capped"
     return false
   let start ← IO.getNumHeartbeats
-  arithFails.set {}
+  arithFails.modify (·.insert tid {})
   let phase ← IO.mkRef m!"start"
   let r ← tryCatchRuntimeEx (withoutRecover <| withCurrHeartbeats <|
       withTheReader Core.Context ({ · with maxHeartbeats := budget * 1000 }) do
@@ -1863,7 +1877,7 @@ def close (g : MVarId) : TacticM Bool := do
       stat m!"budget, {← phase.get}"
       return false
   let dh := (← IO.getNumHeartbeats) - start
-  spentRef.set (core.initHeartbeats, spent + dh)
+  declsRef.modify fun m => m.insert tid { m.getD tid {} with spent := spent + dh }
   stat m!"cost {r} {dh / 1000}"
   return r
 

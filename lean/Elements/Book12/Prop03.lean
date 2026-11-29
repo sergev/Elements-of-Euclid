@@ -2,9 +2,6 @@ import Elements.Book12.Prop02
 
 set_option systemE.smt false
 
--- one theorem at a time: saturation keeps its step's state in global refs
-set_option Elab.async false
-
 namespace Elements.Book12
 
 open Elements.Book5 Elements.Book6 Elements.Book11

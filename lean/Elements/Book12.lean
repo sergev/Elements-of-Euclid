@@ -214,7 +214,4 @@ Done in `Lemmas.lean`: the lemma that carries every cut, `triangle_side` (a tria
 on one side of a straight line when its angles are); `disc_quadrilateral` (the circle is
 the inscribed quadrilateral and four segments); and the two comparisons of 12.2,
 `square_gt_half` and `triangle_gt_half`, both strict.
-
-Files with several theorems set `Elab.async false`: the saturation engine keeps the
-state of a step in global refs, and theorems elaborated at once disturb one another.
 -/

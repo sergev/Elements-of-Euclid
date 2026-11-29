@@ -7,9 +7,6 @@ line when its angles are; from this, what is contained in what, and how a figure
 
 set_option systemE.smt false
 
--- one theorem at a time: saturation keeps its step's state in global refs
-set_option Elab.async false
-
 namespace Elements.Book12
 
 open Elements.Book5 Elements.Book6 Elements.Book11
