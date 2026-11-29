@@ -828,6 +828,252 @@ theorem prism_subset_cylinder {a b c : Point} {AB BC CA : Line} {α : Circle}
 theorem volume_fourth (p q r : Volume) : ∃ s : Volume, Proportion p q r s :=
   Positive.fourth p q r
 
+/-! Halving the circumferences -/
+
+/-- Def. 3.6: the segment of the circle `α` cut off by `L`, away from the centre `o`. -/
+def cap (α : Circle) (o : Point) (L : Line) : Set Point :=
+  {p | p ∈ disc α ∧ ¬ p.sameSide o L}
+
+theorem cap_eq_segment {α : Circle} {o s : Point} {L : Line} (h : s.opposingSides o L) :
+    cap α o L = segment α L s := by
+  ext p
+  constructor
+  · rintro ⟨hp, hs⟩
+    refine ⟨hp, ?_⟩
+    by_cases hL : p.onLine L
+    · exact Or.inl hL
+    · exact Or.inr (by euclid_finish)
+  · rintro ⟨hp, hs⟩
+    exact ⟨hp, not_sameSide_of_mem hs (by euclid_finish)⟩
+
+/-- The circumference on `ab` is cut in half at `m` [Prop. 3.30]: the chords `am`, `mb`
+are equal, and so are the angles at the centre [Prop. 1.8]. -/
+theorem arc_middle : ∀ (a b o : Point) (AB : Line) (α : Circle),
+    o.isCentre α ∧ a.onCircle α ∧ b.onCircle α ∧ distinctPointsOnLine a b AB ∧
+    ¬ o.onLine AB →
+    ∃ (m : Point) (AM MB : Line), m.onCircle α ∧ |(a─m)| = |(m─b)| ∧
+      m.opposingSides o AB ∧ distinctPointsOnLine a m AM ∧ distinctPointsOnLine m b MB ∧
+      ∠ a:o:m = ∠ m:o:b ∧ ∠ a:o:m + ∠ m:o:b = ∠ a:o:b ∧ b.sameSide o AM ∧
+      a.sameSide o MB := by
+  rintro a b o AB α ⟨ho, ha, hb, hAB, hoAB⟩
+  obtain ⟨n, hn⟩ := Elements.Book1.proposition_10 a b AB hAB
+  obtain ⟨ON, hON⟩ := line_from_points o n (by euclid_finish)
+  have hnin : n.insideCircle α := by
+    euclid_apply (circle_points_between a b n α)
+    euclid_finish
+  obtain ⟨m, hm⟩ := intersection_circle_line_extending_points α ON n o
+    (by euclid_finish)
+  have hopp : m.opposingSides o AB := by euclid_finish
+  obtain ⟨AM, hAM⟩ := line_from_points a m (by euclid_finish)
+  obtain ⟨MB, hMB⟩ := line_from_points m b (by euclid_finish)
+  obtain ⟨OA, hOA⟩ := line_from_points o a (by euclid_finish)
+  obtain ⟨OB, hOB⟩ := line_from_points o b (by euclid_finish)
+  have r₁ := Elements.Book3.proposition_3 a b o n AB α (by euclid_finish)
+  have r₂ : ∠ a:n:m = ∟ ∧ ∠ b:n:m = ∟ := by
+    euclid_apply (right_angle_on_lines a n o a m AB ON)
+    euclid_apply (right_angle_on_lines a n o b m AB ON)
+    euclid_finish
+  have e₁ : |(a─m)| = |(m─b)| := by
+    have := Elements.Book1.proposition_4 n a m n b m AB AM ON AB MB ON (by euclid_finish)
+    euclid_finish
+  have e₂ : ∠ a:o:m = ∠ m:o:b := by
+    have := Elements.Book1.proposition_8 o a m o b m OA AM ON OB MB ON (by euclid_finish)
+    euclid_finish
+  have e₃ : ∠ a:o:m + ∠ m:o:b = ∠ a:o:b := by
+    euclid_apply (sum_angles_onlyif o a b m OA OB)
+    euclid_finish
+  have T : formTriangle m a b AM AB MB := by euclid_finish
+  have s₁ := segment_apart m a b o AM AB MB α ⟨T, hm.1, ha, hb, Or.inl (by euclid_finish),
+    by euclid_finish⟩
+  have s₂ := segment_apart m b a o MB AB AM α ⟨by euclid_finish, hm.1, hb, ha,
+    Or.inl (by euclid_finish), by euclid_finish⟩
+  have s₃ : b.sameSide o AM := by
+    rcases s₁ with s₁ | s₁ <;> euclid_finish
+  have s₄ : a.sameSide o MB := by
+    rcases s₂ with s₂ | s₂ <;> euclid_finish
+  exact ⟨m, AM, MB, hm.1, e₁, hopp, by euclid_finish, by euclid_finish, e₂, e₃, s₃, s₄⟩
+
+/-- A segment is the triangle on its base to the middle `m` of its circumference, and
+the two segments on `am`, `mb` [C.N. 2]. -/
+theorem cap_cut : ∀ (a b m o : Point) (AB AM MB : Line) (α : Circle),
+    a.onCircle α ∧ b.onCircle α ∧ m.onCircle α ∧ formTriangle a b m AB MB AM ∧
+    m.opposingSides o AB ∧ b.sameSide o AM ∧ a.sameSide o MB →
+    areaOf (cap α o AB) = Triangle.area △a:b:m + areaOf (cap α o AM) +
+      areaOf (cap α o MB) := by
+  rintro a b m o AB AM MB α ⟨ha, hb, hm, T, hopp, sb, sa⟩
+  obtain ⟨s₁, h₁⟩ := exists_point_opposite AM o (by euclid_finish)
+  obtain ⟨s₂, h₂⟩ := exists_point_opposite MB o (by euclid_finish)
+  have T₁ : formTriangle b a m AB AM MB := by euclid_finish
+  have T₂ : formTriangle a m b AM MB AB := by euclid_finish
+  rw [cap_eq_segment hopp, cap_eq_segment h₁, cap_eq_segment h₂]
+  have c₁ := area_cut_segment (X := segment α AB m) (c := b) (s := s₁) (L := AM)
+    Set.inter_subset_left (by euclid_finish) fun p hp =>
+      ⟨hp.1, segment_apart b a m p AB AM MB α ⟨T₁, hb, ha, hm, hp.1,
+        not_sameSide_of_mem hp.2 (by euclid_finish)⟩⟩
+  have c₂ := area_cut_segment (X := segment α AB m ∩ halfPlane AM b) (c := a) (s := s₂)
+    (L := MB) (fun p hp => hp.1.1) (by euclid_finish) fun p hp =>
+      ⟨⟨hp.1, segment_apart a b m p AB MB AM α ⟨T, ha, hb, hm, hp.1,
+        not_sameSide_of_mem hp.2 (by euclid_finish)⟩⟩,
+       segment_apart a m b p AM MB AB α ⟨T₂, ha, hm, hb, hp.1,
+        not_sameSide_of_mem hp.2 (by euclid_finish)⟩⟩
+  have e : segment α AB m ∩ halfPlane AM b ∩ halfPlane MB a = triangle a b m AB MB AM :=
+    Set.Subset.antisymm (fun p hp => ⟨⟨hp.1.1.2, hp.2⟩, hp.1.2⟩) fun p hp =>
+      ⟨⟨⟨triangle_subset_disc T (Or.inr ha) (Or.inr hb) (Or.inr hm) hp, hp.1.1⟩, hp.2⟩,
+        hp.1.2⟩
+  rw [e, area_triangle a b m AB MB AM T] at c₂
+  linarith
+
+/-- The triangles from a point `z` of the circle on `am`, `mb` are those on `ab` and
+`abm` together: `zm` cuts `ab`. -/
+theorem kite_area : ∀ (z a b m o : Point) (AB : Line) (α : Circle),
+    a.onCircle α ∧ b.onCircle α ∧ m.onCircle α ∧ z.onCircle α ∧
+    distinctPointsOnLine a b AB ∧ m.opposingSides o AB ∧
+    (z = a ∨ z = b ∨ z.sameSide o AB) →
+    Triangle.area △z:a:m + Triangle.area △z:m:b =
+      Triangle.area △z:a:b + Triangle.area △a:b:m := by
+  rintro z a b m o AB α ⟨ha, hb, hm, hz, hAB, hopp, rfl | rfl | hzo⟩
+  · have := degenerated_area z m
+    have := degenerated_area z b
+    have := area_symm_2 z m b
+    linarith
+  · have := degenerated_area z m
+    have := degenerated_area z a
+    have := area_symm_1 z m z
+    have := area_symm_1 z a z
+    have := area_symm_1 z a m
+    have := area_symm_1 m z a
+    have := area_symm_2 a m z
+    linarith
+  · obtain ⟨ZM, hZM⟩ := line_from_points z m (by euclid_finish)
+    obtain ⟨x, hx⟩ := intersection_lines AB ZM (by
+      euclid_apply (intersection_lines_opposing z m AB ZM)
+      euclid_finish)
+    have h₁ : between z x m := by
+      euclid_apply (pasch_4 z x m AB ZM)
+      euclid_finish
+    have h₂ : x.insideCircle α := by
+      euclid_apply (circle_points_between z m x α)
+      euclid_finish
+    have h₃ : between a x b := by
+      euclid_apply (circle_line_intersections x a b AB α)
+      euclid_finish
+    have haZM : ¬ a.onLine ZM := by euclid_finish
+    have hbZM : ¬ b.onLine ZM := by euclid_finish
+    euclid_apply (sum_areas_if a b x z AB)
+    euclid_apply (sum_areas_if a b x m AB)
+    euclid_apply (sum_areas_if z m x a ZM)
+    euclid_apply (sum_areas_if z m x b ZM)
+    euclid_finish
+
+/-- A polygon in a circle about the centre: of the triangle with equal angles `aob`,
+`boc` at the centre, the sides `ab`, `bc` are equal [Prop. 1.4], and the angle `abc`
+with an angle at the centre makes two right angles [Props. 1.5, 1.32]. -/
+theorem gon_angle : ∀ (a b c o : Point) (AB BC : Line) (α : Circle),
+    o.isCentre α ∧ a.onCircle α ∧ b.onCircle α ∧ c.onCircle α ∧
+    distinctPointsOnLine a b AB ∧ distinctPointsOnLine b c BC ∧ o.sameSide c AB ∧
+    o.sameSide a BC ∧ ∠ a:o:b = ∠ b:o:c →
+    |(a─b)| = |(b─c)| ∧ ∠ a:b:c + ∠ a:o:b = ∟ + ∟ := by
+  rintro a b c o AB BC α ⟨ho, ha, hb, hc, hAB, hBC, s₁, s₂, hang⟩
+  obtain ⟨OA, hOA⟩ := line_from_points o a (by euclid_finish)
+  obtain ⟨OB, hOB⟩ := line_from_points o b (by euclid_finish)
+  obtain ⟨OC, hOC⟩ := line_from_points o c (by euclid_finish)
+  have T₁ : formTriangle o a b OA AB OB := by euclid_finish
+  have T₂ : formTriangle o b c OB BC OC := by euclid_finish
+  have h₁ := Elements.Book1.proposition_4 o a b o b c OA AB OB OB BC OC (by euclid_finish)
+  have h₂ := Elements.Book1.proposition_5' o a b OA AB OB (by euclid_finish)
+  have h₃ := Elements.Book1.proposition_5' o b c OB BC OC (by euclid_finish)
+  have h₄ := triangle_angles o a b OA AB OB T₁
+  have h₅ := triangle_angles o b c OB BC OC T₂
+  have h₆ : ∠ a:b:c = ∠ a:b:o + ∠ o:b:c := by
+    euclid_apply (sum_angles_onlyif b a c o AB BC)
+    euclid_finish
+  refine ⟨h₁.1, ?_⟩
+  euclid_finish
+
+/-- A point of the circle on the side of the centre from `ab`, or `b` itself, is on the
+side of the centre from `am`, `m` being beyond `ab`. -/
+theorem refine_side : ∀ (a b m x o : Point) (AB AM MB : Line) (α : Circle),
+    a.onCircle α ∧ b.onCircle α ∧ m.onCircle α ∧ x.onCircle α ∧
+    formTriangle b a m AB AM MB ∧ m.opposingSides o AB ∧ b.sameSide o AM ∧
+    (x = b ∨ x.sameSide o AB) → x.sameSide o AM := by
+  rintro a b m x o AB AM MB α ⟨ha, hb, hm, hx, T, hopp, sb, rfl | hxo⟩
+  · exact sb
+  · by_contra h
+    have h₁ : ¬ x.sameSide b AM := by euclid_finish
+    rcases segment_apart b a m x AB AM MB α ⟨T, hb, ha, hm, Or.inr hx, h₁⟩ with h₂ | h₂
+    · euclid_finish
+    · euclid_finish
+
+/-- The segments on two sides `ab`, `cd` of a polygon in a circle are apart: a point
+`x` of the circle beyond `ab` is on the side of the centre from `cd`. Each side has the
+ends of the other on the side of the centre, or on it. -/
+theorem caps_apart : ∀ (a b c d x o : Point) (AB CD : Line) (α : Circle),
+    o.isCentre α ∧ a.onCircle α ∧ b.onCircle α ∧ c.onCircle α ∧ d.onCircle α ∧
+    x.onCircle α ∧ distinctPointsOnLine a b AB ∧ distinctPointsOnLine c d CD ∧
+    AB ≠ CD ∧ ¬ o.onLine AB ∧ ¬ o.onLine CD ∧
+    (c.onLine AB ∨ c.sameSide o AB) ∧ (d.onLine AB ∨ d.sameSide o AB) ∧
+    (a.onLine CD ∨ a.sameSide o CD) ∧ (b.onLine CD ∨ b.sameSide o CD) ∧
+    x.opposingSides o AB → x.sameSide o CD := by
+  rintro a b c d x o AB CD α
+    ⟨ho, ha, hb, hc, hd, hx, hAB, hCD, hne, hoAB, hoCD, wc, wd, wa, wb, hopp⟩
+  -- `x` is not on `cd`
+  have h₀ : ¬ x.onLine CD := by
+    intro h
+    have : x = c ∨ x = d := by
+      by_contra h'
+      obtain ⟨h₁, h₂⟩ := not_or.mp h'
+      exact not_on_line_of_on_circle c d x CD α (by euclid_finish) h
+    rcases this with rfl | rfl
+    · rcases wc with h' | h' <;> euclid_finish
+    · rcases wd with h' | h' <;> euclid_finish
+  by_contra hcon
+  have hcon : ¬ x.sameSide o CD := hcon
+  -- the straight line from `x` to the centre cuts `ab` at `p` and `cd` at `q`
+  obtain ⟨XO, hXO⟩ := line_from_points x o (by euclid_finish)
+  obtain ⟨p, hp⟩ := intersection_lines AB XO (by
+    euclid_apply (intersection_lines_opposing x o AB XO)
+    euclid_finish)
+  obtain ⟨q, hq⟩ := intersection_lines CD XO (by
+    euclid_apply (intersection_lines_opposing x o CD XO)
+    euclid_finish)
+  have p₁ : between x p o := by
+    euclid_apply (pasch_4 x p o AB XO)
+    euclid_finish
+  have q₁ : between x q o := by
+    euclid_apply (pasch_4 x q o CD XO)
+    euclid_finish
+  have p₂ : p.insideCircle α := by
+    euclid_apply (circle_points_between x o p α)
+    euclid_finish
+  have q₂ : q.insideCircle α := by
+    euclid_apply (circle_points_between x o q α)
+    euclid_finish
+  have p₃ : between a p b := by
+    euclid_apply (circle_line_intersections p a b AB α)
+    euclid_finish
+  have q₃ : between c q d := by
+    euclid_apply (circle_line_intersections q c d CD α)
+    euclid_finish
+  -- each is on the side of the centre from the other chord, or on it
+  have p₄ := between_side a b p o CD ⟨wa, wb, p₃⟩
+  have q₄ := between_side c d q o AB ⟨wc, wd, q₃⟩
+  -- so they are one point
+  have e : p = q := by
+    by_contra hpq
+    by_cases hb' : between x p q
+    · rcases p₄ with h | h <;> euclid_finish
+    · have : between x q p := by euclid_finish
+      rcases q₄ with h | h <;> euclid_finish
+  subst e
+  -- and `c`, `d` are on opposite sides of `ab`
+  have hc' : ¬ c.onLine AB := by euclid_finish
+  have hd' : ¬ d.onLine AB := by euclid_finish
+  rcases wc with h | h
+  · exact hc' h
+  · rcases wd with h' | h'
+    · exact hd' h'
+    · euclid_finish
+
 /-! Ratios -/
 
 section
@@ -861,6 +1107,679 @@ theorem Proportional.of_equals {p : X} {q : Y} {r : U} {s : V} (hp : 0 < size p)
   rw [mag_congr (hp := hpq ▸ hp) (hq := hp) hpq.symm,
     mag_congr (hp := hrs ▸ hr) (hq := hr) hrs.symm]
   exact Elements.Book5.proposition_16 (Proportion.refl _ _)
+
+end
+
+/-! Sums -/
+
+/-- `f 0`, …, `f (n - 1)` together. -/
+noncomputable def sumTo (f : ℕ → ℝ) : ℕ → ℝ
+  | 0 => 0
+  | n + 1 => sumTo f n + f n
+
+theorem sumTo_add (f g : ℕ → ℝ) (n : ℕ) :
+    sumTo (fun i => f i + g i) n = sumTo f n + sumTo g n := by
+  induction n with
+  | zero => simp [sumTo]
+  | succ n ih => simp only [sumTo, ih]; ring
+
+theorem sumTo_congr {f g : ℕ → ℝ} {n : ℕ} (h : ∀ i, i < n → f i = g i) :
+    sumTo f n = sumTo g n := by
+  induction n with
+  | zero => rfl
+  | succ n ih =>
+    simp only [sumTo]
+    rw [ih (fun i hi => h i (by omega)), h n (by omega)]
+
+/-- Twice as many, taken two at a time. -/
+theorem sumTo_double (f : ℕ → ℝ) (n : ℕ) :
+    sumTo f (2 * n) = sumTo (fun i => f (2 * i) + f (2 * i + 1)) n := by
+  induction n with
+  | zero => rfl
+  | succ n ih =>
+    rw [show 2 * (n + 1) = 2 * n + 1 + 1 by omega]
+    simp only [sumTo, ih]
+    ring
+
+theorem sumTo_lt {f g : ℕ → ℝ} {n : ℕ} (h : ∀ i, i < n + 1 → f i < g i) :
+    sumTo f (n + 1) < sumTo g (n + 1) := by
+  induction n with
+  | zero => simpa [sumTo] using h 0 (by omega)
+  | succ n ih =>
+    have := ih (fun i hi => h i (by omega))
+    have := h (n + 1) (by omega)
+    simp only [sumTo] at *
+    linarith
+
+theorem sumTo_nonneg {f : ℕ → ℝ} {n : ℕ} (h : ∀ i, i < n → 0 ≤ f i) : 0 ≤ sumTo f n := by
+  induction n with
+  | zero => exact le_rfl
+  | succ n ih =>
+    have := ih (fun i hi => h i (by omega))
+    have := h n (by omega)
+    simp only [sumTo]
+    linarith
+
+/-- What goes round in `N` steps is the same at `i % N`. -/
+theorem periodic_mod {P : Type} {f : ℕ → P} {N : ℕ} (h : ∀ i, f (i + N) = f i) (i : ℕ) :
+    f (i % N) = f i := by
+  have key : ∀ q r, f (r + N * q) = f r := by
+    intro q
+    induction q with
+    | zero => intro r; rfl
+    | succ q ih => intro r; rw [show r + N * (q + 1) = r + N * q + N by ring, h, ih]
+  conv_rhs => rw [← Nat.mod_add_div i N]
+  exact (key _ _).symm
+
+/-! Polygons about the centre -/
+
+/-- A polygon of `n + 3` equal sides in the circle `α` about the centre `o`: `v` goes
+round, each side subtends the angle `θ` at the centre, and has the other vertices on
+the side of the centre. -/
+def Gon (α : Circle) (o : Point) (n : ℕ) (θ : ℝ) (v : ℕ → Point) (L : ℕ → Line) : Prop :=
+  (∀ i, v (i + (n + 3)) = v i) ∧ (∀ i, L (i + (n + 3)) = L i) ∧
+  (∀ i, (v i).onCircle α) ∧ (∀ i, distinctPointsOnLine (v i) (v (i + 1)) (L i)) ∧
+  (∀ i j, j < n + 1 → (v (i + 2 + j)).sameSide o (L i)) ∧
+  ∀ i, ∠ v i : o : v (i + 1) = θ
+
+theorem sameSide_of_centre : ∀ (x y o : Point) (K : Line),
+    x.sameSide o K → y.sameSide o K → x.sameSide y K := by
+  intro x y o K h₁ h₂
+  euclid_finish
+
+theorem not_on_of_sameSide : ∀ (x o : Point) (K : Line),
+    x.sameSide o K → ¬ o.onLine K := by
+  intro x o K h₁
+  euclid_finish
+
+section
+variable {α β : Circle} {o p : Point} {n : ℕ} {θ : ℝ} {v w : ℕ → Point} {L M : ℕ → Line}
+
+/-- The polygon is inscribed in the circle [Def. 4.3]. -/
+theorem Gon.inscribed (h : Gon α o n θ v L) : Inscribed n v L α :=
+  ⟨⟨h.1, h.2.1, h.2.2.2.1, fun i j hj => sameSide_of_centre _ _ o _ (h.2.2.2.2.1 i j hj)
+    (h.2.2.2.2.1 i 0 (by omega))⟩, h.2.2.1⟩
+
+/-- The vertex before a side's is on the side of the centre from the next side. -/
+theorem Gon.before (h : Gon α o n θ v L) (i : ℕ) : (v i).sameSide o (L (i + 1)) := by
+  have := h.2.2.2.2.1 (i + 1) n (by omega)
+  rwa [show i + 1 + 2 + n = i + (n + 3) by omega, h.1] at this
+
+/-- Polygons of the same number of equal sides in two circles are similar [Def. 6.1]:
+their angles with the same angle at the centre make two right angles. -/
+theorem Gon.similar (ho : o.isCentre α) (hp : p.isCentre β) (h : Gon α o n θ v L)
+    (h' : Gon β p n θ w M) : SimilarPolygons v w := by
+  intro i
+  have a₁ := gon_angle (v i) (v (i + 1)) (v (i + 2)) o (L i) (L (i + 1)) α
+    ⟨ho, h.2.2.1 _, h.2.2.1 _, h.2.2.1 _, h.2.2.2.1 i, h.2.2.2.1 (i + 1),
+      same_side_symm _ _ _ (h.2.2.2.2.1 i 0 (by omega)),
+      same_side_symm _ _ _ (h.before i),
+      (h.2.2.2.2.2 i).trans (h.2.2.2.2.2 (i + 1)).symm⟩
+  have a₂ := gon_angle (w i) (w (i + 1)) (w (i + 2)) p (M i) (M (i + 1)) β
+    ⟨hp, h'.2.2.1 _, h'.2.2.1 _, h'.2.2.1 _, h'.2.2.2.1 i, h'.2.2.2.1 (i + 1),
+      same_side_symm _ _ _ (h'.2.2.2.2.1 i 0 (by omega)),
+      same_side_symm _ _ _ (h'.before i),
+      (h'.2.2.2.2.2 i).trans (h'.2.2.2.2.2 (i + 1)).symm⟩
+  have t₁ := h.2.2.2.2.2 i
+  have t₂ := h'.2.2.2.2.2 i
+  refine ⟨by linarith [a₁.2, a₂.2], ?_⟩
+  exact Proportional.of_equals (size_segment_pos.mpr (h.2.2.2.1 i).2.2)
+    (size_segment_pos.mpr (h'.2.2.2.1 i).2.2) a₁.1 a₂.1
+
+end
+/-- The triangles `v 0`, `v i`, `v (i + 1)`, `i < N`, together: the polygon, the first
+and the last being nothing. -/
+noncomputable def fan' (v : ℕ → Point) (N : ℕ) : ℝ :=
+  sumTo (fun i => Triangle.area △ v 0 : v i : v (i + 1)) N
+
+/-- The segments of the circle on the sides `L i`, `i < N`, together. -/
+noncomputable def segs (α : Circle) (o : Point) (L : ℕ → Line) (N : ℕ) : ℝ :=
+  sumTo (fun i => areaOf (cap α o (L i))) N
+
+theorem fan'_eq {n : ℕ} {v : ℕ → Point} (h : v (n + 3) = v 0) :
+    fan' v (n + 3) = size (polygon n v) := by
+  have key : ∀ k, fan' v (k + 1) = fan v k := by
+    intro k
+    induction k with
+    | zero => simp [fan', sumTo, fan, degenerated_area]
+    | succ k ih =>
+      have : fan' v (k + 1 + 1) = fan' v (k + 1) + Triangle.area △ v 0 : v (k + 1) :
+          v (k + 2) := rfl
+      rw [this, ih]
+      rfl
+  have e : fan' v (n + 3) =
+      fan' v (n + 2) + Triangle.area △ v 0 : v (n + 2) : v (n + 3) := rfl
+  rw [e, key, h, size_polygon]
+  have := area_symm_1 (v 0) (v (n + 2)) (v 0)
+  have := degenerated_area (v 0) (v (n + 2))
+  linarith
+
+theorem cap_subset_disc (α : Circle) (o : Point) (K : Line) : cap α o K ⊆ disc α :=
+  fun _ hp => hp.1
+
+theorem segs_nonneg (α : Circle) (o : Point) (L : ℕ → Line) (N : ℕ) : 0 ≤ segs α o L N :=
+  sumTo_nonneg fun _ _ => area_nonneg _ ((bounded_disc α).mono (cap_subset_disc α o _))
+
+/-! The square in the circle -/
+
+/-- Two diameters at right angles to one another [Props. 3.1, 1.11], as Prop. 4.6 draws
+them. -/
+theorem exists_cross : ∀ (o : Point) (α : Circle), o.isCentre α →
+    ∃ a b c d : Point, a.onCircle α ∧ b.onCircle α ∧ c.onCircle α ∧ d.onCircle α ∧
+      between a o c ∧ between b o d ∧ ∠ a:o:b = ∟ := by
+  intro o α ho
+  obtain ⟨a, ha⟩ := exists_point_on_circle α
+  obtain ⟨AC, hAC⟩ := line_from_points a o (by euclid_finish)
+  obtain ⟨c, hc⟩ := intersection_circle_line_extending_points α AC o a (by euclid_finish)
+  obtain ⟨x, hx⟩ := Elements.Book1.proposition_11 a c o AC (by euclid_finish)
+  obtain ⟨BD, hBD⟩ := line_from_points o x (by euclid_finish)
+  obtain ⟨b, hb⟩ := intersection_circle_line_extending_points α BD o x (by euclid_finish)
+  obtain ⟨d, hd⟩ := intersection_circle_line_extending_points α BD o b (by euclid_finish)
+  have : ∠ a:o:b = ∟ := by
+    euclid_apply (right_angle_on_lines a o x a b AC BD)
+    euclid_finish
+  exact ⟨a, b, c, d, ha, hb.1, hc.1, hd.1, by euclid_finish, by euclid_finish, this⟩
+
+/-- Four things going round. -/
+def cyc4 {P : Type} (a b c d : P) (i : ℕ) : P :=
+  if i % 4 = 0 then a else if i % 4 = 1 then b else if i % 4 = 2 then c else d
+
+theorem cyc4_0 {P : Type} (a b c d : P) {i : ℕ} (h : i % 4 = 0) : cyc4 a b c d i = a := by
+  simp [cyc4, h]
+
+theorem cyc4_1 {P : Type} (a b c d : P) {i : ℕ} (h : i % 4 = 1) : cyc4 a b c d i = b := by
+  simp [cyc4, h]
+
+theorem cyc4_2 {P : Type} (a b c d : P) {i : ℕ} (h : i % 4 = 2) : cyc4 a b c d i = c := by
+  simp [cyc4, h]
+
+theorem cyc4_3 {P : Type} (a b c d : P) {i : ℕ} (h : i % 4 = 3) : cyc4 a b c d i = d := by
+  simp [cyc4, h]
+
+/-- The square on two diameters at right angles: where the centre is, and the angles at
+the centre. -/
+theorem cross_square : ∀ (a b c d o : Point) (AB BC CD DA : Line) (α : Circle),
+    o.isCentre α ∧ inscribedQuadrilateral a b c d α ∧ between a o c ∧ between b o d ∧
+    ∠ a:o:b = ∟ ∧ quadrilateral a b c d AB BC CD DA →
+    c.sameSide o AB ∧ d.sameSide o AB ∧ d.sameSide o BC ∧ a.sameSide o BC ∧
+    a.sameSide o CD ∧ b.sameSide o CD ∧ b.sameSide o DA ∧ c.sameSide o DA ∧
+    ∠ b:o:c = ∟ ∧ ∠ c:o:d = ∟ ∧ ∠ d:o:a = ∟ := by
+  rintro a b c d o AB BC CD DA α ⟨ho, I, hac, hbd, hr, Q⟩
+  obtain ⟨AC, hAC⟩ := line_from_points a c (by euclid_finish)
+  obtain ⟨BD, hBD⟩ := line_from_points b d (by euclid_finish)
+  have r₁ : ∠ b:o:c = ∟ ∧ ∠ c:o:d = ∟ ∧ ∠ d:o:a = ∟ := by
+    euclid_apply (Elements.Book1.proposition_13 b o a c BD AC)
+    euclid_apply (Elements.Book1.proposition_13 c o b d AC BD)
+    euclid_apply (Elements.Book1.proposition_13 a o b d AC BD)
+    euclid_finish
+  exact ⟨by euclid_finish, by euclid_finish, by euclid_finish, by euclid_finish,
+    by euclid_finish, by euclid_finish, by euclid_finish, by euclid_finish, r₁⟩
+
+/-- The square in a circle [Prop. 4.6] as a polygon about the centre: the circle is the
+square and the four segments, which are less than the square. -/
+theorem gon_base : ∀ (a b c d o : Point) (α : Circle),
+    o.isCentre α ∧ a.onCircle α ∧ b.onCircle α ∧ c.onCircle α ∧ d.onCircle α ∧
+    between a o c ∧ between b o d ∧ ∠ a:o:b = ∟ →
+    ∃ (v : ℕ → Point) (L : ℕ → Line), Gon α o 1 ∟ v L ∧
+      areaOf (disc α) = fan' v 4 + segs α o L 4 ∧ segs α o L 4 < fan' v 4 := by
+  rintro a b c d o α ⟨ho, ha, hb, hc, hd, hac, hbd, hr⟩
+  have hne : a ≠ b ∧ b ≠ c ∧ c ≠ d ∧ d ≠ a := by
+    obtain ⟨AC, hAC⟩ := line_from_points a c (by euclid_finish)
+    have := Elements.Book4.not_on_line_of_right_angle b o a AC (by euclid_finish)
+    euclid_finish
+  obtain ⟨AB, hAB⟩ := line_from_points a b hne.1
+  obtain ⟨BC, hBC⟩ := line_from_points b c hne.2.1
+  obtain ⟨CD, hCD⟩ := line_from_points c d hne.2.2.1
+  obtain ⟨DA, hDA⟩ := line_from_points d a hne.2.2.2
+  have dAB : distinctPointsOnLine a b AB := ⟨hAB.1, hAB.2, hne.1⟩
+  have dBC : distinctPointsOnLine b c BC := ⟨hBC.1, hBC.2, hne.2.1⟩
+  have dCD : distinctPointsOnLine c d CD := ⟨hCD.1, hCD.2, hne.2.2.1⟩
+  have dDA : distinctPointsOnLine d a DA := ⟨hDA.1, hDA.2, hne.2.2.2⟩
+  obtain ⟨Q, hlt⟩ := square_gt_half a b c d o AB BC CD DA α
+    ⟨ho, ⟨ha, hb, hc, hd⟩, hac, hbd, hr, dAB, dBC, dCD, dDA⟩
+  obtain ⟨f₁, f₂, f₃, f₄, f₅, f₆, f₇, f₈, r₁, r₂, r₃⟩ :=
+    cross_square a b c d o AB BC CD DA α ⟨ho, ⟨ha, hb, hc, hd⟩, hac, hbd, hr, Q⟩
+  refine ⟨cyc4 a b c d, cyc4 AB BC CD DA, ⟨?_, ?_, ?_, ?_, ?_, ?_⟩, ?_⟩
+  · intro i
+    simp only [cyc4, show (i + (1 + 3)) % 4 = i % 4 by omega]
+  · intro i
+    simp only [cyc4, show (i + (1 + 3)) % 4 = i % 4 by omega]
+  · intro i
+    have : i % 4 = 0 ∨ i % 4 = 1 ∨ i % 4 = 2 ∨ i % 4 = 3 := by omega
+    rcases this with h | h | h | h
+    · rw [cyc4_0 a b c d h]; exact ha
+    · rw [cyc4_1 a b c d h]; exact hb
+    · rw [cyc4_2 a b c d h]; exact hc
+    · rw [cyc4_3 a b c d h]; exact hd
+  · intro i
+    have : i % 4 = 0 ∨ i % 4 = 1 ∨ i % 4 = 2 ∨ i % 4 = 3 := by omega
+    rcases this with h | h | h | h
+    · rw [cyc4_0 a b c d h, cyc4_1 a b c d (show (i + 1) % 4 = 1 by omega),
+        cyc4_0 AB BC CD DA h]
+      exact dAB
+    · rw [cyc4_1 a b c d h, cyc4_2 a b c d (show (i + 1) % 4 = 2 by omega),
+        cyc4_1 AB BC CD DA h]
+      exact dBC
+    · rw [cyc4_2 a b c d h, cyc4_3 a b c d (show (i + 1) % 4 = 3 by omega),
+        cyc4_2 AB BC CD DA h]
+      exact dCD
+    · rw [cyc4_3 a b c d h, cyc4_0 a b c d (show (i + 1) % 4 = 0 by omega),
+        cyc4_3 AB BC CD DA h]
+      exact dDA
+  · intro i j hj
+    have : i % 4 = 0 ∨ i % 4 = 1 ∨ i % 4 = 2 ∨ i % 4 = 3 := by omega
+    have hj' : j = 0 ∨ j = 1 := by omega
+    rcases this with h | h | h | h <;> rcases hj' with rfl | rfl
+    · rw [cyc4_2 a b c d (show (i + 2 + 0) % 4 = 2 by omega), cyc4_0 AB BC CD DA h]
+      exact f₁
+    · rw [cyc4_3 a b c d (show (i + 2 + 1) % 4 = 3 by omega), cyc4_0 AB BC CD DA h]
+      exact f₂
+    · rw [cyc4_3 a b c d (show (i + 2 + 0) % 4 = 3 by omega), cyc4_1 AB BC CD DA h]
+      exact f₃
+    · rw [cyc4_0 a b c d (show (i + 2 + 1) % 4 = 0 by omega), cyc4_1 AB BC CD DA h]
+      exact f₄
+    · rw [cyc4_0 a b c d (show (i + 2 + 0) % 4 = 0 by omega), cyc4_2 AB BC CD DA h]
+      exact f₅
+    · rw [cyc4_1 a b c d (show (i + 2 + 1) % 4 = 1 by omega), cyc4_2 AB BC CD DA h]
+      exact f₆
+    · rw [cyc4_1 a b c d (show (i + 2 + 0) % 4 = 1 by omega), cyc4_3 AB BC CD DA h]
+      exact f₇
+    · rw [cyc4_2 a b c d (show (i + 2 + 1) % 4 = 2 by omega), cyc4_3 AB BC CD DA h]
+      exact f₈
+  · intro i
+    have : i % 4 = 0 ∨ i % 4 = 1 ∨ i % 4 = 2 ∨ i % 4 = 3 := by omega
+    rcases this with h | h | h | h
+    · rw [cyc4_0 a b c d h, cyc4_1 a b c d (show (i + 1) % 4 = 1 by omega)]; exact hr
+    · rw [cyc4_1 a b c d h, cyc4_2 a b c d (show (i + 1) % 4 = 2 by omega)]; exact r₁
+    · rw [cyc4_2 a b c d h, cyc4_3 a b c d (show (i + 1) % 4 = 3 by omega)]; exact r₂
+    · rw [cyc4_3 a b c d h, cyc4_0 a b c d (show (i + 1) % 4 = 0 by omega)]; exact r₃
+  · -- the circle is the square and the segments [C.N. 2]
+    obtain ⟨s₁, h₁⟩ := exists_point_opposite AB o (not_on_of_sameSide _ _ _ f₁)
+    obtain ⟨s₂, h₂⟩ := exists_point_opposite BC o (not_on_of_sameSide _ _ _ f₃)
+    obtain ⟨s₃, h₃⟩ := exists_point_opposite CD o (not_on_of_sameSide _ _ _ f₅)
+    obtain ⟨s₄, h₄⟩ := exists_point_opposite DA o (not_on_of_sameSide _ _ _ f₇)
+    have k := disc_quadrilateral a b c d s₁ s₂ s₃ s₄ AB BC CD DA α
+      ⟨Q, ⟨ha, hb, hc, hd⟩, by euclid_finish, by euclid_finish, by euclid_finish,
+        by euclid_finish⟩
+    rw [← cap_eq_segment h₁, ← cap_eq_segment h₂, ← cap_eq_segment h₃,
+      ← cap_eq_segment h₄] at k
+    have e₁ : fan' (cyc4 a b c d) 4 = size (□a:b:c:d) := by
+      have := degenerated_area a b
+      have := degenerated_area a d
+      have := area_symm_1 a d a
+      simp only [fan', sumTo, size_quadrilateral, cyc4]
+      norm_num
+      linarith
+    have e₂ : segs α o (cyc4 AB BC CD DA) 4 = areaOf (cap α o AB) + areaOf (cap α o BC) +
+        areaOf (cap α o CD) + areaOf (cap α o DA) := by
+      simp only [segs, sumTo, cyc4]
+      norm_num
+    rw [e₁, e₂]
+    constructor <;> linarith
+
+/-! Doubling the sides -/
+
+/-- The middle `m` of the circumference on the side `ab`, with the chords `AM`, `MB`
+(`arc_middle`). -/
+def Mid (α : Circle) (o a b : Point) (AB : Line) (m : Point) (AM MB : Line) : Prop :=
+  m.onCircle α ∧ |(a─m)| = |(m─b)| ∧ m.opposingSides o AB ∧ distinctPointsOnLine a m AM ∧
+  distinctPointsOnLine m b MB ∧ ∠ a:o:m = ∠ m:o:b ∧ ∠ a:o:m + ∠ m:o:b = ∠ a:o:b ∧
+  b.sameSide o AM ∧ a.sameSide o MB
+
+theorem mid_triangles : ∀ (a b m o : Point) (AB AM MB : Line),
+    distinctPointsOnLine a b AB ∧ m.opposingSides o AB ∧ distinctPointsOnLine a m AM ∧
+    distinctPointsOnLine m b MB →
+    formTriangle a b m AB MB AM ∧ formTriangle b a m AB AM MB := by
+  euclid_intros
+  constructor <;> euclid_finish
+
+theorem ne_of_on_sameSide : ∀ (x o : Point) (K K' : Line),
+    x.onLine K → x.sameSide o K' → K ≠ K' := by
+  intro x o K K' h₁ h₂ e
+  subst e
+  euclid_finish
+
+/-- The circumferences on the sides of a polygon about the centre being cut in half, and
+straight lines joined, there is a polygon of twice as many sides, each subtending half the
+angle; it is the first and the triangles `t` on its sides, and the segments left are
+less than those triangles [`cap_cut`, `triangle_gt_half`]. -/
+theorem gon_double {α : Circle} {o : Point} {n : ℕ} {θ : ℝ} {v : ℕ → Point}
+    {L : ℕ → Line} (ho : o.isCentre α) (h : Gon α o n θ v L) :
+    ∃ (w : ℕ → Point) (M : ℕ → Line), Gon α o (2 * n + 3) (θ / 2) w M ∧
+      ∃ t : ℝ, fan' w (2 * (n + 3)) = fan' v (n + 3) + t ∧
+        segs α o L (n + 3) = t + segs α o M (2 * (n + 3)) ∧
+        segs α o M (2 * (n + 3)) < t := by
+  obtain ⟨hv, hL, hon, hside, hin, hang⟩ := h
+  have hoff : ∀ i, ¬ o.onLine (L i) := fun i =>
+    not_on_of_sameSide _ _ _ (hin i 0 (by omega))
+  -- the middles of the circumferences [Prop. 3.30], going round with the polygon
+  have H : ∀ i, ∃ m AM MB, Mid α o (v i) (v (i + 1)) (L i) m AM MB := fun i =>
+    arc_middle (v i) (v (i + 1)) o (L i) α ⟨ho, hon i, hon (i + 1), hside i, hoff i⟩
+  choose m₀ A₀ B₀ h₀ using H
+  obtain ⟨m, A, B, hm, mper, Aper, Bper⟩ : ∃ (m : ℕ → Point) (A B : ℕ → Line),
+      (∀ i, Mid α o (v i) (v (i + 1)) (L i) (m i) (A i) (B i)) ∧
+      (∀ i, m (i + (n + 3)) = m i) ∧ (∀ i, A (i + (n + 3)) = A i) ∧
+      (∀ i, B (i + (n + 3)) = B i) := by
+    refine ⟨fun i => m₀ (i % (n + 3)), fun i => A₀ (i % (n + 3)),
+      fun i => B₀ (i % (n + 3)), fun i => ?_, fun i => ?_, fun i => ?_, fun i => ?_⟩
+    · have := h₀ (i % (n + 3))
+      have e : v (i % (n + 3) + 1) = v (i + 1) :=
+        periodic_mod (f := fun j => v (j + 1)) (fun j => by
+          show v (j + (n + 3) + 1) = v (j + 1)
+          rw [show j + (n + 3) + 1 = j + 1 + (n + 3) by omega, hv]) i
+      rw [periodic_mod hv i, periodic_mod hL i, e] at this
+      exact this
+    · simp only [Nat.add_mod_right]
+    · simp only [Nat.add_mod_right]
+    · simp only [Nat.add_mod_right]
+  -- the polygon of twice as many sides
+  obtain ⟨w, hw0, hw1⟩ : ∃ w : ℕ → Point, (∀ i, w (2 * i) = v i) ∧
+      (∀ i, w (2 * i + 1) = m i) :=
+    ⟨fun t => if t % 2 = 0 then v (t / 2) else m (t / 2),
+      fun i => by simp, fun i => by
+        have h₁ : (2 * i + 1) % 2 = 1 := by omega
+        have h₂ : (2 * i + 1) / 2 = i := by omega
+        simp [h₁, h₂]⟩
+  obtain ⟨M, hM0, hM1⟩ : ∃ M : ℕ → Line, (∀ i, M (2 * i) = A i) ∧
+      (∀ i, M (2 * i + 1) = B i) :=
+    ⟨fun t => if t % 2 = 0 then A (t / 2) else B (t / 2),
+      fun i => by simp, fun i => by
+        have h₁ : (2 * i + 1) % 2 = 1 := by omega
+        have h₂ : (2 * i + 1) / 2 = i := by omega
+        simp [h₁, h₂]⟩
+  -- the vertices and the middles are on the side of the centre from every other side
+  have inner : ∀ i d, 2 ≤ d → d < n + 3 → (v (i + d)).sameSide o (L i) := by
+    intro i d h₁ h₂
+    have := hin i (d - 2) (by omega)
+    rwa [show i + 2 + (d - 2) = i + d by omega] at this
+  have weak : ∀ i d, d ≤ n + 3 →
+      (v (i + d)).onLine (L i) ∨ (v (i + d)).sameSide o (L i) := by
+    intro i d hd
+    by_cases h₁ : d = 0
+    · subst h₁; exact Or.inl (hside i).1
+    by_cases h₂ : d = 1
+    · subst h₂; exact Or.inl (hside i).2.1
+    by_cases h₃ : d = n + 3
+    · subst h₃; rw [hv]; exact Or.inl (hside i).1
+    exact Or.inr (inner i d (by omega) (by omega))
+  have midInner : ∀ i d, 1 ≤ d → d < n + 3 → (m (i + d)).sameSide o (L i) := by
+    intro i d h₁ h₂
+    have hm' := hm (i + d)
+    have hne : L (i + d) ≠ L i := by
+      by_cases hd : d = 1
+      · subst hd
+        exact ne_of_on_sameSide (v (i + 2)) o _ _ (hside (i + 1)).2.1
+          (inner i 2 (by omega) (by omega))
+      · exact ne_of_on_sameSide (v (i + d)) o _ _ (hside (i + d)).1
+          (inner i d (by omega) h₂)
+    have wc : (v i).onLine (L (i + d)) ∨ (v i).sameSide o (L (i + d)) := by
+      have := weak (i + d) (n + 3 - d) (by omega)
+      rwa [show i + d + (n + 3 - d) = i + (n + 3) by omega, hv] at this
+    have wd : (v (i + 1)).onLine (L (i + d)) ∨ (v (i + 1)).sameSide o (L (i + d)) := by
+      have := weak (i + d) (n + 3 - d + 1) (by omega)
+      rwa [show i + d + (n + 3 - d + 1) = i + 1 + (n + 3) by omega, hv] at this
+    exact caps_apart (v (i + d)) (v (i + d + 1)) (v i) (v (i + 1)) (m (i + d)) o
+      (L (i + d)) (L i) α ⟨ho, hon _, hon _, hon _, hon _, hm'.1, hside (i + d), hside i,
+        hne, hoff (i + d), hoff i, wc, wd, weak i d (by omega), weak i (d + 1) (by omega),
+        hm'.2.2.1⟩
+  have tri : ∀ i, formTriangle (v i) (v (i + 1)) (m i) (L i) (B i) (A i) ∧
+      formTriangle (v (i + 1)) (v i) (m i) (L i) (A i) (B i) := fun i =>
+    mid_triangles _ _ _ o _ _ _ ⟨hside i, (hm i).2.2.1, (hm i).2.2.2.1, (hm i).2.2.2.2.1⟩
+  have sideA : ∀ i x, x.onCircle α → (x = v (i + 1) ∨ x.sameSide o (L i)) →
+      x.sameSide o (A i) := fun i x hx h' =>
+    refine_side (v i) (v (i + 1)) (m i) x o (L i) (A i) (B i) α
+      ⟨hon i, hon (i + 1), (hm i).1, hx, (tri i).2, (hm i).2.2.1,
+        (hm i).2.2.2.2.2.2.2.1, h'⟩
+  have sideB : ∀ i x, x.onCircle α → (x = v i ∨ x.sameSide o (L i)) →
+      x.sameSide o (B i) := fun i x hx h' =>
+    refine_side (v (i + 1)) (v i) (m i) x o (L i) (B i) (A i) α
+      ⟨hon (i + 1), hon i, (hm i).1, hx, (tri i).1, (hm i).2.2.1,
+        (hm i).2.2.2.2.2.2.2.2, h'⟩
+  refine ⟨w, M, ⟨?_, ?_, ?_, ?_, ?_, ?_⟩, ?_⟩
+  · intro t
+    obtain ⟨i, rfl | rfl⟩ := Nat.even_or_odd' t
+    · rw [show 2 * i + (2 * n + 3 + 3) = 2 * (i + (n + 3)) by omega, hw0, hw0, hv]
+    · rw [show 2 * i + 1 + (2 * n + 3 + 3) = 2 * (i + (n + 3)) + 1 by omega, hw1, hw1,
+        mper]
+  · intro t
+    obtain ⟨i, rfl | rfl⟩ := Nat.even_or_odd' t
+    · rw [show 2 * i + (2 * n + 3 + 3) = 2 * (i + (n + 3)) by omega, hM0, hM0, Aper]
+    · rw [show 2 * i + 1 + (2 * n + 3 + 3) = 2 * (i + (n + 3)) + 1 by omega, hM1, hM1,
+        Bper]
+  · intro t
+    obtain ⟨i, rfl | rfl⟩ := Nat.even_or_odd' t
+    · rw [hw0]; exact hon i
+    · rw [hw1]; exact (hm i).1
+  · intro t
+    obtain ⟨i, rfl | rfl⟩ := Nat.even_or_odd' t
+    · rw [hw0, hw1, hM0]; exact (hm i).2.2.2.1
+    · rw [show 2 * i + 1 + 1 = 2 * (i + 1) by omega, hw1, hw0, hM1]
+      exact (hm i).2.2.2.2.1
+  · intro t j hj
+    obtain ⟨i, rfl | rfl⟩ := Nat.even_or_odd' t <;>
+      obtain ⟨e, rfl | rfl⟩ := Nat.even_or_odd' j
+    · rw [show 2 * i + 2 + 2 * e = 2 * (i + 1 + e) by omega, hw0, hM0]
+      refine sideA i _ (hon _) ?_
+      by_cases he : e = 0
+      · subst he; exact Or.inl rfl
+      · have := inner i (e + 1) (by omega) (by omega)
+        rw [show i + (e + 1) = i + 1 + e by omega] at this
+        exact Or.inr this
+    · rw [show 2 * i + 2 + (2 * e + 1) = 2 * (i + 1 + e) + 1 by omega, hw1, hM0]
+      refine sideA i _ (hm _).1 (Or.inr ?_)
+      have := midInner i (e + 1) (by omega) (by omega)
+      rwa [show i + (e + 1) = i + 1 + e by omega] at this
+    · rw [show 2 * i + 1 + 2 + 2 * e = 2 * (i + 1 + e) + 1 by omega, hw1, hM1]
+      refine sideB i _ (hm _).1 (Or.inr ?_)
+      have := midInner i (e + 1) (by omega) (by omega)
+      rwa [show i + (e + 1) = i + 1 + e by omega] at this
+    · rw [show 2 * i + 1 + 2 + (2 * e + 1) = 2 * (i + 2 + e) by omega, hw0, hM1]
+      refine sideB i _ (hon _) ?_
+      by_cases he : e = n + 1
+      · subst he
+        rw [show i + 2 + (n + 1) = i + (n + 3) by omega, hv]
+        exact Or.inl rfl
+      · have := inner i (e + 2) (by omega) (by omega)
+        rw [show i + (e + 2) = i + 2 + e by omega] at this
+        exact Or.inr this
+  · intro t
+    obtain ⟨i, rfl | rfl⟩ := Nat.even_or_odd' t
+    · rw [hw0, hw1]
+      have := hang i
+      have := (hm i).2.2.2.2.2.1
+      have := (hm i).2.2.2.2.2.2.1
+      linarith
+    · rw [show 2 * i + 1 + 1 = 2 * (i + 1) by omega, hw1, hw0]
+      have := hang i
+      have := (hm i).2.2.2.2.2.1
+      have := (hm i).2.2.2.2.2.2.1
+      linarith
+  · -- the areas
+    have hw00 : w 0 = v 0 := hw0 0
+    have cut : ∀ i, areaOf (cap α o (L i)) = Triangle.area △ v i : v (i + 1) : m i +
+        areaOf (cap α o (A i)) + areaOf (cap α o (B i)) := fun i =>
+      cap_cut (v i) (v (i + 1)) (m i) o (L i) (A i) (B i) α ⟨hon i, hon (i + 1),
+        (hm i).1, (tri i).1, (hm i).2.2.1, (hm i).2.2.2.2.2.2.2.1,
+        (hm i).2.2.2.2.2.2.2.2⟩
+    refine ⟨sumTo (fun i => Triangle.area △ v i : v (i + 1) : m i) (n + 3), ?_, ?_, ?_⟩
+    · unfold fan'
+      rw [← sumTo_add, sumTo_double]
+      refine sumTo_congr fun i hi => ?_
+      show Triangle.area △ w 0 : w (2 * i) : w (2 * i + 1) +
+        Triangle.area △ w 0 : w (2 * i + 1) : w (2 * i + 1 + 1) = _
+      rw [show 2 * i + 1 + 1 = 2 * (i + 1) by omega, hw00, hw0, hw1, hw0]
+      refine kite_area (v 0) (v i) (v (i + 1)) (m i) o (L i) α ⟨hon i, hon (i + 1),
+        (hm i).1, hon 0, hside i, (hm i).2.2.1, ?_⟩
+      by_cases h₁ : i = 0
+      · subst h₁; exact Or.inl rfl
+      by_cases h₂ : i = n + 2
+      · subst h₂
+        right; left
+        have := hv 0
+        rw [show 0 + (n + 3) = n + 2 + 1 by omega] at this
+        exact this.symm
+      · right; right
+        have := inner i (n + 3 - i) (by omega) (by omega)
+        rwa [show i + (n + 3 - i) = 0 + (n + 3) by omega, hv] at this
+    · have e : segs α o M (2 * (n + 3)) =
+          sumTo (fun i => areaOf (cap α o (A i)) + areaOf (cap α o (B i))) (n + 3) := by
+        unfold segs
+        rw [sumTo_double]
+        refine sumTo_congr fun i _ => ?_
+        show areaOf (cap α o (M (2 * i))) + areaOf (cap α o (M (2 * i + 1))) = _
+        rw [hM0, hM1]
+      rw [e, ← sumTo_add]
+      unfold segs
+      refine sumTo_congr fun i _ => ?_
+      rw [cut i]
+      ring
+    · have e : segs α o M (2 * (n + 3)) =
+          sumTo (fun i => areaOf (cap α o (A i)) + areaOf (cap α o (B i))) (n + 3) := by
+        unfold segs
+        rw [sumTo_double]
+        refine sumTo_congr fun i _ => ?_
+        show areaOf (cap α o (M (2 * i))) + areaOf (cap α o (M (2 * i + 1))) = _
+        rw [hM0, hM1]
+      rw [e]
+      refine sumTo_lt fun i _ => ?_
+      have h₁ := triangle_gt_half (v i) (v (i + 1)) (m i) o (L i) α ⟨ho, hon i,
+        hon (i + 1), (hm i).1, hside i, (hm i).2.1, (hm i).2.2.1⟩
+      rw [← cap_eq_segment (hm i).2.2.1, cut i] at h₁
+      linarith
+
+/-! The polygons of 4, 8, 16, … sides -/
+
+/-- The polygon of `4 · 2ᵏ` sides has `gonN k + 3` sides. -/
+def gonN : ℕ → ℕ
+  | 0 => 1
+  | k + 1 => 2 * gonN k + 3
+
+/-- The polygon of `4 · 2ᵏ` equal sides in the circle `α`: the square, with the
+circumferences cut in half `k` times. -/
+def IsGon (α : Circle) (o : Point) (k : ℕ) (v : ℕ → Point) (L : ℕ → Line) : Prop :=
+  Gon α o (gonN k) (∟ / 2 ^ k) v L
+
+/-- The `k`th polygon, with the circle the polygon and the segments on its sides. -/
+structure Stage (α : Circle) (o : Point) (k : ℕ) where
+  v : ℕ → Point
+  L : ℕ → Line
+  gon : IsGon α o k v L
+  rem : areaOf (disc α) = fan' v (gonN k + 3) + segs α o L (gonN k + 3)
+
+/-- The segments left about the polygon. -/
+noncomputable def Stage.left {α : Circle} {o : Point} {k : ℕ} (s : Stage α o k) : ℝ :=
+  segs α o s.L (gonN k + 3)
+
+section
+variable {α : Circle} {o : Point}
+
+theorem Stage.size_polygon {k : ℕ} (s : Stage α o k) :
+    size (polygon (gonN k) s.v) = fan' s.v (gonN k + 3) :=
+  (fan'_eq (by simpa using s.gon.1 0)).symm
+
+theorem stage_zero (ho : o.isCentre α) : ∃ s : Stage α o 0, s.left < fan' s.v 4 := by
+  obtain ⟨a, b, c, d, ha, hb, hc, hd, hac, hbd, hr⟩ := exists_cross o α ho
+  obtain ⟨v, L, hG, h₁, h₂⟩ := gon_base a b c d o α ⟨ho, ha, hb, hc, hd, hac, hbd, hr⟩
+  exact ⟨⟨v, L, by simpa [IsGon, gonN] using hG, h₁⟩, h₂⟩
+
+/-- From each polygon the next, by `gon_double`: the triangles `t` on its sides are more
+than half the segments that were left. -/
+theorem Stage.next (ho : o.isCentre α) {k : ℕ} (s : Stage α o k) :
+    ∃ s' : Stage α o (k + 1), ∃ t : ℝ, s.left = t + s'.left ∧ s'.left < t := by
+  obtain ⟨w, M, hG, t, h₁, h₂, h₃⟩ := gon_double ho s.gon
+  have e : ∟ / 2 ^ k / 2 = ∟ / 2 ^ (k + 1) := by rw [pow_succ]; field_simp
+  have eN : gonN (k + 1) + 3 = 2 * (gonN k + 3) := by simp only [gonN]; omega
+  rw [e] at hG
+  refine ⟨⟨w, M, hG, ?_⟩, t, ?_, ?_⟩
+  · rw [eN, h₁, s.rem]
+    have : segs α o s.L (gonN k + 3) = t + segs α o M (2 * (gonN k + 3)) := h₂
+    linarith
+  · show segs α o s.L (gonN k + 3) = t + segs α o M (gonN (k + 1) + 3)
+    rw [eN]; exact h₂
+  · show segs α o M (gonN (k + 1) + 3) < t
+    rw [eN]; exact h₃
+
+/-- The polygons of 4, 8, 16, … sides in the circle, one after another. -/
+noncomputable def stages (ho : o.isCentre α) : (k : ℕ) → Stage α o k
+  | 0 => (stage_zero ho).choose
+  | k + 1 => (Stage.next ho (stages ho k)).choose
+
+theorem stages_step (ho : o.isCentre α) (k : ℕ) : ∃ t : ℝ,
+    (stages ho k).left = t + (stages ho (k + 1)).left ∧ (stages ho (k + 1)).left < t :=
+  (Stage.next ho (stages ho k)).choose_spec
+
+theorem Stage.left_nonneg {k : ℕ} (s : Stage α o k) : 0 ≤ s.left := segs_nonneg _ _ _ _
+
+theorem stages_left_pos (ho : o.isCentre α) (k : ℕ) : 0 < (stages ho k).left := by
+  obtain ⟨t, h₁, h₂⟩ := stages_step ho k
+  have := (stages ho (k + 1)).left_nonneg
+  linarith
+
+/-- The polygon of `4 · 2ᵏ` sides in a circle is less than the circle. -/
+theorem exists_gon (ho : o.isCentre α) (k : ℕ) : ∃ (v : ℕ → Point) (L : ℕ → Line),
+    IsGon α o k v L ∧ size (polygon (gonN k) v) < areaOf (disc α) := by
+  refine ⟨(stages ho k).v, (stages ho k).L, (stages ho k).gon, ?_⟩
+  have h₁ := (stages ho k).rem
+  have h₂ : 0 < segs α o (stages ho k).L (gonN k + 3) := stages_left_pos ho k
+  rw [(stages ho k).size_polygon]
+  linarith
+
+/-- Exhaustion: cutting the circumferences in half continually, there is left about the
+polygon less than any given area `e`. The square is more than half the circle, the
+triangles on its sides more than half the segments about it, and so on: Prop. 10.1. -/
+theorem exhaust_circle (ho : o.isCentre α) (e : ℝ) (he : 0 < e) :
+    ∃ (k : ℕ) (v : ℕ → Point) (L : ℕ → Line), IsGon α o k v L ∧
+      size (polygon (gonN k) v) < areaOf (disc α) ∧
+      areaOf (disc α) - size (polygon (gonN k) v) < e := by
+  have h₀ := (stage_zero ho).choose_spec
+  have r₀ := (stages ho 0).rem
+  have l₀ := stages_left_pos ho 0
+  have hl₀ : (stages ho 0).left < fan' (stages ho 0).v 4 := h₀
+  have hr₀ : areaOf (disc α) = fan' (stages ho 0).v 4 + (stages ho 0).left := r₀
+  -- the circle, and what is left about each polygon
+  let y : ℕ → ℝ := fun n => match n with
+    | 0 => areaOf (disc α)
+    | k + 1 => (stages ho k).left
+  have hy : ∀ n, 0 < y n := by
+    intro n
+    cases n with
+    | zero => show 0 < areaOf (disc α); linarith
+    | succ k => exact stages_left_pos ho k
+  have result : ∀ k, (stages ho k).left < e → ∃ (k : ℕ) (v : ℕ → Point) (L : ℕ → Line),
+      IsGon α o k v L ∧ size (polygon (gonN k) v) < areaOf (disc α) ∧
+      areaOf (disc α) - size (polygon (gonN k) v) < e := by
+    intro k hk
+    refine ⟨k, (stages ho k).v, (stages ho k).L, (stages ho k).gon, ?_, ?_⟩ <;>
+      rw [(stages ho k).size_polygon] <;>
+      have h₁ := (stages ho k).rem <;>
+      have h₂ : 0 < segs α o (stages ho k).L (gonN k + 3) := stages_left_pos ho k <;>
+      have h₃ : segs α o (stages ho k).L (gonN k + 3) < e := hk <;>
+      linarith
+  by_cases hlt : e < areaOf (disc α)
+  · let x : ℕ → Area := fun n => Kind.of (y n) (hy n)
+    have hstep : ∀ n, ∃ t, x (n + 1) + t = x n ∧ x (n + 1) < t := by
+      intro n
+      cases n with
+      | zero =>
+        refine ⟨Kind.of (fan' (stages ho 0).v 4) (by linarith), ?_, Kind.of_lt.mpr hl₀⟩
+        show Kind.of _ _ + Kind.of _ _ = Kind.of _ _
+        rw [Kind.of_add]
+        exact Kind.of_inj.mpr (by show (stages ho 0).left + _ = areaOf (disc α); linarith)
+      | succ k =>
+        obtain ⟨t, h₁, h₂⟩ := stages_step ho k
+        have ht : 0 < t := by have := (stages ho (k + 1)).left_nonneg; linarith
+        refine ⟨Kind.of t ht, ?_, Kind.of_lt.mpr h₂⟩
+        show Kind.of _ _ + Kind.of _ _ = Kind.of _ _
+        rw [Kind.of_add]
+        exact Kind.of_inj.mpr (by
+          show (stages ho (k + 1)).left + t = (stages ho k).left; linarith)
+    obtain ⟨n, hn⟩ := Elements.Book10.proposition_1 (a := x 0) (c := Kind.of e he)
+      (Kind.of_lt.mpr hlt) x rfl hstep
+    have hn' : y n < e := Kind.of_lt.mp hn
+    cases n with
+    | zero => exact absurd hn' (not_lt.mpr hlt.le)
+    | succ k => exact result k hn'
+  · exact result 0 (by linarith)
 
 end
 

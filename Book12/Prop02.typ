@@ -37,3 +37,4 @@
     [For let it be contrived that as area $S$ (is) to circle $A B C D$, so circle $E F G H$ (is) to area $T$. I say that area $T$ is less than circle $A B C D$. For since as area $S$ is to circle $A B C D$, so circle $E F G H$ (is) to area $T$, alternately, as area $S$ is to circle $E F G H$, so circle $A B C D$ (is) to area $T$ [Prop.~5.16]. And area $S$ (is) greater than circle $E F G H$. Thus, circle $A B C D$ (is) also greater than area $T$ [Prop.~5.14]. Hence, as area $S$ is to circle $A B C D$, so circle $E F G H$ (is) to some area less than circle $A B C D$. (Which is) the very thing it was required to show.],
   )
 ]
+#lean-proof("/lean/Elements/Book12/Prop02.lean")

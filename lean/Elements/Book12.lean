@@ -2,6 +2,7 @@ import Elements.Book12.Definitions
 import Elements.Book12.Axioms
 import Elements.Book12.Lemmas
 import Elements.Book12.Prop01
+import Elements.Book12.Prop02
 
 /-
 Book 12: proportional stereometry by the method of exhaustion. Design note; the
@@ -63,7 +64,8 @@ Book 11 remains the only other axiom.
 `instance : Figure (Set Space.Point) Volume := ⟨volumeOf⟩`: a region is a figure of Book
 6, a magnitude when its size is positive, and ratios are `p ∶ q ∷ r ∶ s`, mixing regions
 with System E's and Book 11's figures: `disc α ∶ disc β ∷ □b:d:x:y ∶ □f:h:z:u`. Nothing
-of Book 5 or Book 6 changes. The squares on the diameters are quadrilaterals given in
+of Book 5 or Book 6 changes. An `Area` or a `Volume` is itself a figure, for Euclid's
+"some area `S`". The squares on the diameters are quadrilaterals given in
 the hypotheses (Book 4's `square`), as 6.22 takes its figures.
 
 ## Definitions (`Elements/Book12/Definitions.lean`)
@@ -138,26 +140,31 @@ pyramid. This is the heaviest use of the axioms, and the main risk of the book.
 ## Exhaustion
 
 `Lemmas.lean` has, for a circle `α` about `o`:
-- `Gon α o k v L`: the polygon of `4 · 2ᵏ` sides, inscribed, with equal angles
-  `∟ / 2 ^ k` at the centre. `gon_zero` (4.6), `gon_succ` (each circumference cut in
-  half, 3.30: `w (2 * i) = v i`), `gon_similar` (two of the same `k`, in two circles,
-  are similar: 1.32 on the triangles at the centres);
-- `segment_cut`: a segment is the triangle on its base to the middle of its
-  circumference, and the two segments left (`area_cut` twice);
+- `Gon α o n θ v L`: a polygon of `n + 3` equal sides about the centre, each subtending
+  the angle `θ` there, with the other vertices on the side of the centre from each side;
+  `IsGon α o k v L`, the polygon of `4 · 2ᵏ` sides, is `Gon α o (gonN k) (∟ / 2 ^ k)`.
+  `gon_base` (the square on two diameters at right angles, 4.6), `gon_double` (each
+  circumference cut in half, 3.30: `w (2 * i) = v i`), `Gon.inscribed`, `Gon.similar`
+  (two of the same `n`, `θ`, in two circles, are similar: 1.5, 1.32 on the triangles at
+  the centres);
+- `cap α o L`, the segment beyond `L` from the centre, and `cap_cut`: a segment is the
+  triangle on its base to the middle of its circumference, and the two segments left
+  (`area_cut` twice);
 - `triangle_gt_half`: that triangle is more than half the segment (the parallelogram
-  on the base with the tangent contains the segment: `area_mono`); `square_gt_half`
-  the same for the inscribed square and the circle (4.7);
-- `gon_remainder`: the circle is the polygon and its segments, and
-  `exhaust_circle`: for any area `e` there is `k` and a `Gon` with the circle less the
-  polygon less than `e`: 10.1 (`Elements.Book10.proposition_1`) on the sequence of
-  remainders `x k`, the segments about the polygon of `4 · 2ᵏ` sides.
+  on the base, touching the circle, contains the segment: `area_mono`, and a corner of
+  it is outside); `square_gt_half` the same for the inscribed square and the circle;
+- `Stage`, `stages`: the polygons one after another, the circle being each polygon and
+  the segments about it; `exists_gon` (each is less than the circle), and
+  `exhaust_circle`: for any area `e` there is `k` and an `IsGon` with the circle less
+  the polygon less than `e`: 10.1 (`Elements.Book10.proposition_1`) on the sequence of
+  the circle and the remainders, the segments about the polygon of `4 · 2ᵏ` sides.
 
 One half of 12.2. Let `sq BD : sq FH :: α : S` with `S` less than the circle `β`, and
-`e` the excess of `β` over `S`. By `exhaust_circle` a `Gon` `w` in `β` leaves less than
-`e`, so the polygon is greater than `S`. The `Gon` `v` of the same `k` in `α` is similar
-to it (`gon_similar`), so `v : w :: sq BD : sq FH` [12.1] `:: α : S` [5.11], alternately
-`α : v :: S : w` [5.16]; `α` is greater than `v` (`gon_remainder`), so `S` is greater
-than `w` [5.14]: but less. The other half is the lemma and the first half, as in Euclid.
+`e` the excess of `β` over `S`. By `exhaust_circle` a polygon `w` in `β` leaves less
+than `e`, so it is greater than `S`. The polygon `v` of the same `k` in `α` is similar
+to it (`Gon.similar`), so `v : w :: sq BD : sq FH` [12.1] `:: α : S` [5.11], alternately
+`α : v :: S : w` [5.16]; `α` is greater than `v` (`exists_gon`), so `S` is greater than
+`w` [5.14]: but less. The other half is the lemma and the first half, as in Euclid.
 
 Each proposition keeps its own double reductio, the contriving of `S`, and its citations
 of 12.1 (12.6, 12.8), 5.11, 5.14, 5.16; only "doing this continually" is in the lemmas.
@@ -197,9 +204,8 @@ theorem proposition_17 : ∀ (o : Space.Point) (r s : ℝ), 0 < s ∧ s < r →
 ## Open points
 
 - 12.17's two comparisons with the spheres (above).
-- Still to prove where they are first used: the cut of a segment into a triangle and
-  two segments (12.2), the cuts of `coneOver` and `columnOver`, and the anchors on a
-  triangle (12.10).
+- Still to prove where they are first used: the cuts of `coneOver` and `columnOver`,
+  and the anchors on a triangle (12.10).
 
 Done in `Lemmas.lean`: the lemma that carries every cut, `triangle_side` (a triangle is
 on one side of a straight line when its angles are); `disc_quadrilateral` (the circle is
