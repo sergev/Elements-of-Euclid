@@ -24,3 +24,4 @@
     [For, with the same construction, since as base $A B C D$ is to base $E F G H$, so height $M N$ (is) to height $K L$, and height $K L$ (is) equal to height $Q N$, thus, as base $A B C D$ (is) to base $E F G H$, so height $M N$ will be to height $Q N$. But, as base $A B C D$ (is) to base $E F G H$, so cylinder $A O$ (is) to cylinder $E S$. For they are the same height [Prop.~12.11]. And as height $M N$ (is) to [height] $Q N$, so cylinder $E P$ (is) to cylinder $E S$ [Prop.~12.13]. Thus, as cylinder $A O$ is to cylinder $E S$, so cylinder $E P$ (is) to (cylinder) $E S$ [Prop.~5.11]. Thus, cylinder $A O$ (is) equal to cylinder $E P$ [Prop.~5.9]. In the same manner, (the proposition can) also (be demonstrated) for the cones. (Which is) the very thing it was required to show.],
   )
 ]
+#lean-proof("/lean/Elements/Book12/Prop15.lean")

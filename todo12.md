@@ -30,14 +30,6 @@ How Book 12 differs from the books before it:
 - **Exhaustion.** "Doing this continually" is 10.1 on a sequence of remainders (`Elements.Book10.proposition_1`, `proposition_1'` for halves), and the polygons and polyhedra it produces have 4·2ⁿ sides. They are indexed, not drawn one at a time, as Book 8's sequences are.
 - **Fourth proportionals.** Euclid's "let it be contrived that as S is to circle ABCD, so circle EFGH is to area T" (12.2's lemma, and the same step in 12.5, 12.10–12.12, 12.18) assumes a fourth proportional to curved magnitudes. Like 6.31's area fourth proportional (`Positive.fourth`), it is a fact of the model, with a comment.
 
-## T7. Props. 12.13–12.15: cylinders cut, heights, reciprocal
-
-- **12.13:** a cylinder cut by a plane parallel to its bases is to the parts as axis to axis (12.11, Def. 5.5): equal cylinders laid along the axis, equimultiples compared, as 11.25 and 6.1 do. The additivity of a cylinder cut by a parallel plane must come from T1's axioms, not a new one.
-- **12.14:** cones and cylinders on equal bases are as their heights (12.10, 12.11, 12.13).
-- **12.15:** equal cones and cylinders have bases reciprocally proportional to heights, and conversely (12.11, 12.13, 5.7, 5.9, 5.11).
-
-Risk: medium.
-
 ## T8. Props. 12.16–12.18: spheres
 
 - **12.16:** between two circles about the same centre, an equilateral polygon of an even number of sides in the greater, not touching the lesser (3.16's corollary, 10.1, 1.28, 4.1). Planar, System E; circumferences as T1 decides.

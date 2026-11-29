@@ -14,6 +14,9 @@ import Elements.Book12.Solids
 import Elements.Book12.Prop10
 import Elements.Book12.Prop11
 import Elements.Book12.Prop12
+import Elements.Book12.Prop13
+import Elements.Book12.Prop14
+import Elements.Book12.Prop15
 
 /-
 Book 12: proportional stereometry by the method of exhaustion. Design note; the
