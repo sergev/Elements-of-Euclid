@@ -2942,4 +2942,72 @@ theorem cell_compare {σ δab δbc δca : Space.Plane} {o a b c : Space.Point}
       (by show Space.dist o c ≤ r; rw [hc]) hp,
       pyramid_sub oa ob oc T X hX Xo Xa Xb Xc hp⟩
 
+/-- The half-spaces of a plane on the side of `x`, of `y`, the same side. -/
+theorem halfSpace_congr {δ : Space.Plane} {x y : Space.Point} (h : x.sameSide y δ) :
+    halfSpace δ x = halfSpace δ y := by
+  ext p
+  constructor
+  · rintro (h' | h')
+    · exact Or.inl h'
+    · exact Or.inr (Space.same_side_trans p x y δ ⟨h', h⟩)
+  · rintro (h' | h')
+    · exact Or.inl h'
+    · exact Or.inr (Space.same_side_trans p y x δ ⟨h', Space.same_side_symm x y δ h⟩)
+
+/-- The half-spaces `b 0`, …, `b (l - 1)` of the planes `δ 0`, …, `δ (l - 1)`, together.
+    -/
+def cutPre (δ : ℕ → Space.Plane) (b : ℕ → Space.Point) : ℕ → Set Space.Point
+  | 0 => Set.univ
+  | l + 1 => cutPre δ b l ∩ halfSpace (δ l) (b l)
+
+/-- C.N. 2, cutting continually: a solid cut by the planes `δ 0`, `δ 1`, …, each time the
+part on the side of `b l` cut again, is the parts on the side of `a l` and the last part
+together (`volume_cut`). -/
+theorem peel (X : Set Space.Point) (hX : SBounded X) (δ : ℕ → Space.Plane)
+    (a b : ℕ → Space.Point)
+    (h : ∀ l, ¬ (a l).onPlane (δ l) ∧ ¬ (b l).onPlane (δ l) ∧ ¬ (a l).sameSide (b l) (δ
+      l))
+    (m : ℕ) : volumeOf X = sumTo (fun l =>
+      volumeOf (X ∩ cutPre δ b l ∩ halfSpace (δ l) (a l))) m + volumeOf (X ∩ cutPre δ b
+          m) := by
+  induction m with
+  | zero => simp [cutPre, sumTo]
+  | succ m ih =>
+    rw [ih]
+    simp only [sumTo]
+    have := volume_cut (X ∩ cutPre δ b m) (δ m) (a m) (b m)
+      (hX.mono Set.inter_subset_left) (h m).1 (h m).2.1 (h m).2.2
+    simp only [cutPre, ← Set.inter_assoc] at this ⊢
+    linarith
+
+section
+variable {π : Space.Plane} {o : Space.Point} {o' : Point} {α : Circle} {k : ℕ}
+  {v : ℕ → Point} {L : ℕ → Line} {K : ℕ → Space.Point}
+
+theorem Equator.v_mod (E : Equator π o o' α k v L K) (i : ℕ) :
+    v (i % (gonN k + 3)) = v i := periodic_mod E.G.1 i
+
+theorem Equator.K_period (E : Equator π o o' α k v L K) (j : ℕ) :
+    K (j + (gonN k + 3)) = K j := by
+  have h := E.oK (j + (gonN k + 3))
+  rw [E.G.1 j] at h
+  exact Space.over_unique π _ _ _ ⟨h, E.oK j⟩
+
+/-- The turned points, chosen once round the equator. -/
+theorem Equator.exists_turned_periodic (E : Equator π o o' α k v L K) (P : Space.Point)
+    (hP : ¬ P.onPlane π) : ∃ (f : ℕ → ℕ → Point) (F S : ℕ → ℕ → Space.Point),
+      Turned π o' v P (2 ^ k) f F S ∧ ∀ j i, S (j + (gonN k + 3)) i = S j i := by
+  obtain ⟨f, F, S, T⟩ := E.exists_turned P hP
+  set N := gonN k + 3
+  refine ⟨fun j i => f (j % N) i, fun j i => F (j % N) i, fun j i => S (j % N) i,
+    fun j i h₁ h₂ => ?_, fun j i => by simp⟩
+  have e₁ : v (j % N) = v j := E.v_mod j
+  have e₂ : v (j % N + i) = v (j + i) := by
+    rw [← E.v_mod (j % N + i), ← E.v_mod (j + i), Nat.add_mod, Nat.mod_mod, ← Nat.add_mod]
+  have := T (j % N) i h₁ h₂
+  rw [e₁, e₂] at this
+  exact this
+
+end
+
 end Elements.Book12
