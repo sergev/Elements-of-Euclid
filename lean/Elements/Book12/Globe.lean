@@ -1155,4 +1155,118 @@ theorem feet_chord (E : Equator π o o' α k v L K) (T : Turned π o' v P (2 ^ k
 
 end
 
+/-! Parallels of the faces -/
+/-- `s`, `s'` above `f`, `f'` of `π` on one side at equal heights: `ss'` is parallel to
+`ff'` [Props. 11.6, 1.33]. -/
+theorem above_parallel {π : Space.Plane} {f f' s s' : Space.Point}
+    (Rs : RightToPlane s f π) (Rs' : RightToPlane s' f' π) (hss : s.sameSide s' π) (hff : f ≠ f')
+    (he : Space.dist s' f' = Space.dist s f) (SS FF : Space.Line) (sS : s.onLine SS)
+    (s'S : s'.onLine SS) (fF : f.onLine FF) (f'F : f'.onLine FF) :
+    ∃ ρ : Space.Plane, SS.inPlane ρ ∧ FF.inPlane ρ ∧
+      ∀ p : Space.Point, p.onLine SS → ¬ p.onLine FF := by
+  have hsf : s ≠ f := fun e => Rs.2.1 (e ▸ Rs.1)
+  have hsf' : s' ≠ f' := fun e => Rs'.2.1 (e ▸ Rs'.1)
+  obtain ⟨S, sS₁, fS⟩ := Space.line_from_points s f hsf
+  obtain ⟨S', sS', fS'⟩ := Space.line_from_points s' f' hsf'
+  obtain ⟨ρ, hSρ, hS'ρ, -⟩ := Elements.Book11.proposition_6 s f s' f' S S' π
+    ⟨Rs, Rs', hff, sS₁, fS, sS', fS'⟩
+  have on := fun (x : Space.Point) (X : Space.Line) (hx : x.onLine X)
+      (hX : X.inPlane ρ) => Space.on_plane_of_in_plane x X ρ ⟨hx, hX⟩
+  have sρ := on s S sS₁ hSρ
+  have fρ := on f S fS hSρ
+  have s'ρ := on s' S' sS' hS'ρ
+  have f'ρ := on f' S' fS' hS'ρ
+  have hss' : s ≠ s' := by
+    intro e
+    rw [← e] at Rs'
+    have d₁ := above_dist Rs Rs'.1 hff.symm
+    have d₂ := above_dist Rs' Rs.1 hff
+    have : Space.dist f' f = Space.dist f f' := Space.dist_symm _ _
+    have : Space.dist f f' = 0 := by nlinarith [Space.dist_nonneg f f']
+    exact hff (Space.dist_zero f f' this)
+  have hFρ := Space.line_in_plane f f' FF ρ ⟨hff, fF, f'F, fρ, f'ρ⟩
+  have hSSρ := Space.line_in_plane s s' SS ρ ⟨hss', sS, s'S, sρ, s'ρ⟩
+  have hFπ := Space.line_in_plane f f' FF π ⟨hff, fF, f'F, Rs.1, Rs'.1⟩
+  obtain ⟨s₂, os⟩ := Space.pull_point s ρ sρ
+  obtain ⟨f₂, of⟩ := Space.pull_point f ρ fρ
+  obtain ⟨s₂', os'⟩ := Space.pull_point s' ρ s'ρ
+  obtain ⟨f₂', of'⟩ := Space.pull_point f' ρ f'ρ
+  obtain ⟨F₂, oF⟩ := Space.pull_line FF ρ hFρ
+  obtain ⟨S₂, oS⟩ := Space.pull_line SS ρ hSSρ
+  have a₁ : ∠ s₂:f₂:f₂' = ∟ := by
+    rw [← Space.over_angle ρ s₂ f₂ f₂' s f f' ⟨os, of, of'⟩]
+    exact Rs.2.2 f' Rs'.1 hff.symm
+  have a₂ : ∠ s₂':f₂':f₂ = ∟ := by
+    rw [← Space.over_angle ρ s₂' f₂' f₂ s' f' f ⟨os', of', of⟩]
+    exact Rs'.2.2 f Rs.1 hff
+  have sd := pull_same_side s s' FF s₂ s₂' F₂ ρ π ⟨os, os', oF, hFπ, hss⟩
+  have hf₂ : f₂ ≠ f₂' := fun e => hff (Space.over_unique ρ f₂ f f' ⟨of, e ▸ of'⟩)
+  have hs₂ : s₂ ≠ s₂' := fun e => hss' (Space.over_unique ρ s₂ s s' ⟨os, e ▸ os'⟩)
+  have f₂F := Space.over_on_line' ρ f₂ F₂ f FF ⟨of, oF, fF⟩
+  have f₂'F := Space.over_on_line' ρ f₂' F₂ f' FF ⟨of', oF, f'F⟩
+  have s₂S := Space.over_on_line' ρ s₂ S₂ s SS ⟨os, oS, sS⟩
+  have s₂'S := Space.over_on_line' ρ s₂' S₂ s' SS ⟨os', oS, s'S⟩
+  have e₂ : |(f₂─s₂)| = |(f₂'─s₂')| := by
+    rw [← Space.over_dist ρ f₂ s₂ f s ⟨of, os⟩,
+      ← Space.over_dist ρ f₂' s₂' f' s' ⟨of', os'⟩,
+      Space.dist_symm f s, Space.dist_symm f' s', he]
+  obtain ⟨PF, hPF⟩ := line_from_points s₂ f₂ (fun e => Rs.2.1 (by
+    rw [Space.over_unique ρ s₂ s f ⟨os, e ▸ of⟩]; exact Rs.1))
+  obtain ⟨PF', hPF'⟩ := line_from_points s₂' f₂' (fun e => Rs'.2.1 (by
+    rw [Space.over_unique ρ s₂' s' f' ⟨os', e ▸ of'⟩]; exact Rs'.1))
+  obtain ⟨par, -⟩ := perp_parallel f₂ f₂' s₂ s₂' F₂ PF PF' (by euclid_finish)
+  obtain ⟨-, h, -⟩ := Elements.Book1.proposition_33 s₂ f₂ s₂' f₂' PF PF' S₂ F₂
+    (by euclid_finish)
+  have hSF : SS ≠ FF := fun e => Rs.2.1 (Space.on_plane_of_in_plane s FF π ⟨e ▸ sS, hFπ⟩)
+  exact ⟨ρ, hSSρ, hFρ, push_parallel SS FF S₂ F₂ ρ ⟨oS, oF, hSF, h⟩⟩
+
+section
+variable {π : Space.Plane} {o : Space.Point} {o' : Point} {α : Circle} {k : ℕ}
+  {v : ℕ → Point} {L : ℕ → Line} {K : ℕ → Space.Point} {P : Space.Point}
+  {f : ℕ → ℕ → Point} {F S : ℕ → ℕ → Space.Point}
+
+/-- The straight line joining the feet `i` back from two vertices is parallel to the side
+joining them [Prop. 6.2]. -/
+theorem feet_parallel (E : Equator π o o' α k v L K) (T : Turned π o' v P (2 ^ k) f F S)
+    (j i : ℕ) (h₁ : 1 ≤ i) (h₂ : i < 2 ^ k) (FF VV : Line)
+    (hF : (f j i).onLine FF ∧ (f (j + 1) i).onLine FF)
+    (hV : (v j).onLine VV ∧ (v (j + 1)).onLine VV) : ¬ FF.intersectsLine VV := by
+  have := E.ho
+  obtain ⟨e₁, -⟩ := feet_congr E T j (j + 1) i h₁ h₂
+  have hb := (T j i h₁ h₂).1
+  have hb' := (T (j + 1) i h₁ h₂).1
+  have hj := E.G.2.2.1 j
+  have hj' := E.G.2.2.1 (j + 1)
+  have hvo : v j ≠ o' := by euclid_finish
+  have hvo' : v (j + 1) ≠ o' := by euclid_finish
+  obtain ⟨M, hoM, hvM⟩ := line_from_points o' (v j) hvo.symm
+  obtain ⟨M', hoM', hvM'⟩ := line_from_points o' (v (j + 1)) hvo'.symm
+  have x₁ := E.off j 1 le_rfl (by have := Nat.one_le_two_pow (n := k); omega) M hoM hvM
+  have hvv := (E.G.2.2.2.1 j).2.2
+  have T₀ : formTriangle o' (v j) (v (j + 1)) M VV M' := by euclid_finish
+  have hfo : f j i ≠ o' := by euclid_finish
+  have hfo' : f (j + 1) i ≠ o' := by euclid_finish
+  have hfv : f j i ≠ v j := by euclid_finish
+  have hfv' : f (j + 1) i ≠ v (j + 1) := by euclid_finish
+  have e₂ : |(v j─f j i)| = |(v (j + 1)─f (j + 1) i)| := by
+    have : |(o'─v j)| = |(o'─f j i)| + |(f j i─v j)| := by euclid_finish
+    have : |(o'─v (j + 1))| = |(o'─f (j + 1) i)| + |(f (j + 1) i─v (j + 1))| := by
+      euclid_finish
+    have : |(o'─v j)| = |(o'─v (j + 1))| := by euclid_finish
+    have : |(v j─f j i)| = |(f j i─v j)| := by euclid_finish
+    have : |(v (j + 1)─f (j + 1) i)| = |(f (j + 1) i─v (j + 1))| := by euclid_finish
+    linarith
+  have r : (v j─f j i) ∶ (f j i─o') ∷ (v (j + 1)─f (j + 1) i) ∶ (f (j + 1) i─o') :=
+    Proportional.of_size (Proportional.refl (size_segment_pos.mpr hfv.symm)
+      (size_segment_pos.mpr hfo)) rfl rfl e₂
+      (by show |(f j i─o')| = |(f (j + 1) i─o')|
+          have : |(f j i─o')| = |(o'─f j i)| := by euclid_finish
+          have : |(f (j + 1) i─o')| = |(o'─f (j + 1) i)| := by euclid_finish
+          linarith)
+  exact Elements.Book6.proposition_2' o' (v j) (v (j + 1)) (f j i) (f (j + 1) i) M VV M'
+    FF
+    ⟨T₀, hb, hb', hF.1, hF.2, r⟩
+
+end
+
 end Elements.Book12
