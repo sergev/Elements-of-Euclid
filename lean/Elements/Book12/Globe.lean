@@ -3918,4 +3918,96 @@ theorem hemisphere_cells {s : ℝ} (hs₀ : 0 < s)
 
 end
 
+theorem sumTo_mul (f : ℕ → ℝ) (A B : ℕ) :
+    sumTo f (A * B) = sumTo (fun i => sumTo (fun j => f (i * B + j)) B) A := by
+  induction A with
+  | zero => simp [sumTo]
+  | succ A ih => rw [Nat.succ_mul, sumTo_split, ih]; simp only [sumTo]
+
+theorem Polyhedron.sum_eq (P : Polyhedron) (k : ℕ) :
+    P.sum k = sumTo (fun t => Space.volume (P.a t) (P.b t) (P.c t) P.o) k := by
+  induction k with
+  | zero => rfl
+  | succ k ih => simp only [Polyhedron.sum, sumTo, ih]
+
+/-- The faces of the column through `v c`, `v (c + 1)`, one after another: on each
+latitude the triangles `abc`, `acd`, and at the top the triangle at the pole. -/
+def faceA (n : ℕ) (K : ℕ → Space.Point) (P : Space.Point) (S : ℕ → ℕ → Space.Point)
+    (c u : ℕ) : Space.Point := merid n K P S c (u / 2)
+
+def faceB (n : ℕ) (K : ℕ → Space.Point) (P : Space.Point) (S : ℕ → ℕ → Space.Point)
+    (c u : ℕ) : Space.Point :=
+  if u % 2 = 0 then merid n K P S (c + 1) (u / 2) else merid n K P S (c + 1) (u / 2 + 1)
+
+def faceC (n : ℕ) (K : ℕ → Space.Point) (P : Space.Point) (S : ℕ → ℕ → Space.Point)
+    (c u : ℕ) : Space.Point :=
+  if u % 2 = 0 then merid n K P S (c + 1) (u / 2 + 1) else merid n K P S c (u / 2 + 1)
+
+theorem colVol_eq (n : ℕ) (hn : 1 ≤ n) (K : ℕ → Space.Point) (P : Space.Point)
+    (S : ℕ → ℕ → Space.Point) (o : Space.Point) (c : ℕ) :
+    colVol n K P S o c = sumTo (fun u => Space.volume (faceA n K P S c u)
+      (faceB n K P S c u) (faceC n K P S c u) o) (2 * n - 1) := by
+  have hP : merid n K P S (c + 1) (n - 1 + 1) = P := by
+    simp only [merid, show n - 1 + 1 = n by omega, show n ≠ 0 by omega, ↓reduceIte]
+  rw [show 2 * n - 1 = 2 * (n - 1) + 1 by omega]
+  simp only [sumTo]
+  rw [sumTo_double]
+  unfold colVol
+  congr 1
+  · apply sumTo_congr
+    intro q _
+    simp only [faceA, faceB, faceC, show (2 * q) % 2 = 0 by omega,
+      show (2 * q + 1) % 2 = 1 by omega, show 2 * q / 2 = q by omega,
+      show (2 * q + 1) / 2 = q by omega, ↓reduceIte, one_ne_zero]
+  · simp only [faceA, faceB, faceC, show (2 * (n - 1)) % 2 = 0 by omega,
+      show 2 * (n - 1) / 2 = n - 1 by omega, ↓reduceIte]
+    rw [hP]
+
+/-- Three points of a sphere are not on a straight line [Prop. 3.2]. -/
+theorem sphere_noncollinear {o x y z : Space.Point} {r : ℝ} (hx : Space.dist o x = r)
+    (hy : Space.dist o y = r) (hz : Space.dist o z = r) (hxy : x ≠ y) (hyz : y ≠ z)
+    (hxz : x ≠ z) (X : Space.Line) (xX : x.onLine X) (yX : y.onLine X) :
+    ¬ z.onLine X := by
+  intro zX
+  obtain ⟨ρ, hXρ, oρ⟩ := Space.plane_from_line X o
+  have on := fun (p : Space.Point) (h : p.onLine X) =>
+    Space.on_plane_of_in_plane p X ρ ⟨h, hXρ⟩
+  obtain ⟨o', oo⟩ := Space.pull_point o ρ oρ
+  obtain ⟨x', ox⟩ := Space.pull_point x ρ (on x xX)
+  obtain ⟨y', oy⟩ := Space.pull_point y ρ (on y yX)
+  obtain ⟨z', oz⟩ := Space.pull_point z ρ (on z zX)
+  obtain ⟨X', oX⟩ := Space.pull_line X ρ hXρ
+  have d := fun (p : Space.Point) (p' : Point) (op : ρ.over p' p) =>
+    Space.over_dist ρ o' p' o p ⟨oo, op⟩
+  have hx' := d x x' ox
+  have hy' := d y y' oy
+  have hz' := d z z' oz
+  have ne := fun (p q : Space.Point) (p' q' : Point) (op : ρ.over p' p) (oq : ρ.over q' q)
+      (h : p ≠ q) => (fun e => h (Space.over_unique ρ p' p q ⟨op, e ▸ oq⟩) : p' ≠ q')
+  have hxo : o' ≠ x' := by
+    intro e
+    have h0 : |(o'─x')| = 0 := by rw [e]; exact zero_segment_onlyif _ _ rfl
+    rw [← hx'] at h0
+    have e₁ := Space.dist_zero o x h0
+    have e₂ := Space.dist_zero o z (by rw [hz, ← hx, h0])
+    exact hxz (e₁.symm.trans e₂)
+  obtain ⟨γ, hγ⟩ := circle_from_points o' x' hxo
+  have cx : x'.onCircle γ := hγ.2
+  have cy : y'.onCircle γ := by euclid_finish
+  have cz : z'.onCircle γ := by euclid_finish
+  have lx := Space.over_on_line' ρ x' X' x X ⟨ox, oX, xX⟩
+  have ly := Space.over_on_line' ρ y' X' y X ⟨oy, oX, yX⟩
+  have lz := Space.over_on_line' ρ z' X' z X ⟨oz, oX, zX⟩
+  have h₁ := ne x y x' y' ox oy hxy
+  have h₂ := ne y z y' z' oy oz hyz
+  have h₃ := ne x z x' z' ox oz hxz
+  rcases between_points x' y' z' X' ⟨h₁, h₂, fun e => h₃ e.symm, lx, ly, lz⟩ with b | b
+      | b
+  · have := circle_points_between x' z' y' γ ⟨by euclid_finish, by euclid_finish, b⟩
+    euclid_finish
+  · have := circle_points_between y' z' x' γ ⟨by euclid_finish, by euclid_finish, b⟩
+    euclid_finish
+  · have := circle_points_between x' y' z' γ ⟨by euclid_finish, by euclid_finish, b⟩
+    euclid_finish
+
 end Elements.Book12
