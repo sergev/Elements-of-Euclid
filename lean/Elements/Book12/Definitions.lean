@@ -33,8 +33,8 @@ def quadrangle (a b c d : Point) (AB BC CD DA : Line) : Set Point :=
 /-- Def. 3.6: the segment of `α` cut off by `L` on the side of `s`. -/
 def segment (α : Circle) (L : Line) (s : Point) : Set Point := disc α ∩ halfPlane L s
 
-/-- A figure is bounded: some circle contains it. -/
-def Bounded (S : Set Point) : Prop := ∃ α : Circle, S ⊆ disc α
+/-- A figure is bounded: some circle about a centre contains it. -/
+def Bounded (S : Set Point) : Prop := ∃ (α : Circle) (o : Point), o.isCentre α ∧ S ⊆ disc α
 
 instance : Figure (Set Point) Area := ⟨areaOf⟩
 
