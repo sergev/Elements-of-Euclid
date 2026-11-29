@@ -31,12 +31,12 @@ axiom volume_cut : ∀ (S : Set Space.Point) (π : Space.Plane) (s t : Space.Poi
   SBounded S → ¬ s.onPlane π → ¬ t.onPlane π → ¬ s.sameSide t π →
   volumeOf S = volumeOf (S ∩ halfSpace π s) + volumeOf (S ∩ halfSpace π t)
 
-/-- The volume of a pyramid on a triangle is Book 11's. -/
-axiom volume_tetrahedron : ∀ (a b c d : Space.Point) (π₁ π₂ π₃ π₄ : Space.Plane),
-  b.onPlane π₁ → c.onPlane π₁ → d.onPlane π₁ → ¬ a.onPlane π₁ →
-  a.onPlane π₂ → c.onPlane π₂ → d.onPlane π₂ → ¬ b.onPlane π₂ →
-  a.onPlane π₃ → b.onPlane π₃ → d.onPlane π₃ → ¬ c.onPlane π₃ →
-  a.onPlane π₄ → b.onPlane π₄ → c.onPlane π₄ → ¬ d.onPlane π₄ →
-  volumeOf (tetrahedron a b c d π₁ π₂ π₃ π₄) = Space.volume a b c d
+/-- The volume of a pyramid on a triangle is Book 11's. The pyramid is "constructed from
+one plane to one point" (Def. 11.12): the straight lines from the apex `t` to the triangle
+`a'b'c'`, placed at `abc` on `π`. -/
+axiom volume_pyramid : ∀ (a' b' c' : Point) (AB BC CA : Line) (a b c t : Space.Point)
+  (π : Space.Plane), formTriangle a' b' c' AB BC CA → π.over a' a → π.over b' b →
+  π.over c' c → ¬ t.onPlane π →
+  volumeOf (coneOver t π (triangle a' b' c' AB BC CA)) = Space.volume a b c t
 
 end Elements.Book12

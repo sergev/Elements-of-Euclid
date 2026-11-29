@@ -54,11 +54,6 @@ def sphere (o : Space.Point) (r : ℝ) : Set Space.Point := {p | Space.dist o p 
 /-- A solid is bounded: some sphere contains it. -/
 def SBounded (S : Set Space.Point) : Prop := ∃ o r, S ⊆ sphere o r
 
-/-- The pyramid `abcd` with what it contains: `π₁`, …, `π₄` are the planes of the faces
-opposite `a`, …, `d`. -/
-def tetrahedron (a b c d : Space.Point) (π₁ π₂ π₃ π₄ : Space.Plane) : Set Space.Point :=
-  halfSpace π₁ a ∩ halfSpace π₂ b ∩ halfSpace π₃ c ∩ halfSpace π₄ d
-
 instance : Figure (Set Space.Point) Volume := ⟨volumeOf⟩
 
 /-- An area as a figure: Euclid's "some area `S`", to which the circle has a ratio

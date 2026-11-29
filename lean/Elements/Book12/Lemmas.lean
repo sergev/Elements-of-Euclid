@@ -263,18 +263,18 @@ theorem quadrangle_subset : ∀ (a b c d : Point) (AB BC CD DA : Line) (S : Set 
     · rw [← halfPlane_congr (L := DA) (s := b) (t := c) (by euclid_finish)]
       exact h₄
 
-/-- The area of a quadrilateral is the two triangles on its diameter [C.N. 2]. -/
-theorem area_quadrangle (har : AreaLike ar) : ∀ (a b c d : Point) (AB BC CD DA : Line),
-    quadrilateral a b c d AB BC CD DA → Bounded (quadrangle a b c d AB BC CD DA) →
-    ar (quadrangle a b c d AB BC CD DA) = size (□a:b:c:d) := by
-  intro a b c d AB BC CD DA Q hQ
-  obtain ⟨AC, hAC⟩ := line_from_points a c (by euclid_finish)
+/-- A quadrilateral cut by its diagonal `ac` is the triangles `abc`, `acd`. -/
+theorem quadrangle_inter : ∀ (a b c d : Point) (AB BC CD DA AC : Line),
+    quadrilateral a b c d AB BC CD DA → distinctPointsOnLine a c AC →
+    b.opposingSides d AC ∧ formTriangle a b c AB BC AC ∧ formTriangle a c d AC CD DA ∧
+    quadrangle a b c d AB BC CD DA ∩ halfPlane AC b = triangle a b c AB BC AC ∧
+    quadrangle a b c d AB BC CD DA ∩ halfPlane AC d = triangle a c d AC CD DA := by
+  intro a b c d AB BC CD DA AC Q hAC
   have hbd : b.opposingSides d AC := by euclid_finish
   have T₁ : formTriangle a b c AB BC AC := by euclid_finish
   have T₂ : formTriangle a c d AC CD DA := by euclid_finish
-  have e₁ : quadrangle a b c d AB BC CD DA ∩ halfPlane AC b =
-      triangle a b c AB BC AC := by
-    apply Set.Subset.antisymm
+  refine ⟨hbd, T₁, T₂, ?_, ?_⟩
+  · apply Set.Subset.antisymm
     · rintro p ⟨⟨⟨⟨h₁, h₂⟩, -⟩, -⟩, h⟩
       refine ⟨⟨h₁, ?_⟩, h⟩
       rw [← halfPlane_congr (L := BC) (s := d) (t := a) (by euclid_finish)]
@@ -289,9 +289,7 @@ theorem area_quadrangle (har : AreaLike ar) : ∀ (a b c d : Point) (AB BC CD DA
       obtain ⟨⟨h₁, h₂⟩, h⟩ := hp
       rw [← halfPlane_congr (L := BC) (s := d) (t := a) (by euclid_finish)] at h₂
       exact ⟨⟨⟨⟨h₁, h₂⟩, h₃⟩, h₄⟩, h⟩
-  have e₂ : quadrangle a b c d AB BC CD DA ∩ halfPlane AC d =
-      triangle a c d AC CD DA := by
-    apply Set.Subset.antisymm
+  · apply Set.Subset.antisymm
     · rintro p ⟨⟨⟨-, h₃⟩, h₄⟩, h⟩
       refine ⟨⟨h, h₃⟩, ?_⟩
       rw [← halfPlane_congr (L := DA) (s := b) (t := c) (by euclid_finish)]
@@ -306,6 +304,15 @@ theorem area_quadrangle (har : AreaLike ar) : ∀ (a b c d : Point) (AB BC CD DA
       obtain ⟨⟨h, h₃⟩, h₄⟩ := hp
       rw [← halfPlane_congr (L := DA) (s := b) (t := c) (by euclid_finish)] at h₄
       exact ⟨⟨⟨⟨h₁, h₂⟩, h₃⟩, h₄⟩, h⟩
+
+/-- The area of a quadrilateral is the two triangles on its diameter [C.N. 2]. -/
+theorem area_quadrangle (har : AreaLike ar) : ∀ (a b c d : Point) (AB BC CD DA : Line),
+    quadrilateral a b c d AB BC CD DA → Bounded (quadrangle a b c d AB BC CD DA) →
+    ar (quadrangle a b c d AB BC CD DA) = size (□a:b:c:d) := by
+  intro a b c d AB BC CD DA Q hQ
+  obtain ⟨AC, hAC⟩ := line_from_points a c (by euclid_finish)
+  obtain ⟨hbd, T₁, T₂, e₁, e₂⟩ := quadrangle_inter a b c d AB BC CD DA AC Q
+    ⟨hAC.1, hAC.2, by euclid_finish⟩
   rw [har.cut _ AC b d hQ hbd, e₁, e₂, har.tri _ _ _ _ _ _ T₁,
     har.tri _ _ _ _ _ _ T₂, size_quadrilateral]
 
