@@ -241,6 +241,124 @@ theorem pentagon_angles : ∀ (a b c d e : Point) (AB BC CD DE EA : Line),
   euclid_apply sum_angles_onlyif a e b c EA AB
   euclid_finish
 
+/-! Spheres -/
+
+set_option systemE.saturateBudget 100000 in
+set_option maxHeartbeats 8000000 in
+/-- If the angle `kpg` is right, `p` is on the circle on the diameter `kg`: the
+semicircle on `kg` passes through `p`. Else let `mp` meet the circle at `q`; the angle at
+`q` is right [Prop. 3.31], and `p` within the triangle `kqg`, or `q` within `kpg`, would
+make one of them greater [Prop. 1.21]. -/
+theorem on_semicircle : ∀ (k p g m : Point) (KG : Line),
+    distinctPointsOnLine k g KG ∧ between k m g ∧ |(k─m)| = |(m─g)| ∧ ¬ p.onLine KG ∧
+    ∠ k:p:g = ∟ → |(m─p)| = |(m─k)| := by
+  euclid_intros
+  euclid_apply circle_from_points m k as α
+  euclid_apply line_from_points m p as MP
+  euclid_apply extend_point MP p m as y
+  euclid_apply intersection_circle_line_extending_points α MP m y as q
+  euclid_apply Elements.Book3.proposition_31 q k g m KG α
+  euclid_apply line_from_points k q as KQ
+  euclid_apply line_from_points q g as QG
+  euclid_apply line_from_points k p as KP
+  euclid_apply line_from_points p g as PG
+  rcases lt_trichotomy |(m─p)| |(m─q)| with h | h | h
+  · exfalso
+    have : between m p q := by euclid_finish
+    euclid_apply Elements.Book1.proposition_21 q k g p KQ KG QG KP PG
+    linarith
+  · euclid_finish
+  · exfalso
+    have : between m q p := by euclid_finish
+    euclid_apply Elements.Book1.proposition_21 p k g q KP KG PG KQ QG
+    linarith
+
+set_option systemE.saturateBudget 100000 in
+set_option maxHeartbeats 8000000 in
+/-- `on_semicircle` in space: if the angle `kpg` is right, `p` is on the sphere about the
+middle `o` of `kg`, in the plane of `k`, `p`, `g`. -/
+theorem on_sphere : ∀ (k p g o : Space.Point) (KG : Space.Line),
+    k.onLine KG ∧ g.onLine KG ∧ k ≠ g ∧ Space.between k o g ∧
+    Space.dist k o = Space.dist o g ∧ ¬ p.onLine KG ∧ Space.angle k p g = ∟ →
+    Space.dist o p = Space.dist o k := by
+  euclid_intros
+  obtain ⟨σ, hk, hp, hg⟩ := Space.plane_from_points k p g
+  have hKG : KG.inPlane σ := Space.line_in_plane k g KG σ ⟨‹_›, ‹_›, ‹_›, hk, hg⟩
+  have ho : o.onPlane σ := Space.between_on_plane k o g σ ⟨‹_›, hk, hg⟩
+  euclid_apply Space.pull_point k σ as k'
+  euclid_apply Space.pull_point p σ as p'
+  euclid_apply Space.pull_point g σ as g'
+  euclid_apply Space.pull_point o σ as o'
+  euclid_apply Space.pull_line KG σ as KG'
+  have := on_semicircle k' p' g' o' KG' (by euclid_finish)
+  have e₁ : Space.dist o p = |(o'─p')| := by euclid_finish
+  have e₂ : Space.dist o k = |(o'─k')| := by euclid_finish
+  have e₃ : |(o'─k')| = |(k'─o')| := by euclid_finish
+  rw [e₁, e₂, e₃]
+  have e₄ : |(o'─p')| = |(p'─o')| := by euclid_finish
+  linarith
+
+set_option systemE.saturateBudget 100000 in
+set_option maxHeartbeats 8000000 in
+/-- The semicircle on `ab`, and the perpendicular `cd` from `c` on `ab` to it: the angle
+`adb` is right [Prop. 3.31], and `bd`, `ad`, `cd` are mean proportionals [Prop. 6.8],
+as rectangles. -/
+theorem semicircle_mean : ∀ (a b c : Point) (AB : Line),
+    distinctPointsOnLine a b AB ∧ between a c b →
+    ∃ d : Point, ¬ d.onLine AB ∧ ∠ a:c:d = ∟ ∧ ∠ a:d:b = ∟ ∧
+      |(b─d)| * |(b─d)| = |(a─b)| * |(b─c)| ∧ |(a─d)| * |(a─d)| = |(a─b)| * |(a─c)| ∧
+      |(c─d)| * |(c─d)| = |(a─c)| * |(c─b)| := by
+  euclid_intros
+  euclid_apply Elements.Book1.proposition_10 a b AB as e
+  euclid_apply circle_from_points e a as α
+  euclid_apply point_on_circle_if e a b α
+  euclid_apply circle_points_between a b c α
+  euclid_apply Elements.Book1.proposition_11 a b c AB as x
+  euclid_apply line_from_points c x as CD
+  euclid_apply intersection_circle_line_extending_points α CD c x as d
+  euclid_apply line_from_points a d as AD
+  euclid_apply line_from_points b d as BD
+  euclid_apply Elements.Book3.proposition_31 d a b e AB α
+  euclid_apply Elements.Book1.proposition_13 a c x d AB CD
+  euclid_apply Elements.Book1.proposition_13 d c b a CD AB
+  euclid_apply Elements.Book6.proposition_8 d a b c AD AB BD CD
+  have r₁ := Elements.Book6.proposition_16 d a a b c a a d
+    ‹(d─a) ∶ (a─b) ∷ (c─a) ∶ (a─d)›
+  have r₂ := Elements.Book6.proposition_16 a b b d d b b c
+    ‹(a─b) ∶ (b─d) ∷ (d─b) ∶ (b─c)›
+  have r₃ := Elements.Book6.proposition_16 d c c a b c c d
+    ‹(d─c) ∶ (c─a) ∷ (b─c) ∶ (c─d)›
+  have q₁ : |(d─a)| = |(a─d)| := by euclid_finish
+  have q₂ : |(c─a)| = |(a─c)| := by euclid_finish
+  have q₃ : |(d─b)| = |(b─d)| := by euclid_finish
+  have q₄ : |(d─c)| = |(c─d)| := by euclid_finish
+  have q₅ : |(b─c)| = |(c─b)| := by euclid_finish
+  refine ⟨d, by euclid_finish, by euclid_finish, by euclid_finish, ?_, ?_, ?_⟩
+  · rw [q₃] at r₂; linarith
+  · rw [q₁, q₂] at r₁; linarith
+  · rw [q₄, q₂, q₅] at r₃; linarith
+
+open Elements.Book5 Elements.Book6 in
+/-- `ab` cut at `c`, `cb` the `n`th part of `ab` [Prop. 6.9]. -/
+theorem cut_part (n : ℕ+) (hn : 1 < n) : ∀ (a b : Point) (AB : Line),
+    distinctPointsOnLine a b AB → ∃ c : Point, between a c b ∧ n * |(c─b)| = |(a─b)| := by
+  intro a b AB hab
+  obtain ⟨c, hc, hb, hcL, hbc, he⟩ := Elements.Book6.proposition_9 n b a AB
+    ⟨hab.2.1, hab.1, Ne.symm hab.2.2⟩
+  have hv : (n : ℝ) * |(b─c)| = |(b─a)| := by
+    have := congrArg Elements.Book10.Model.val he
+    rw [Elements.Book10.Model.val_mult] at this
+    exact this
+  have q₁ : |(b─c)| = |(c─b)| := segment_symmetric b c
+  have q₂ : |(b─a)| = |(a─b)| := segment_symmetric b a
+  rcases hbc with h | h
+  · exact ⟨c, by euclid_finish, by rw [← q₁, ← q₂]; exact hv⟩
+  · exfalso
+    subst h
+    have : (1 : ℝ) < n := by exact_mod_cast hn
+    have : 0 < |(b─c)| := hc
+    nlinarith
+
 /-! The cube -/
 
 set_option systemE.saturateBudget 100000 in

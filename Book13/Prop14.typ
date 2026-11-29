@@ -28,3 +28,4 @@
     [Thus, the octahedron has been enclosed by the given sphere, and it has been simultaneously proved that the square on the diameter of the sphere is double the (square) on the side of the octahedron.#content-box-note[If the radius of the sphere is unity then the side of the octahedron is $sqrt(2)$.] (Which is) the very thing it was required to show.],
   )
 ]
+#lean-proof("/lean/Elements/Book13/Prop14.lean")

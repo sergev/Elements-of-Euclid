@@ -12,6 +12,9 @@ import Elements.Book13.Prop09
 import Elements.Book13.Prop10
 import Elements.Book13.Prop11
 import Elements.Book13.Prop12
+import Elements.Book13.Prop13
+import Elements.Book13.Prop14
+import Elements.Book13.Prop15
 
 /-
 Book 13: the regular solids. Design note; the propositions are imported above as they
@@ -118,23 +121,23 @@ the statements. The doc comments say so.
 
 ## Statements of 13.13–13.17
 
-The sphere is given by its diameter `ab`, the centre `o` its midpoint, as Euclid sets it
-out; the solid exists, enclosed, with the side compared with the diameter:
+The sphere is given by its diameter `ab`. Euclid builds the solid, encloses it in a
+sphere of its own, and shows that sphere's diameter equal to `ab` ("`KG` is equal to the
+diameter of the given sphere"); he never places the solid at the given sphere's centre.
+So the statements give a centre `o` and a radius `r` with `r + r` the diameter:
 
-  theorem proposition_13 : ∀ (a b o : Space.Point), a ≠ b ∧ Space.between a o b ∧
-      Space.dist a o = Space.dist o b →
-      ∃ (v : ℕ → Space.Point) (s : ℝ), RegularPyramid v s ∧
-        Enclosed 4 v o (Space.dist o a) ∧
+  theorem proposition_13 : ∀ (a b : Space.Point), a ≠ b →
+      ∃ (v : ℕ → Space.Point) (s : ℝ) (o : Space.Point) (r : ℝ), RegularPyramid v s ∧
+        Enclosed 4 v o r ∧ r + r = Space.dist a b ∧
         Space.dist a b * Space.dist a b = 3 / 2 * (s * s)
 
 13.14 has `2 * (s * s)`, 13.15 `3 * (s * s)`. 13.16 and 13.17 take a rational diameter
 and give the kind of the side through the bridge:
 
-  theorem proposition_16 : ∀ (ρ : Length) (a b o : Space.Point)
-      (hab : 0 < Space.dist a b), Space.between a o b ∧
-      Space.dist a o = Space.dist o b → Rational ρ ⟨_, hab⟩ →
-      ∃ (v : ℕ → Space.Point) (s : ℝ) (hs : 0 < s), Icosahedron v s ∧
-        Enclosed 12 v o (Space.dist o a) ∧ Minor ρ ⟨s, hs⟩
+  theorem proposition_16 : ∀ (ρ : Length) (a b : Space.Point)
+      (hab : 0 < Space.dist a b), Rational ρ ⟨_, hab⟩ →
+      ∃ (v : ℕ → Space.Point) (s : ℝ) (hs : 0 < s) (o : Space.Point) (r : ℝ),
+        Icosahedron v s ∧ Enclosed 12 v o r ∧ r + r = Space.dist a b ∧ Minor ρ ⟨s, hs⟩
 
 13.17 the same with `Dodecahedron`, `Enclosed 20` and `Apotome ρ ⟨s, hs⟩`. The
 corollaries are about the solid constructed: 13.16's gives, with the icosahedron, the
@@ -146,7 +149,13 @@ which Euclid doesn't show.
 
 The figures: planar steps are System E lemmas, moved into space with Book 11's
 `Space.pull_point`/`pull_line` and brought back with `over_dist`, `over_angle`; the
-perpendiculars are 11.11, 11.12 (`RightToPlane`), and 13.17's centre is 11.38's.
+perpendiculars are 11.11, 11.12 (`RightToPlane`), and 13.17's centre is 11.38's. Euclid's
+"the semicircle on `KG` passes through `E`" is `on_sphere` (3.31's converse, by 3.31 and
+1.21): a corner seeing the diameter at a right angle is on the sphere about its middle.
+The right angle at a corner comes from 11.4 and two right angles of the faces
+(`right_from_face`, applied once per corner in `cube_enclosed`). The recurring
+semicircle of 13.13–13.16 (`ab` cut at `c`, `cd` at right angles, `bd` a mean
+proportional, 6.8) is `semicircle_mean`.
 
 ## Statement of 13.18
 

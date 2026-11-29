@@ -30,14 +30,6 @@ How Book 13 differs from the books before it:
 - **Named solids.** Books 11 and 12 have the parallelepiped, the prism, pyramids, and 12.17's polyhedron about a centre, but not the cube, octahedron, icosahedron and dodecahedron of Defs. 11.25–11.28. Book 13 constructs them and needs them stated.
 - **The closing claim.** "No other figure besides the five" is an argument about the angles at a solid angle (11.21), not a construction.
 
-## T7. Props. 13.13–13.15: pyramid, octahedron, cube
-
-- **13.13:** the pyramid in a given sphere, the square on the diameter one and a half times the square on the side (Def. 11.3, 1.4, 3.1, 4.2, 6.1, 6.8's corollary, 6.10, 6.17, 11.12, 13.12), with the lemma (as `AB` to `BC`, so the square on `AD` to that on `DC`). The sphere is the semicircle on the diameter carried round; state that the vertices are at the radius from the centre.
-- **13.14:** the octahedron, the square on the diameter double the square on the side (1.4, 1.47, 3.31, 6.8, Def. 5.9, 11.12).
-- **13.15:** the cube, the square on the diameter three times the square on the side (Def. 11.3, 1.47, 6.8, Def. 5.9, 11.4).
-
-Risk: medium. The first solids; the routine of T2's cube for the faces.
-
 ## T8. Prop. 13.16: the icosahedron
 
 - **13.16:** the icosahedron in a given sphere, its side minor (Defs. 11.3, 1.29, 1.33, 3.1, 3.31, 4.11, 4.15's corollary, 6.8, 6.10, Def. 5.9, 11.6, 13.3, 13.9, 13.10, 13.11), with the corollary (the square on the diameter is five times the square on the radius of the circle the icosahedron is drawn from, and the diameter is the hexagon's side and two decagon's sides). Twelve vertices: two pentagons in parallel circles, rotated by a tenth, and the two poles on the axis. Build the figure in a lemma; argue each kind of face (the ten about the middle, the five at each pole) in a lemma applied per face; show that `Z` is the centre and every vertex on the sphere.

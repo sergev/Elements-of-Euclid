@@ -24,3 +24,4 @@
     [Thus, the cube has been enclosed by the given sphere. And it has simultaneously been shown that the square on the diameter of the sphere is three times the (square) on the side of the cube.#content-box-note[If the radius of the sphere is unity then the side of the cube is $sqrt(4 \/ 3)$.] (Which is) the very thing it was required to show.],
   )
 ]
+#lean-proof("/lean/Elements/Book13/Prop15.lean")
