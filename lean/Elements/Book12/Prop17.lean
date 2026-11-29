@@ -245,7 +245,9 @@ sides on the meridians are equal to the side of the polygon and greater than the
 perpendicular is greater than the distance of the foot of the side from the centre, and
 than the radius of the lesser sphere [Props. 12.16, 1.47]: the polyhedron does not touch
 it. And the lesser sphere is enclosed by the polyhedron, which is enclosed by the greater
-sphere (`hemisphere_cells`).
+sphere (`hemisphere_cells`). Missed by Euclid: the other faces, whose sides on the
+latitudes are not those of `KBPS`, by the two equal sides being greater than the others;
+and the enclosing, which he takes from the figure.
 -/
 theorem proposition_17 : ∀ (o b g : Space.Point), g ≠ o ∧ Space.dist o g < Space.dist o
     b →
@@ -812,7 +814,8 @@ variable {π π₁ : Space.Plane} {o o₁ : Space.Point} {o' p' : Point} {α β 
 
 /-- The polyhedra built on two equators of `4 · 2ᵏ` sides are similar: their pyramids
 have their edges each to each in the ratio of the radii (`face_scale`). Euclid: "a
-polyhedral solid similar to the one in the sphere `DEF`". -/
+polyhedral solid similar to the one in the sphere `DEF`". Missed by Euclid: that the
+polyhedron so inscribed is similar. -/
 theorem Build.similar (B : Build π o o' α k v L K P P' f f' F S F' S')
     (B₁ : Build π₁ o₁ p' β k w M K₁ P₁ P₁' f₁ f₁' F₁ S₁ F₁' S₁')
     (A : ∀ t, t ≤ (globe (2 ^ k) K P P' S S' o).m →
