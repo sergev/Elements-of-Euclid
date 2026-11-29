@@ -417,9 +417,9 @@ theorem foot (E : Equator π o o' α k v L K) (j i : ℕ) (h₁ : 1 ≤ i) (h₂
   exact ⟨m, hb, hr, right_angle_on_lines o' m (v (j + i)) (v j) (v (j + i)) M N
     (by euclid_finish)⟩
 
-/-- Vertices within a quarter on from `v j` are on one side of its radius. -/
+/-- Vertices within half the polygon on from `v j` are on one side of its radius. -/
 theorem side (E : Equator π o o' α k v L K) (j i i' : ℕ) (h₁ : 1 ≤ i) (h₂ : i < i')
-    (h₃ : i' ≤ 2 ^ k) (M : Line) (hoM : o'.onLine M) (hvM : (v j).onLine M) :
+    (h₃ : i' < 2 * 2 ^ k) (M : Line) (hoM : o'.onLine M) (hvM : (v j).onLine M) :
     (v (j + i)).sameSide (v (j + i')) M := by
   have hj := E.G.2.2.1 j
   have hi := E.G.2.2.1 (j + i)
@@ -683,7 +683,7 @@ theorem merid_dist (j i i' : ℕ) (h₁ : i < i') (h₂ : i' ≤ 2 ^ k) :
   · obtain ⟨-, r, oA, R, s₀, d⟩ := col E T RP hP j i hi (by omega)
     obtain ⟨aM, av, ain⟩ := foot_on E T RP hP j i hi (by omega) M hoM hvM
     have hx := vert_off E j i hi (by omega) M hoM hvM
-    have hxs := E.side j i i' hi h₁ h₂ M hoM hvM
+    have hxs := E.side j i i' hi h₁ (by omega) M hoM hvM
     have hii := E.G.2.2.1 (j + i)
     set a := ftE (2 ^ k) o' f j i
     set A := FtE (2 ^ k) o F j i
@@ -1571,7 +1571,7 @@ theorem feet_ne (E : Equator π o o' α k v L K) (T : Turned π o' v P (2 ^ k) f
   obtain ⟨hb', r', -⟩ := T j i' (by omega) h₃
   have hx := vert_off E j i h₁ (by omega) M hoM hvM
   have hx' := vert_off E j i' (by omega) h₃.le M hoM hvM
-  have hxs := E.side j i i' h₁ h₂ h₃.le M hoM hvM
+  have hxs := E.side j i i' h₁ h₂ (by omega) M hoM hvM
   have hi := E.G.2.2.1 (j + i)
   have hi' := E.G.2.2.1 (j + i')
   have hfM : (f j i).onLine M := by euclid_finish
@@ -2379,5 +2379,67 @@ theorem pyramid_sub {σ : Space.Plane} {o a b c : Space.Point} {a' b' c' : Point
   rcases hpq with rfl | h
   · exact hq
   · exact hX o q p ho hq h
+
+namespace Equator
+variable {π : Space.Plane} {o : Space.Point} {o' : Point} {α : Circle} {k : ℕ}
+  {v : ℕ → Point} {L : ℕ → Line} {K : ℕ → Space.Point}
+
+/-- The vertex half the polygon on from `v l` is on its diameter [Prop. 1.14]. -/
+theorem antipode (E : Equator π o o' α k v L K) (l : ℕ) (M : Line) (hoM : o'.onLine M)
+    (hvM : (v l).onLine M) :
+    (v (l + 2 * 2 ^ k)).onLine M ∧ between (v l) o' (v (l + 2 * 2 ^ k)) := by
+  have h2 := two_le E
+  have := E.ho
+  set n := 2 ^ k with hn
+  have hl := E.G.2.2.1 l
+  have hm := E.G.2.2.1 (l + n)
+  have hf := E.G.2.2.1 (l + 2 * n)
+  have hmo : v (l + n) ≠ o' := by euclid_finish
+  obtain ⟨Mm, hoMm, hvMm⟩ := line_from_points o' (v (l + n)) hmo.symm
+  -- `v l` and `v (l + 2n)` are on opposite sides of the radius to `v (l + n)`
+  have s₁ := (E.G.order E.ho E.θ_pos l n (by omega) (by
+    have : (n : ℝ) * (∟ / 2 ^ k) = ∟ := by rw [hn]; push_cast; field_simp
+    rw [this]; linarith [E.right_pos])).2.2 (by omega) Mm hoMm hvMm
+  have s₂ := E.side (l + n) 1 n le_rfl (by omega) (by omega) Mm hoMm hvMm
+  have θ₁ : ∠ (v (l + n)):o':(v (l + n - 1)) < ∟ + ∟ := by
+    have g := E.G.2.2.2.2.2 (l + n - 1)
+    rw [show l + n - 1 + 1 = l + n by omega] at g
+    have hx : v (l + n - 1) ≠ o' := by have := E.G.2.2.1 (l + n - 1); euclid_finish
+    rw [angle_symm (v (l + n)) o' (v (l + n - 1)) ⟨hmo, hx.symm⟩, g]
+    have := E.hθ; linarith [E.right_pos]
+  have θ₂ : ∠ (v (l + n)):o':(v (l + n + 1)) < ∟ + ∟ := by
+    rw [E.G.2.2.2.2.2 (l + n)]; have := E.hθ; linarith [E.right_pos]
+  have ch := E.G.chord E.ho (l + n - 1)
+  rw [show l + n - 1 + 1 = l + n by omega, show l + n - 1 + 2 = l + n + 1 by omega] at ch
+  have op := chord_sides o' (v (l + n)) (v (l + n - 1)) (v (l + n + 1)) α Mm
+    ⟨E.ho, hm, E.G.2.2.1 _, E.G.2.2.1 _, ⟨hoMm, hvMm, hmo.symm⟩, ch, by
+      have := E.G.ne_two (l + n - 1); rwa [show l + n - 1 + 2 = l + n + 1 by omega] at
+          this,
+      by have := (E.G.2.2.2.1 (l + n - 1)).2.2; rwa [show l + n - 1 + 1 = l + n by
+          omega] at this,
+      (E.G.2.2.2.1 (l + n)).2.2.symm, θ₁, θ₂⟩
+  have hlf : (v l).opposingSides (v (l + 2 * n)) Mm := by
+    rw [show l + 2 * n = l + n + n by omega]
+    have := s₂
+    rw [show l + n + n = l + n + n by rfl] at this
+    refine ⟨by euclid_finish, by euclid_finish, ?_⟩
+    have := op.2.2
+    euclid_finish
+  have hlo : v l ≠ o' := by euclid_finish
+  have hfo : v (l + 2 * n) ≠ o' := by euclid_finish
+  obtain ⟨Mf, hoMf, hvMf⟩ := line_from_points o' (v (l + 2 * n)) hfo.symm
+  have q₁ := E.quarter l
+  have q₂ := E.quarter (l + n)
+  rw [show l + n + 2 ^ k = l + 2 * n by omega] at q₂
+  have e := Elements.Book1.proposition_14 (v (l + n)) o' (v l) (v (l + 2 * n)) Mm M Mf
+    ⟨⟨hvMm, hoMm, hmo⟩, ⟨hoM, hvM, hlo.symm⟩, ⟨hoMf, hvMf, hfo.symm⟩, hlf, by
+      rw [angle_symm (v (l + n)) o' (v l) ⟨hmo, hlo.symm⟩, q₁, q₂]⟩
+  subst e
+  refine ⟨hvMf, ?_⟩
+  have hne : v l ≠ v (l + 2 * n) := by euclid_finish
+  exact circle_line_intersections o' (v l) (v (l + 2 * n)) M α
+    ⟨hoM, hvM, hvMf, by euclid_finish, hl, hf, hne⟩
+
+end Equator
 
 end Elements.Book12
