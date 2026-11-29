@@ -2706,4 +2706,65 @@ theorem merid_pull (j : ℕ) {σ : Space.Plane} (oσ : o.onPlane σ)
 
 end
 
+section
+variable {π : Space.Plane} {o : Space.Point} {o' : Point} {α : Circle} {k : ℕ}
+  {v : ℕ → Point} {L : ℕ → Line} {K : ℕ → Space.Point} {P : Space.Point}
+  {f : ℕ → ℕ → Point} {F S : ℕ → ℕ → Space.Point}
+variable (E : Equator π o o' α k v L K) (T : Turned π o' v P (2 ^ k) f F S)
+  (RP : RightToPlane P o π) (hP : Space.dist P o = |(o'─v 0)|)
+include E T RP hP
+
+/-- A plane `Λ` through the centre and the point `l` of the meridian through `v j`, not
+through the pole: the points of the meridian above `l` are on the side of the pole, those
+below on the side of the equator ([`ray_order`], in the plane of the meridian). -/
+theorem lat_side (j l : ℕ) (hl₁ : 1 ≤ l) (hl₂ : l < 2 ^ k) {σ Λ : Space.Plane}
+    (oσ : o.onPlane σ) (hall : ∀ i, i ≤ 2 ^ k → (merid (2 ^ k) K P S j i).onPlane σ)
+    (oΛ : o.onPlane Λ) (lΛ : (merid (2 ^ k) K P S j l).onPlane Λ) (PΛ : ¬ P.onPlane Λ) :
+    (∀ i, l < i → i < 2 ^ k → (merid (2 ^ k) K P S j i).sameSide P Λ) ∧
+    (∀ i, i < l → (merid (2 ^ k) K P S j i).sameSide (K j) Λ) ∧
+    ¬ P.sameSide (K j) Λ ∧ ¬ (K j).onPlane Λ := by
+  have hm0 : merid (2 ^ k) K P S j 0 = K j := by simp [merid]
+  have hmn : merid (2 ^ k) K P S j (2 ^ k) = P := by simp [merid]
+  obtain ⟨o₂, x, oo, ox, hd, hr, hx0⟩ := merid_pull E T RP hP j oσ hall
+  have Pσ : P.onPlane σ := hmn ▸ hall (2 ^ k) le_rfl
+  have hσΛ : σ ≠ Λ := fun e => PΛ (e ▸ Pσ)
+  have hol : o ≠ merid (2 ^ k) K P S j l := by
+    intro e
+    have := merid_radius E T RP hP j l hl₂.le
+    rw [← e, Space.dist_self] at this
+    have h := E.G.2.2.1 (j + l)
+    have := E.ho
+    exact (by euclid_finish : o' ≠ v (j + l)) (by euclid_finish)
+  obtain ⟨Ol, oOl, lOl⟩ := Space.line_from_points o _ hol
+  have hOlσ := Space.line_in_plane o _ Ol σ ⟨hol, oOl, lOl, oσ, hall l hl₂.le⟩
+  have hOlΛ := Space.line_in_plane o _ Ol Λ ⟨hol, oOl, lOl, oΛ, lΛ⟩
+  obtain ⟨Ml, oMl⟩ := Space.pull_line Ol σ hOlσ
+  have h₁ := Space.over_on_line' σ o₂ Ml o Ol ⟨oo, oMl, oOl⟩
+  have h₂ := Space.over_on_line' σ (x l) Ml _ Ol ⟨ox l hl₂.le, oMl, lOl⟩
+  have hθ : (0 : ℝ) < ∟ / 2 ^ k := E.θ_pos
+  have hn : ((2 ^ k : ℕ) : ℝ) * (∟ / 2 ^ k) < ∟ + ∟ := by
+    push_cast; rw [mul_div_cancel₀ _ (by positivity)]; linarith [E.right_pos]
+  obtain ⟨off, after, before, opp⟩ := ray_order o₂ x (2 ^ k) (∟ / 2 ^ k) hθ hn hd hr hx0 l
+    (by omega) hl₂ Ml h₁ h₂
+  have Kj : ¬ (K j).onPlane Λ := by
+    intro h
+    have := on_section oMl hOlΛ hσΛ (hm0 ▸ hall 0 (Nat.zero_le _)) h
+    rw [← hm0] at this
+    exact off 0 (Nat.zero_le _) (by omega)
+      (Space.over_on_line' σ (x 0) Ml _ Ol ⟨ox 0 (Nat.zero_le _), oMl, this⟩)
+  refine ⟨fun i hli hin => ?_, fun i hil => ?_, fun h => ?_, Kj⟩
+  · have := push_same_side oMl hOlΛ hσΛ (ox i hin.le) (ox (2 ^ k) le_rfl)
+      (after i hli hin)
+    rwa [hmn] at this
+  · rcases Nat.eq_zero_or_pos i with rfl | hi
+    · rw [hm0]; exact Space.same_side_refl _ Λ Kj
+    · have := push_same_side oMl hOlΛ hσΛ (ox i (by omega)) (ox 0 (Nat.zero_le _))
+        (before i hi hil)
+      rwa [hm0] at this
+  · rw [← hmn, ← hm0] at h
+    exact opp.2.2 (same_side_symm _ _ _ (pull_same_side _ _ Ol _ _ Ml σ Λ
+      ⟨ox (2 ^ k) le_rfl, ox 0 (Nat.zero_le _), oMl, hOlΛ, h⟩))
+
+end
+
 end Elements.Book12
