@@ -349,4 +349,248 @@ theorem columnOver_cut {π : Space.Plane} {s : Space.Point} {h : ℝ} {R : Set P
   rw [inter x' x ox, inter y' y oy]
   exact volume_cut _ σ x y (sbounded_columnOver hR π s h) hx hy hs
 
+/-! The upright plane on a straight line, as System E's plane -/
+
+/-- Straight lines `fc`, `pq` at right angles to a straight line `M` do not meet
+[Prop. 1.28], and `p` is on the side of `q` of `fc`. -/
+theorem perp_parallel : ∀ (c q f p : Point) (M FC PQ : Line),
+    c.onLine M ∧ q.onLine M ∧ c ≠ q ∧ ¬ f.onLine M ∧ ¬ p.onLine M ∧ ∠ f:c:q = ∟ ∧
+    ∠ p:q:c = ∟ ∧
+    distinctPointsOnLine f c FC ∧ distinctPointsOnLine p q PQ →
+    ¬ PQ.intersectsLine FC ∧ p.sameSide q FC := by
+  rintro c q f p M FC PQ ⟨hc, hq, hcq, hf, hp, a₁, a₂, hFC, hPQ⟩
+  have par : ¬ PQ.intersectsLine FC := by
+    by_contra h
+    obtain ⟨x, hx⟩ := intersection_lines PQ FC h
+    have hxc : x ≠ c := by euclid_finish
+    have hxq : x ≠ q := by euclid_finish
+    have b₁ := right_angle_on_lines f c q x q FC M (by euclid_finish)
+    have b₂ := right_angle_on_lines p q c x c PQ M (by euclid_finish)
+    obtain ⟨XC, hXC⟩ := line_from_points x c hxc
+    have := Elements.Book1.proposition_17 x c q FC M PQ (by euclid_finish)
+    euclid_finish
+  exact ⟨par, by euclid_finish⟩
+
+/-- Two straight lines at right angles to `M` at one point `z` are one [Prop. 1.11]. -/
+theorem perp_unique : ∀ (z c p w : Point) (M ZP ZW : Line),
+    z.onLine M ∧ c.onLine M ∧ z ≠ c ∧ ¬ p.onLine M ∧ ¬ w.onLine M ∧ ∠ p:z:c = ∟ ∧
+    ∠ w:z:c = ∟ ∧ distinctPointsOnLine p z ZP ∧ distinctPointsOnLine w z ZW →
+    ZP = ZW := by
+  rintro z c p w M ZP ZW ⟨hz, hc, hzc, hp, hw, a₁, a₂, hZP, hZW⟩
+  obtain ⟨f, hf, a₃⟩ := Elements.Book1.proposition_11_end c z M ⟨hc, hz, hzc.symm⟩
+  have hfc : f ≠ c := by euclid_finish
+  obtain ⟨FC, hFC⟩ := line_from_points f c hfc
+  have hFC : distinctPointsOnLine f c FC := ⟨hFC.1, hFC.2, hfc⟩
+  obtain ⟨par₁, -⟩ := perp_parallel c z f p M FC ZP
+    ⟨hc, hz, hzc.symm, hf, hp, a₃, a₁, hFC, hZP⟩
+  obtain ⟨par₂, -⟩ := perp_parallel c z f w M FC ZW
+    ⟨hc, hz, hzc.symm, hf, hw, a₃, a₂, hFC, hZW⟩
+  exact parallel_line_unique z FC ZP ZW (by euclid_finish)
+
+/-- In a triangle `fcz` right-angled at `c`, a point `p` above `q` of `cz`, on the side
+of `c` of `fz` or on it: the straight line from `f` through `p` meets `cz` at `y`. -/
+theorem ray_to_base : ∀ (c z f p q : Point) (M FC FZ : Line),
+    c.onLine M ∧ z.onLine M ∧ c ≠ z ∧ ¬ f.onLine M ∧ ∠ f:c:z = ∟ ∧
+    (q = z ∨ between c q z) ∧ ∠ p:q:c = ∟ ∧ p.sameSide f M ∧
+    distinctPointsOnLine f c FC ∧ distinctPointsOnLine f z FZ ∧
+    (p.onLine FZ ∨ p.sameSide c FZ) →
+    ∃ y : Point, (y = c ∨ y = z ∨ between c y z) ∧ between f p y := by
+  rintro c z f p q M FC FZ ⟨hc, hz, hcz, hf, a₁, hq, a₂, hs, hFC, hFZ, hp⟩
+  have hqM : q.onLine M := by rcases hq with rfl | hq <;> euclid_finish
+  have hcq : c ≠ q := by rcases hq with rfl | hq <;> euclid_finish
+  have hpM : ¬ p.onLine M := by euclid_finish
+  have hpq : p ≠ q := by euclid_finish
+  obtain ⟨PQ, hPQ⟩ := line_from_points p q hpq
+  have hPQ : distinctPointsOnLine p q PQ := ⟨hPQ.1, hPQ.2, hpq⟩
+  have a₃ : ∠ f:c:q = ∟ := right_angle_on_lines f c z f q FC M (by euclid_finish)
+  obtain ⟨-, h₁⟩ := perp_parallel c q f p M FC PQ ⟨hc, hqM, hcq, hf, hpM, a₃, a₂, hFC, hPQ⟩
+  have h₂ : p.sameSide z FC := by rcases hq with rfl | hq <;> euclid_finish
+  have T : formTriangle f c z FC M FZ := by euclid_finish
+  have hpf : p ≠ f := by
+    rintro rfl
+    rcases hq with rfl | hq <;> euclid_finish
+  obtain ⟨y, hy, hpy⟩ := triangle_ray f c z p FC M FZ ⟨T, Or.inr h₂, Or.inr hs, hp, hpf⟩
+  refine ⟨y, hy, ?_⟩
+  rcases hpy with rfl | hpy
+  · exfalso
+    rcases hy with rfl | rfl | hy <;> euclid_finish
+  · exact hpy
+
+/-- The height of a point `p` above `q` of `M` is not greater than that of `f` above `c`
+just when `p` is on the parallel `N` to `M` through `f`, or on the side of `M` of it
+[Prop. 1.34]. -/
+theorem height_side : ∀ (c q f p : Point) (M N : Line),
+    c.onLine M ∧ q.onLine M ∧ c ≠ q ∧ ¬ f.onLine M ∧ ∠ f:c:q = ∟ ∧ ∠ p:q:c = ∟ ∧
+    p.sameSide f M ∧ f.onLine N ∧ ¬ N.intersectsLine M →
+    (|(p─q)| ≤ |(f─c)| ↔ p.onLine N ∨ p.sameSide c N) := by
+  rintro c q f p M N ⟨hc, hq, hcq, hf, a₁, a₂, hs, hfN, hN⟩
+  have hpM : ¬ p.onLine M := by euclid_finish
+  have hfc : f ≠ c := by euclid_finish
+  have hpq : p ≠ q := by euclid_finish
+  obtain ⟨FC, hFC⟩ := line_from_points f c hfc
+  obtain ⟨PQ, hPQ⟩ := line_from_points p q hpq
+  have hFC : distinctPointsOnLine f c FC := ⟨hFC.1, hFC.2, hfc⟩
+  have hPQ : distinctPointsOnLine p q PQ := ⟨hPQ.1, hPQ.2, hpq⟩
+  obtain ⟨par, h₁⟩ := perp_parallel c q f p M FC PQ ⟨hc, hq, hcq, hf, hpM, a₁, a₂, hFC, hPQ⟩
+  have hm := parallel_meets f PQ FC N ⟨par, hFC.1, hfN, by euclid_finish⟩
+  obtain ⟨p₂, hp₂⟩ := intersection_lines PQ N hm
+  have P : formParallelogram f p₂ c q N M FC PQ := by euclid_finish
+  obtain ⟨-, e, -⟩ := Elements.Book1.proposition_34' f p₂ c q N M FC PQ P
+  have hp₂s : p₂.sameSide f M := by euclid_finish
+  have hcN : c.sameSide q N := by euclid_finish
+  by_cases hpp : p = p₂
+  · subst hpp
+    exact ⟨fun _ => Or.inl hp₂.2, fun _ => by linarith⟩
+  have hb : ¬ between p q p₂ := by euclid_finish
+  rcases between_points p p₂ q PQ ⟨hpp, by euclid_finish, by euclid_finish, hPQ.1, hp₂.1,
+    hPQ.2.1⟩ with h | h | h
+  · -- `p₂` between `p` and `q`: higher, and beyond `N`
+    have key : |(p─q)| > |(f─c)| := by euclid_finish
+    constructor
+    · intro h'
+      linarith
+    · rintro (h' | h') <;> euclid_finish
+  · constructor
+    · intro _
+      exact Or.inr (by euclid_finish)
+    · intro _
+      have key : |(p─q)| < |(f─c)| := by euclid_finish
+      linarith
+  · exact absurd h hb
+
+/-- In a rectangle `czz₂f`, a point `p` above `q` of `cz`, no higher than `f`, beyond the
+diagonal `fz` from `c` or on it: the straight line from `f` through `p` meets `zz₂` at
+`y`. -/
+theorem ray_to_side : ∀ (c z f z₂ p q : Point) (M FZ : Line),
+    c.onLine M ∧ z.onLine M ∧ c ≠ z ∧ ¬ f.onLine M ∧ ∠ f:c:z = ∟ ∧ ∠ z₂:z:c = ∟ ∧
+    z₂.sameSide f M ∧ |(z₂─z)| = |(f─c)| ∧ (q = z ∨ between c q z) ∧ ∠ p:q:c = ∟ ∧
+    p.sameSide f M ∧ |(p─q)| ≤ |(f─c)| ∧ distinctPointsOnLine f z FZ ∧
+    (p.onLine FZ ∨ p.sameSide z₂ FZ) ∧ p ≠ f →
+    ∃ y : Point, (y = z ∨ y = z₂ ∨ between z y z₂) ∧ (p = y ∨ between f p y) := by
+  rintro c z f z₂ p q M FZ
+    ⟨hc, hz, hcz, hf, a₁, a₂, hz₂, e, hq, a₃, hs, hle, hFZ, hp, hpf⟩
+  have hqM : q.onLine M := by rcases hq with rfl | hq <;> euclid_finish
+  have hcq : c ≠ q := by rcases hq with rfl | hq <;> euclid_finish
+  have hpM : ¬ p.onLine M := by euclid_finish
+  have hz₂M : ¬ z₂.onLine M := by euclid_finish
+  have hfc : f ≠ c := by euclid_finish
+  have hzz : z₂ ≠ z := by euclid_finish
+  obtain ⟨FC, hFC⟩ := line_from_points f c hfc
+  have hfz₂ : f ≠ z₂ := by
+    rintro rfl
+    have := Elements.Book1.proposition_17 f c z FC M FZ (by euclid_finish)
+    have := angle_symm f z c ⟨by euclid_finish, by euclid_finish⟩
+    linarith
+  obtain ⟨ZZ, hZZ⟩ := line_from_points z₂ z hzz
+  obtain ⟨N, hN⟩ := line_from_points f z₂ hfz₂
+  have hFC : distinctPointsOnLine f c FC := ⟨hFC.1, hFC.2, hfc⟩
+  have hZZ : distinctPointsOnLine z₂ z ZZ := ⟨hZZ.1, hZZ.2, hzz⟩
+  -- the rectangle [Props. 1.28, 1.33]
+  obtain ⟨par, s₁⟩ := perp_parallel c z f z₂ M FC ZZ
+    ⟨hc, hz, hcz, hf, hz₂M, a₁, a₂, hFC, hZZ⟩
+  have hNM : ¬ N.intersectsLine M :=
+    (Elements.Book1.proposition_33 f c z₂ z FC ZZ N M (by euclid_finish)).2.1
+  have a₄ : ∠ f:c:q = ∟ := right_angle_on_lines f c z f q FC M (by euclid_finish)
+  have top := (height_side c q f p M N ⟨hc, hqM, hcq, hf, a₄, a₃, hs, hN.1, hNM⟩).mp hle
+  have h₃ : p.onLine N ∨ p.sameSide z N := by
+    rcases top with h | h
+    · exact Or.inl h
+    · exact Or.inr (by euclid_finish)
+  have h₂ : p.onLine ZZ ∨ p.sameSide f ZZ := by
+    rcases hq with rfl | hq
+    · -- `p` and `z₂` both at right angles at `q`
+      have hpq : p ≠ q := by euclid_finish
+      obtain ⟨PQ, hPQ⟩ := line_from_points p q hpq
+      have := perp_unique q c p z₂ M PQ ZZ
+        ⟨hz, hc, hcz.symm, hpM, hz₂M, a₃, a₂, ⟨hPQ.1, hPQ.2, hpq⟩, hZZ⟩
+      exact Or.inl (this ▸ hPQ.1)
+    · have hpq : p ≠ q := by euclid_finish
+      obtain ⟨PQ, hPQ⟩ := line_from_points p q hpq
+      have a₅ : ∠ z₂:z:q = ∟ := right_angle_on_lines z₂ z c z₂ q ZZ M (by euclid_finish)
+      have a₆ : ∠ p:q:z = ∟ := right_angle_on_lines p q c p z PQ M (by euclid_finish)
+      obtain ⟨-, s₂⟩ := perp_parallel z q z₂ p M ZZ PQ
+        ⟨hz, hqM, by euclid_finish, hz₂M, hpM, a₅, a₆, hZZ, ⟨hPQ.1, hPQ.2, hpq⟩⟩
+      exact Or.inr (by euclid_finish)
+  have T : formTriangle f z z₂ FZ ZZ N := by euclid_finish
+  exact triangle_ray f z z₂ p FZ ZZ N ⟨T, hp, h₂, h₃, hpf⟩
+
+/-- A point `p` between `f`, above `c`, and `y`, at `g` of `M` or above it no higher than
+`f`: `p` is above a point `m` between `c` and `g`, no higher than `f`. -/
+theorem star_foot : ∀ (c g f y p : Point) (M : Line),
+    c.onLine M ∧ g.onLine M ∧ c ≠ g ∧ ¬ f.onLine M ∧ ∠ f:c:g = ∟ ∧
+    (y = g ∨ (∠ y:g:c = ∟ ∧ y.sameSide f M ∧ |(y─g)| ≤ |(f─c)|)) ∧ between f p y →
+    ∃ m : Point, between c m g ∧ ∠ p:m:c = ∟ ∧ p.sameSide f M ∧
+      |(p─m)| ≤ |(f─c)| := by
+  rintro c g f y p M ⟨hc, hg, hcg, hf, a₁, hy, hp⟩
+  have hfc : f ≠ c := by euclid_finish
+  obtain ⟨FC, hFC⟩ := line_from_points f c hfc
+  have hFC : distinctPointsOnLine f c FC := ⟨hFC.1, hFC.2, hfc⟩
+  have hs : p.sameSide f M := by rcases hy with rfl | ⟨-, hy, -⟩ <;> euclid_finish
+  have hpM : ¬ p.onLine M := by euclid_finish
+  -- the parallel to `M` through `f`
+  obtain ⟨N, fN, hN⟩ := Elements.Book1.proposition_31 f c g M ⟨⟨hc, hg, hcg⟩, hf⟩
+  -- `y` is not on `fc`
+  have hyFC : ¬ y.onLine FC := by
+    rcases hy with rfl | ⟨a₂, hy, -⟩
+    · euclid_finish
+    · have hyg : y ≠ g := by euclid_finish
+      obtain ⟨YG, hYG⟩ := line_from_points y g hyg
+      obtain ⟨par, -⟩ := perp_parallel c g f y M FC YG
+        ⟨hc, hg, hcg, hf, by euclid_finish, a₁, a₂, hFC, ⟨hYG.1, hYG.2, hyg⟩⟩
+      euclid_finish
+  have hpFC : ¬ p.onLine FC := by euclid_finish
+  -- the perpendicular from `p` [Prop. 1.12]
+  obtain ⟨m, mM, hm⟩ := Elements.Book1.proposition_12 c g p M ⟨⟨hc, hg, hcg⟩, hpM⟩
+  have hpm : p ≠ m := by euclid_finish
+  obtain ⟨PM, hPM⟩ := line_from_points p m hpm
+  have hPM : distinctPointsOnLine p m PM := ⟨hPM.1, hPM.2, hpm⟩
+  have hmc : m ≠ c := by
+    rintro rfl
+    rcases hm with ⟨h, -⟩ | ⟨-, a⟩
+    · exact h rfl
+    · have a' := angle_symm g m p ⟨hcg.symm, hpm.symm⟩
+      have := perp_unique m g p f M PM FC
+        ⟨hc, hg, hcg, hpM, hf, by linarith, a₁, hPM, hFC⟩
+      exact hpFC (this ▸ hPM.1)
+  have a₃ : ∠ p:m:c = ∟ := by
+    rcases hm with ⟨-, a⟩ | ⟨h, a⟩
+    · have := angle_symm c m p ⟨hmc.symm, hpm.symm⟩
+      linarith
+    · have := right_angle_on_lines g m p c p M PM (by euclid_finish)
+      have := angle_symm c m p ⟨hmc.symm, hpm.symm⟩
+      linarith
+  have a₄ : ∠ f:c:m = ∟ := right_angle_on_lines f c g f m FC M (by euclid_finish)
+  obtain ⟨par, s₁⟩ := perp_parallel c m f p M FC PM
+    ⟨hc, mM, hmc.symm, hf, hpM, a₄, a₃, hFC, hPM⟩
+  -- `c` and `g` are on opposite sides of `pm`
+  have hcPM : c.sameSide f PM := by euclid_finish
+  have hfy : f.opposingSides y PM := by euclid_finish
+  have hgy : g = y ∨ g.sameSide y PM := by
+    rcases hy with rfl | ⟨a₂, hy, -⟩
+    · exact Or.inl rfl
+    · have hyg : y ≠ g := by euclid_finish
+      obtain ⟨YG, hYG⟩ := line_from_points y g hyg
+      have hgm : g ≠ m := by
+        rintro rfl
+        have := perp_unique g c y p M YG PM
+          ⟨hg, hc, hcg.symm, by euclid_finish, hpM, a₂, a₃, ⟨hYG.1, hYG.2, hyg⟩, hPM⟩
+        have : y.onLine PM := this ▸ hYG.1
+        euclid_finish
+      have a₅ : ∠ p:m:g = ∟ := right_angle_on_lines p m c p g PM M (by euclid_finish)
+      have a₆ : ∠ y:g:m = ∟ := right_angle_on_lines y g c y m YG M (by euclid_finish)
+      obtain ⟨par', -⟩ := perp_parallel m g p y M PM YG
+        ⟨mM, hg, hgm.symm, hpM, by euclid_finish, a₅, a₆, hPM, ⟨hYG.1, hYG.2, hyg⟩⟩
+      exact Or.inr (by euclid_finish)
+  have hcg' : c.opposingSides g PM := by
+    rcases hgy with rfl | h <;> euclid_finish
+  have hb := between_of_opposite c m g PM M ⟨hPM.2.1, hc, mM, hg, hcg'⟩
+  refine ⟨m, hb, a₃, hs, ?_⟩
+  -- no higher than `f`: on the side of `M` of the parallel through `f`
+  have hy' : y.onLine N ∨ y.sameSide c N := by
+    rcases hy with rfl | ⟨a₂, hy, hle⟩
+    · exact Or.inr (by euclid_finish)
+    · exact (height_side c g f y M N ⟨hc, hg, hcg, hf, a₁, a₂, hy, fN, hN⟩).mp hle
+  have hp' := between_side f y p c N ⟨Or.inl fN, hy', hp⟩
+  exact (height_side c m f p M N ⟨hc, mM, hmc.symm, hf, a₄, a₃, hs, fN, hN⟩).mpr hp'
+
 end Elements.Book12
