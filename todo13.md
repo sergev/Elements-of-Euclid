@@ -8,7 +8,7 @@ Book 13 constructs the five regular solids: 18 propositions, no definitions of i
 
 The tasks run in order. The common rules in [Roadmap.md](Roadmap.md) apply throughout, and so does Milestone 13 there.
 
-T1 ends with a design note for the user to review. Stop there: no proofs until the user has approved it.
+The design note is the header of `lean/Elements/Book13.lean` (T1, done); later tasks follow it.
 
 ## Routine for every task
 
@@ -29,31 +29,6 @@ How Book 13 differs from the books before it:
 - **Three worlds meet.** The golden section and the pentagon are planar System E (Books 1–6). The kinds of irrational lines are Book 10's, over `Length` and `Area`. The solids are Book 11's space. Each proposition picks the world Euclid argues in, and the lines pass between them by `Length.of` and `over_dist`, as Books 6 and 12 do.
 - **Named solids.** Books 11 and 12 have the parallelepiped, the prism, pyramids, and 12.17's polyhedron about a centre, but not the cube, octahedron, icosahedron and dodecahedron of Defs. 11.25–11.28. Book 13 constructs them and needs them stated.
 - **The closing claim.** "No other figure besides the five" is an argument about the angles at a solid angle (11.21), not a construction.
-
-## T1. Design note (stop for review)
-
-Write the design note as the header comment of `lean/Elements/Book13.lean` (not yet imported anywhere), commit it, and give the user a summary. Settle these choices, with the reasons:
-- **Extreme and mean ratio.** Book 6 has Def. 6.3 as `extremeMeanRatio a b c` on System E points (`Elements/Book6/Definitions.lean`; its doc comment says Def. 6.2, but Fitzpatrick's citations in Book 13 say 6.3, so fix the comment), and 6.30 cuts a line so. 13.1–13.5 argue as Book 2 does, with squares and rectangles in the figure and the gnomon (1.43, 2.4, 6.1, 6.17). Choose between:
-  - System E points, with the squares as areas of Euclid's figure, as Book 2 does (CLAUDE.md: products of lengths, but proofs build the figure and argue with areas);
-  - Book 10's `Length` with `sq`, `rect`, a cut as `x + y = l` with `rect l y = sq x`.
-
-  Recommended: System E for the statements and proofs, as Book 2, with a bridge lemma to `Length` for 13.6, 13.11, 13.16, 13.17 and 13.18. Say where the bridge lives and how "five times the square", "three times", "one and a half times" are written (sums of squares, `n • ·`, or reals).
-- **Regular polygons.** Book 4 has the pentagon, the hexagon (4.15 and its corollary as `proposition_15'`) and the fifteen-gon, written out per number of sides (`SystemE/Book4.lean`). 13.9 and 13.10 need the decagon inscribed in a circle, which Book 4 doesn't construct. Decide whether the decagon is a Book 4 style abbrev in `SystemE/Book13.lean`, or Book 12's `v : ℕ → Point` polygon (`ConvexPolygon`, `Inscribed`), or just its side (a chord subtending a tenth of the circle, as Euclid uses it). Recommended: the side only, as the chord bisecting the pentagon's arc, since that is all 13.9–13.11 use.
-- **Circumferences.** 13.9 and 13.10 compare circumferences and the angles on them (6.33, 3.26: "the circumference `BE` is four times `BF`"). Book 6's 6.33 has angles `∡a:b:c` and circumferences `⌒α:b:c:s`, with `Wound`; decide whether these proofs cite it, or argue with equal chords and equal angles at the centre (3.26–3.29) instead, with a comment.
-- **The regular solids.** Defs. 11.25–11.28 (cube, octahedron, icosahedron, dodecahedron) and the regular pyramid. Decide how a solid is stated:
-  - as its vertices (4, 6, 8, 12, 20 `Space.Point`s), its faces (which vertices bound each face), and the conditions: faces equilateral (and the dodecahedron's equiangular) and coplanar, the vertices on the sphere (`Space.dist o v = r`);
-  - or as Book 12's `Polyhedron` (a centre and triangular faces), which suits the pyramid, octahedron and icosahedron but not the cube's and dodecahedron's faces.
-
-  Recommended: the first, a structure per solid in `lean/Elements/Book13/Definitions.lean`, with the faces listed once and indexed (`Fin 20 → Fin 3 → Fin 12` for the icosahedron), so "similarly for the other faces" is a lemma applied per face. Say what "enclosed in the sphere" means (all vertices on its surface, for `sphere o r`: at distance `r`) and whether the statements also assert that the solid is enclosed by its faces (convexity, as 12.17's `Clear`), or only the vertices and the face conditions as Euclid shows them.
-- **Statements of 13.13–13.17.** "To construct …, enclose it in a given sphere, and show that the square on the diameter is one and a half times the square on the side" is an existence statement: given the sphere (centre and a diameter), there are vertices forming the solid, on the sphere, with the side in the stated relation to the diameter. For 13.16 and 13.17 the relation is "minor" and "apotome" relative to a rational diameter (Book 10's `Minor ρ l`, `Apotome ρ l`), which needs the bridge from T1's first point.
-- **Statement of 13.18.** Euclid sets the five sides out on one diameter and compares them: decide whether the Lean statement is the chain of inequalities, the ratios that are rational (13.13–13.15's squares), and the kinds (minor, apotome), or a few theorems. The lemma (the angle of the pentagon is one and a fifth of a right angle) is planar.
-- **The closing claim.** "No other figure besides the five": a solid angle is contained by at least three plane angles, together less than four right angles (11.21), and the angles of the triangle, square and pentagon (two thirds, one, six fifths of a right angle) allow only 3, 4, 5 triangles, 3 squares, 3 pentagons; the hexagon and more allow none. Decide how to state it: as a theorem about the number of faces at a solid angle and the angle of a regular polygon (as Euclid argues it), not as a classification of polyhedra, and say so in the doc comment.
-- **New axioms.** None expected: Book 13 should need only System E, Book 11's `solid_cut` if anything, and the model facts already in Books 6, 10 and 12. If one is needed, it is for what Euclid assumes, in `lean/Elements/Book13/Axioms.lean`, and the note says why.
-- **Statements to try.** Before writing the note, write in scratch (`tmp/`, with `sorry`, not committed) the statements of 13.1, 13.6, 13.8, 13.9, 13.10, 13.11, 13.13, 13.15, 13.16 and its corollary, 13.17 and its corollary, 13.18 and its closing claim, and check that the definitions carry them. Put three of them in the note as examples.
-
-Stop after the note. The user reviews it, and T2 starts only after that.
-
-Risk: high. Every later task depends on these choices.
 
 ## T2. Definitions and scaffolding
 

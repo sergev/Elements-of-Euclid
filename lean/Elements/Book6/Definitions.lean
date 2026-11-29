@@ -251,7 +251,9 @@ abbrev similarPentagons (a b c d e f g h k l : Point) : Prop :=
   (d─e) ∶ (e─a) ∷ (k─l) ∶ (l─f)
 
 /-- Def. 6.2: `ab` is cut at `c` in extreme and mean ratio, `ac` the greater segment: as
-the whole is to the greater segment, so the greater is to the lesser. -/
+the whole is to the greater segment, so the greater is to the lesser. Book 13 cites it as
+Def. 6.3, Heath's number, who has the reciprocal figures of Def. 6.2 that Fitzpatrick
+omits. -/
 @[simp]
 abbrev extremeMeanRatio (a b c : Point) : Prop :=
   between a c b ∧ (a─b) ∶ (a─c) ∷ (a─c) ∶ (c─b)

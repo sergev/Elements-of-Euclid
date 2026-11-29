@@ -1,0 +1,160 @@
+/-
+Book 13: the regular solids. Design note; the propositions are imported above as they
+are written.
+
+Three worlds meet. The golden section and the pentagon (13.1–13.5, 13.7–13.10, 13.12)
+are planar System E, as Books 1–6. The kinds of irrational lines (13.6, 13.11, 13.16,
+13.17) are Book 10's, over `Length` and `Area`. The solids (13.13–13.18) are Book 11's
+space. Each proposition argues in the world Euclid argues in, and lines pass between them
+by `Length.of a b h` (plane) and `⟨Space.dist a b, h⟩` (space): a `Length` is a positive
+real, so both are the same number. Files set `systemE.smt false`.
+
+## Extreme and mean ratio
+
+Def. 6.3 (Fitzpatrick's Book 6 numbers it 6.2) is Book 6's `extremeMeanRatio a b c` on
+System E points: `ab` cut at `c`, `ac` the greater piece. 13.1–13.5, 13.8 and 13.9 are
+stated with it, and 13.1–13.5 are proved as Book 2 is: the squares and rectangles of
+Euclid's figure (1.46, 1.43, 6.1, the gnomon), their areas `▱ …`, and the statement in
+products of lengths. 6.17 turns the proportion into `|(a─b)| * |(c─b)| = |(a─c)| *
+|(a─c)|`. The other choice, Book 10's `Length` with `x + y = l` and `rect l y = sq x`,
+would state 13.1–13.5 as algebra, which Euclid doesn't do.
+
+Multiples of squares are real coefficients, as Book 2's `2 * (…)`: "five times" is
+`5 * (…)`, "three times" `3 * (…)`, "one and a half times" `3 / 2 * (…)`. `n •` stays
+with the magnitudes of Books 5 and 10.
+
+The bridge to Book 10, in `Elements/Book13/Lemmas.lean`:
+- `CutExtremeMean l x` (`Definitions.lean`): Def. 6.3 for lengths, `∃ y, x + y = l ∧
+  rect l y = sq x`, `x` the greater piece;
+- `extremeMeanRatio.cut`: from `extremeMeanRatio a b c` to `CutExtremeMean (Length.of a
+  b _) (Length.of a c _)`, by 6.17 and `Length.of_add`;
+- `sq`/`rect` of `Length.of` are the products of the figure (`rfl`), and a real `5 * A`
+  is `(5 : ℕ+) • A` (`Positive.mult_val`), so 13.1's "five times" is 10.6's "as a number
+  to a number".
+13.6, 13.11, 13.16, 13.17 and 13.18 cross by it; 13.17's corollary states the cut of the
+cube's side with `CutExtremeMean`.
+
+## Regular polygons
+
+The pentagon is Book 4's (`pentagon`, `inscribedPentagon`, `equilateralPentagon`,
+`equiangularPentagon`); the hexagon's side is the radius (4.15's corollary,
+`proposition_15_corollary`), and no hexagon is needed. Of the decagon only its side,
+since that is all 13.9–13.11 and 13.16 use:
+
+  `DecagonSide α g b c`: `b`, `c` on `α`, and the circumference `bc` away from the centre
+  `g` a tenth of the circle, `10 * α.arc b c g = α.circumference`.
+
+Not the chord bisecting the pentagon's circumference (the task's recommendation): 13.9
+starts from a decagon's side, "circumference `ACB` five times `BC`", with no pentagon.
+Where Euclid bisects the pentagon's circumference and says "`AK` is the side of the
+decagon" (13.10, 13.11, 13.16), the lemma `DecagonSide.of_bisect` gives it: the
+pentagon's circumferences are equal (3.28, `arc_eq_of_segments`), five make the circle
+(`arc_add`), and the half of a fifth is a tenth.
+
+## Circumferences
+
+Cited as Euclid has them. Book 3's `α.arc b c s` are reals with `arc_add` and
+`arc_whole`, so "circumference `AC` is four times `CB`" is `α.arc a c g = 4 * α.arc c b
+g`, by `linarith` from the arcs that make the circle. Angles follow by 6.33
+(`Elements.Book6.proposition_33`): `angle_eq_mul_of_arc` in `Lemmas.lean`, from 6.33's
+proportion with a multiple on one side (Def. 5.5 with `m = 1`): circumference `n` times
+gives angle at the centre `n` times. Equal chords and equal angles at the centre
+(3.26–3.29) instead would rewrite Euclid's steps.
+
+## The regular solids
+
+Defs. 11.12 (the pyramid of 13.13, four equilateral triangles), 11.25–11.28, in
+`Elements/Book13/Definitions.lean`. A solid is its vertices, numbered, `v : ℕ →
+Space.Point` (as Book 12's polygons), and its faces, listed once as tuples of vertex
+numbers going round:
+- `TriFace v s (a, b, c)`: in a plane, the sides `s`;
+- `SquareFace v s (a, b, c, d)`: in a plane, the sides `s`, the angles right (Def. 1.22);
+- `PentaFace v s θ (a, b, c, d, e)`: in a plane, the sides `s`, the angles `θ`;
+- `RegularPyramid v s := 0 < s ∧ ∀ f ∈ pyramidFaces, TriFace v s f`, and `Octahedron`,
+  `Cube`, `Icosahedron`, `Dodecahedron` (`∃ θ`: equiangular, Def. 11.28; that `θ` is six
+  fifths of a right angle is 13.18's lemma), with `pyramidFaces`, …, `dodecaFaces`.
+
+One side `s` for all faces makes them equal (1.8, 1.4), as "contained by equal
+equilateral triangles" asks. The vertices are numbered after Euclid's letters, with the
+table in the doc comment. Lists of tuples, not `Fin 20 → Fin 3 → Fin 12`: Mathlib's
+`![…]` is not imported, and `simp only [icosaFaces, List.forall_mem_cons]` splits the
+condition into one goal per face, each closed by the face lemma with the labels turned:
+that is Euclid's "similarly for the other faces".
+
+  `Enclosed n v o r := ∀ i < n, Space.dist o (v i) = r`: the vertices on the surface of
+  Book 12's `sphere o r` (the points at most `r` from `o`).
+
+Not asserted: that the faces enclose the solid (convexity, as 12.17's `Clear`), or that
+vertices not joined by a side are distinct. Euclid shows neither: he shows the faces
+equal, equilateral (equiangular), in planes, and the vertices on the sphere, and so do
+the statements. The doc comments say so.
+
+## Statements of 13.13–13.17
+
+The sphere is given by its diameter `ab`, the centre `o` its midpoint, as Euclid sets it
+out; the solid exists, enclosed, with the side compared with the diameter:
+
+  theorem proposition_13 : ∀ (a b o : Space.Point), a ≠ b ∧ Space.between a o b ∧
+      Space.dist a o = Space.dist o b →
+      ∃ (v : ℕ → Space.Point) (s : ℝ), RegularPyramid v s ∧
+        Enclosed 4 v o (Space.dist o a) ∧
+        Space.dist a b * Space.dist a b = 3 / 2 * (s * s)
+
+13.14 has `2 * (s * s)`, 13.15 `3 * (s * s)`. 13.16 and 13.17 take a rational diameter
+and give the kind of the side through the bridge:
+
+  theorem proposition_16 : ∀ (ρ : Length) (a b o : Space.Point)
+      (hab : 0 < Space.dist a b), Space.between a o b ∧
+      Space.dist a o = Space.dist o b → Rational ρ ⟨_, hab⟩ →
+      ∃ (v : ℕ → Space.Point) (s : ℝ) (hs : 0 < s), Icosahedron v s ∧
+        Enclosed 12 v o (Space.dist o a) ∧ Minor ρ ⟨s, hs⟩
+
+13.17 the same with `Dodecahedron`, `Enclosed 20` and `Apotome ρ ⟨s, hs⟩`. The
+corollaries are about the solid constructed: 13.16's gives, with the icosahedron, the
+circle of its pentagons (radius `t`, a copy `α` in System E's plane with a decagon side
+`pq`), the diameter's square five times `t`'s, and the diameter `t + |(p─q)| + |(p─q)|`;
+13.17's gives the cube of 13.15 and the dodecahedron on it, with `CutExtremeMean ⟨c, _⟩
+⟨s, _⟩`. Not "any cube and any dodecahedron in the sphere": that needs their uniqueness,
+which Euclid doesn't show.
+
+The figures: planar steps are System E lemmas, moved into space with Book 11's
+`Space.pull_point`/`pull_line` and brought back with `over_dist`, `over_angle`; the
+perpendiculars are 11.11, 11.12 (`RightToPlane`), and 13.17's centre is 11.38's.
+
+## Statement of 13.18
+
+Two theorems. `proposition_18`: for a diameter `ab`, the five solids of 13.13–13.17 in
+the sphere, with sides `s₁` (pyramid) … `s₅` (dodecahedron), and `s₅ < s₄ < s₃ < s₂ <
+s₁`, as Euclid concludes from the figure (the semicircle on `ab`, the sides set out by
+13.13–13.17's ratios). `proposition_18'`: with a rational diameter, the three squares
+`s₁²`, `s₂²`, `s₃²` commensurable with the diameter's, and `s₄` minor, `s₅` an apotome.
+The lemma, `proposition_18_lemma`, is planar: in an equilateral and equiangular pentagon,
+`5 * ∠ e:a:b = 6 * ∟` (4.14, 3.1, 1.32).
+
+## The closing claim
+
+`proposition_18_corollary`, about the angles at a solid angle and the angle of a regular
+polygon, as Euclid argues, not a classification of polyhedra:
+
+  theorem proposition_18_corollary : ∀ (n k : ℕ) (θ : ℝ), 3 ≤ n → 3 ≤ k →
+      n * θ + 4 * ∟ = n * (2 * ∟) → k * θ < 4 * ∟ →
+      (n = 3 ∧ (k = 3 ∨ k = 4 ∨ k = 5)) ∨ (n = 4 ∧ k = 3) ∨ (n = 5 ∧ k = 3)
+
+`θ` is the angle of the equilateral and equiangular `n`-gon (1.32's corollary: two thirds
+of a right angle for the triangle, one for the square, six fifths for the pentagon by
+13.18's lemma, four thirds for the hexagon), and `k` faces meet at the solid angle, their
+angles less than four right angles (11.21). Book 11 proves 11.21 for three plane angles,
+as Euclid does; for more, the hypothesis is what Euclid takes from it, and the doc
+comment says so.
+
+## Axioms
+
+None. Book 13 uses System E, Book 3's circumferences, Book 11's space and the model of
+lengths of Books 6 and 10 (`proportion_iff_mul`); Book 11's `solid_cut` and Book 12's
+axioms are not expected to be needed.
+
+## Statements tried
+
+13.1, 13.6, 13.8–13.11, 13.13, 13.15, 13.16 and its corollary, 13.17's corollary, 13.18,
+its lemma and the closing claim were written with these definitions and elaborate.
+-/
