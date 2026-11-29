@@ -30,15 +30,6 @@ How Book 13 differs from the books before it:
 - **Named solids.** Books 11 and 12 have the parallelepiped, the prism, pyramids, and 12.17's polyhedron about a centre, but not the cube, octahedron, icosahedron and dodecahedron of Defs. 11.25–11.28. Book 13 constructs them and needs them stated.
 - **The closing claim.** "No other figure besides the five" is an argument about the angles at a solid angle (11.21), not a construction.
 
-## T5. Props. 13.7–13.10: the pentagon, hexagon and decagon
-
-- **13.7:** an equilateral pentagon with three equal angles, consecutive or not, is equiangular (1.4, 1.5, 1.6, 1.8). Two cases, as Euclid has them.
-- **13.8:** the lines subtending two consecutive angles of a regular pentagon cut one another in extreme and mean ratio, their greater pieces equal to the side (1.4, 1.5, 1.6, 1.32, 4.14, 5.14, 6.4). Build the pentagon and its circle (4.14) in a lemma.
-- **13.9:** the sides of the hexagon and decagon in one circle, added together, are cut in extreme and mean ratio, the greater piece the hexagon's side (1.5, 1.32, 3.1, 4.15's corollary, 5.14, 6.4, 6.33).
-- **13.10:** the square on the side of the pentagon is the squares on the sides of the hexagon and decagon in the same circle (1.4, 1.32, 2.2, 3.1, 3.26, 4.15's corollary, 6.4, 6.17, 6.33).
-
-Risk: high for 13.9 and 13.10 (circumferences as T1 decides, and the decagon).
-
 ## T6. Props. 13.11, 13.12: the minor side, the triangle
 
 - **13.11:** in a circle with a rational diameter, the side of the pentagon is minor (Def. 10.14, 1.4, 1.32, 3.1, 5.18, 5.19's corollary, 6.4, 6.8, 10.9, 10.12, 10.15, 10.73, 10.94, 13.1, 13.8). The longest of the planar proofs: the figure in System E, then the lengths into Book 10 (`Minor ρ l`, through 10.94).

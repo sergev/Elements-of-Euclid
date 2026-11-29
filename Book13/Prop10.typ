@@ -24,3 +24,4 @@
     [Thus, the square on the side of the pentagon (inscribed in a circle) is (equal to) the (sum of the squares) on the (sides) of the hexagon and of the decagon inscribed in the same circle. (Which is) the very thing it was required to show.],
   )
 ]
+#lean-proof("/lean/Elements/Book13/Prop10.lean")

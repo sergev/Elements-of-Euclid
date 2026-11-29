@@ -14,10 +14,11 @@ rest `y` with `x` makes `l`, and the rectangle on `l`, `y` is the square on `x`
 [Prop. 6.17]. -/
 def CutExtremeMean (l x : Length) : Prop := ∃ y, x + y = l ∧ rect l y = sq x
 
-/-- `bc` is the side of the equilateral decagon inscribed in `α`, about the centre `g`:
-the circumference `bc` away from `g` is a tenth of the circle. -/
-def DecagonSide (α : Circle) (g b c : Point) : Prop :=
-  b.onCircle α ∧ c.onCircle α ∧ b ≠ c ∧ 10 * α.arc b c g = α.circumference
+/-- `bc`, on the line `BC`, is the side of the equilateral decagon inscribed in `α`, about
+the centre `g`: the circumference `bc` away from `g` is a tenth of the circle. -/
+def DecagonSide (α : Circle) (g b c : Point) (BC : Line) : Prop :=
+  b.onCircle α ∧ c.onCircle α ∧ distinctPointsOnLine b c BC ∧ ¬ g.onLine BC ∧
+    10 * α.arc b c g = α.circumference
 
 /-! The regular solids
 

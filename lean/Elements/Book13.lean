@@ -6,6 +6,10 @@ import Elements.Book13.Prop03
 import Elements.Book13.Prop04
 import Elements.Book13.Prop05
 import Elements.Book13.Prop06
+import Elements.Book13.Prop07
+import Elements.Book13.Prop08
+import Elements.Book13.Prop09
+import Elements.Book13.Prop10
 
 /-
 Book 13: the regular solids. Design note; the propositions are imported above as they
@@ -50,25 +54,28 @@ The pentagon is Book 4's (`pentagon`, `inscribedPentagon`, `equilateralPentagon`
 `proposition_15_corollary`), and no hexagon is needed. Of the decagon only its side,
 since that is all 13.9–13.11 and 13.16 use:
 
-  `DecagonSide α g b c`: `b`, `c` on `α`, and the circumference `bc` away from the centre
-  `g` a tenth of the circle, `10 * α.arc b c g = α.circumference`.
+  `DecagonSide α g b c BC`: `b`, `c` on `α`, the chord on the line `BC`, not through the
+  centre `g`, and the circumference `bc` away from `g` a tenth of the circle,
+  `10 * α.arc b c g = α.circumference`.
 
 Not the chord bisecting the pentagon's circumference (the task's recommendation): 13.9
 starts from a decagon's side, "circumference `ACB` five times `BC`", with no pentagon.
 Where Euclid bisects the pentagon's circumference and says "`AK` is the side of the
-decagon" (13.10, 13.11, 13.16), the lemma `DecagonSide.of_bisect` gives it: the
-pentagon's circumferences are equal (3.28, `arc_eq_of_segments`), five make the circle
-(`arc_add`), and the half of a fifth is a tenth.
+decagon" (13.10), `bisect_arc` gives the half (the perpendicular from the centre,
+[Props. 1.26, 3.26]) and `pentagon_arcs` that the five circumferences make the circle.
 
 ## Circumferences
 
-Cited as Euclid has them. Book 3's `α.arc b c s` are reals with `arc_add` and
-`arc_whole`, so "circumference `AC` is four times `CB`" is `α.arc a c g = 4 * α.arc c b
-g`, by `linarith` from the arcs that make the circle. Angles follow by 6.33
+Cited as Euclid has them. Book 3's `α.arc b c s` are reals with `arc_add`, `arc_whole`
+and `center_add`, so "circumference `AC` is four times `CB`" is `α.arc a c g = 4 *
+α.arc c b g`, by `linarith` from the arcs that make the circle. Angles follow by 6.33
 (`Elements.Book6.proposition_33`): `angle_eq_mul_of_arc` in `Lemmas.lean`, from 6.33's
 proportion with a multiple on one side (Def. 5.5 with `m = 1`): circumference `n` times
-gives angle at the centre `n` times. Equal chords and equal angles at the centre
-(3.26–3.29) instead would rewrite Euclid's steps.
+gives angle at the centre `n` times. In 13.8 the circumference `EDC` double `CB` is three
+equal circumferences (3.28), and the angles on them equal (3.27), 6.33 for equal parts.
+The centre of a regular pentagon's circle is placed by `pentagon_circle` (4.13's centre,
+within the pentagon); 13.10's pentagon is only equilateral, and `pentagon_equiangular`
+(3.21, 1.26) makes it regular first, missed by Euclid.
 
 ## The regular solids
 

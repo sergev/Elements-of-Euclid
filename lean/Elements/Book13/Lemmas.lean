@@ -38,6 +38,36 @@ theorem rect_of (a b c d : Point) (h : a ≠ b) (h' : c ≠ d) :
 theorem Area.mult_val (n : ℕ+) (A : Area) : (n • A).val = n * A.val :=
   Positive.mult_val n A
 
+/-! Angles and circumferences -/
+
+/-- Angles as a model of magnitudes, as Book 10's lengths: positive reals. -/
+noncomputable instance : Model AngleSize where
+  val a := a.1
+  pos a := a.2
+  val_mult := Positive.mult_val
+  val_lt := Iff.rfl
+  val_inj := Subtype.ext_iff.symm
+  val_add := Positive.coe_add
+
+/-- Circumferences, likewise. -/
+noncomputable instance : Model ArcSize where
+  val a := a.1
+  pos a := a.2
+  val_mult := Positive.mult_val
+  val_lt := Iff.rfl
+  val_inj := Subtype.ext_iff.symm
+  val_add := Positive.coe_add
+
+/-- As an angle is to an angle, so a circumference to a circumference (Prop. 6.33): if the
+one circumference is `n` times the other, so is the one angle the other. -/
+theorem angle_eq_mul_of_arc {p q : Angle} {r s : Arc} (h : p ∶ q ∷ r ∶ s) {n : ℝ}
+    (hn : size r = n * size s) : size p = n * size q := by
+  obtain ⟨hp, hq, hr, hs, P⟩ := h
+  have h₁ : size p * size s = size q * size r := proportion_iff_mul.mp P
+  rw [hn] at h₁
+  apply mul_right_cancel₀ (ne_of_gt hs)
+  linear_combination h₁
+
 /-! Figures -/
 
 open Elements.Book1 in
@@ -62,6 +92,132 @@ theorem square_cut : ∀ (a b c : Point), between a c b →
   euclid_apply (sum_parallelograms_area d e a b f c DE AB AD BE)
   use d, e, f
   euclid_finish
+
+set_option maxHeartbeats 1000000 in
+/-- Prop. 4.14 with the centre placed: the circle `α` about an equilateral and equiangular
+pentagon, its centre `f` within the pentagon, on the side of each side towards the other
+vertices (Prop. 4.13's centre). -/
+theorem pentagon_circle : ∀ (a b c d e : Point) (AB BC CD DE EA : Line),
+    pentagon a b c d e AB BC CD DE EA ∧ equilateralPentagon a b c d e ∧
+    equiangularPentagon a b c d e →
+    ∃ (f : Point) (α : Circle), f.isCentre α ∧ inscribedPentagon a b c d e α ∧
+      f.sameSide c AB ∧ f.sameSide a BC ∧ f.sameSide b CD ∧ f.sameSide c DE ∧
+      f.sameSide d EA ∧ f.sameSide d AB ∧ f.sameSide e BC ∧ f.sameSide a CD ∧
+      f.sameSide b DE ∧ f.sameSide c EA := by
+  euclid_intros
+  euclid_apply (Elements.Book4.proposition_13_centre a b c d e AB BC CD DE EA) as f
+  euclid_apply (line_from_points f a) as FA
+  euclid_apply (line_from_points f b) as FB
+  euclid_apply (line_from_points f c) as FC
+  euclid_apply (line_from_points f d) as FD
+  euclid_apply (line_from_points f e) as FE
+  euclid_apply (Elements.Book1.proposition_6 f c d FC CD FD)
+  euclid_apply (Elements.Book1.proposition_6 f b c FB BC FC)
+  euclid_apply (Elements.Book1.proposition_6 f a b FA AB FB)
+  euclid_apply (Elements.Book1.proposition_6 f e a FE EA FA)
+  euclid_apply (circle_from_points f a) as α
+  euclid_apply (point_on_circle_if f a b α)
+  euclid_apply (point_on_circle_if f a c α)
+  euclid_apply (point_on_circle_if f a d α)
+  euclid_apply (point_on_circle_if f a e α)
+  use f, α
+
+set_option systemE.saturateBudget 100000 in
+set_option maxHeartbeats 4000000 in
+/-- The perpendicular `fh` from the centre to the chord `ab`, drawn across to `k` on the
+circle, bisects the chord, the angle `afb` and the circumference `ab` [Props. 1.12, 1.5,
+1.26, 3.26]; and the chords `ak`, `kb` are equal [Prop. 3.29]. -/
+theorem bisect_arc : ∀ (a b f : Point) (AB : Line) (α : Circle),
+    f.isCentre α ∧ a.onCircle α ∧ b.onCircle α ∧ distinctPointsOnLine a b AB ∧
+    ¬ f.onLine AB →
+    ∃ h k : Point, between a h b ∧ |(a─h)| = |(h─b)| ∧ ∠ a:h:f = ∟ ∧ ∠ b:h:f = ∟ ∧
+      k.onCircle α ∧ between f h k ∧ ∠ a:f:k = ∠ k:f:b ∧
+      ∠ a:f:b = ∠ a:f:k + ∠ k:f:b ∧ α.arc a k f = α.arc k b f ∧
+      α.arc a b f = α.arc a k f + α.arc k b f ∧ |(a─k)| = |(k─b)| := by
+  euclid_intros
+  euclid_apply line_from_points f a as FA
+  euclid_apply line_from_points f b as FB
+  -- the angles at `a`, `b` are equal [Prop. 1.5], so less than right angles [Prop. 1.32]
+  euclid_apply Elements.Book1.proposition_5' f a b FA AB FB
+  euclid_apply extend_point AB a b as x
+  euclid_apply Elements.Book1.proposition_32 f a b x FA AB FB
+  -- the perpendicular `fh` [Prop. 1.12]
+  euclid_apply Elements.Book4.foot_between a b f AB as h
+  euclid_apply line_from_points f h as FH
+  -- `ah` is equal to `hb`, `afh` to `hfb` [Prop. 1.26]
+  euclid_apply Elements.Book1.proposition_26 f a h f b h FA AB FH FB AB FH
+  -- `fh` drawn across to `k`
+  euclid_apply intersection_circle_line_extending_points α FH h f as k
+  euclid_apply line_from_points a k as AK
+  euclid_apply line_from_points k b as KB
+  euclid_apply Elements.Book3.center_add f a k b FA FH α
+  -- the circumferences `ak`, `kb` are equal [Prop. 3.26], and so the chords [Prop. 3.29]
+  euclid_apply Elements.Book3.proposition_26' a k k b f f AK KB α α
+  euclid_apply Elements.Book3.proposition_29 a k k b f f AK KB α α
+  use h, k
+  euclid_finish
+
+set_option systemE.saturateBudget 100000 in
+set_option maxHeartbeats 4000000 in
+/-- In an equilateral pentagon inscribed in a circle, the angles at `b` and `c` are equal:
+`bac` is equal to `bca` [Prop. 1.5], and to `bdc`, in the same segment [Prop. 3.21], and
+`bdc` to `cbd` [Prop. 1.5]; the triangles `bca`, `cbd` have two angles and the side `bc`
+equal [Prop. 1.26]. -/
+theorem inscribed_angle_eq : ∀ (a b c d e f : Point) (AB BC CD DE EA : Line) (α : Circle),
+    pentagon a b c d e AB BC CD DE EA ∧ f.isCentre α ∧ inscribedPentagon a b c d e α ∧
+    |(a─b)| = |(b─c)| ∧ |(b─c)| = |(c─d)| → ∠ a:b:c = ∠ b:c:d := by
+  euclid_intros
+  euclid_apply line_from_points a c as AC
+  euclid_apply line_from_points b d as BD
+  euclid_apply Elements.Book1.proposition_5' b a c AB AC BC
+  euclid_apply Elements.Book1.proposition_5' c b d BC BD CD
+  euclid_apply Elements.Book3.proposition_21 a b c d f BC α
+  euclid_apply Elements.Book1.proposition_26 b c a c b d BC AC AB BC BD CD
+  euclid_finish
+
+/-- An equilateral pentagon inscribed in a circle is equiangular. Missed by Euclid, who
+takes the pentagon of 13.10 as regular. -/
+theorem pentagon_equiangular : ∀ (a b c d e f : Point) (AB BC CD DE EA : Line)
+    (α : Circle), pentagon a b c d e AB BC CD DE EA ∧ f.isCentre α ∧
+    inscribedPentagon a b c d e α ∧ equilateralPentagon a b c d e →
+    equiangularPentagon a b c d e := by
+  rintro a b c d e f AB BC CD DE EA α ⟨hP, hf, hI, h₁, h₂, h₃, h₄⟩
+  have t₁ := inscribed_angle_eq a b c d e f AB BC CD DE EA α ⟨hP, hf, hI, h₁, h₂⟩
+  have t₂ := inscribed_angle_eq b c d e a f BC CD DE EA AB α
+    ⟨by euclid_finish, hf, by euclid_finish, h₂, h₃⟩
+  have t₃ := inscribed_angle_eq c d e a b f CD DE EA AB BC α
+    ⟨by euclid_finish, hf, by euclid_finish, h₃, h₄⟩
+  have t₄ := inscribed_angle_eq e a b c d f EA AB BC CD DE α
+    ⟨by euclid_finish, hf, by euclid_finish, by euclid_finish, h₁⟩
+  exact ⟨t₄, t₁, t₂, t₃⟩
+
+set_option systemE.saturateBudget 100000 in
+set_option maxHeartbeats 4000000 in
+/-- The circumferences on the sides of a pentagon inscribed in a circle, away from the
+centre within it, make the whole circle (C.N. 2): the diagonals `ac`, `ad` cut off
+`b` and `e`. -/
+theorem pentagon_arcs : ∀ (a b c d e f : Point) (AB BC CD DE EA : Line) (α : Circle),
+    pentagon a b c d e AB BC CD DE EA ∧ inscribedPentagon a b c d e α ∧
+    f.sameSide c AB ∧ f.sameSide a BC ∧ f.sameSide a CD ∧ f.sameSide a DE ∧
+    f.sameSide d EA →
+    α.arc a b f + α.arc b c f + α.arc c d f + α.arc d e f + α.arc e a f =
+      α.circumference := by
+  euclid_intros
+  euclid_apply line_from_points a c as AC
+  euclid_apply line_from_points a d as AD
+  euclid_apply exists_point_opposite AB c as s
+  euclid_apply Elements.Book3.arc_whole a b c s AB α
+  euclid_apply Elements.Book3.arc_add a b c s AB α
+  euclid_apply Elements.Book3.arc_add a c d b AC α
+  euclid_apply Elements.Book3.arc_add a d e c AD α
+  euclid_apply Elements.Book3.arc_side a b c f AB α
+  euclid_apply Elements.Book3.arc_side c b a f BC α
+  euclid_apply Elements.Book3.arc_side d c a f CD α
+  euclid_apply Elements.Book3.arc_side e d a f DE α
+  euclid_apply Elements.Book3.arc_side a e d f EA α
+  rw [Elements.Book3.arc_symm b c f α, Elements.Book3.arc_symm c d f α,
+    Elements.Book3.arc_symm d e f α, Elements.Book3.arc_symm e a f α]
+  linarith
 
 /-! The cube -/
 
