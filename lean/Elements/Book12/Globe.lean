@@ -3081,7 +3081,8 @@ theorem quad_cells {σ β τ₂ γ τ₁ δ : Space.Plane} {o a b c d : Space.Po
   have ho : ¬ o.onPlane σ := fun h => by
     have := clear o h; rw [Space.dist_self] at this; linarith
   have lineIn := fun (x y : Space.Point) (ρ : Space.Plane) (hxy : x ≠ y)
-      (hx : x.onPlane ρ) (hy : y.onPlane ρ) (z : Space.Point) (hz : ¬ z.onPlane ρ) (X : Space.Line)
+      (hx : x.onPlane ρ) (hy : y.onPlane ρ) (z : Space.Point) (hz : ¬ z.onPlane ρ) (X :
+        Space.Line)
       (xX : x.onLine X) (yX : y.onLine X) (zX : z.onLine X) =>
     hz (Space.on_plane_of_in_plane z X ρ ⟨zX, Space.line_in_plane x y X ρ ⟨hxy, xX, yX,
         hx, hy⟩⟩)
@@ -3107,5 +3108,327 @@ theorem quad_cells {σ β τ₂ γ τ₁ δ : Space.Plane} {o a b c d : Space.Po
       ⟨Yc, Or.inl cδ⟩ ⟨Yd, Hd⟩ (fun p hp => by
         obtain ⟨⟨⟨-, -⟩, h₃⟩, h₄⟩ := Yin hp.1
         exact ⟨⟨hp.2, h₃⟩, h₄⟩)
+
+theorem sumTo_mono {f g : ℕ → ℝ} {n : ℕ} (h : ∀ i, i < n → f i ≤ g i) :
+    sumTo f n ≤ sumTo g n := by
+  induction n with
+  | zero => exact le_rfl
+  | succ n ih =>
+    have := ih (fun i hi => h i (by omega))
+    have := h n (by omega)
+    simp only [sumTo]
+    linarith
+
+/-- `peel`, the planes cutting only `m` times. -/
+theorem peel' (X : Set Space.Point) (hX : SBounded X) (δ : ℕ → Space.Plane)
+    (a b : ℕ → Space.Point) (m : ℕ)
+    (h : ∀ l, l < m →
+      ¬ (a l).onPlane (δ l) ∧ ¬ (b l).onPlane (δ l) ∧ ¬ (a l).sameSide (b l) (δ l)) :
+    volumeOf X = sumTo (fun l =>
+      volumeOf (X ∩ cutPre δ b l ∩ halfSpace (δ l) (a l))) m + volumeOf (X ∩ cutPre δ b
+          m) := by
+  induction m with
+  | zero => simp [cutPre, sumTo]
+  | succ m ih =>
+    rw [ih (fun l hl => h l (by omega))]
+    simp only [sumTo]
+    have := volume_cut (X ∩ cutPre δ b m) (δ m) (a m) (b m)
+      (hX.mono Set.inter_subset_left) (h m (by omega)).1 (h m (by omega)).2.1
+      (h m (by omega)).2.2
+    simp only [cutPre, ← Set.inter_assoc] at this ⊢
+    linarith
+
+theorem mem_cutPre {δ : ℕ → Space.Plane} {b : ℕ → Space.Point} {x : Space.Point} {q : ℕ}
+    (h : ∀ l, l < q → x ∈ halfSpace (δ l) (b l)) : x ∈ cutPre δ b q := by
+  induction q with
+  | zero => trivial
+  | succ q ih => exact ⟨ih (fun l hl => h l (by omega)), h q (by omega)⟩
+
+theorem cutPre_sub {δ : ℕ → Space.Plane} {b : ℕ → Space.Point} {q l : ℕ} (hl : l < q) :
+    cutPre δ b q ⊆ halfSpace (δ l) (b l) := by
+  induction q with
+  | zero => omega
+  | succ q ih =>
+    intro x hx
+    rcases Nat.lt_succ_iff_lt_or_eq.mp hl with h | rfl
+    · exact ih h hx.1
+    · exact hx.2
+
+section
+variable {π : Space.Plane} {o : Space.Point} {o' : Point} {α : Circle} {k : ℕ}
+  {v : ℕ → Point} {L : ℕ → Line} {K : ℕ → Space.Point} {P : Space.Point}
+  {f : ℕ → ℕ → Point} {F S : ℕ → ℕ → Space.Point}
+variable (E : Equator π o o' α k v L K) (T : Turned π o' v P (2 ^ k) f F S)
+  (RP : RightToPlane P o π) (hP : Space.dist P o = |(o'─v 0)|)
+include E T RP hP
+
+/-- The planes of the latitudes between the meridians through `v c`, `v (c + 1)`, in the
+planes `τ₁`, `τ₂` of the meridians: the points above the latitude `l` are on the side of
+the pole, those below on the side of the equator. -/
+theorem lat_planes (c : ℕ) {τ₁ τ₂ : Space.Plane} (oτ₁ : o.onPlane τ₁)
+    (all₁ : ∀ i, i ≤ 2 ^ k → (merid (2 ^ k) K P S c i).onPlane τ₁) (oτ₂ : o.onPlane τ₂)
+    (all₂ : ∀ i, i ≤ 2 ^ k → (merid (2 ^ k) K P S (c + 1) i).onPlane τ₂)
+    (side₁ : ∀ i, i < 2 ^ k → (merid (2 ^ k) K P S (c + 1) i).sameSide (K (c + 1)) τ₁)
+    (l : ℕ) (hl₁ : 1 ≤ l) (hl₂ : l < 2 ^ k) {Λ : Space.Plane} (oΛ : o.onPlane Λ)
+    (aΛ : (merid (2 ^ k) K P S c l).onPlane Λ)
+    (bΛ : (merid (2 ^ k) K P S (c + 1) l).onPlane Λ) :
+    ¬ P.onPlane Λ ∧ ¬ (K c).onPlane Λ ∧ ¬ (K c).sameSide P Λ ∧
+    (∀ j', j' = c ∨ j' = c + 1 → ∀ i, i ≤ 2 ^ k →
+      (l ≤ i → merid (2 ^ k) K P S j' i ∈ halfSpace Λ P) ∧
+      (i ≤ l → merid (2 ^ k) K P S j' i ∈ halfSpace Λ (K c)) ∧
+      (i ≠ l → ¬ (merid (2 ^ k) K P S j' i).onPlane Λ)) := by
+  have hmn : ∀ j', merid (2 ^ k) K P S j' (2 ^ k) = P := by intro j'; simp [merid]
+  have hm0 : ∀ j', merid (2 ^ k) K P S j' 0 = K j' := by intro j'; simp [merid]
+  have hPo : P ≠ o := fun e => RP.2.1 (e ▸ RP.1)
+  have Pτ₁ : P.onPlane τ₁ := hmn c ▸ all₁ (2 ^ k) le_rfl
+  have PΛ : ¬ P.onPlane Λ := by
+    intro h
+    obtain ⟨X, oX, PX⟩ := Space.line_from_points o P hPo.symm
+    have hA := merid_off_axis E T RP hP c l hl₂ X oX PX
+    have : τ₁ = Λ := Space.plane_unique o P _ X τ₁ Λ ⟨hPo.symm, oX, PX, hA, oτ₁, Pτ₁,
+      all₁ l hl₂.le, oΛ, h, aΛ⟩
+    exact (Space.same_side_not_on _ _ τ₁ (side₁ l hl₂)).1 (this ▸ bΛ)
+  obtain ⟨a₁, a₂, a₃, a₄⟩ := lat_side E T RP hP c l hl₁ hl₂ oτ₁ all₁ oΛ aΛ PΛ
+  obtain ⟨b₁, b₂, b₃, b₄⟩ := lat_side E T RP hP (c + 1) l hl₁ hl₂ oτ₂ all₂ oΛ bΛ PΛ
+  have KK : (K c).sameSide (K (c + 1)) Λ := Space.same_side_two (K c) P (K (c + 1)) Λ
+    ⟨a₄, PΛ, b₄, fun h => a₃ (Space.same_side_symm _ _ Λ h), b₃⟩
+  refine ⟨PΛ, a₄, fun h => a₃ (Space.same_side_symm _ _ Λ h), ?_⟩
+  rintro j' (rfl | rfl) i hi
+  · refine ⟨fun h => ?_, fun h => ?_, fun h => ?_⟩
+    · rcases eq_or_lt_of_le h with rfl | h'
+      · exact Or.inl aΛ
+      rcases eq_or_lt_of_le hi with rfl | h''
+      · rw [hmn]; exact Or.inr (Space.same_side_refl P Λ PΛ)
+      · exact Or.inr (a₁ i h' h'')
+    · rcases eq_or_lt_of_le h with rfl | h'
+      · exact Or.inl aΛ
+      · exact Or.inr (a₂ i h')
+    · rcases lt_or_gt_of_ne h with h' | h'
+      · exact (Space.same_side_not_on _ _ Λ (a₂ i h')).1
+      · rcases eq_or_lt_of_le hi with rfl | h''
+        · rw [hmn]; exact PΛ
+        · exact (Space.same_side_not_on _ _ Λ (a₁ i h' h'')).1
+  · refine ⟨fun h => ?_, fun h => ?_, fun h => ?_⟩
+    · rcases eq_or_lt_of_le h with rfl | h'
+      · exact Or.inl bΛ
+      rcases eq_or_lt_of_le hi with rfl | h''
+      · rw [hmn]; exact Or.inr (Space.same_side_refl P Λ PΛ)
+      · exact Or.inr (b₁ i h' h'')
+    · rcases eq_or_lt_of_le h with rfl | h'
+      · exact Or.inl bΛ
+      · exact Or.inr (Space.same_side_trans _ (K (c + 1)) (K c) Λ
+          ⟨b₂ i h', Space.same_side_symm _ _ Λ KK⟩)
+    · rcases lt_or_gt_of_ne h with h' | h'
+      · exact (Space.same_side_not_on _ _ Λ (b₂ i h')).1
+      · rcases eq_or_lt_of_le hi with rfl | h''
+        · rw [hmn]; exact PΛ
+        · exact (Space.same_side_not_on _ _ Λ (b₁ i h' h'')).1
+
+/-- The pyramids of the column between the meridians through `v c`, `v (c + 1)`: on the
+faces of four sides `abc`, `acd`, and at the top on `ab` and the pole. -/
+noncomputable def colVol (n : ℕ) (K : ℕ → Space.Point) (P : Space.Point)
+    (S : ℕ → ℕ → Space.Point) (o : Space.Point) (c : ℕ) : ℝ :=
+  sumTo (fun q => Space.volume (merid n K P S c q) (merid n K P S (c + 1) q)
+      (merid n K P S (c + 1) (q + 1)) o +
+    Space.volume (merid n K P S c q) (merid n K P S (c + 1) (q + 1))
+      (merid n K P S c (q + 1)) o) (n - 1) +
+  Space.volume (merid n K P S c (n - 1)) (merid n K P S (c + 1) (n - 1)) P o
+
+/-- A column cut by the planes of the latitudes and of the diagonals: the lesser sphere
+has in it no more than the pyramids on its faces, the greater no less. -/
+theorem column_cells (c : ℕ) {τ₁ τ₂ : Space.Plane} (oτ₁ : o.onPlane τ₁)
+    (all₁ : ∀ i, i ≤ 2 ^ k → (merid (2 ^ k) K P S c i).onPlane τ₁) (oτ₂ : o.onPlane τ₂)
+    (all₂ : ∀ i, i ≤ 2 ^ k → (merid (2 ^ k) K P S (c + 1) i).onPlane τ₂)
+    (side₁ : ∀ i, i < 2 ^ k → (merid (2 ^ k) K P S (c + 1) i).sameSide (K (c + 1)) τ₁)
+    (side₂ : ∀ i, i < 2 ^ k → (merid (2 ^ k) K P S c i).sameSide (K c) τ₂)
+    (W : Set Space.Point) (hW : SConvex W) (Wo : o ∈ W)
+    (Wv : ∀ j', j' = c ∨ j' = c + 1 → ∀ i, i ≤ 2 ^ k → merid (2 ^ k) K P S j' i ∈ W)
+    (Wπ : W ⊆ halfSpace π P) (W₁ : W ⊆ halfSpace τ₁ (K (c + 1)))
+    (W₂ : W ⊆ halfSpace τ₂ (K c)) {s : ℝ} (hs₀ : 0 < s)
+    (hs : s * s < |(o'─v 0)| * |(o'─v 0)| - |(v 0─v 1)| * |(v 0─v 1)| / 2) :
+    volumeOf (sphere o s ∩ W) ≤ colVol (2 ^ k) K P S o c ∧
+      colVol (2 ^ k) K P S o c ≤ volumeOf (sphere o |(o'─v 0)| ∩ W) := by
+  have h2 := two_le E
+  set n := 2 ^ k with hn
+  set M := merid n K P S with hM
+  set R := |(o'─v 0)| with hR
+  have hmn : ∀ j', M j' n = P := by
+    intro j'; simp only [M, merid, show n ≠ 0 by omega, ↓reduceIte]
+  have hm0 : ∀ j', M j' 0 = K j' := by intro j'; simp [M, merid]
+  have rad : ∀ j' i, i ≤ n → Space.dist o (M j' i) = R := by
+    intro j' i h
+    rw [merid_radius E T RP hP j' i h]
+    have := E.G.2.2.1 (j' + i); have := E.G.2.2.1 0; have := E.ho; euclid_finish
+  -- the planes of the latitudes and of the diagonals
+  have hL : ∀ l, ∃ Λ : Space.Plane, o.onPlane Λ ∧ (M c l).onPlane Λ ∧
+      (M (c + 1) l).onPlane Λ := fun l => Space.plane_from_points o _ _
+  choose Lf hLo hLa hLb using hL
+  have LP := fun l (h₁ : 1 ≤ l) (h₂ : l < n) =>
+    lat_planes E T RP hP c oτ₁ all₁ oτ₂ all₂ side₁ l h₁ h₂ (hLo l) (hLa l) (hLb l)
+  have hD : ∀ q, ∃ δ : Space.Plane, o.onPlane δ ∧ (M c q).onPlane δ ∧
+      (M (c + 1) (q + 1)).onPlane δ := fun q => Space.plane_from_points o _ _
+  choose Df hDo hDa hDc using hD
+  have clear : ∀ (σ : Space.Plane), (∀ p : Space.Point, p.onPlane σ → R * R -
+      |(v 0─v 1)| * |(v 0─v 1)| / 2 < Space.dist o p * Space.dist o p) →
+      ∀ z : Space.Point, z.onPlane σ → s < Space.dist o z := by
+    intro σ h z hz
+    have := h z hz
+    nlinarith [Space.dist_nonneg o z]
+  -- the cells of the rows
+  set Y := fun q => W ∩ cutPre (fun l => Lf (l + 1)) (fun _ => P) q ∩ halfSpace (Lf (q +
+      1)) (K c)
+    with hY
+  set Yt := W ∩ cutPre (fun l => Lf (l + 1)) (fun _ => P) (n - 1) with hYt
+  have row : ∀ q, q + 1 < n →
+      (∀ X : Set Space.Point, SBounded X →
+        volumeOf (X ∩ Y q) = volumeOf (X ∩ Y q ∩ halfSpace (Df q) (M (c + 1) q)) +
+          volumeOf (X ∩ Y q ∩ halfSpace (Df q) (M c (q + 1)))) ∧
+      (volumeOf (sphere o s ∩ (Y q ∩ halfSpace (Df q) (M (c + 1) q))) ≤
+          Space.volume (M c q) (M (c + 1) q) (M (c + 1) (q + 1)) o ∧
+        Space.volume (M c q) (M (c + 1) q) (M (c + 1) (q + 1)) o ≤
+          volumeOf (sphere o R ∩ (Y q ∩ halfSpace (Df q) (M (c + 1) q)))) ∧
+      (volumeOf (sphere o s ∩ (Y q ∩ halfSpace (Df q) (M c (q + 1)))) ≤
+          Space.volume (M c q) (M (c + 1) (q + 1)) (M c (q + 1)) o ∧
+        Space.volume (M c q) (M (c + 1) (q + 1)) (M c (q + 1)) o ≤
+          volumeOf (sphere o R ∩ (Y q ∩ halfSpace (Df q) (M c (q + 1))))) := by
+    intro q hq
+    obtain ⟨σf, aσ, bσ, cσ, dσ, bound⟩ := quad_face E T RP hP c q hq
+    have memY : ∀ j', j' = c ∨ j' = c + 1 → ∀ i, q ≤ i → i ≤ q + 1 → M j' i ∈ Y q := by
+      intro j' hj' i hi₁ hi₂
+      refine ⟨⟨Wv j' hj' i (by omega), mem_cutPre (fun l hl => ?_)⟩,
+        ((LP (q + 1) (by omega) hq).2.2.2 j' hj' i (by omega)).2.1 hi₂⟩
+      exact ((LP (l + 1) (by omega) (by omega)).2.2.2 j' hj' i (by omega)).1 (by omega)
+    have Yo : o ∈ Y q := ⟨⟨Wo, mem_cutPre (fun l _ => Or.inl (hLo (l + 1)))⟩,
+      Or.inl (hLo (q + 1))⟩
+    have notOn := fun (j' : ℕ) (hj' : j' = c ∨ j' = c + 1) (l i : ℕ) (hl₁ : 1 ≤ l)
+        (hl₂ : l < n) (hi : i ≤ n) (h : i ≠ l) =>
+      ((LP l hl₁ hl₂).2.2.2 j' hj' i hi).2.2 h
+    have strictS := fun {x y : Space.Point} {δ : Space.Plane} (hx : x ∈ halfSpace δ y)
+        (hn : ¬ x.onPlane δ) => (hx.resolve_left hn : x.sameSide y δ)
+    obtain ⟨Pδ, sD, sB, PK⟩ := diag_side E T RP hP c q hq (hDo q) (hDa q) (hDc q)
+    have hab : M c q ≠ M (c + 1) q := fun e =>
+      (Space.same_side_not_on _ _ τ₁ (side₁ q (by omega))).1 (e ▸ all₁ q (by omega))
+    have hac : M c q ≠ M (c + 1) (q + 1) := fun e =>
+      (Space.same_side_not_on _ _ τ₁ (side₁ (q + 1) hq)).1 (e ▸ all₁ q (by omega))
+    -- the plane through the centre and `ab`: the equator, or a latitude
+    obtain ⟨β, oβ, aβ, bβ, cβ, Yβ⟩ : ∃ β : Space.Plane, o.onPlane β ∧ (M c q).onPlane β ∧
+        (M (c + 1) q).onPlane β ∧ ¬ (M (c + 1) (q + 1)).onPlane β ∧
+        Y q ⊆ halfSpace β (M (c + 1) (q + 1)) := by
+      rcases Nat.eq_zero_or_pos q with rfl | hq₀
+      · obtain ⟨-, -, -, -, sC, -⟩ := col E T RP hP (c + 1) 1 le_rfl (by omega)
+        refine ⟨π, RP.1, by rw [hm0]; exact Space.over_on_plane π _ _ (E.oK c),
+          by rw [hm0]; exact Space.over_on_plane π _ _ (E.oK (c + 1)),
+          (Space.same_side_not_on _ _ π sC).1, fun p hp => ?_⟩
+        have := Wπ hp.1.1
+        rwa [halfSpace_congr (Space.same_side_symm _ _ π sC)] at this
+      · have hC := (LP q hq₀ (by omega)).2.2.2 (c + 1) (Or.inr rfl) (q + 1) hq.le
+        have Cn := hC.2.2 (by omega)
+        refine ⟨Lf q, hLo q, hLa q, hLb q, Cn, fun p hp => ?_⟩
+        have h₁ : p ∈ halfSpace (Lf q) P := by
+          have := cutPre_sub (δ := fun l => Lf (l + 1)) (b := fun _ => P) (l := q - 1)
+            (by omega) hp.1.2
+          rwa [show q - 1 + 1 = q by omega] at this
+        rwa [halfSpace_congr (Space.same_side_symm _ _ _ (strictS (hC.1 (by omega))
+            Cn))] at h₁
+    have aτ₂ := (Space.same_side_not_on _ _ τ₂ (side₂ q (by omega))).1
+    have cτ₁ := (Space.same_side_not_on _ _ τ₁ (side₁ (q + 1) hq)).1
+    have hA := (LP (q + 1) (by omega) hq).2.2.2 c (Or.inl rfl) q (by omega)
+    have aγ := hA.2.2 (by omega)
+    have sA : (M c q).sameSide (K c) (Lf (q + 1)) := strictS (hA.2.1 (by omega)) aγ
+    have hbd : ¬ (M (c + 1) q).sameSide (M c (q + 1)) (Df q) := fun h =>
+      PK (Space.same_side_trans P (M (c + 1) q) (K (c + 1)) (Df q)
+        ⟨Space.same_side_trans P (M c (q + 1)) (M (c + 1) q) (Df q)
+          ⟨Space.same_side_symm _ _ _ sD, Space.same_side_symm _ _ _ h⟩, sB⟩)
+    exact quad_cells aσ bσ cσ dσ hs₀ (clear σf bound) (rad c q (by omega))
+      (rad (c + 1) q (by omega)) (rad (c + 1) (q + 1) hq.le) (rad c (q + 1) hq.le) hab hac
+      oβ aβ bβ cβ oτ₂ (all₂ q (by omega)) (all₂ (q + 1) hq.le) aτ₂
+      (hLo (q + 1)) (hLb (q + 1)) (hLa (q + 1)) aγ
+      oτ₁ (all₁ (q + 1) hq.le) (all₁ q (by omega)) cτ₁
+      (hDo q) (hDa q) (hDc q) (Space.same_side_not_on _ _ _ sB).1
+      (Space.same_side_not_on _ _ _ sD).1 hbd
+      (Y q) ((hW.inter (sconvex_cutPre _ _ q)).inter (sconvex_halfSpace _ _)) Yo
+      (memY c (Or.inl rfl) q le_rfl (by omega)) (memY (c + 1) (Or.inr rfl) q le_rfl (by
+        omega))
+      (memY (c + 1) (Or.inr rfl) (q + 1) (by omega) le_rfl)
+      (memY c (Or.inl rfl) (q + 1) (by omega) le_rfl)
+      (fun p hp => ⟨⟨⟨Yβ hp, by
+          have := W₂ hp.1.1
+          rwa [halfSpace_congr (Space.same_side_symm _ _ _ (side₂ q (by omega)))] at
+              this⟩,
+        by have := hp.2; rwa [← halfSpace_congr sA] at this⟩, by
+          have := W₁ hp.1.1
+          rwa [halfSpace_congr (Space.same_side_symm _ _ _ (side₁ (q + 1) hq))] at this⟩)
+  have top : volumeOf (sphere o s ∩ Yt) ≤ Space.volume (M c (n - 1)) (M (c + 1) (n - 1))
+      P o ∧
+      Space.volume (M c (n - 1)) (M (c + 1) (n - 1)) P o ≤ volumeOf (sphere o R ∩ Yt) :=
+          by
+    obtain ⟨σf, aσ, bσ, pσ, bound⟩ := top_face E T RP hP c
+    have LPt := LP (n - 1) (by omega) (by omega)
+    have PL := LPt.1
+    have hab : M c (n - 1) ≠ M (c + 1) (n - 1) := fun e =>
+      (Space.same_side_not_on _ _ τ₁ (side₁ (n - 1) (by omega))).1
+        (e ▸ all₁ (n - 1) (by omega))
+    obtain ⟨a', b', p', AB, BP, PA, oa, ob, op, Tr⟩ := pull_tri aσ bσ pσ hab
+      (fun X aX bX pX => PL (Space.on_plane_of_in_plane P X _ ⟨pX, Space.line_in_plane _
+        _ X _
+        ⟨hab, aX, bX, hLa (n - 1), hLb (n - 1)⟩⟩))
+    have ho : ¬ o.onPlane σf := fun h => by
+      have := clear σf bound o h; rw [Space.dist_self] at this; linarith
+    have Pτ₂ : P.onPlane τ₂ := hmn (c + 1) ▸ all₂ n le_rfl
+    have Pτ₁ : P.onPlane τ₁ := hmn c ▸ all₁ n le_rfl
+    have memYt : ∀ j', j' = c ∨ j' = c + 1 → ∀ i, n - 1 ≤ i → i ≤ n → M j' i ∈ Yt := by
+      intro j' hj' i hi₁ hi₂
+      refine ⟨Wv j' hj' i hi₂, mem_cutPre (fun l hl => ?_)⟩
+      exact ((LP (l + 1) (by omega) (by omega)).2.2.2 j' hj' i hi₂).1 (by omega)
+    exact cell_compare oa ob op Tr ho (hLo (n - 1)) (hLa (n - 1)) (hLb (n - 1)) PL
+      oτ₂ (all₂ (n - 1) (by omega)) Pτ₂ (Space.same_side_not_on _ _ τ₂ (side₂ (n - 1)
+        (by omega))).1 oτ₁ Pτ₁ (all₁ (n - 1) (by omega))
+      (Space.same_side_not_on _ _ τ₁ (side₁ (n - 1) (by omega))).1
+      (rad c (n - 1) (by omega)) (rad (c + 1) (n - 1) (by omega))
+      (by rw [← hmn c]; exact rad c n le_rfl) (clear σf bound) Yt
+      (hW.inter (sconvex_cutPre _ _ _)) ⟨Wo, mem_cutPre (fun l _ => Or.inl (hLo (l + 1)))⟩
+      (memYt c (Or.inl rfl) (n - 1) le_rfl (by omega))
+      (memYt (c + 1) (Or.inr rfl) (n - 1) le_rfl (by omega))
+      (hmn c ▸ memYt c (Or.inl rfl) n (by omega) le_rfl)
+      (fun p hp => ⟨⟨by
+          have := cutPre_sub (δ := fun l => Lf (l + 1)) (b := fun _ => P) (l := n - 2)
+            (by omega) hp.2
+          rwa [show n - 2 + 1 = n - 1 by omega] at this, by
+          have := W₂ hp.1
+          rwa [halfSpace_congr (Space.same_side_symm _ _ _ (side₂ (n - 1) (by omega)))]
+            at this⟩, by
+          have := W₁ hp.1
+          rwa [halfSpace_congr (Space.same_side_symm _ _ _ (side₁ (n - 1) (by omega)))]
+            at this⟩)
+  have dec : ∀ X : Set Space.Point, SBounded X → volumeOf (X ∩ W) =
+      sumTo (fun l => volumeOf (X ∩ (Y l ∩ halfSpace (Df l) (M (c + 1) l))) +
+        volumeOf (X ∩ (Y l ∩ halfSpace (Df l) (M c (l + 1))))) (n - 1) +
+      volumeOf (X ∩ Yt) := by
+    intro X hX
+    rw [peel' (X ∩ W) (hX.mono Set.inter_subset_left) (fun l => Lf (l + 1)) (fun _ => K c)
+      (fun _ => P) (n - 1) (fun l hl => by
+        obtain ⟨h₁, h₂, h₃, -⟩ := LP (l + 1) (by omega) (by omega)
+        exact ⟨h₂, h₁, h₃⟩)]
+    congr 1
+    · apply sumTo_congr
+      intro l hl
+      have e : X ∩ W ∩ cutPre (fun l => Lf (l + 1)) (fun _ => P) l ∩
+          halfSpace (Lf (l + 1)) (K c) = X ∩ Y l := by
+        simp only [Y, Set.inter_assoc]
+      rw [e, (row l (by omega)).1 X hX]
+      simp only [Set.inter_assoc]
+    · simp only [Yt, Set.inter_assoc]
+  constructor
+  · rw [dec _ (sbounded_sphere o s)]
+    unfold colVol
+    exact add_le_add (sumTo_mono (fun q hq => add_le_add (row q (by omega)).2.1.1
+      (row q (by omega)).2.2.1)) top.1
+  · rw [dec _ (sbounded_sphere o R)]
+    unfold colVol
+    exact add_le_add (sumTo_mono (fun q hq => add_le_add (row q (by omega)).2.1.2
+      (row q (by omega)).2.2.2)) top.2
+
+
+end
 
 end Elements.Book12
