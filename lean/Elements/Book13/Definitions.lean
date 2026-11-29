@@ -100,9 +100,9 @@ over its `k`th face, `8 + 2 k` and `9 + 2 k`. Each face is Euclid's `BWCVU`: a s
 of the cube, `W` an end of the ridge over one face at `BC`, and the ridge `VU` over the
 other. -/
 def dodecahedronFaces : List (ℕ × ℕ × ℕ × ℕ × ℕ) :=
-  [(0, 8, 1, 13, 12), (3, 18, 0, 8, 9), (0, 12, 4, 19, 18), (2, 14, 1, 8, 9),
-   (1, 13, 5, 15, 14), (2, 9, 3, 16, 17), (2, 17, 6, 15, 14), (3, 16, 7, 19, 18),
-   (4, 10, 5, 13, 12), (7, 19, 4, 10, 11), (6, 15, 5, 10, 11), (6, 11, 7, 16, 17)]
+  [(0, 8, 1, 13, 12), (0, 18, 3, 9, 8), (0, 12, 4, 19, 18), (2, 14, 1, 8, 9),
+   (5, 13, 1, 14, 15), (2, 9, 3, 16, 17), (2, 17, 6, 15, 14), (7, 16, 3, 18, 19),
+   (5, 10, 4, 12, 13), (7, 19, 4, 10, 11), (5, 15, 6, 11, 10), (7, 11, 6, 17, 16)]
 
 /-- Def. 11.28: a dodecahedron, contained by twelve equal, equilateral, and equiangular
 pentagons. -/

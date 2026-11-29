@@ -16,6 +16,8 @@ import Elements.Book13.Prop13
 import Elements.Book13.Prop14
 import Elements.Book13.Prop15
 import Elements.Book13.Prop16
+import Elements.Book13.Dodecahedron
+import Elements.Book13.Prop17
 
 /-
 Book 13: the regular solids. Design note; the propositions are imported above as they
@@ -150,7 +152,7 @@ which Euclid doesn't show.
 
 The figures: planar steps are System E lemmas, moved into space with Book 11's
 `Space.pull_point`/`pull_line` and brought back with `over_dist`, `over_angle`; the
-perpendiculars are 11.11, 11.12 (`RightToPlane`), and 13.17's centre is 11.38's. Euclid's
+perpendiculars are 11.11, 11.12 (`RightToPlane`), and 13.17's centre is the cube's. Euclid's
 "the semicircle on `KG` passes through `E`" is `on_sphere` (3.31's converse, by 3.31 and
 1.21): a corner seeing the diameter at a right angle is on the sphere about its middle.
 The right angle at a corner comes from 11.4 and two right angles of the faces
@@ -163,6 +165,24 @@ the middles of its circumferences, 13.9, 13.10; that the middles are a pentagon'
 apart needs `bisector_side`, missed by Euclid), and `icosa_figure` in space, each of the
 thirty sides one of three kinds (`edge_level`, `edge_slant`, `edge_apex`, by Book 12's
 `above_sq`, `above_dist`). Its sphere's centre is the middle of `VW`, Euclid's `a`.
+
+13.17's figure is `Ridged v h g` (`Dodecahedron.lean`): the cube with the side `2h`, and
+over each face a ridge (`RidgeOver`, its facts `RidgeFacts`), its ends raised `g` over
+points `g` from the face's centre, `g` the greater piece of `h`. One face, `(0, 8, 1, 13,
+12)`, Euclid's `BWCVU`, is `face0`. Plane as Euclid has it: the plane `HPX` is at right
+angles to `BC` (11.4), holds `W` (11.5), `W`, `H`, `X` are on one straight line by 6.32
+(`ridge_straight`), and `UV`, at right angles to that plane too, is parallel to `BC`
+(11.6, 11.8). Equilateral by 1.47 (Book 12's `above_dist`, `above_equal`, and
+`above_opp` for points on opposite sides of a plane). Equiangular as Euclid: the angles
+at `W`, `V`, `U` equal by 1.8, the other two by 13.7, on the face pulled into System E's
+plane; 13.7 needs the pentagon convex, which `pentagon_of_axis` shows from the axis
+`XHW` through the middles of `UV` and `BC` (1.31, 1.34). The other eleven faces are the
+first with the labels turned: `turns` lists the twelve rotations that carry the ridges to
+ridges (`CubeTurn`, `RidgeTurn`, checked by `decide`), and `Ridged.turn` carries the
+figure; the ridges themselves are built over the base (`exists_ridge`) and carried to the
+other faces by the same turns. The centre: `sphere0` raises a point over a face's centre,
+inside, to half the side; it is the middle of a diagonal of the cube (`mid_unique`), so
+the cube's centre, and the ends of the ridge over that face are on the sphere about it.
 
 ## Statement of 13.18
 

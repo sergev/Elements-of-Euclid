@@ -35,5 +35,10 @@
 #include "Prop14.typ"
 #include "Prop15.typ"
 #include "Prop16.typ"
+
+#lean-proof("/lean/Elements/Book13/Dodecahedron.lean", title: [The figure of the dodecahedron, for the Lean proofs])
+
+#if with-lean { pagebreak() }
+
 #include "Prop17.typ"
 #include "Prop18.typ"

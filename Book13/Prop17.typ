@@ -49,3 +49,4 @@
     [So, (it is) clear, from this, that the side of the dodecahedron is the greater piece of the side of the cube, when it is cut in extreme and mean ratio.#content-box-note[If the radius of the circumscribed sphere is unity then the side of the cube is $sqrt(4 \/ 3)$, and the side of the dodecahedron is $(1 \/ 3) thin ( sqrt(15) - sqrt(3) )$.] (Which is) the very thing it was required to show.],
   )
 ]
+#lean-proof("/lean/Elements/Book13/Prop17.lean")

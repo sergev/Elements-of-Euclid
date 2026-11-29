@@ -30,12 +30,6 @@ How Book 13 differs from the books before it:
 - **Named solids.** Books 11 and 12 have the parallelepiped, the prism, pyramids, and 12.17's polyhedron about a centre, but not the cube, octahedron, icosahedron and dodecahedron of Defs. 11.25–11.28. Book 13 constructs them and needs them stated.
 - **The closing claim.** "No other figure besides the five" is an argument about the angles at a solid angle (11.21), not a construction.
 
-## T9. Prop. 13.17: the dodecahedron
-
-- **13.17:** the dodecahedron in a given sphere, its side an apotome (Def. 11.3, 1.8, 1.47, 5.14, 5.15, 6.32, 11.1, 11.6, 11.38, 13.4, 13.5, 13.6, 13.7, 13.15), with the corollary (the side of the dodecahedron is the greater piece of the cube's side cut in extreme and mean ratio). Twenty vertices: the cube of 13.15 and a ridge over each face. Euclid builds one pentagon `BWCLR`, shows it plane (`R`, `B`, `W` on one line, through 6.32), equilateral and equiangular (13.7), and its vertices on the sphere (11.38 for the centre); "similarly" for the other eleven. Prove one face in a lemma that takes the cube's face and its neighbours, and apply it per face with the cube's labels turned.
-
-Risk: high. The largest figure of the Elements, and 11.38 from Book 11.
-
 ## T10. Prop. 13.18: the five sides compared
 
 - **13.18:** set out the five sides on the diameter and compare them (Def. 5.9, Def. 11.11, 1.4, 1.32, 1.47, 3.1, 4.14, 4.15's corollary, 6.4, 6.8, 6.20's corollary, 11.21, 13.9, 13.13–13.17 and the corollaries of 13.16, 13.17), as T1 decides.
