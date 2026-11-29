@@ -1,6 +1,7 @@
 import Elements.Book12.Definitions
 import Elements.Book12.Axioms
 import Elements.Book12.Lemmas
+import Elements.Book12.Prop01
 
 /-
 Book 12: proportional stereometry by the method of exhaustion. Design note; the

@@ -20,3 +20,4 @@
     [Thus, similar polygons (inscribed) in circles are to one another as the squares on the diameters (of the circles). (Which is) the very thing it was required to show.],
   )
 ]
+#lean-proof("/lean/Elements/Book12/Prop01.lean")
