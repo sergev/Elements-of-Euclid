@@ -467,21 +467,23 @@ theorem vertical_space : ∀ (a b k d l : Space.Point) (AB AD : Space.Line),
 
 set_option systemE.saturateBudget 100000 in
 set_option maxHeartbeats 32000000 in
-/-- Similar parallelepipeds `abcd`-`efgh`, `pqrs`-`p'q'r's'` are to one another in the
-cubed ratio of their corresponding sides `ab`, `pq`. Euclid: `ak`, `al`, `am` on `ba`,
-`da`, `ea` produced equal to `pq`, `ps`, `pp'`, and the solids on `ak`, `ad`, `ae`; on
-`ak`, `al`, `ae`; and on `ak`, `al`, `am`, the last equal and similar to `pqrs`-`p'q'r's'`
-(Def. 11.10); the four solids are continuously proportional, each to the next as `ab` to
-`pq` [Props. 11.32, 6.1] (Def. 5.10). -/
-theorem proposition_33 : ∀ (a b c d e f g h p q r s p' q' r' s' : Space.Point)
+/-- 11.33 from the solid angles at `a`, `p` alone: the three plane angles at `a` equal to
+those at `p`, and the straight lines about them proportional. Euclid: `ak`, `al`, `am` on
+`ba`, `da`, `ea` produced equal to `pq`, `ps`, `pp'`, and the solids on `ak`, `ad`, `ae`;
+on `ak`, `al`, `ae`; and on `ak`, `al`, `am`, the last equal and similar to
+`pqrs`-`p'q'r's'` (Def. 11.10); the four solids are continuously proportional, each to
+the next as `ab` to `pq` [Props. 11.32, 6.1] (Def. 5.10). -/
+theorem proposition_33_corner : ∀ (a b c d e f g h p q r s p' q' r' s' : Space.Point)
     (π₁ π₂ σ₁ σ₂ τ₁ τ₂ ρ₁ ρ₂ μ₁ μ₂ ν₁ ν₂ : Space.Plane),
     Parallelepiped a b c d e f g h π₁ π₂ σ₁ σ₂ τ₁ τ₂ ∧
     Parallelepiped p q r s p' q' r' s' ρ₁ ρ₂ μ₁ μ₂ ν₁ ν₂ ∧
-    SimilarSolids a b c d e f g h p q r s p' q' r' s' →
+    Space.angle d a b = Space.angle s p q ∧ Space.angle e a b = Space.angle p' p q ∧
+    Space.angle e a d = Space.angle p' p s ∧ seg d a ∶ seg a b ∷ seg s p ∶ seg p q ∧
+    seg e a ∶ seg a b ∷ seg p' p ∶ seg p q →
     CubedRatio' (solid a b c d e f g h) (solid p q r s p' q' r' s') (seg a b)
       (seg p q) := by
   rintro a b c d e f g h p q r s p' q' r' s' π₁ π₂ σ₁ σ₂ τ₁ τ₂ ρ₁ ρ₂ μ₁ μ₂ ν₁ ν₂
-    ⟨P, Q, ⟨⟨k₁, -, -, -, r₁, -⟩, -, ⟨k₂, -, -, -, r₂, -⟩, -, ⟨k₃, -⟩, -⟩⟩
+    ⟨P, Q, k₁, k₂, k₃, r₁, r₂⟩
   have P₀ := P
   have Q₀ := Q
   obtain ⟨hπ, hσ, hτ, a₁, b₁, c₁, d₁, e₂, -, -, -, aσ, bσ, -, eσ, dσ, -, -, -,
@@ -582,6 +584,21 @@ theorem proposition_33 : ∀ (a b c d e f g h p q r s p' q' r' s' : Space.Point)
   obtain ⟨y₁, z₂, y₂, y₃, w₂⟩ := X₂
   obtain ⟨y₄, zQ, y₅, y₆, w₃⟩ := X₃
   exact ⟨zP, zQ, zab, zpq, _, _, w₁, w₂, w₃⟩
+
+/-- Similar parallelepipeds `abcd`-`efgh`, `pqrs`-`p'q'r's'` are to one another in the
+cubed ratio of their corresponding sides `ab`, `pq`: the faces about `a`, `p` are similar
+(`proposition_33_corner`). -/
+theorem proposition_33 : ∀ (a b c d e f g h p q r s p' q' r' s' : Space.Point)
+    (π₁ π₂ σ₁ σ₂ τ₁ τ₂ ρ₁ ρ₂ μ₁ μ₂ ν₁ ν₂ : Space.Plane),
+    Parallelepiped a b c d e f g h π₁ π₂ σ₁ σ₂ τ₁ τ₂ ∧
+    Parallelepiped p q r s p' q' r' s' ρ₁ ρ₂ μ₁ μ₂ ν₁ ν₂ ∧
+    SimilarSolids a b c d e f g h p q r s p' q' r' s' →
+    CubedRatio' (solid a b c d e f g h) (solid p q r s p' q' r' s') (seg a b)
+      (seg p q) := by
+  rintro a b c d e f g h p q r s p' q' r' s' π₁ π₂ σ₁ σ₂ τ₁ τ₂ ρ₁ ρ₂ μ₁ μ₂ ν₁ ν₂
+    ⟨P, Q, ⟨⟨k₁, -, -, -, r₁, -⟩, -, ⟨k₂, -, -, -, r₂, -⟩, -, ⟨k₃, -⟩, -⟩⟩
+  exact proposition_33_corner a b c d e f g h p q r s p' q' r' s' π₁ π₂ σ₁ σ₂ τ₁ τ₂ ρ₁ ρ₂
+    μ₁ μ₂ ν₁ ν₂ ⟨P, Q, k₁, k₂, k₃, r₁, r₂⟩
 
 /-- Corollary: if four straight lines `ab`, `pq`, `uv`, `wz` are continuously
 proportional, as the first is to the fourth, so the parallelepiped on the first is to the

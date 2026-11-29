@@ -6,6 +6,10 @@ import Elements.Book12.Prop02
 import Elements.Book12.Prop03
 import Elements.Book12.Prop04
 import Elements.Book12.Prop05
+import Elements.Book12.Prop06
+import Elements.Book12.Prop07
+import Elements.Book12.Prop08
+import Elements.Book12.Prop09
 
 /-
 Book 12: proportional stereometry by the method of exhaustion. Design note; the
@@ -100,10 +104,15 @@ Pyramids need no regions (12.3–12.9 are Book 11's volumes throughout):
 - on a polygon: `pyramidOn t n v`, the fan of tetrahedra `v 0`, `v (i + 1)`,
   `v (i + 2)`, `t`; its base is a polygon of System E on the plane (`PolygonOn`);
 - prisms are Book 11's `prism`; `IsPrism a b c d e f π` says the three faces are
-  parallelograms;
+  parallelograms, and `d` is off the plane of `abc`; its three pyramids are Euclid's of
+  12.7 with the triangles exchanged;
 - of the same height: `ApexHeight t π h`, the perpendicular from `t` to `π` is `h`;
 - Def. 11.9: `SimilarPyramids`, the four faces similar triangles (`SimilarTri`, Def. 6.1
-  with `Space.angle` and `seg`), as `SimilarSolids` is for parallelepipeds;
+  with `Space.angle` and `seg`), as `SimilarSolids` is for parallelepipeds; on polygons,
+  `SimilarPyramidsOn`: the bases similar and the triangles about the apexes;
+- 12.8, 12.9 complete the parallelepiped on the pyramid (`complete_solid`): it is six of
+  the pyramid (`solid_six`: 11.28, 12.7's corollary), so 11.33 (from the solid angle
+  alone, `proposition_33_corner`) and 11.34 carry over;
 - 12.4's "cut again in the same way": `Space.mid a b` (chosen, 1.10 in space) and
   `prismsIn n a b c d`, the prisms of `n` cuts, by recursion on `n`.
 

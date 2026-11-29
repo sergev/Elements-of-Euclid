@@ -30,15 +30,6 @@ How Book 12 differs from the books before it:
 - **Exhaustion.** "Doing this continually" is 10.1 on a sequence of remainders (`Elements.Book10.proposition_1`, `proposition_1'` for halves), and the polygons and polyhedra it produces have 4·2ⁿ sides. They are indexed, not drawn one at a time, as Book 8's sequences are.
 - **Fourth proportionals.** Euclid's "let it be contrived that as S is to circle ABCD, so circle EFGH is to area T" (12.2's lemma, and the same step in 12.5, 12.10–12.12, 12.18) assumes a fourth proportional to curved magnitudes. Like 6.31's area fourth proportional (`Positive.fourth`), it is a fact of the model, with a comment.
 
-## T5. Props. 12.6–12.9: pyramids on polygons, prisms, similar pyramids
-
-- **12.6:** pyramids of the same height on polygonal bases are as their bases (12.5, 5.18, 5.22). Euclid's bases are pentagons; state it for any number of sides, by the fan of 12.5's pyramids and induction.
-- **12.7:** a prism on a triangle is three equal pyramids (1.34, 12.5), with the corollary (a pyramid is the third of the prism on its base with the same height). Book 11's `prism` is three tetrahedra; check that they are Euclid's three.
-- **12.8:** similar pyramids are in the cubed ratio of corresponding sides (11.24, 11.28, 11.33, 5.12, Def. 11.9), by completing the parallelepipeds (`complete_solid`, `CubedRatio'`), with the corollary (for polygonal bases, through 6.20 and 12.6's fan).
-- **12.9:** equal pyramids have bases reciprocally proportional to heights, and conversely (11.34, 1.34, 5.11; the solid six times the pyramid from 12.7's corollary and 11.28).
-
-Risk: medium; high for 12.8's corollary.
-
 ## T6. Props. 12.10–12.12: cones and cylinders by exhaustion
 
 - **12.10:** a cone is the third of the cylinder on its base with the same height (4.6, 4.7, 10.1, 11.32, 12.2, 12.7's corollary). Prisms and pyramids on the inscribed polygons, more than half of the cylinder and the cone, and each step of 4·2ⁿ sides.

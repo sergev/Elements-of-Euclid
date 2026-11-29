@@ -25,3 +25,4 @@
     [And, from this, (it is) clear that any pyramid is the third part of the prism having the same base as it, and an equal height. (Which is) the very thing it was required to show.],
   )
 ]
+#lean-proof("/lean/Elements/Book12/Prop07.lean")

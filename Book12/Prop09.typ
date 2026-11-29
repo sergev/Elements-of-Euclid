@@ -28,3 +28,4 @@
     [Thus, the bases of equal pyramids which also have triangular bases are reciprocally proportional to their heights. And those pyramids having triangular bases whose bases are reciprocally proportional to their heights are equal. (Which is) the very thing it was required to show.],
   )
 ]
+#lean-proof("/lean/Elements/Book12/Prop09.lean")

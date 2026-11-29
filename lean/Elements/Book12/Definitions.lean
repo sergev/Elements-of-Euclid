@@ -220,11 +220,17 @@ noncomputable instance : Figure PyramidOn Volume := ⟨fun P => sfan P.t P.v (P.
 theorem size_pyramidOn (t : Space.Point) (n : ℕ) (v : ℕ → Space.Point) :
     size (pyramidOn t n v) = sfan t v (n + 1) := rfl
 
+/-- Def. 11.9 for pyramids on polygons: the bases similar, and the triangles about the
+apexes `t`, `u` similar in order. -/
+def SimilarPyramidsOn (t : Space.Point) (v : ℕ → Space.Point) (v' : ℕ → Point)
+    (u : Space.Point) (w : ℕ → Space.Point) (w' : ℕ → Point) : Prop :=
+  SimilarPolygons v' w' ∧ ∀ i, SimilarTri (v i) (v (i + 1)) t (w i) (w (i + 1)) u
+
 /-- Def. 11.13: a prism `abc`-`def` on the plane `π`: the triangles `abc`, `def`
-opposite, the other faces parallelograms. -/
+opposite, the other faces parallelograms; `d` is not in the plane of `abc`. -/
 def IsPrism (a b c d e f : Space.Point) (π : Space.Plane) : Prop :=
   IsPgram a b e d ∧ IsPgram b c f e ∧ IsPgram a c f d ∧
-  a.onPlane π ∧ b.onPlane π ∧ c.onPlane π ∧ ¬ d.onPlane π
+  a.onPlane π ∧ b.onPlane π ∧ c.onPlane π ∧ SolidAngle d a b c
 
 /-! Polyhedra about a centre -/
 
