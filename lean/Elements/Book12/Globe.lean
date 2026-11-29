@@ -4010,4 +4010,108 @@ theorem sphere_noncollinear {o x y z : Space.Point} {r : ℝ} (hx : Space.dist o
   · have := circle_points_between x' y' z' γ ⟨by euclid_finish, by euclid_finish, b⟩
     euclid_finish
 
+section
+variable {π : Space.Plane} {o : Space.Point} {o' : Point} {α : Circle} {k : ℕ}
+  {v : ℕ → Point} {L : ℕ → Line} {K : ℕ → Space.Point} {P : Space.Point}
+  {f : ℕ → ℕ → Point} {F S : ℕ → ℕ → Space.Point}
+variable (E : Equator π o o' α k v L K) (T : Turned π o' v P (2 ^ k) f F S)
+  (RP : RightToPlane P o π) (hP : Space.dist P o = |(o'─v 0)|)
+  {Mp : ℕ → Space.Plane}
+  (DM : ∀ c, ∃ (M : Space.Line) (M' : Line), π.overLine M' M ∧ M.inPlane (Mp c) ∧
+    π ≠ Mp c ∧ (∀ p q : Space.Point, RightToPlane p q π → (p.onPlane (Mp c) ↔
+      q.onLine M)) ∧ o'.onLine M' ∧ (v c).onLine M' ∧ (v (c + 2 * 2 ^ k)).onLine M')
+include E T RP hP DM
+
+/-- Every plane through a face of the column through `v c`, `v (c + 1)` is clear of the
+lesser sphere (`quad_face`, `top_face`). -/
+theorem face_clear_col (c u : ℕ) (hu : u < 2 * 2 ^ k - 1) {s : ℝ} (hs₀ : 0 ≤ s)
+    (hs : s * s < |(o'─v 0)| * |(o'─v 0)| - |(v 0─v 1)| * |(v 0─v 1)| / 2)
+    (σ' : Space.Plane) (aσ : (faceA (2 ^ k) K P S c u).onPlane σ')
+    (bσ : (faceB (2 ^ k) K P S c u).onPlane σ') (cσ : (faceC (2 ^ k) K P S c u).onPlane
+      σ')
+    (p : Space.Point) (hp : p.onPlane σ') : s < Space.dist o p := by
+  have h2 := two_le E
+  have hmn : ∀ j', merid (2 ^ k) K P S j' (2 ^ k) = P := by
+    intro j'; simp only [merid, show (2 ^ k) ≠ 0 by omega, ↓reduceIte]
+  have rad : ∀ j' i, i ≤ (2 ^ k) → Space.dist o (merid (2 ^ k) K P S j' i) = |(o'─v 0)|
+      := by
+    intro j' i h
+    rw [merid_radius E T RP hP j' i h]
+    have := E.G.2.2.1 (j' + i); have := E.G.2.2.1 0; have := E.ho; euclid_finish
+  have same : ∀ j i i', i < i' → i' ≤ (2 ^ k) → merid (2 ^ k) K P S j i ≠ merid (2 ^ k)
+      K P S j i' := by
+    intro j i i' h₁ h₂ e
+    have := merid_dist E T RP hP j i i' h₁ h₂
+    rw [e, Space.dist_self] at this
+    have hv := (E.angle (j + i) (i' - i) (by omega) (by omega)).2
+    rw [show j + i + (i' - i) = j + i' by omega] at hv
+    exact hv (by euclid_finish)
+  have cross : ∀ i i', i ≤ (2 ^ k) → i' < (2 ^ k) → merid (2 ^ k) K P S c i ≠ merid (2 ^
+      k) K P S (c + 1) i' := by
+    intro i i' h₁ h₂ e
+    have h := (merid_in_plane E T RP hP DM c i h₁).1
+    rw [e] at h
+    exact (Space.same_side_not_on _ _ _ (merid_after E T DM c (c + 1) i' (by omega)
+      (by omega) h₂)).1 h
+  -- the plane of the face, and `σ'` the same
+  obtain ⟨σ, a₁, b₁, c₁, bound⟩ : ∃ σ : Space.Plane,
+      (faceA (2 ^ k) K P S c u).onPlane σ ∧ (faceB (2 ^ k) K P S c u).onPlane σ ∧
+      (faceC (2 ^ k) K P S c u).onPlane σ ∧ ∀ p : Space.Point, p.onPlane σ →
+        |(o'─v 0)| * |(o'─v 0)| - |(v 0─v 1)| * |(v 0─v 1)| / 2 < Space.dist o p *
+            Space.dist o p := by
+    rcases Nat.even_or_odd u with ⟨q, rfl⟩ | ⟨q, rfl⟩
+    · have hq2 : (q + q) % 2 = 0 := by omega
+      have hqq : (q + q) / 2 = q := by omega
+      simp only [faceA, faceB, faceC, hq2, hqq, ↓reduceIte]
+      rcases Nat.lt_or_ge (q + 1) (2 ^ k) with hq | hq
+      · obtain ⟨σ, a, b, c', -, bd⟩ := quad_face E T RP hP c q hq
+        exact ⟨σ, a, b, c', bd⟩
+      · have : q = (2 ^ k) - 1 := by omega
+        subst this
+        obtain ⟨σ, a, b, c', bd⟩ := top_face E T RP hP c
+        refine ⟨σ, a, b, ?_, bd⟩
+        rw [show (2 ^ k) - 1 + 1 = (2 ^ k) by omega, hmn]; exact c'
+    · have hq2 : (2 * q + 1) % 2 = 1 := by omega
+      have hqq : (2 * q + 1) / 2 = q := by omega
+      simp only [faceA, faceB, faceC, hq2, hqq, one_ne_zero, ↓reduceIte]
+      obtain ⟨σ, a, -, c', d, bd⟩ := quad_face E T RP hP c q (by omega)
+      exact ⟨σ, a, c', d, bd⟩
+  have hABC : faceA (2 ^ k) K P S c u ≠ faceB (2 ^ k) K P S c u ∧ faceB (2 ^ k) K P S c
+      u ≠ faceC (2 ^ k) K P S c u ∧
+      faceA (2 ^ k) K P S c u ≠ faceC (2 ^ k) K P S c u ∧ Space.dist o (faceA (2 ^ k) K
+          P S c u) = |(o'─v 0)| ∧
+      Space.dist o (faceB (2 ^ k) K P S c u) = |(o'─v 0)| ∧ Space.dist o (faceC (2 ^ k)
+          K P S c u) = |(o'─v 0)| := by
+    rcases Nat.even_or_odd u with ⟨q, rfl⟩ | ⟨q, rfl⟩
+    · have hq2 : (q + q) % 2 = 0 := by omega
+      have hqq : (q + q) / 2 = q := by omega
+      simp only [faceA, faceB, faceC, hq2, hqq, ↓reduceIte]
+      have h3 : merid (2 ^ k) K P S c q ≠ merid (2 ^ k) K P S (c + 1) (q + 1) := by
+        rcases Nat.lt_or_ge (q + 1) (2 ^ k) with hq | hq
+        · exact cross q (q + 1) (by omega) hq
+        · have h' : q + 1 = 2 ^ k := by omega
+          rw [h']
+          exact fun e => same c q (2 ^ k) (by omega) le_rfl
+            (e.trans ((hmn (c + 1)).trans (hmn c).symm))
+      exact ⟨cross q q (by omega) (by omega), same (c + 1) q (q + 1) (by omega) (by
+          omega), h3,
+        rad c q (by omega), rad (c + 1) q (by omega), rad (c + 1) (q + 1) (by omega)⟩
+    · have hq2 : (2 * q + 1) % 2 = 1 := by omega
+      have hqq : (2 * q + 1) / 2 = q := by omega
+      simp only [faceA, faceB, faceC, hq2, hqq, one_ne_zero, ↓reduceIte]
+      exact ⟨cross q (q + 1) (by omega) (by omega),
+        fun e => cross (q + 1) (q + 1) (by omega) (by omega) e.symm,
+        same c q (q + 1) (by omega) (by omega), rad c q (by omega),
+        rad (c + 1) (q + 1) (by omega), rad c (q + 1) (by omega)⟩
+  obtain ⟨hab, hbc, hac, ra, rb, rc⟩ := hABC
+  obtain ⟨X, aX, bX⟩ := Space.line_from_points _ _ hab
+  have hcX := sphere_noncollinear ra rb rc hab hbc hac X aX bX
+  have e : σ' = σ := Space.plane_unique _ _ _ X σ' σ ⟨hab, aX, bX, hcX, aσ, bσ, cσ, a₁,
+      b₁, c₁⟩
+  rw [e] at hp
+  have := bound p hp
+  nlinarith [Space.dist_nonneg o p]
+
+end
+
 end Elements.Book12
