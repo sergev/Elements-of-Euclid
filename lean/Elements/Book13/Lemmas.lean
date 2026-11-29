@@ -1,5 +1,6 @@
 import Elements.Book13.Definitions
 import Elements.Book6.Prop17
+import Elements.Book2
 
 set_option systemE.smt false
 
@@ -36,6 +37,31 @@ theorem rect_of (a b c d : Point) (h : a ≠ b) (h' : c ≠ d) :
 /-- A multiple of an area, `n • A`, is the real `n * A`. -/
 theorem Area.mult_val (n : ℕ+) (A : Area) : (n • A).val = n * A.val :=
   Positive.mult_val n A
+
+/-! Figures -/
+
+open Elements.Book1 in
+/-- The figure of Prop. 2.2: the square `deab` on `ab`, cut by the parallel `cf` through
+`c`, into the rectangles `dfac` on `ac` and `fecb` on `cb`, with the height `ab`. -/
+theorem square_cut : ∀ (a b c : Point), between a c b →
+    ∃ d e f : Point, ▱ d:e:a:b = |(a─b)| * |(a─b)| ∧ ▱ d:f:a:c = |(a─b)| * |(a─c)| ∧
+      ▱ f:e:c:b = |(a─b)| * |(c─b)| ∧ ▱ d:e:a:b = ▱ d:f:a:c + ▱ f:e:c:b := by
+  euclid_intros
+  euclid_apply (line_from_points a b) as AB
+  euclid_apply (proposition_46 a b AB) as (d, e, DE, AD, BE)
+  euclid_apply (proposition_31 c a d AD) as CF
+  euclid_apply (intersection_lines CF DE) as f
+  -- Missed by Euclid.
+  euclid_apply (proposition_30 CF BE AD)
+  euclid_apply (proposition_29_interior d f a c AD CF AB)
+  euclid_apply (proposition_34' d f a c DE AB AD CF)
+  euclid_apply (proposition_34' f e c b DE AB CF BE)
+  euclid_apply (rectangle_area d e a b DE AB AD BE)
+  euclid_apply (rectangle_area d f a c DE AB AD CF)
+  euclid_apply (rectangle_area f e c b DE AB CF BE)
+  euclid_apply (sum_parallelograms_area d e a b f c DE AB AD BE)
+  use d, e, f
+  euclid_finish
 
 /-! The cube -/
 

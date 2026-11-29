@@ -33,3 +33,4 @@
     [Thus, double $A C$ is greater than $C B$. (Which is) the very thing it was required to show.],
   )
 ]
+#lean-proof("/lean/Elements/Book13/Prop02.lean")

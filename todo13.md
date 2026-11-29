@@ -30,16 +30,6 @@ How Book 13 differs from the books before it:
 - **Named solids.** Books 11 and 12 have the parallelepiped, the prism, pyramids, and 12.17's polyhedron about a centre, but not the cube, octahedron, icosahedron and dodecahedron of Defs. 11.25–11.28. Book 13 constructs them and needs them stated.
 - **The closing claim.** "No other figure besides the five" is an argument about the angles at a solid angle (11.21), not a construction.
 
-## T3. Props. 13.1–13.5: the line in extreme and mean ratio
-
-- **13.1:** the square on the greater piece with half the whole is five times the square on the half (Def. 6.3, 6.17, 1.43, 6.1): the gnomon figure, as Book 2.
-- **13.2:** the converse (1.43, 2.4, 5.14, 6.1, 6.17), with the lemma (double the lesser piece `AC` is greater than `BC`).
-- **13.3:** the lesser piece with half the greater, five times the square on the half (Def. 6.3, 6.17).
-- **13.4:** the squares on the whole and the lesser piece are three times the square on the greater (Def. 6.3, 6.17, 1.43).
-- **13.5:** the line with the greater piece added is cut in extreme and mean ratio, the original the greater piece (Def. 6.3, 6.17, 1.43, 5.14).
-
-Risk: medium. Euclid's figures are squares and rectangles on the line; Book 2's lemmas (`Elements/Book2/Lemmas.lean`) and its gnomons are the model.
-
 ## T4. Prop. 13.6: the pieces of a rational line are apotomes
 
 - **13.6** (Def. 6.3, 6.17, Def. 10.4, 10.6, 10.9, 10.73, 10.97, 13.1): through the bridge of T2 into Book 10's `Length`. Euclid shows each piece is a first apotome; state `Apotome ρ l` for the greater piece and `FirstApotome ρ r l` as he finds it, and the lesser piece as 10.97 gives.

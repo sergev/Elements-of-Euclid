@@ -1,5 +1,10 @@
 import Elements.Book13.Definitions
 import Elements.Book13.Lemmas
+import Elements.Book13.Prop01
+import Elements.Book13.Prop02
+import Elements.Book13.Prop03
+import Elements.Book13.Prop04
+import Elements.Book13.Prop05
 
 /-
 Book 13: the regular solids. Design note; the propositions are imported above as they

@@ -20,3 +20,4 @@
     [Thus, if a straight-line is cut in extreme and mean ratio then the square on the greater piece, added to half of the whole, is five times the square on the half. (Which is) the very thing it was required to show.],
   )
 ]
+#lean-proof("/lean/Elements/Book13/Prop01.lean")

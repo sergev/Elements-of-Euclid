@@ -20,3 +20,4 @@
     [Thus, $D B$ has been cut in extreme and mean ratio at $A$, and the greater piece is $A B$. (Which is) the very thing it was required to show.],
   )
 ]
+#lean-proof("/lean/Elements/Book13/Prop05.lean")
