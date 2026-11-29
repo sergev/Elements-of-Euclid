@@ -3010,4 +3010,102 @@ theorem Equator.exists_turned_periodic (E : Equator π o o' α k v L K) (P : Spa
 
 end
 
+/-- Three points of a plane, the third off every straight line through the other two: a
+triangle of System E's plane. -/
+theorem pull_tri {σ : Space.Plane} {a b c : Space.Point} (aσ : a.onPlane σ)
+    (bσ : b.onPlane σ) (cσ : c.onPlane σ) (hab : a ≠ b)
+    (hc : ∀ X : Space.Line, a.onLine X → b.onLine X → ¬ c.onLine X) :
+    ∃ (a' b' c' : Point) (AB BC CA : Line), σ.over a' a ∧ σ.over b' b ∧ σ.over c' c ∧
+      formTriangle a' b' c' AB BC CA := by
+  obtain ⟨a', oa⟩ := Space.pull_point a σ aσ
+  obtain ⟨b', ob⟩ := Space.pull_point b σ bσ
+  obtain ⟨c', oc⟩ := Space.pull_point c σ cσ
+  obtain ⟨X, aX, bX⟩ := Space.line_from_points a b hab
+  have hca : c ≠ a := fun e => hc X aX bX (e ▸ aX)
+  have hcb : c ≠ b := fun e => hc X aX bX (e ▸ bX)
+  have h₁ : a' ≠ b' := fun e => hab (Space.over_unique σ a' a b ⟨oa, e ▸ ob⟩)
+  have h₂ : b' ≠ c' := fun e => hcb (Space.over_unique σ b' b c ⟨ob, e ▸ oc⟩).symm
+  have h₃ : c' ≠ a' := fun e => hca (Space.over_unique σ c' c a ⟨oc, e ▸ oa⟩)
+  obtain ⟨AB, hAB⟩ := line_from_points a' b' h₁
+  obtain ⟨BC, hBC⟩ := line_from_points b' c' h₂
+  obtain ⟨CA, hCA⟩ := line_from_points c' a' h₃
+  obtain ⟨Y, oY⟩ := Space.push_line AB σ
+  have hcAB : ¬ c'.onLine AB := fun h => hc Y (Space.over_on_line σ a' AB a Y ⟨oa, oY,
+      hAB.1⟩)
+    (Space.over_on_line σ b' AB b Y ⟨ob, oY, hAB.2⟩) (Space.over_on_line σ c' AB c Y
+      ⟨oc, oY, h⟩)
+  exact ⟨a', b', c', AB, BC, CA, oa, ob, oc, by euclid_finish⟩
+
+/-- Convex solids: those having the straight lines joining their points. -/
+def SConvex (X : Set Space.Point) : Prop :=
+  ∀ u w y, u ∈ X → w ∈ X → Space.between u y w → y ∈ X
+
+theorem SConvex.inter {X Y : Set Space.Point} (hX : SConvex X) (hY : SConvex Y) :
+    SConvex (X ∩ Y) := fun u w y hu hw h => ⟨hX u w y hu.1 hw.1 h, hY u w y hu.2 hw.2 h⟩
+
+theorem sconvex_halfSpace (δ : Space.Plane) (x : Space.Point) : SConvex (halfSpace δ x) :=
+  fun _ _ _ hu hw h => halfSpace_between hu hw h
+
+theorem sconvex_cutPre (δ : ℕ → Space.Plane) (b : ℕ → Space.Point) (l : ℕ) :
+    SConvex (cutPre δ b l) := by
+  induction l with
+  | zero => exact fun _ _ _ _ _ _ => trivial
+  | succ l ih => exact ih.inter (sconvex_halfSpace _ _)
+
+/-- The cell of a face `abcd` (in the plane `σ`, clear of the sphere of radius `s`), cut
+by the plane `δ` through the centre and the diagonal `ac`: the lesser sphere has in it no
+more than the pyramids on `abc`, `acd`, the greater sphere (through the angles) no less
+(`cell_compare`, twice). The planes through `o` and the sides: `β` of `ab`, `τ₂` of `bc`,
+`γ` of `cd`, `τ₁` of `da`. -/
+theorem quad_cells {σ β τ₂ γ τ₁ δ : Space.Plane} {o a b c d : Space.Point} {r s : ℝ}
+    (aσ : a.onPlane σ) (bσ : b.onPlane σ) (cσ : c.onPlane σ) (dσ : d.onPlane σ)
+    (hs : 0 < s) (clear : ∀ z : Space.Point, z.onPlane σ → s < Space.dist o z)
+    (ha : Space.dist o a = r) (hb : Space.dist o b = r) (hc : Space.dist o c = r)
+    (hd : Space.dist o d = r) (hab : a ≠ b) (hac : a ≠ c)
+    (oβ : o.onPlane β) (aβ : a.onPlane β) (bβ : b.onPlane β) (cβ : ¬ c.onPlane β)
+    (oτ₂ : o.onPlane τ₂) (bτ₂ : b.onPlane τ₂) (cτ₂ : c.onPlane τ₂) (aτ₂ : ¬ a.onPlane τ₂)
+    (oγ : o.onPlane γ) (cγ : c.onPlane γ) (dγ : d.onPlane γ) (aγ : ¬ a.onPlane γ)
+    (oτ₁ : o.onPlane τ₁) (dτ₁ : d.onPlane τ₁) (aτ₁ : a.onPlane τ₁) (cτ₁ : ¬ c.onPlane τ₁)
+    (oδ : o.onPlane δ) (aδ : a.onPlane δ) (cδ : c.onPlane δ) (bδ : ¬ b.onPlane δ)
+    (dδ : ¬ d.onPlane δ) (hbd : ¬ b.sameSide d δ)
+    (Y : Set Space.Point) (hY : SConvex Y) (Yo : o ∈ Y) (Ya : a ∈ Y) (Yb : b ∈ Y)
+    (Yc : c ∈ Y) (Yd : d ∈ Y)
+    (Yin : Y ⊆ halfSpace β c ∩ halfSpace τ₂ a ∩ halfSpace γ a ∩ halfSpace τ₁ c) :
+    (∀ X : Set Space.Point, SBounded X →
+      volumeOf (X ∩ Y) = volumeOf (X ∩ Y ∩ halfSpace δ b) + volumeOf (X ∩ Y ∩ halfSpace
+          δ d))
+    ∧ (volumeOf (sphere o s ∩ (Y ∩ halfSpace δ b)) ≤ Space.volume a b c o ∧
+        Space.volume a b c o ≤ volumeOf (sphere o r ∩ (Y ∩ halfSpace δ b))) ∧
+      (volumeOf (sphere o s ∩ (Y ∩ halfSpace δ d)) ≤ Space.volume a c d o ∧
+        Space.volume a c d o ≤ volumeOf (sphere o r ∩ (Y ∩ halfSpace δ d))) := by
+  have ho : ¬ o.onPlane σ := fun h => by
+    have := clear o h; rw [Space.dist_self] at this; linarith
+  have lineIn := fun (x y : Space.Point) (ρ : Space.Plane) (hxy : x ≠ y)
+      (hx : x.onPlane ρ) (hy : y.onPlane ρ) (z : Space.Point) (hz : ¬ z.onPlane ρ) (X : Space.Line)
+      (xX : x.onLine X) (yX : y.onLine X) (zX : z.onLine X) =>
+    hz (Space.on_plane_of_in_plane z X ρ ⟨zX, Space.line_in_plane x y X ρ ⟨hxy, xX, yX,
+        hx, hy⟩⟩)
+  have Hb : b ∈ halfSpace δ b := Or.inr (Space.same_side_refl b δ bδ)
+  have Hd : d ∈ halfSpace δ d := Or.inr (Space.same_side_refl d δ dδ)
+  refine ⟨fun X hX => volume_cut (X ∩ Y) δ b d (hX.mono Set.inter_subset_left) bδ dδ hbd,
+    ?_, ?_⟩
+  · obtain ⟨a', b', c', AB, BC, CA, oa, ob, oc, T⟩ :=
+      pull_tri aσ bσ cσ hab (fun X aX bX cX => lineIn a b β hab aβ bβ c cβ X aX bX cX)
+    exact cell_compare oa ob oc T ho oβ aβ bβ cβ oτ₂ bτ₂ cτ₂ aτ₂ oδ cδ aδ bδ ha hb hc
+        clear
+      (Y ∩ halfSpace δ b) (hY.inter (sconvex_halfSpace δ b)) ⟨Yo, Or.inl oδ⟩ ⟨Ya, Or.inl
+        aδ⟩
+      ⟨Yb, Hb⟩ ⟨Yc, Or.inl cδ⟩ (fun p hp => by
+        obtain ⟨⟨⟨h₁, h₂⟩, -⟩, -⟩ := Yin hp.1
+        exact ⟨⟨h₁, h₂⟩, hp.2⟩)
+  · obtain ⟨a', c', d', AC, CD, DA, oa, oc, od, T⟩ :=
+      pull_tri aσ cσ dσ hac (fun X aX cX dX => lineIn a c δ hac aδ cδ d dδ X aX cX dX)
+    exact cell_compare oa oc od T ho oδ aδ cδ dδ oγ cγ dγ aγ oτ₁ dτ₁ aτ₁ cτ₁ ha hc hd
+        clear
+      (Y ∩ halfSpace δ d) (hY.inter (sconvex_halfSpace δ d)) ⟨Yo, Or.inl oδ⟩ ⟨Ya, Or.inl
+        aδ⟩
+      ⟨Yc, Or.inl cδ⟩ ⟨Yd, Hd⟩ (fun p hp => by
+        obtain ⟨⟨⟨-, -⟩, h₃⟩, h₄⟩ := Yin hp.1
+        exact ⟨⟨hp.2, h₃⟩, h₄⟩)
+
 end Elements.Book12
