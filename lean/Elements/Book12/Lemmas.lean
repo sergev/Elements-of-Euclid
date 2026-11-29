@@ -1352,11 +1352,12 @@ theorem cross_square : ∀ (a b c d o : Point) (AB BC CD DA : Line) (α : Circle
 
 /-- The square in a circle [Prop. 4.6] as a polygon about the centre: the circle is the
 square and the four segments, which are less than the square. -/
-theorem gon_base (har : AreaLike ar) : ∀ (a b c d o : Point) (α : Circle),
+theorem gon_base : ∀ (a b c d o : Point) (α : Circle),
     o.isCentre α ∧ a.onCircle α ∧ b.onCircle α ∧ c.onCircle α ∧ d.onCircle α ∧
     between a o c ∧ between b o d ∧ ∠ a:o:b = ∟ →
     ∃ (v : ℕ → Point) (L : ℕ → Line), Gon α o 1 ∟ v L ∧
-      ar (disc α) = fan' v 4 + segs ar α o L 4 ∧ segs ar α o L 4 < fan' v 4 := by
+      ∀ ar : Set Point → ℝ, AreaLike ar →
+        ar (disc α) = fan' v 4 + segs ar α o L 4 ∧ segs ar α o L 4 < fan' v 4 := by
   rintro a b c d o α ⟨ho, ha, hb, hc, hd, hac, hbd, hr⟩
   have hne : a ≠ b ∧ b ≠ c ∧ c ≠ d ∧ d ≠ a := by
     obtain ⟨AC, hAC⟩ := line_from_points a c (by euclid_finish)
@@ -1370,7 +1371,7 @@ theorem gon_base (har : AreaLike ar) : ∀ (a b c d o : Point) (α : Circle),
   have dBC : distinctPointsOnLine b c BC := ⟨hBC.1, hBC.2, hne.2.1⟩
   have dCD : distinctPointsOnLine c d CD := ⟨hCD.1, hCD.2, hne.2.2.1⟩
   have dDA : distinctPointsOnLine d a DA := ⟨hDA.1, hDA.2, hne.2.2.2⟩
-  obtain ⟨Q, hlt⟩ := square_gt_half har a b c d o AB BC CD DA α
+  obtain ⟨Q, -⟩ := square_gt_half areaLike a b c d o AB BC CD DA α
     ⟨ho, ⟨ha, hb, hc, hd⟩, hac, hbd, hr, dAB, dBC, dCD, dDA⟩
   obtain ⟨f₁, f₂, f₃, f₄, f₅, f₆, f₇, f₈, r₁, r₂, r₃⟩ :=
     cross_square a b c d o AB BC CD DA α ⟨ho, ⟨ha, hb, hc, hd⟩, hac, hbd, hr, Q⟩
@@ -1429,6 +1430,9 @@ theorem gon_base (har : AreaLike ar) : ∀ (a b c d o : Point) (α : Circle),
     · rw [cyc4_2 a b c d h, cyc4_3 a b c d (show (i + 1) % 4 = 3 by omega)]; exact r₂
     · rw [cyc4_3 a b c d h, cyc4_0 a b c d (show (i + 1) % 4 = 0 by omega)]; exact r₃
   · -- the circle is the square and the segments [C.N. 2]
+    intro ar har
+    obtain ⟨-, hlt⟩ := square_gt_half har a b c d o AB BC CD DA α
+      ⟨ho, ⟨ha, hb, hc, hd⟩, hac, hbd, hr, dAB, dBC, dCD, dDA⟩
     obtain ⟨s₁, h₁⟩ := exists_point_opposite AB o (not_on_of_sameSide _ _ _ f₁)
     obtain ⟨s₂, h₂⟩ := exists_point_opposite BC o (not_on_of_sameSide _ _ _ f₃)
     obtain ⟨s₃, h₃⟩ := exists_point_opposite CD o (not_on_of_sameSide _ _ _ f₅)
@@ -1478,13 +1482,13 @@ theorem ne_of_on_sameSide : ∀ (x o : Point) (K K' : Line),
 straight lines joined, there is a polygon of twice as many sides, each subtending half the
 angle; it is the first and the triangles `t` on its sides, and the segments left are
 less than those triangles [`cap_cut`, `triangle_gt_half`]. -/
-theorem gon_double (har : AreaLike ar)
-    {α : Circle} {o : Point} {n : ℕ} {θ : ℝ} {v : ℕ → Point}
+theorem gon_double {α : Circle} {o : Point} {n : ℕ} {θ : ℝ} {v : ℕ → Point}
     {L : ℕ → Line} (ho : o.isCentre α) (h : Gon α o n θ v L) :
     ∃ (w : ℕ → Point) (M : ℕ → Line), Gon α o (2 * n + 3) (θ / 2) w M ∧
       ∃ t : ℝ, fan' w (2 * (n + 3)) = fan' v (n + 3) + t ∧
-        segs ar α o L (n + 3) = t + segs ar α o M (2 * (n + 3)) ∧
-        segs ar α o M (2 * (n + 3)) < t := by
+        ∀ ar : Set Point → ℝ, AreaLike ar →
+          segs ar α o L (n + 3) = t + segs ar α o M (2 * (n + 3)) ∧
+          segs ar α o M (2 * (n + 3)) < t := by
   obtain ⟨hv, hL, hon, hside, hin, hang⟩ := h
   have hoff : ∀ i, ¬ o.onLine (L i) := fun i =>
     not_on_of_sameSide _ _ _ (hin i 0 (by omega))
@@ -1632,12 +1636,8 @@ theorem gon_double (har : AreaLike ar)
       linarith
   · -- the areas
     have hw00 : w 0 = v 0 := hw0 0
-    have cut : ∀ i, ar (cap α o (L i)) = Triangle.area △ v i : v (i + 1) : m i +
-        ar (cap α o (A i)) + ar (cap α o (B i)) := fun i =>
-      cap_cut har (v i) (v (i + 1)) (m i) o (L i) (A i) (B i) α ⟨ho, hon i, hon (i + 1),
-        (hm i).1, (tri i).1, (hm i).2.2.1, (hm i).2.2.2.2.2.2.2.1,
-        (hm i).2.2.2.2.2.2.2.2⟩
-    refine ⟨sumTo (fun i => Triangle.area △ v i : v (i + 1) : m i) (n + 3), ?_, ?_, ?_⟩
+    refine ⟨sumTo (fun i => Triangle.area △ v i : v (i + 1) : m i) (n + 3), ?_,
+      fun ar har => ?_⟩
     · unfold fan'
       rw [← sumTo_add, sumTo_double]
       refine sumTo_congr fun i hi => ?_
@@ -1657,31 +1657,37 @@ theorem gon_double (har : AreaLike ar)
       · right; right
         have := inner i (n + 3 - i) (by omega) (by omega)
         rwa [show i + (n + 3 - i) = 0 + (n + 3) by omega, hv] at this
-    · have e : segs ar α o M (2 * (n + 3)) =
-          sumTo (fun i => ar (cap α o (A i)) + ar (cap α o (B i))) (n + 3) := by
+    · have cut : ∀ i, ar (cap α o (L i)) = Triangle.area △ v i : v (i + 1) : m i +
+          ar (cap α o (A i)) + ar (cap α o (B i)) := fun i =>
+        cap_cut har (v i) (v (i + 1)) (m i) o (L i) (A i) (B i) α ⟨ho, hon i, hon (i + 1),
+          (hm i).1, (tri i).1, (hm i).2.2.1, (hm i).2.2.2.2.2.2.2.1,
+          (hm i).2.2.2.2.2.2.2.2⟩
+      constructor
+      · have e : segs ar α o M (2 * (n + 3)) =
+            sumTo (fun i => ar (cap α o (A i)) + ar (cap α o (B i))) (n + 3) := by
+          unfold segs
+          rw [sumTo_double]
+          refine sumTo_congr fun i _ => ?_
+          show ar (cap α o (M (2 * i))) + ar (cap α o (M (2 * i + 1))) = _
+          rw [hM0, hM1]
+        rw [e, ← sumTo_add]
         unfold segs
-        rw [sumTo_double]
         refine sumTo_congr fun i _ => ?_
-        show ar (cap α o (M (2 * i))) + ar (cap α o (M (2 * i + 1))) = _
-        rw [hM0, hM1]
-      rw [e, ← sumTo_add]
-      unfold segs
-      refine sumTo_congr fun i _ => ?_
-      rw [cut i]
-      ring
-    · have e : segs ar α o M (2 * (n + 3)) =
-          sumTo (fun i => ar (cap α o (A i)) + ar (cap α o (B i))) (n + 3) := by
-        unfold segs
-        rw [sumTo_double]
-        refine sumTo_congr fun i _ => ?_
-        show ar (cap α o (M (2 * i))) + ar (cap α o (M (2 * i + 1))) = _
-        rw [hM0, hM1]
-      rw [e]
-      refine sumTo_lt fun i _ => ?_
-      have h₁ := triangle_gt_half har (v i) (v (i + 1)) (m i) o (L i) α ⟨ho, hon i,
-        hon (i + 1), (hm i).1, hside i, (hm i).2.1, (hm i).2.2.1⟩
-      rw [← cap_eq_segment (hm i).2.2.1, cut i] at h₁
-      linarith
+        rw [cut i]
+        ring
+      · have e : segs ar α o M (2 * (n + 3)) =
+            sumTo (fun i => ar (cap α o (A i)) + ar (cap α o (B i))) (n + 3) := by
+          unfold segs
+          rw [sumTo_double]
+          refine sumTo_congr fun i _ => ?_
+          show ar (cap α o (M (2 * i))) + ar (cap α o (M (2 * i + 1))) = _
+          rw [hM0, hM1]
+        rw [e]
+        refine sumTo_lt fun i _ => ?_
+        have h₁ := triangle_gt_half har (v i) (v (i + 1)) (m i) o (L i) α ⟨ho, hon i,
+          hon (i + 1), (hm i).1, hside i, (hm i).2.1, (hm i).2.2.1⟩
+        rw [← cap_eq_segment (hm i).2.2.1, cut i] at h₁
+        linarith
 
 /-! The polygons of 4, 8, 16, … sides -/
 
@@ -1695,130 +1701,130 @@ circumferences cut in half `k` times. -/
 def IsGon (α : Circle) (o : Point) (k : ℕ) (v : ℕ → Point) (L : ℕ → Line) : Prop :=
   Gon α o (gonN k) (∟ / 2 ^ k) v L
 
-/-- The `k`th polygon, with the circle the polygon and the segments on its sides. -/
-structure Stage (ar : Set Point → ℝ) (α : Circle) (o : Point) (k : ℕ) where
+/-- The `k`th polygon, with the circle the polygon and the segments on its sides: so of
+the area, and of whatever is like it. -/
+structure Stage (α : Circle) (o : Point) (k : ℕ) where
   v : ℕ → Point
   L : ℕ → Line
   gon : IsGon α o k v L
-  rem : ar (disc α) = fan' v (gonN k + 3) + segs ar α o L (gonN k + 3)
+  rem : ∀ ar : Set Point → ℝ, AreaLike ar →
+    ar (disc α) = fan' v (gonN k + 3) + segs ar α o L (gonN k + 3)
 
 /-- The segments left about the polygon. -/
-noncomputable def Stage.left {α : Circle} {o : Point} {k : ℕ} (s : Stage ar α o k) : ℝ :=
+noncomputable def Stage.left (ar : Set Point → ℝ) {α : Circle} {o : Point} {k : ℕ}
+    (s : Stage α o k) : ℝ :=
   segs ar α o s.L (gonN k + 3)
 
 section
 variable {α : Circle} {o : Point}
 
-theorem Stage.size_polygon {k : ℕ} (s : Stage ar α o k) :
+theorem Stage.size_polygon {k : ℕ} (s : Stage α o k) :
     size (polygon (gonN k) s.v) = fan' s.v (gonN k + 3) :=
   (fan'_eq (by simpa using s.gon.1 0)).symm
 
-theorem stage_zero (har : AreaLike ar)
-    (ho : o.isCentre α) : ∃ s : Stage ar α o 0, s.left < fan' s.v 4 := by
+theorem stage_zero (ho : o.isCentre α) :
+    ∃ s : Stage α o 0, ∀ ar : Set Point → ℝ, AreaLike ar → s.left ar < fan' s.v 4 := by
   obtain ⟨a, b, c, d, ha, hb, hc, hd, hac, hbd, hr⟩ := exists_cross o α ho
-  obtain ⟨v, L, hG, h₁, h₂⟩ := gon_base har a b c d o α ⟨ho, ha, hb, hc, hd, hac, hbd, hr⟩
-  exact ⟨⟨v, L, by simpa [IsGon, gonN] using hG, h₁⟩, h₂⟩
+  obtain ⟨v, L, hG, H⟩ := gon_base a b c d o α ⟨ho, ha, hb, hc, hd, hac, hbd, hr⟩
+  exact ⟨⟨v, L, by simpa [IsGon, gonN] using hG, fun ar har => (H ar har).1⟩,
+    fun ar har => (H ar har).2⟩
 
 /-- From each polygon the next, by `gon_double`: the triangles `t` on its sides are more
 than half the segments that were left. -/
-theorem Stage.next (har : AreaLike ar) (ho : o.isCentre α) {k : ℕ} (s : Stage ar α o k) :
-    ∃ s' : Stage ar α o (k + 1), ∃ t : ℝ, s.left = t + s'.left ∧ s'.left < t := by
-  obtain ⟨w, M, hG, t, h₁, h₂, h₃⟩ := gon_double har ho s.gon
+theorem Stage.next (ho : o.isCentre α) {k : ℕ} (s : Stage α o k) :
+    ∃ s' : Stage α o (k + 1), ∃ t : ℝ, ∀ ar : Set Point → ℝ, AreaLike ar →
+      s.left ar = t + s'.left ar ∧ s'.left ar < t := by
+  obtain ⟨w, M, hG, t, h₁, H⟩ := gon_double ho s.gon
   have e : ∟ / 2 ^ k / 2 = ∟ / 2 ^ (k + 1) := by rw [pow_succ]; field_simp
   have eN : gonN (k + 1) + 3 = 2 * (gonN k + 3) := by simp only [gonN]; omega
   rw [e] at hG
-  refine ⟨⟨w, M, hG, ?_⟩, t, ?_, ?_⟩
-  · rw [eN, h₁, s.rem]
-    have : segs ar α o s.L (gonN k + 3) = t + segs ar α o M (2 * (gonN k + 3)) := h₂
+  refine ⟨⟨w, M, hG, fun ar har => ?_⟩, t, fun ar har => ⟨?_, ?_⟩⟩
+  · rw [eN, h₁, s.rem ar har]
+    have : segs ar α o s.L (gonN k + 3) = t + segs ar α o M (2 * (gonN k + 3)) :=
+      (H ar har).1
     linarith
   · show segs ar α o s.L (gonN k + 3) = t + segs ar α o M (gonN (k + 1) + 3)
-    rw [eN]; exact h₂
+    rw [eN]; exact (H ar har).1
   · show segs ar α o M (gonN (k + 1) + 3) < t
-    rw [eN]; exact h₃
+    rw [eN]; exact (H ar har).2
 
 /-- The polygons of 4, 8, 16, … sides in the circle, one after another. -/
-noncomputable def stages (har : AreaLike ar)
-    (ho : o.isCentre α) : (k : ℕ) → Stage ar α o k
-  | 0 => (stage_zero har ho).choose
-  | k + 1 => (Stage.next har ho (stages har ho k)).choose
+noncomputable def stages (ho : o.isCentre α) : (k : ℕ) → Stage α o k
+  | 0 => (stage_zero ho).choose
+  | k + 1 => (Stage.next ho (stages ho k)).choose
 
-theorem stages_step (har : AreaLike ar) (ho : o.isCentre α) (k : ℕ) : ∃ t : ℝ,
-    (stages har ho k).left = t + (stages har ho (k + 1)).left ∧
-      (stages har ho (k + 1)).left < t :=
-  (Stage.next har ho (stages har ho k)).choose_spec
+theorem stages_step (ho : o.isCentre α) (k : ℕ) : ∃ t : ℝ,
+    ∀ ar : Set Point → ℝ, AreaLike ar →
+      (stages ho k).left ar = t + (stages ho (k + 1)).left ar ∧
+      (stages ho (k + 1)).left ar < t :=
+  (Stage.next ho (stages ho k)).choose_spec
 
 theorem Stage.left_nonneg (har : AreaLike ar) (ho : o.isCentre α) {k : ℕ}
-    (s : Stage ar α o k) : 0 ≤ s.left := segs_nonneg har ho _ _
+    (s : Stage α o k) : 0 ≤ s.left ar := segs_nonneg har ho _ _
 
-theorem stages_left_pos (har : AreaLike ar)
-    (ho : o.isCentre α) (k : ℕ) : 0 < (stages har ho k).left := by
-  obtain ⟨t, h₁, h₂⟩ := stages_step har ho k
-  have := (stages har ho (k + 1)).left_nonneg har ho
+theorem stages_left_pos (har : AreaLike ar) (ho : o.isCentre α) (k : ℕ) :
+    0 < (stages ho k).left ar := by
+  obtain ⟨t, H⟩ := stages_step ho k
+  have := (stages ho (k + 1)).left_nonneg har ho
+  have := H ar har
   linarith
 
-/-- The polygon of `4 · 2ᵏ` sides in a circle is less than the circle. -/
-theorem exists_gon (har : AreaLike ar)
-    (ho : o.isCentre α) (k : ℕ) : ∃ (v : ℕ → Point) (L : ℕ → Line),
-    IsGon α o k v L ∧ size (polygon (gonN k) v) < ar (disc α) := by
-  refine ⟨(stages har ho k).v, (stages har ho k).L, (stages har ho k).gon, ?_⟩
-  have h₁ := (stages har ho k).rem
-  have h₂ : 0 < segs ar α o (stages har ho k).L (gonN k + 3) := stages_left_pos har ho k
-  rw [(stages har ho k).size_polygon]
+/-- The `k`th polygon is less than the circle. -/
+theorem stage_lt (har : AreaLike ar) (ho : o.isCentre α) (k : ℕ) :
+    size (polygon (gonN k) (stages ho k).v) < ar (disc α) := by
+  have h₁ := (stages ho k).rem ar har
+  have h₂ : 0 < segs ar α o (stages ho k).L (gonN k + 3) := stages_left_pos har ho k
+  rw [(stages ho k).size_polygon]
   linarith
 
 /-- Exhaustion: cutting the circumferences in half continually, there is left about the
 polygon less than any given area `e`. The square is more than half the circle, the
 triangles on its sides more than half the segments about it, and so on: Prop. 10.1. -/
-theorem exhaust_circle (har : AreaLike ar) (ho : o.isCentre α) (e : ℝ) (he : 0 < e) :
-    ∃ (k : ℕ) (v : ℕ → Point) (L : ℕ → Line), IsGon α o k v L ∧
-      size (polygon (gonN k) v) < ar (disc α) ∧
-      ar (disc α) - size (polygon (gonN k) v) < e := by
-  have h₀ := (stage_zero har ho).choose_spec
-  have r₀ := (stages har ho 0).rem
+theorem exhaust_stage (har : AreaLike ar) (ho : o.isCentre α) (e : ℝ) (he : 0 < e) :
+    ∃ k : ℕ, ar (disc α) - size (polygon (gonN k) (stages ho k).v) < e := by
+  have hl₀ : (stages ho 0).left ar < fan' (stages ho 0).v 4 :=
+    (stage_zero ho).choose_spec ar har
   have l₀ := stages_left_pos har ho 0
-  have hl₀ : (stages har ho 0).left < fan' (stages har ho 0).v 4 := h₀
-  have hr₀ : ar (disc α) = fan' (stages har ho 0).v 4 + (stages har ho 0).left := r₀
+  have hr₀ : ar (disc α) = fan' (stages ho 0).v 4 + (stages ho 0).left ar :=
+    (stages ho 0).rem ar har
   -- the circle, and what is left about each polygon
   let y : ℕ → ℝ := fun n => match n with
     | 0 => ar (disc α)
-    | k + 1 => (stages har ho k).left
+    | k + 1 => (stages ho k).left ar
   have hy : ∀ n, 0 < y n := by
     intro n
     cases n with
     | zero => show 0 < ar (disc α); linarith
     | succ k => exact stages_left_pos har ho k
-  have result : ∀ k, (stages har ho k).left < e →
-      ∃ (k : ℕ) (v : ℕ → Point) (L : ℕ → Line),
-      IsGon α o k v L ∧ size (polygon (gonN k) v) < ar (disc α) ∧
-      ar (disc α) - size (polygon (gonN k) v) < e := by
+  have result : ∀ k, (stages ho k).left ar < e →
+      ∃ k : ℕ, ar (disc α) - size (polygon (gonN k) (stages ho k).v) < e := by
     intro k hk
-    refine ⟨k, (stages har ho k).v, (stages har ho k).L, (stages har ho k).gon, ?_,
-      ?_⟩ <;>
-      rw [(stages har ho k).size_polygon] <;>
-      have h₁ := (stages har ho k).rem <;>
-      have h₂ : 0 < segs ar α o (stages har ho k).L (gonN k + 3) :=
-        stages_left_pos har ho k <;>
-      have h₃ : segs ar α o (stages har ho k).L (gonN k + 3) < e := hk <;>
-      linarith
+    refine ⟨k, ?_⟩
+    rw [(stages ho k).size_polygon]
+    have h₁ := (stages ho k).rem ar har
+    have h₃ : segs ar α o (stages ho k).L (gonN k + 3) < e := hk
+    linarith
   by_cases hlt : e < ar (disc α)
   · let x : ℕ → Area := fun n => Kind.of (y n) (hy n)
     have hstep : ∀ n, ∃ t, x (n + 1) + t = x n ∧ x (n + 1) < t := by
       intro n
       cases n with
       | zero =>
-        refine ⟨Kind.of (fan' (stages har ho 0).v 4) (by linarith), ?_,
+        refine ⟨Kind.of (fan' (stages ho 0).v 4) (by linarith), ?_,
           Kind.of_lt.mpr hl₀⟩
         show Kind.of _ _ + Kind.of _ _ = Kind.of _ _
         rw [Kind.of_add]
-        exact Kind.of_inj.mpr (by show (stages har ho 0).left + _ = ar (disc α); linarith)
+        exact Kind.of_inj.mpr (by
+          show (stages ho 0).left ar + _ = ar (disc α); linarith)
       | succ k =>
-        obtain ⟨t, h₁, h₂⟩ := stages_step har ho k
-        have ht : 0 < t := by have := (stages har ho (k + 1)).left_nonneg har ho; linarith
+        obtain ⟨t, H⟩ := stages_step ho k
+        obtain ⟨h₁, h₂⟩ := H ar har
+        have ht : 0 < t := by have := (stages ho (k + 1)).left_nonneg har ho; linarith
         refine ⟨Kind.of t ht, ?_, Kind.of_lt.mpr h₂⟩
         show Kind.of _ _ + Kind.of _ _ = Kind.of _ _
         rw [Kind.of_add]
         exact Kind.of_inj.mpr (by
-          show (stages har ho (k + 1)).left + t = (stages har ho k).left; linarith)
+          show (stages ho (k + 1)).left ar + t = (stages ho k).left ar; linarith)
     obtain ⟨n, hn⟩ := Elements.Book10.proposition_1 (a := x 0) (c := Kind.of e he)
       (Kind.of_lt.mpr hlt) x rfl hstep
     have hn' : y n < e := Kind.of_lt.mp hn
@@ -1826,6 +1832,20 @@ theorem exhaust_circle (har : AreaLike ar) (ho : o.isCentre α) (e : ℝ) (he : 
     | zero => exact absurd hn' (not_lt.mpr hlt.le)
     | succ k => exact result k hn'
   · exact result 0 (by linarith)
+
+/-- The polygon of `4 · 2ᵏ` sides in a circle is less than the circle. -/
+theorem exists_gon (har : AreaLike ar) (ho : o.isCentre α) (k : ℕ) :
+    ∃ (v : ℕ → Point) (L : ℕ → Line),
+      IsGon α o k v L ∧ size (polygon (gonN k) v) < ar (disc α) :=
+  ⟨(stages ho k).v, (stages ho k).L, (stages ho k).gon, stage_lt har ho k⟩
+
+/-- `exhaust_stage`, the polygon being named. -/
+theorem exhaust_circle (har : AreaLike ar) (ho : o.isCentre α) (e : ℝ) (he : 0 < e) :
+    ∃ (k : ℕ) (v : ℕ → Point) (L : ℕ → Line), IsGon α o k v L ∧
+      size (polygon (gonN k) v) < ar (disc α) ∧
+      ar (disc α) - size (polygon (gonN k) v) < e := by
+  obtain ⟨k, hk⟩ := exhaust_stage har ho e he
+  exact ⟨k, (stages ho k).v, (stages ho k).L, (stages ho k).gon, stage_lt har ho k, hk⟩
 
 end
 

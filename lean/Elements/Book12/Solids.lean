@@ -1749,42 +1749,33 @@ theorem sfan_kappa
 
 end
 
+/-- The pyramid on the `k`th polygon in the base of a cone is less than the cone. -/
+theorem cone_stage {t o : Space.Point} {π : Space.Plane} {o' : Point} {α : Circle}
+    (C : Cone t o π o' α) (k : ℕ) (w : ℕ → Space.Point)
+    (ow : ∀ i, π.over ((stages C.1 k).v i) (w i)) :
+    size (pyramidOn t (gonN k) w) < volumeOf (cone t π α) := by
+  obtain ⟨κ, hκ, K⟩ := pyramid_kappa C.2.2.2.1
+  have h₁ := (lt_div_iff₀ hκ).mp (stage_lt (areaLike_cone C.2.2.2.1 hκ K) C.1 k)
+  rw [sfan_kappa K (Gon.inscribed (stages C.1 k).gon).1 ow]
+  show κ * _ < volumeOf (coneOver t π (disc α))
+  linarith
+
 /-- Exhaustion of the cone: there is left about the pyramid on a polygon of `4 · 2ᵏ`
 sides in its base less than any given solid `e`. The pyramid on the square is more than
 half the cone, those on the triangles more than half the segments of the cone, and so
-on [Prop. 10.1]: `exhaust_circle`, of the cones on the figures of the base. -/
+on [Prop. 10.1]: `exhaust_stage`, of the cones on the figures of the base. -/
 theorem exhaust_cone {t o : Space.Point} {π : Space.Plane} {o' : Point} {α : Circle}
     (C : Cone t o π o' α) (e : ℝ) (he : 0 < e) :
-    ∃ (k : ℕ) (v : ℕ → Point) (L : ℕ → Line), IsGon α o' k v L ∧
-      ∀ w : ℕ → Space.Point, (∀ i, π.over (v i) (w i)) →
-        size (pyramidOn t (gonN k) w) < volumeOf (cone t π α) ∧
-        volumeOf (cone t π α) - size (pyramidOn t (gonN k) w) < e := by
-  obtain ⟨ho, -, R⟩ := C
-  obtain ⟨κ, hκ, K⟩ := pyramid_kappa R.2.1
-  obtain ⟨k, v, L, hG, h₁, h₂⟩ :=
-    exhaust_circle (areaLike_cone R.2.1 hκ K) ho (e / κ) (div_pos he hκ)
-  refine ⟨k, v, L, hG, fun w ow => ?_⟩
-  rw [sfan_kappa K (Gon.inscribed hG).1 ow]
-  have h₁' := (lt_div_iff₀ hκ).mp h₁
+    ∃ k : ℕ, ∀ w : ℕ → Space.Point, (∀ i, π.over ((stages C.1 k).v i) (w i)) →
+      volumeOf (cone t π α) - size (pyramidOn t (gonN k) w) < e := by
+  obtain ⟨κ, hκ, K⟩ := pyramid_kappa C.2.2.2.1
+  obtain ⟨k, h₂⟩ :=
+    exhaust_stage (areaLike_cone C.2.2.2.1 hκ K) C.1 (e / κ) (div_pos he hκ)
+  refine ⟨k, fun w ow => ?_⟩
+  rw [sfan_kappa K (Gon.inscribed (stages C.1 k).gon).1 ow]
   have h₂' := mul_lt_mul_of_pos_right h₂ hκ
   rw [sub_mul, div_mul_cancel₀ _ (ne_of_gt hκ), div_mul_cancel₀ _ (ne_of_gt hκ)] at h₂'
-  exact ⟨by show κ * _ < volumeOf (coneOver t π (disc α)); linarith,
-    by show volumeOf (coneOver t π (disc α)) - κ * _ < e; linarith⟩
-
-/-- The pyramid on a polygon of `4 · 2ᵏ` sides in the base of a cone is less than the
-cone. -/
-theorem cone_gon {t o : Space.Point} {π : Space.Plane} {o' : Point} {α : Circle}
-    (C : Cone t o π o' α) (k : ℕ) :
-    ∃ (v : ℕ → Point) (L : ℕ → Line), IsGon α o' k v L ∧
-      ∀ w : ℕ → Space.Point, (∀ i, π.over (v i) (w i)) →
-        size (pyramidOn t (gonN k) w) < volumeOf (cone t π α) := by
-  obtain ⟨ho, -, R⟩ := C
-  obtain ⟨κ, hκ, K⟩ := pyramid_kappa R.2.1
-  obtain ⟨v, L, hG, h₁⟩ := exists_gon (areaLike_cone R.2.1 hκ K) ho k
-  refine ⟨v, L, hG, fun w ow => ?_⟩
-  rw [sfan_kappa K (Gon.inscribed hG).1 ow]
-  have h₁' := (lt_div_iff₀ hκ).mp h₁
-  show κ * _ < volumeOf (coneOver t π (disc α))
+  show volumeOf (coneOver t π (disc α)) - κ * _ < e
   linarith
 
 /-! The upright solids on the figures of a plane -/
@@ -1920,46 +1911,40 @@ theorem areaLike_column (R : RightToPlane t o π) (hκ : 0 < κ)
 
 end
 
-/-- Exhaustion of the cylinder: there is left about the prism on a polygon of `4 · 2ᵏ`
-sides in its base less than any given solid `e`. The prism is three of the pyramid of
-the same height [Prop. 12.7 corollary]. -/
-theorem exhaust_cylinder {t o : Space.Point} {π : Space.Plane} {o' : Point} {α : Circle}
-    (C : Cone t o π o' α) (e : ℝ) (he : 0 < e) :
-    ∃ (k : ℕ) (v : ℕ → Point) (L : ℕ → Line), IsGon α o' k v L ∧
-      ∀ w : ℕ → Space.Point, (∀ i, π.over (v i) (w i)) →
-        3 * size (pyramidOn t (gonN k) w) < volumeOf (cylinder t o π α) ∧
-        volumeOf (cylinder t o π α) - 3 * size (pyramidOn t (gonN k) w) < e := by
-  obtain ⟨ho, -, R⟩ := C
-  obtain ⟨κ, hκ, K⟩ := pyramid_kappa R.2.1
+/-- The prism on the `k`th polygon in the base of a cylinder, three of the pyramid of
+the same height [Prop. 12.7 corollary], is less than the cylinder. -/
+theorem cylinder_stage {t o : Space.Point} {π : Space.Plane} {o' : Point} {α : Circle}
+    (C : Cone t o π o' α) (k : ℕ) (w : ℕ → Space.Point)
+    (ow : ∀ i, π.over ((stages C.1 k).v i) (w i)) :
+    3 * size (pyramidOn t (gonN k) w) < volumeOf (cylinder t o π α) := by
+  obtain ⟨κ, hκ, K⟩ := pyramid_kappa C.2.2.2.1
   have h3 : (0 : ℝ) < 3 * κ := by linarith
-  obtain ⟨k, v, L, hG, h₁, h₂⟩ :=
-    exhaust_circle (areaLike_column R hκ K) ho (e / (3 * κ)) (div_pos he h3)
-  refine ⟨k, v, L, hG, fun w ow => ?_⟩
-  rw [sfan_kappa K (Gon.inscribed hG).1 ow]
-  have h₁' := (lt_div_iff₀ h3).mp h₁
-  have h₂' := mul_lt_mul_of_pos_right h₂ h3
-  rw [sub_mul, div_mul_cancel₀ _ (ne_of_gt h3), div_mul_cancel₀ _ (ne_of_gt h3)] at h₂'
-  constructor
-  · show 3 * (κ * _) < volumeOf (columnOver π t (Space.dist t o) (disc α))
-    linarith
-  · show volumeOf (columnOver π t (Space.dist t o) (disc α)) - 3 * (κ * _) < e
-    linarith
-
-/-- The prism on a polygon of `4 · 2ᵏ` sides in the base of a cylinder is less than the
-cylinder. -/
-theorem cylinder_gon {t o : Space.Point} {π : Space.Plane} {o' : Point} {α : Circle}
-    (C : Cone t o π o' α) (k : ℕ) :
-    ∃ (v : ℕ → Point) (L : ℕ → Line), IsGon α o' k v L ∧
-      ∀ w : ℕ → Space.Point, (∀ i, π.over (v i) (w i)) →
-        3 * size (pyramidOn t (gonN k) w) < volumeOf (cylinder t o π α) := by
-  obtain ⟨ho, -, R⟩ := C
-  obtain ⟨κ, hκ, K⟩ := pyramid_kappa R.2.1
-  have h3 : (0 : ℝ) < 3 * κ := by linarith
-  obtain ⟨v, L, hG, h₁⟩ := exists_gon (areaLike_column R hκ K) ho k
-  refine ⟨v, L, hG, fun w ow => ?_⟩
-  rw [sfan_kappa K (Gon.inscribed hG).1 ow]
-  have h₁' := (lt_div_iff₀ h3).mp h₁
+  have h₁ := (lt_div_iff₀ h3).mp (stage_lt (areaLike_column C.2.2 hκ K) C.1 k)
+  rw [sfan_kappa K (Gon.inscribed (stages C.1 k).gon).1 ow]
   show 3 * (κ * _) < volumeOf (columnOver π t (Space.dist t o) (disc α))
   linarith
+
+/-- Exhaustion of the cylinder: there is left about the prism on a polygon of `4 · 2ᵏ`
+sides in its base less than any given solid `e`. -/
+theorem exhaust_cylinder {t o : Space.Point} {π : Space.Plane} {o' : Point} {α : Circle}
+    (C : Cone t o π o' α) (e : ℝ) (he : 0 < e) :
+    ∃ k : ℕ, ∀ w : ℕ → Space.Point, (∀ i, π.over ((stages C.1 k).v i) (w i)) →
+      volumeOf (cylinder t o π α) - 3 * size (pyramidOn t (gonN k) w) < e := by
+  obtain ⟨κ, hκ, K⟩ := pyramid_kappa C.2.2.2.1
+  have h3 : (0 : ℝ) < 3 * κ := by linarith
+  obtain ⟨k, h₂⟩ :=
+    exhaust_stage (areaLike_column C.2.2 hκ K) C.1 (e / (3 * κ)) (div_pos he h3)
+  refine ⟨k, fun w ow => ?_⟩
+  rw [sfan_kappa K (Gon.inscribed (stages C.1 k).gon).1 ow]
+  have h₂' := mul_lt_mul_of_pos_right h₂ h3
+  rw [sub_mul, div_mul_cancel₀ _ (ne_of_gt h3), div_mul_cancel₀ _ (ne_of_gt h3)] at h₂'
+  show volumeOf (columnOver π t (Space.dist t o) (disc α)) - 3 * (κ * _) < e
+  linarith
+
+/-- The polygon `v` of the plane, placed on `π`. -/
+theorem exists_lift (π : Space.Plane) (v : ℕ → Point) :
+    ∃ w : ℕ → Space.Point, ∀ i, π.over (v i) (w i) :=
+  ⟨fun i => (Space.push_point (v i) π).choose,
+    fun i => (Space.push_point (v i) π).choose_spec⟩
 
 end Elements.Book12
