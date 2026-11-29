@@ -219,6 +219,28 @@ theorem pentagon_arcs : ∀ (a b c d e f : Point) (AB BC CD DE EA : Line) (α : 
     Elements.Book3.arc_symm d e f α, Elements.Book3.arc_symm e a f α]
   linarith
 
+set_option systemE.saturateBudget 100000 in
+set_option maxHeartbeats 4000000 in
+/-- The angles of a pentagon are six right angles: the diagonals `ac`, `ad` divide it into
+three triangles [Prop. 1.32]. -/
+theorem pentagon_angles : ∀ (a b c d e : Point) (AB BC CD DE EA : Line),
+    pentagon a b c d e AB BC CD DE EA →
+    ∠ e:a:b + ∠ a:b:c + ∠ b:c:d + ∠ c:d:e + ∠ d:e:a = 6 * ∟ := by
+  euclid_intros
+  euclid_apply line_from_points a c as AC
+  euclid_apply line_from_points a d as AD
+  euclid_apply extend_point BC b c as x
+  euclid_apply Elements.Book1.proposition_32 a b c x AB BC AC
+  euclid_apply extend_point CD c d as y
+  euclid_apply Elements.Book1.proposition_32 a c d y AC CD AD
+  euclid_apply extend_point DE d e as z
+  euclid_apply Elements.Book1.proposition_32 a d e z AD DE EA
+  euclid_apply sum_angles_onlyif c b d a BC CD
+  euclid_apply sum_angles_onlyif d c e a CD DE
+  euclid_apply sum_angles_onlyif a e c d EA AC
+  euclid_apply sum_angles_onlyif a e b c EA AB
+  euclid_finish
+
 /-! The cube -/
 
 set_option systemE.saturateBudget 100000 in

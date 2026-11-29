@@ -10,6 +10,8 @@ import Elements.Book13.Prop07
 import Elements.Book13.Prop08
 import Elements.Book13.Prop09
 import Elements.Book13.Prop10
+import Elements.Book13.Prop11
+import Elements.Book13.Prop12
 
 /-
 Book 13: the regular solids. Design note; the propositions are imported above as they

@@ -24,3 +24,4 @@
     [Thus, the square on the side of the triangle is three times the (square) on the radius [of the circle]. (Which is) the very thing it was required to show.],
   )
 ]
+#lean-proof("/lean/Elements/Book13/Prop12.lean")

@@ -20,3 +20,4 @@
     [Thus, the side $A B$ of the pentagon is that irrational (straight-line) called minor.#content-box-note[If the circle has unit radius then the side of the pentagon is $(1 \/ 2) thin sqrt(10-2 thin sqrt(5))$. However, this length can be written in the "minor" form (see Prop.~10.94) $( rho \/ sqrt(2) ) thin sqrt(1+k \/ sqrt(1+k^2)) - ( rho \/ sqrt(2) ) thin sqrt(1-k \/ sqrt(1+k^2))$, with $rho = sqrt(5 \/ 2)$ and $k=2$.] (Which is) the very thing it was required to show.],
   )
 ]
+#lean-proof("/lean/Elements/Book13/Prop11.lean")

@@ -30,13 +30,6 @@ How Book 13 differs from the books before it:
 - **Named solids.** Books 11 and 12 have the parallelepiped, the prism, pyramids, and 12.17's polyhedron about a centre, but not the cube, octahedron, icosahedron and dodecahedron of Defs. 11.25–11.28. Book 13 constructs them and needs them stated.
 - **The closing claim.** "No other figure besides the five" is an argument about the angles at a solid angle (11.21), not a construction.
 
-## T6. Props. 13.11, 13.12: the minor side, the triangle
-
-- **13.11:** in a circle with a rational diameter, the side of the pentagon is minor (Def. 10.14, 1.4, 1.32, 3.1, 5.18, 5.19's corollary, 6.4, 6.8, 10.9, 10.12, 10.15, 10.73, 10.94, 13.1, 13.8). The longest of the planar proofs: the figure in System E, then the lengths into Book 10 (`Minor ρ l`, through 10.94).
-- **13.12:** the square on the side of the equilateral triangle in a circle is three times the square on the radius (3.1, 4.2, 4.15's corollary).
-
-Risk: high for 13.11.
-
 ## T7. Props. 13.13–13.15: pyramid, octahedron, cube
 
 - **13.13:** the pyramid in a given sphere, the square on the diameter one and a half times the square on the side (Def. 11.3, 1.4, 3.1, 4.2, 6.1, 6.8's corollary, 6.10, 6.17, 11.12, 13.12), with the lemma (as `AB` to `BC`, so the square on `AD` to that on `DC`). The sphere is the semicircle on the diameter carried round; state that the vertices are at the radius from the centre.
