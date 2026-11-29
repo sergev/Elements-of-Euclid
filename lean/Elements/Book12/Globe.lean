@@ -1883,4 +1883,80 @@ theorem top_face (j : ℕ) :
 
 end
 
+/-- The square on the side of the polygon is double the square on the radius less double
+the rectangle of the radius and the distance of the foot `ρ₁` [Props. 1.47, 2.7]: so
+`r² - c²/2` is `r ρ₁`, more than the square on any `s` less than `ρ₁`. -/
+theorem side_square {π : Space.Plane} {o : Space.Point} {o' : Point} {α : Circle} {k : ℕ}
+    {v : ℕ → Point} {L : ℕ → Line} {K : ℕ → Space.Point} {P : Space.Point}
+    {f : ℕ → ℕ → Point} {F S : ℕ → ℕ → Space.Point}
+    (E : Equator π o o' α k v L K) (T : Turned π o' v P (2 ^ k) f F S) {s : ℝ}
+    (hs₀ : 0 ≤ s) (hs : s < |(o'─f 0 1)|) :
+    s * s < |(o'─v 0)| * |(o'─v 0)| - |(v 0─v 1)| * |(v 0─v 1)| / 2 := by
+  have h2 := two_le E
+  obtain ⟨M, hoM, hfM, hxM, -, r⟩ := foot_angle E T 0 1 le_rfl (by omega)
+  obtain ⟨hb, r', -⟩ := T 0 1 le_rfl (by omega)
+  simp only [zero_add] at *
+  have := E.ho
+  have h0 := E.G.2.2.1 0
+  have h1 := E.G.2.2.1 1
+  have hfv : f 0 1 ≠ v 1 := fun e => hxM (e ▸ hfM)
+  obtain ⟨FV, hFV⟩ := line_from_points (f 0 1) (v 1) hfv
+  obtain ⟨OV, hOV⟩ := line_from_points o' (v 1) (by euclid_finish)
+  obtain ⟨V01, hV01⟩ := line_from_points (v 0) (v 1) (E.G.2.2.2.1 0).2.2
+  have q₁ := Elements.Book1.proposition_47 (f 0 1) o' (v 1) M OV FV
+    ⟨by euclid_finish, r⟩
+  have q₂ := Elements.Book1.proposition_47 (f 0 1) (v 0) (v 1) M V01 FV
+    ⟨by euclid_finish, r'⟩
+  have e₁ : |(o'─v 0)| = |(o'─f 0 1)| + |(f 0 1─v 0)| := by euclid_finish
+  have e₂ : |(o'─v 1)| = |(o'─v 0)| := by euclid_finish
+  have e₃ : |(o'─f 0 1)| = |(f 0 1─o')| := by euclid_finish
+  have e₄ : |(v 0─f 0 1)| = |(f 0 1─v 0)| := by euclid_finish
+  have n₁ : 0 ≤ |(f 0 1─v 0)| := segment_gte_zero _
+  nlinarith
+
+/-- Two points of a line on one ray from `o`. -/
+theorem same_ray : ∀ (o x y : Point) (M : Line),
+    o.onLine M ∧ x.onLine M ∧ y.onLine M ∧ x ≠ o ∧ y ≠ o ∧ x ≠ y ∧ ¬ between x o y →
+    between o x y ∨ between o y x := by
+  rintro o x y M ⟨ho, hx, hy, hxo, hyo, hxy, hb⟩
+  rcases between_points o x y M ⟨hxo.symm, hxy, hyo, ho, hx, hy⟩ with h | h | h
+  · exact Or.inl h
+  · exact absurd h hb
+  · exact Or.inr h
+
+/-- A point `p` within the angle `aob` (or on its sides) is on a ray from `o` meeting the
+base `ab` at `q` [the crossbar]. -/
+theorem angle_ray : ∀ (o a b p : Point) (OA OB AB : Line),
+    formTriangle o a b OA AB OB ∧ p ≠ o ∧ (p.onLine OA ∨ p.sameSide b OA) ∧
+    (p.onLine OB ∨ p.sameSide a OB) →
+    ∃ q : Point, (q = a ∨ q = b ∨ between a q b) ∧
+      (q = p ∨ between o p q ∨ between o q p) := by
+  rintro o a b p OA OB AB ⟨T, hpo, h₁ | h₁, h₂ | h₂⟩
+  · exfalso; exact hpo (by euclid_finish)
+  · exact ⟨a, Or.inl rfl, by
+      by_cases e : a = p
+      · exact Or.inl e
+      · right
+        exact same_ray o p a OA ⟨by euclid_finish, h₁, by euclid_finish, hpo,
+          by euclid_finish,
+          fun h => e h.symm, by euclid_finish⟩⟩
+  · exact ⟨b, Or.inr (Or.inl rfl), by
+      by_cases e : b = p
+      · exact Or.inl e
+      · right
+        exact same_ray o p b OB ⟨by euclid_finish, h₂, by euclid_finish, hpo,
+          by euclid_finish,
+          fun h => e h.symm, by euclid_finish⟩⟩
+  · obtain ⟨OP, hOP⟩ := line_from_points o p hpo.symm
+    have hs := sum_angles_onlyif o a b p OA OB (by euclid_finish)
+    have hpos : 0 < ∠ p:o:b := by euclid_finish
+    obtain ⟨g, hg, hb⟩ := crossbar a o b p OA OB AB OP ⟨by euclid_finish, ⟨hOP.1, hOP.2,
+      hpo.symm⟩, h₁, by linarith⟩
+    refine ⟨g, Or.inr (Or.inr hb), ?_⟩
+    by_cases e : g = p
+    · exact Or.inl e
+    · right
+      exact same_ray o p g OP ⟨hOP.1, hOP.2, hg, hpo, by euclid_finish, fun h => e h.symm,
+        by euclid_finish⟩
+
 end Elements.Book12
