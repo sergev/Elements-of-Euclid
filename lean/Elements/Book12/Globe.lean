@@ -1159,7 +1159,8 @@ end
 /-- `s`, `s'` above `f`, `f'` of `π` on one side at equal heights: `ss'` is parallel to
 `ff'` [Props. 11.6, 1.33]. -/
 theorem above_parallel {π : Space.Plane} {f f' s s' : Space.Point}
-    (Rs : RightToPlane s f π) (Rs' : RightToPlane s' f' π) (hss : s.sameSide s' π) (hff : f ≠ f')
+    (Rs : RightToPlane s f π) (Rs' : RightToPlane s' f' π) (hss : s.sameSide s' π)
+    (hff : f ≠ f')
     (he : Space.dist s' f' = Space.dist s f) (SS FF : Space.Line) (sS : s.onLine SS)
     (s'S : s'.onLine SS) (fF : f.onLine FF) (f'F : f'.onLine FF) :
     ∃ ρ : Space.Plane, SS.inPlane ρ ∧ FF.inPlane ρ ∧
