@@ -3052,6 +3052,132 @@ theorem sconvex_cutPre (δ : ℕ → Space.Plane) (b : ℕ → Space.Point) (l :
   | zero => exact fun _ _ _ _ _ _ => trivial
   | succ l ih => exact ih.inter (sconvex_halfSpace _ _)
 
+/-- A solid made of straight lines from `o`: with a point, it has the line from `o`
+produced beyond it. -/
+def SCone (o : Space.Point) (X : Set Space.Point) : Prop :=
+  ∀ x w, x ∈ X → Space.between o x w → w ∈ X
+
+theorem SCone.inter {o : Space.Point} {X Y : Set Space.Point} (hX : SCone o X)
+    (hY : SCone o Y) : SCone o (X ∩ Y) :=
+  fun x w hx h => ⟨hX x w hx.1 h, hY x w hx.2 h⟩
+
+theorem scone_halfSpace {o : Space.Point} {δ : Space.Plane} (hoδ : o.onPlane δ)
+    (x : Space.Point) : SCone o (halfSpace δ x) :=
+  fun _ _ hy h => (ray_halfSpace hoδ h).mp hy
+
+theorem scone_cutPre {o : Space.Point} {δ : ℕ → Space.Plane} (hoδ : ∀ l, o.onPlane (δ l))
+    (b : ℕ → Space.Point) (l : ℕ) : SCone o (cutPre δ b l) := by
+  induction l with
+  | zero => exact fun _ _ _ _ => trivial
+  | succ l ih => exact ih.inter (scone_halfSpace (hoδ l) _)
+
+/-- In a cell made of straight lines from `o`, the greater sphere has more than the
+pyramid: beyond the face, the pyramid on it with the apex `w` where the line from `o`
+through a point of `ab` meets the sphere. -/
+theorem cell_strict {σ δab : Space.Plane} {o a b c : Space.Point}
+    {a' b' c' : Point} {AB BC CA : Line} (oa : σ.over a' a) (ob : σ.over b' b)
+    (oc : σ.over c' c) (T : formTriangle a' b' c' AB BC CA) (ho : ¬ o.onPlane σ)
+    (oab : o.onPlane δab) (aab : a.onPlane δab) (bab : b.onPlane δab) {r : ℝ}
+    (ha : Space.dist o a = r) (hb : Space.dist o b = r) (hc : Space.dist o c = r)
+    (X : Set Space.Point) (hX : SConvex X) (hXc : SCone o X) (Xo : o ∈ X)
+    (Xa : a ∈ X) (Xb : b ∈ X) (Xc : c ∈ X) :
+    Space.volume a b c o < volumeOf (sphere o r ∩ X) := by
+  have aσ := Space.over_on_plane σ a' a oa
+  have bσ := Space.over_on_plane σ b' b ob
+  have cσ := Space.over_on_plane σ c' c oc
+  have hab : a ≠ b := fun e => (by euclid_finish : a' ≠ b') (Space.over_inj σ a' b' a
+    ⟨oa, e ▸ ob⟩)
+  -- `w`, where the line from `o` through a point `x` of `ab` meets the sphere
+  obtain ⟨o₂, oo⟩ := Space.pull_point o δab oab
+  obtain ⟨a₂, oa₂⟩ := Space.pull_point a δab aab
+  obtain ⟨b₂, ob₂⟩ := Space.pull_point b δab bab
+  have hoa : o ≠ a := fun e => ho (e ▸ aσ)
+  have ho₂a₂ : o₂ ≠ a₂ := fun e => hoa (Space.over_unique δab o₂ o a ⟨oo, e ▸ oa₂⟩)
+  have ha₂b₂ : a₂ ≠ b₂ := fun e => hab (Space.over_unique δab a₂ a b ⟨oa₂, e ▸ ob₂⟩)
+  obtain ⟨γ, hγ⟩ := circle_from_points o₂ a₂ ho₂a₂
+  have hb₂ : b₂.onCircle γ := by
+    have : |(o₂─b₂)| = |(o₂─a₂)| := by
+      rw [← Space.over_dist δab o₂ b₂ o b ⟨oo, ob₂⟩, ← Space.over_dist δab o₂ a₂ o a
+          ⟨oo, oa₂⟩,
+        ha, hb]
+    euclid_finish
+  obtain ⟨AB₂, hAB₂⟩ := line_from_points a₂ b₂ ha₂b₂
+  obtain ⟨x₂, hx₂⟩ := exists_point_between_points_on_line AB₂ a₂ b₂ ⟨hAB₂.1, hAB₂.2,
+      ha₂b₂⟩
+  obtain ⟨x, ox⟩ := Space.push_point x₂ δab
+  have hx : Space.between a x b := Space.over_between δab a₂ x₂ b₂ a x b ⟨oa₂, ox, ob₂,
+      hx₂.2⟩
+  have xσ := Space.between_on_plane a x b σ ⟨hx, aσ, bσ⟩
+  have hxo : x₂ ≠ o₂ := by
+    intro e
+    have : o = x := Space.over_unique δab x₂ o x ⟨e ▸ oo, ox⟩
+    exact ho (this ▸ xσ)
+  have xin : x₂.insideCircle γ := circle_points_between a₂ b₂ x₂ γ
+    ⟨by euclid_finish, by euclid_finish, hx₂.2⟩
+  obtain ⟨OX, hOX⟩ := line_from_points x₂ o₂ hxo
+  obtain ⟨w₂, hw₂, -, hbw⟩ := intersection_circle_line_extending_points γ OX x₂ o₂
+    ⟨xin, hOX.1, hOX.2, hxo⟩
+  obtain ⟨w, ow⟩ := Space.push_point w₂ δab
+  have hbw' : Space.between o x w := Space.over_between δab o₂ x₂ w₂ o x w
+    ⟨oo, ox, ow, (by euclid_finish : between o₂ x₂ w₂)⟩
+  have hw : Space.dist o w = r := by
+    rw [Space.over_dist δab o₂ w₂ o w ⟨oo, ow⟩, ← ha, Space.over_dist δab o₂ a₂ o a ⟨oo,
+        oa₂⟩]
+    euclid_finish
+  have wσ : ¬ w.onPlane σ := by
+    intro h
+    have hxw : x ≠ w := (Space.between_symm o x w hbw').2.2.2.1
+    obtain ⟨XW, xXW, wXW⟩ := Space.line_from_points x w hxw
+    have := Space.between_on_line_2 w x o XW ⟨(Space.between_symm o x w hbw').1, wXW, xXW⟩
+    exact ho (Space.on_plane_of_in_plane o XW σ ⟨this, Space.line_in_plane x w XW σ
+      ⟨hxw, xXW, wXW, xσ, h⟩⟩)
+  have opp : ¬ o.sameSide w σ := Space.between_opposite o x w σ ⟨hbw', xσ, ho⟩
+  have V := volume_pyramid a' b' c' AB BC CA a b c o σ T oa ob oc ho
+  have Vw := volume_pyramid a' b' c' AB BC CA a b c w σ T oa ob oc wσ
+  have pos : 0 < Space.volume a b c w := by
+    obtain ⟨L₁, aL, bL⟩ := Space.line_from_points a b hab
+    have hLσ := Space.line_in_plane a b L₁ σ ⟨hab, aL, bL, aσ, bσ⟩
+    have cL : ¬ c.onLine L₁ := by
+      intro h
+      obtain ⟨L₂, oL⟩ := Space.pull_line L₁ σ hLσ
+      have := Space.over_on_line' σ a' L₂ a L₁ ⟨oa, oL, aL⟩
+      have := Space.over_on_line' σ b' L₂ b L₁ ⟨ob, oL, bL⟩
+      have := Space.over_on_line' σ c' L₂ c L₁ ⟨oc, oL, h⟩
+      exact (by euclid_finish : ¬ c'.onLine L₂) this
+    exact Space.volume_pos a b c w L₁ σ ⟨hab, aL, bL, cL, aσ, bσ, cσ, wσ⟩
+  have hR : Bounded (triangle a' b' c' AB BC CA) := bounded_triangle a' b' c' AB BC CA T
+  have conv_s : SConvex (sphere o r) := fun u w y hu hw h => sphere_between hu hw h
+  have so : o ∈ sphere o r := by
+    show Space.dist o o ≤ r; rw [Space.dist_self, ← ha]; exact Space.dist_nonneg _ _
+  have sa : a ∈ sphere o r := by show Space.dist o a ≤ r; rw [ha]
+  have sb : b ∈ sphere o r := by show Space.dist o b ≤ r; rw [hb]
+  have sc : c ∈ sphere o r := by show Space.dist o c ≤ r; rw [hc]
+  have sw : w ∈ sphere o r := by show Space.dist o w ≤ r; rw [hw]
+  have Xw : w ∈ X := hXc x w (hX a b x Xa Xb hx) hbw'
+  have cut := volume_cut (sphere o r ∩ X) σ o w ((sbounded_sphere o r).mono
+    Set.inter_subset_left) ho wσ opp
+  have p₁ : volumeOf (coneOver o σ (triangle a' b' c' AB BC CA)) ≤
+      volumeOf (sphere o r ∩ X ∩ halfSpace σ o) := by
+    apply volume_mono _ _ (((sbounded_sphere o r).mono Set.inter_subset_left).mono
+      Set.inter_subset_left)
+    intro p hp
+    exact ⟨⟨pyramid_sub oa ob oc T _ conv_s so sa sb sc hp,
+      pyramid_sub oa ob oc T X hX Xo Xa Xb Xc hp⟩,
+      pyramid_sub oa ob oc T _ (fun u w y hu hw h => halfSpace_between hu hw h)
+        (Or.inr (Space.same_side_refl o σ ho)) (Or.inl aσ) (Or.inl bσ) (Or.inl cσ) hp⟩
+  have p₂ : volumeOf (coneOver w σ (triangle a' b' c' AB BC CA)) ≤
+      volumeOf (sphere o r ∩ X ∩ halfSpace σ w) := by
+    apply volume_mono _ _ (((sbounded_sphere o r).mono Set.inter_subset_left).mono
+      Set.inter_subset_left)
+    intro p hp
+    exact ⟨⟨pyramid_sub oa ob oc T _ conv_s sw sa sb sc hp,
+      pyramid_sub oa ob oc T X hX Xw Xa Xb Xc hp⟩,
+      pyramid_sub oa ob oc T _ (fun u w y hu hw h => halfSpace_between hu hw h)
+        (Or.inr (Space.same_side_refl w σ wσ)) (Or.inl aσ) (Or.inl bσ) (Or.inl cσ) hp⟩
+  rw [V] at p₁
+  rw [Vw] at p₂
+  linarith
+
 /-- The cell of a face `abcd` (in the plane `σ`, clear of the sphere of radius `s`), cut
 by the plane `δ` through the centre and the diagonal `ac`: the lesser sphere has in it no
 more than the pyramids on `abc`, `acd`, the greater sphere (through the angles) no less
@@ -3068,16 +3194,17 @@ theorem quad_cells {σ β τ₂ γ τ₁ δ : Space.Plane} {o a b c d : Space.Po
     (oτ₁ : o.onPlane τ₁) (dτ₁ : d.onPlane τ₁) (aτ₁ : a.onPlane τ₁) (cτ₁ : ¬ c.onPlane τ₁)
     (oδ : o.onPlane δ) (aδ : a.onPlane δ) (cδ : c.onPlane δ) (bδ : ¬ b.onPlane δ)
     (dδ : ¬ d.onPlane δ) (hbd : ¬ b.sameSide d δ)
-    (Y : Set Space.Point) (hY : SConvex Y) (Yo : o ∈ Y) (Ya : a ∈ Y) (Yb : b ∈ Y)
+    (Y : Set Space.Point) (hY : SConvex Y) (hYc : SCone o Y) (Yo : o ∈ Y) (Ya : a ∈ Y)
+      (Yb : b ∈ Y)
     (Yc : c ∈ Y) (Yd : d ∈ Y)
     (Yin : Y ⊆ halfSpace β c ∩ halfSpace τ₂ a ∩ halfSpace γ a ∩ halfSpace τ₁ c) :
     (∀ X : Set Space.Point, SBounded X →
       volumeOf (X ∩ Y) = volumeOf (X ∩ Y ∩ halfSpace δ b) + volumeOf (X ∩ Y ∩ halfSpace
           δ d))
     ∧ (volumeOf (sphere o s ∩ (Y ∩ halfSpace δ b)) ≤ Space.volume a b c o ∧
-        Space.volume a b c o ≤ volumeOf (sphere o r ∩ (Y ∩ halfSpace δ b))) ∧
+        Space.volume a b c o < volumeOf (sphere o r ∩ (Y ∩ halfSpace δ b))) ∧
       (volumeOf (sphere o s ∩ (Y ∩ halfSpace δ d)) ≤ Space.volume a c d o ∧
-        Space.volume a c d o ≤ volumeOf (sphere o r ∩ (Y ∩ halfSpace δ d))) := by
+        Space.volume a c d o < volumeOf (sphere o r ∩ (Y ∩ halfSpace δ d))) := by
   have ho : ¬ o.onPlane σ := fun h => by
     have := clear o h; rw [Space.dist_self] at this; linarith
   have lineIn := fun (x y : Space.Point) (ρ : Space.Plane) (hxy : x ≠ y)
@@ -3092,22 +3219,30 @@ theorem quad_cells {σ β τ₂ γ τ₁ δ : Space.Plane} {o a b c d : Space.Po
     ?_, ?_⟩
   · obtain ⟨a', b', c', AB, BC, CA, oa, ob, oc, T⟩ :=
       pull_tri aσ bσ cσ hab (fun X aX bX cX => lineIn a b β hab aβ bβ c cβ X aX bX cX)
-    exact cell_compare oa ob oc T ho oβ aβ bβ cβ oτ₂ bτ₂ cτ₂ aτ₂ oδ cδ aδ bδ ha hb hc
+    refine ⟨?_, cell_strict oa ob oc T ho oβ aβ bβ ha hb hc (Y ∩ halfSpace δ b)
+      (hY.inter (sconvex_halfSpace δ b)) (hYc.inter (scone_halfSpace oδ b)) ⟨Yo, Or.inl
+        oδ⟩
+      ⟨Ya, Or.inl aδ⟩ ⟨Yb, Hb⟩ ⟨Yc, Or.inl cδ⟩⟩
+    exact (cell_compare oa ob oc T ho oβ aβ bβ cβ oτ₂ bτ₂ cτ₂ aτ₂ oδ cδ aδ bδ ha hb hc
         clear
       (Y ∩ halfSpace δ b) (hY.inter (sconvex_halfSpace δ b)) ⟨Yo, Or.inl oδ⟩ ⟨Ya, Or.inl
         aδ⟩
       ⟨Yb, Hb⟩ ⟨Yc, Or.inl cδ⟩ (fun p hp => by
         obtain ⟨⟨⟨h₁, h₂⟩, -⟩, -⟩ := Yin hp.1
-        exact ⟨⟨h₁, h₂⟩, hp.2⟩)
+        exact ⟨⟨h₁, h₂⟩, hp.2⟩)).1
   · obtain ⟨a', c', d', AC, CD, DA, oa, oc, od, T⟩ :=
       pull_tri aσ cσ dσ hac (fun X aX cX dX => lineIn a c δ hac aδ cδ d dδ X aX cX dX)
-    exact cell_compare oa oc od T ho oδ aδ cδ dδ oγ cγ dγ aγ oτ₁ dτ₁ aτ₁ cτ₁ ha hc hd
+    refine ⟨?_, cell_strict oa oc od T ho oδ aδ cδ ha hc hd (Y ∩ halfSpace δ d)
+      (hY.inter (sconvex_halfSpace δ d)) (hYc.inter (scone_halfSpace oδ d)) ⟨Yo, Or.inl
+        oδ⟩
+      ⟨Ya, Or.inl aδ⟩ ⟨Yc, Or.inl cδ⟩ ⟨Yd, Hd⟩⟩
+    exact (cell_compare oa oc od T ho oδ aδ cδ dδ oγ cγ dγ aγ oτ₁ dτ₁ aτ₁ cτ₁ ha hc hd
         clear
       (Y ∩ halfSpace δ d) (hY.inter (sconvex_halfSpace δ d)) ⟨Yo, Or.inl oδ⟩ ⟨Ya, Or.inl
         aδ⟩
       ⟨Yc, Or.inl cδ⟩ ⟨Yd, Hd⟩ (fun p hp => by
         obtain ⟨⟨⟨-, -⟩, h₃⟩, h₄⟩ := Yin hp.1
-        exact ⟨⟨hp.2, h₃⟩, h₄⟩)
+        exact ⟨⟨hp.2, h₃⟩, h₄⟩)).1
 
 theorem sumTo_mono {f g : ℕ → ℝ} {n : ℕ} (h : ∀ i, i < n → f i ≤ g i) :
     sumTo f n ≤ sumTo g n := by
@@ -3241,13 +3376,13 @@ theorem column_cells (c : ℕ) {τ₁ τ₂ : Space.Plane} (oτ₁ : o.onPlane �
     (all₂ : ∀ i, i ≤ 2 ^ k → (merid (2 ^ k) K P S (c + 1) i).onPlane τ₂)
     (side₁ : ∀ i, i < 2 ^ k → (merid (2 ^ k) K P S (c + 1) i).sameSide (K (c + 1)) τ₁)
     (side₂ : ∀ i, i < 2 ^ k → (merid (2 ^ k) K P S c i).sameSide (K c) τ₂)
-    (W : Set Space.Point) (hW : SConvex W) (Wo : o ∈ W)
+    (W : Set Space.Point) (hW : SConvex W) (hWc : SCone o W) (Wo : o ∈ W)
     (Wv : ∀ j', j' = c ∨ j' = c + 1 → ∀ i, i ≤ 2 ^ k → merid (2 ^ k) K P S j' i ∈ W)
     (Wπ : W ⊆ halfSpace π P) (W₁ : W ⊆ halfSpace τ₁ (K (c + 1)))
     (W₂ : W ⊆ halfSpace τ₂ (K c)) {s : ℝ} (hs₀ : 0 < s)
     (hs : s * s < |(o'─v 0)| * |(o'─v 0)| - |(v 0─v 1)| * |(v 0─v 1)| / 2) :
     volumeOf (sphere o s ∩ W) ≤ colVol (2 ^ k) K P S o c ∧
-      colVol (2 ^ k) K P S o c ≤ volumeOf (sphere o |(o'─v 0)| ∩ W) := by
+      colVol (2 ^ k) K P S o c < volumeOf (sphere o |(o'─v 0)| ∩ W) := by
   have h2 := two_le E
   set n := 2 ^ k with hn
   set M := merid n K P S with hM
@@ -3285,11 +3420,11 @@ theorem column_cells (c : ℕ) {τ₁ τ₂ : Space.Plane} (oτ₁ : o.onPlane �
           volumeOf (X ∩ Y q ∩ halfSpace (Df q) (M c (q + 1)))) ∧
       (volumeOf (sphere o s ∩ (Y q ∩ halfSpace (Df q) (M (c + 1) q))) ≤
           Space.volume (M c q) (M (c + 1) q) (M (c + 1) (q + 1)) o ∧
-        Space.volume (M c q) (M (c + 1) q) (M (c + 1) (q + 1)) o ≤
+        Space.volume (M c q) (M (c + 1) q) (M (c + 1) (q + 1)) o <
           volumeOf (sphere o R ∩ (Y q ∩ halfSpace (Df q) (M (c + 1) q)))) ∧
       (volumeOf (sphere o s ∩ (Y q ∩ halfSpace (Df q) (M c (q + 1)))) ≤
           Space.volume (M c q) (M (c + 1) (q + 1)) (M c (q + 1)) o ∧
-        Space.volume (M c q) (M (c + 1) (q + 1)) (M c (q + 1)) o ≤
+        Space.volume (M c q) (M (c + 1) (q + 1)) (M c (q + 1)) o <
           volumeOf (sphere o R ∩ (Y q ∩ halfSpace (Df q) (M c (q + 1))))) := by
     intro q hq
     obtain ⟨σf, aσ, bσ, cσ, dσ, bound⟩ := quad_face E T RP hP c q hq
@@ -3346,7 +3481,9 @@ theorem column_cells (c : ℕ) {τ₁ τ₂ : Space.Plane} (oτ₁ : o.onPlane �
       oτ₁ (all₁ (q + 1) hq.le) (all₁ q (by omega)) cτ₁
       (hDo q) (hDa q) (hDc q) (Space.same_side_not_on _ _ _ sB).1
       (Space.same_side_not_on _ _ _ sD).1 hbd
-      (Y q) ((hW.inter (sconvex_cutPre _ _ q)).inter (sconvex_halfSpace _ _)) Yo
+      (Y q) ((hW.inter (sconvex_cutPre _ _ q)).inter (sconvex_halfSpace _ _))
+      ((hWc.inter (scone_cutPre (fun l => hLo (l + 1)) _ q)).inter
+        (scone_halfSpace (hLo (q + 1)) _)) Yo
       (memY c (Or.inl rfl) q le_rfl (by omega)) (memY (c + 1) (Or.inr rfl) q le_rfl (by
         omega))
       (memY (c + 1) (Or.inr rfl) (q + 1) (by omega) le_rfl)
@@ -3360,7 +3497,7 @@ theorem column_cells (c : ℕ) {τ₁ τ₂ : Space.Plane} (oτ₁ : o.onPlane �
           rwa [halfSpace_congr (Space.same_side_symm _ _ _ (side₁ (q + 1) hq))] at this⟩)
   have top : volumeOf (sphere o s ∩ Yt) ≤ Space.volume (M c (n - 1)) (M (c + 1) (n - 1))
       P o ∧
-      Space.volume (M c (n - 1)) (M (c + 1) (n - 1)) P o ≤ volumeOf (sphere o R ∩ Yt) :=
+      Space.volume (M c (n - 1)) (M (c + 1) (n - 1)) P o < volumeOf (sphere o R ∩ Yt) :=
           by
     obtain ⟨σf, aσ, bσ, pσ, bound⟩ := top_face E T RP hP c
     have LPt := LP (n - 1) (by omega) (by omega)
@@ -3380,7 +3517,15 @@ theorem column_cells (c : ℕ) {τ₁ τ₂ : Space.Plane} (oτ₁ : o.onPlane �
       intro j' hj' i hi₁ hi₂
       refine ⟨Wv j' hj' i hi₂, mem_cutPre (fun l hl => ?_)⟩
       exact ((LP (l + 1) (by omega) (by omega)).2.2.2 j' hj' i hi₂).1 (by omega)
-    exact cell_compare oa ob op Tr ho (hLo (n - 1)) (hLa (n - 1)) (hLb (n - 1)) PL
+    refine ⟨?_, cell_strict oa ob op Tr ho (hLo (n - 1)) (hLa (n - 1)) (hLb (n - 1))
+      (rad c (n - 1) (by omega)) (rad (c + 1) (n - 1) (by omega))
+      (by rw [← hmn c]; exact rad c n le_rfl) Yt (hW.inter (sconvex_cutPre _ _ _))
+      (hWc.inter (scone_cutPre (fun l => hLo (l + 1)) _ _))
+      ⟨Wo, mem_cutPre (fun l _ => Or.inl (hLo (l + 1)))⟩
+      (memYt c (Or.inl rfl) (n - 1) le_rfl (by omega))
+      (memYt (c + 1) (Or.inr rfl) (n - 1) le_rfl (by omega))
+      (hmn c ▸ memYt c (Or.inl rfl) n (by omega) le_rfl)⟩
+    exact (cell_compare oa ob op Tr ho (hLo (n - 1)) (hLa (n - 1)) (hLb (n - 1)) PL
       oτ₂ (all₂ (n - 1) (by omega)) Pτ₂ (Space.same_side_not_on _ _ τ₂ (side₂ (n - 1)
         (by omega))).1 oτ₁ Pτ₁ (all₁ (n - 1) (by omega))
       (Space.same_side_not_on _ _ τ₁ (side₁ (n - 1) (by omega))).1
@@ -3399,7 +3544,7 @@ theorem column_cells (c : ℕ) {τ₁ τ₂ : Space.Plane} (oτ₁ : o.onPlane �
             at this⟩, by
           have := W₁ hp.1
           rwa [halfSpace_congr (Space.same_side_symm _ _ _ (side₁ (n - 1) (by omega)))]
-            at this⟩)
+            at this⟩)).1
   have dec : ∀ X : Set Space.Point, SBounded X → volumeOf (X ∩ W) =
       sumTo (fun l => volumeOf (X ∩ (Y l ∩ halfSpace (Df l) (M (c + 1) l))) +
         volumeOf (X ∩ (Y l ∩ halfSpace (Df l) (M c (l + 1))))) (n - 1) +
@@ -3425,8 +3570,8 @@ theorem column_cells (c : ℕ) {τ₁ τ₂ : Space.Plane} (oτ₁ : o.onPlane �
       (row q (by omega)).2.2.1)) top.1
   · rw [dec _ (sbounded_sphere o R)]
     unfold colVol
-    exact add_le_add (sumTo_mono (fun q hq => add_le_add (row q (by omega)).2.1.2
-      (row q (by omega)).2.2.2)) top.2
+    exact add_lt_add_of_le_of_lt (sumTo_mono (fun q hq => add_le_add
+      (row q (by omega)).2.1.2.le (row q (by omega)).2.2.2.le)) top.2
 
 
 end
@@ -3603,7 +3748,7 @@ theorem half_cells (b0 : ℕ) {s : ℝ} (hs₀ : 0 < s)
     (hs : s * s < |(o'─v 0)| * |(o'─v 0)| - |(v 0─v 1)| * |(v 0─v 1)| / 2) :
     volumeOf (sphere o s ∩ (halfSpace π P ∩ halfSpace (Mp b0) (K (b0 + 1)))) ≤
         sumTo (fun l => colVol (2 ^ k) K P S o (b0 + l)) (2 * 2 ^ k) ∧
-      sumTo (fun l => colVol (2 ^ k) K P S o (b0 + l)) (2 * 2 ^ k) ≤
+      sumTo (fun l => colVol (2 ^ k) K P S o (b0 + l)) (2 * 2 ^ k) <
         volumeOf (sphere o |(o'─v 0)| ∩
           (halfSpace π P ∩ halfSpace (Mp b0) (K (b0 + 1)))) := by
   have h2 := two_le E
@@ -3634,24 +3779,29 @@ theorem half_cells (b0 : ℕ) {s : ℝ} (hs₀ : 0 < s)
     · have := cutPre_sub (δ := δ') (b := b') (l := l - 1) (by omega) hp.2
       simpa [δ', b', show b0 + (l - 1) + 1 = b0 + l by omega,
         show b0 + (l - 1) + 2 = b0 + l + 1 by omega] using this
+  have hZcone : SCone o Z :=
+    (scone_halfSpace RP.1 _).inter (scone_halfSpace (centre_in E DM b0) _)
+  have preCone : ∀ l, SCone o (cutPre δ' b' l) :=
+    scone_cutPre (fun l => centre_in E DM _) _
   have apply := fun (l : ℕ) (hl : l < 2 * n) (W : Set Space.Point) (hW : SConvex W)
-      (Wo : o ∈ W)
+      (hWc : SCone o W) (Wo : o ∈ W)
       (Wv : ∀ j', j' = b0 + l ∨ j' = b0 + l + 1 → ∀ i, i ≤ n → M j' i ∈ W)
       (WZ : W ⊆ Z ∩ cutPre δ' b' l) (W₂ : W ⊆ halfSpace (Mp (b0 + l + 1)) (K (b0 + l))) =>
     column_cells E T RP hP (b0 + l) (centre_in E DM _)
       (fun i hi => (merid_in_plane E T RP hP DM _ i hi).1) (centre_in E DM _)
       (fun i hi => (merid_in_plane E T RP hP DM _ i hi).1)
       (fun i hi => merid_after E T DM _ _ i (by omega) (by omega) hi)
-      (fun i hi => merid_before E T hS hMp DM _ i hi) W hW Wo Wv
+      (fun i hi => merid_before E T hS hMp DM _ i hi) W hW hWc Wo Wv
       (fun p hp => (WZ hp).1.1) (fun p hp => sub₁ l hl (WZ hp)) W₂ hs₀ hs
   set Wm := fun l => Z ∩ cutPre δ' b' l ∩ halfSpace (Mp (b0 + l + 1)) (K (b0 + l))
   set Wl := Z ∩ cutPre δ' b' (2 * n - 1)
   have mid : ∀ l, l < 2 * n - 1 →
       volumeOf (sphere o s ∩ Wm l) ≤ colVol n K P S o (b0 + l) ∧
-        colVol n K P S o (b0 + l) ≤ volumeOf (sphere o |(o'─v 0)| ∩ Wm l) := by
+        colVol n K P S o (b0 + l) < volumeOf (sphere o |(o'─v 0)| ∩ Wm l) := by
     intro l hl
     refine apply l (by omega) (Wm l) ((hZc.inter (sconvex_cutPre _ _ _)).inter
-      (sconvex_halfSpace _ _)) ⟨⟨oZ, oPre l⟩, Or.inl (centre_in E DM _)⟩
+      (sconvex_halfSpace _ _)) ((hZcone.inter (preCone l)).inter
+        (scone_halfSpace (centre_in E DM _) _)) ⟨⟨oZ, oPre l⟩, Or.inl (centre_in E DM _)⟩
       (fun j' hj' i hi => ⟨⟨vZ l j' i (by omega) hj' hi, vPre l j' i (by omega) hj' hi⟩,
         ?_⟩)
       (fun p hp => hp.1) (fun p hp => hp.2)
@@ -3659,8 +3809,9 @@ theorem half_cells (b0 : ℕ) {s : ℝ} (hs₀ : 0 < s)
     · exact vert_before E T RP hP hS hMp DM _ i hi
     · exact Or.inl (merid_in_plane E T RP hP DM _ i hi).1
   have last : volumeOf (sphere o s ∩ Wl) ≤ colVol n K P S o (b0 + (2 * n - 1)) ∧
-      colVol n K P S o (b0 + (2 * n - 1)) ≤ volumeOf (sphere o |(o'─v 0)| ∩ Wl) := by
-    refine apply (2 * n - 1) (by omega) Wl (hZc.inter (sconvex_cutPre _ _ _)) ⟨oZ, oPre _⟩
+      colVol n K P S o (b0 + (2 * n - 1)) < volumeOf (sphere o |(o'─v 0)| ∩ Wl) := by
+    refine apply (2 * n - 1) (by omega) Wl (hZc.inter (sconvex_cutPre _ _ _))
+      (hZcone.inter (preCone _)) ⟨oZ, oPre _⟩
       (fun j' hj' i hi => ⟨vZ _ j' i (by omega) hj' hi, vPre _ j' i (by omega) hj' hi⟩)
       (fun p hp => hp) (fun p hp => ?_)
     have e : b0 + (2 * n - 1) + 1 = b0 + 2 * n := by omega
@@ -3697,7 +3848,7 @@ theorem half_cells (b0 : ℕ) {s : ℝ} (hs₀ : 0 < s)
         - 1 = 2 * n - 1 by omega]
   rw [split, dec _ (sbounded_sphere o s), dec _ (sbounded_sphere o _)]
   exact ⟨add_le_add (sumTo_mono (fun l hl => (mid l hl).1)) last.1,
-    add_le_add (sumTo_mono (fun l hl => (mid l hl).2)) last.2⟩
+    add_lt_add_of_le_of_lt (sumTo_mono (fun l hl => (mid l hl).2.le)) last.2⟩
 
 
 end
@@ -3721,7 +3872,7 @@ theorem hemisphere_cells {s : ℝ} (hs₀ : 0 < s)
     (hs : s * s < |(o'─v 0)| * |(o'─v 0)| - |(v 0─v 1)| * |(v 0─v 1)| / 2) :
     volumeOf (sphere o s ∩ halfSpace π P) ≤
         sumTo (fun c => colVol (2 ^ k) K P S o c) (4 * 2 ^ k) ∧
-      sumTo (fun c => colVol (2 ^ k) K P S o c) (4 * 2 ^ k) ≤
+      sumTo (fun c => colVol (2 ^ k) K P S o c) (4 * 2 ^ k) <
         volumeOf (sphere o |(o'─v 0)| ∩ halfSpace π P) := by
   have h2 := two_le E
   set n := 2 ^ k with hn
@@ -3763,7 +3914,7 @@ theorem hemisphere_cells {s : ℝ} (hs₀ : 0 < s)
   rw [show 2 * n + 2 * n = 4 * n by ring] at split
   rw [split, dec _ (sbounded_sphere o s), dec _ (sbounded_sphere o _)]
   simp only [zero_add] at h₁ ⊢
-  exact ⟨add_le_add h₁.1 h₂.1, add_le_add h₁.2 h₂.2⟩
+  exact ⟨add_le_add h₁.1 h₂.1, add_lt_add h₁.2 h₂.2⟩
 
 end
 
