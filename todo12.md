@@ -30,15 +30,6 @@ How Book 12 differs from the books before it:
 - **Exhaustion.** "Doing this continually" is 10.1 on a sequence of remainders (`Elements.Book10.proposition_1`, `proposition_1'` for halves), and the polygons and polyhedra it produces have 4·2ⁿ sides. They are indexed, not drawn one at a time, as Book 8's sequences are.
 - **Fourth proportionals.** Euclid's "let it be contrived that as S is to circle ABCD, so circle EFGH is to area T" (12.2's lemma, and the same step in 12.5, 12.10–12.12, 12.18) assumes a fourth proportional to curved magnitudes. Like 6.31's area fourth proportional (`Positive.fourth`), it is a fact of the model, with a comment.
 
-## T8. 12.17's corollary, 12.18: spheres
-
-12.16 is done (`Prop16.lean`): `proposition_16'` gives, for each side `v i`, `v (i + 1)`, that the perpendicular from `v (i + 1)` to the radius `o (v i)` falls beyond the lesser circle, which 12.17 needs (`AY > AG`).
-
-- **12.17's corollary:** similar polyhedra in two spheres are in the cubed ratio of the diameters (through 12.8's corollary and 5.12). 12.17 itself is done (`Prop17.lean`, `Globe.lean`): `proposition_17` gives the polyhedron `globe` (inscribed, clear of the lesser sphere, the lesser sphere not greater, the greater sphere greater). For the corollary and 12.18, the polyhedron in the other sphere must be built with the same `k` and shown similar (`SimilarPyramids` for each pair, edges in the ratio of the radii): `proposition_17` should expose its construction (the equator `IsGon` of any `k`, the turned points), so that two builds of one `k` can be compared.
-- **12.18:** spheres are in the cubed ratio of their diameters (12.17 and its corollary, 5.14, 5.16): the last double reductio, with the polyhedron less than the greater sphere and greater than the lesser.
-
-Risk: high for 12.17.
-
 ## T9. Primer and docs
 
 - **`Book00/Lean.typ`:** a section on Book 12:

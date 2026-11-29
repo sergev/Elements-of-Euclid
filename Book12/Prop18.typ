@@ -24,3 +24,4 @@
     [For, if possible, let it have (the cubed ratio) to a greater (sphere), $L M N$. Thus, inversely, sphere $L M N$ (has) to sphere $A B C$ the cubed ratio that diameter $E F$ (has) to diameter $B C$ [Prop.~5.7 corr.]. And as sphere $L M N$ (is) to sphere $A B C$, so sphere $D E F$ (is) to some (sphere) less than sphere $A B C$, inasmuch as $L M N$ is greater than $D E F$, as was shown before [Prop.~12.2 lem.]. And, thus, sphere $D E F$ has to some (sphere) less than sphere $A B C$ the cubed ratio that $E F$ (has) to $B C$. The very thing was shown (to be) impossible. Thus, sphere $A B C$ does not have to some (sphere) greater than sphere $D E F$ the cubed ratio that $B C$ (has) to $E F$. And it was shown that neither (does it have such a ratio) to a lesser (sphere). Thus, sphere $A B C$ has to sphere $D E F$ the cubed ratio that $B C$ (has) to $E F$. (Which is) the very thing it was required to show.],
   )
 ]
+#lean-proof("/lean/Elements/Book12/Prop18.lean")

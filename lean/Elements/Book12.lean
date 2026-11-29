@@ -20,6 +20,7 @@ import Elements.Book12.Prop15
 import Elements.Book12.Prop16
 import Elements.Book12.Globe
 import Elements.Book12.Prop17
+import Elements.Book12.Prop18
 
 /-
 Book 12: proportional stereometry by the method of exhaustion. Design note; the
@@ -58,7 +59,8 @@ In space the same: `volume_mono`, `volume_cut` (by a plane), and `volume_pyramid
 `volumeOf (coneOver t π (triangle a' b' c' AB BC CA)) = Space.volume a b c t`: the pyramid
 "constructed from one plane to one point" (Def. 11.12), the straight lines from the apex
 to the triangle. (The note first had the pyramid as four half-spaces; that the two are
-one figure is not proved.)
+one figure is not proved.) And `sphere_less`, for 12.18: a solid less than a sphere is a
+sphere about the same centre, Euclid's "some sphere less than `DEF`".
 
 Each is true in ℝ², ℝ³ of the outer Lebesgue measure: it is monotone, a half-plane is
 measurable (Carathéodory: it cuts every set additively), and a line is null, so that the
@@ -75,7 +77,7 @@ No axiom for the fourth proportional: `Area.fourth` (`Positive.fourth`) is a fac
 model, as in 6.31, and `volume_fourth` is the same for volumes, in `Lemmas.lean`.
 Euclid's "let it be contrived that as `S` is to the circle `ABCD`, so the circle `EFGH`
 to `T`" is that, with a comment where it is used (12.2's lemma, 12.5, 12.10–12.12,
-12.18). No axiom for curved solids either: they are regions (below), and `solid_cut` of
+12.18). No other axiom for curved solids: they are regions (below), and `solid_cut` of
 Book 11 remains the only other axiom.
 
 ## Magnitudes and ratios
@@ -236,7 +238,4 @@ theorem proposition_17 : ∀ (o : Space.Point) (r s : ℝ), 0 < s ∧ s < r →
 12.13's parts are the cylinder cut by the plane, `cylinder t o π α ∩ halfSpace κ o` and
 `… ∩ halfSpace κ t`, so their sum is `volume_cut` and no new axiom.
 
-## Open points
-
-- 12.17's two comparisons with the spheres (above).
 -/
