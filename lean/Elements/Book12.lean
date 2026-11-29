@@ -10,6 +10,10 @@ import Elements.Book12.Prop06
 import Elements.Book12.Prop07
 import Elements.Book12.Prop08
 import Elements.Book12.Prop09
+import Elements.Book12.Solids
+import Elements.Book12.Prop10
+import Elements.Book12.Prop11
+import Elements.Book12.Prop12
 
 /-
 Book 12: proportional stereometry by the method of exhaustion. Design note; the
@@ -31,8 +35,8 @@ intersection:
 - `halfPlane L s`: the points of `L` and those on the side of `s`;
 - `triangle a b c AB BC CA`: the three half-planes; `segment α L s` (Def. 3.6):
   `disc α ∩ halfPlane L s`; an inscribed polygon: the circle with its segments cut off;
-- in space `halfSpace π s`, `tetrahedron a b c d π₁ π₂ π₃ π₄` (four half-spaces, `πᵢ`
-  the plane of the face opposite the `i`th vertex), `sphere o r` (below).
+- in space `halfSpace π s`, `sphere o r` (below), and the solids on a figure of a plane
+  (`coneOver`, `columnOver`, below).
 
 ## Axioms (`Elements/Book12/Axioms.lean`)
 
@@ -44,8 +48,11 @@ In the plane, with `Bounded S`: `S` is inside some circle.
   opposite sides. Euclid: the circle is the polygon and the segments (C.N. 2).
 - `area_triangle`: `areaOf (triangle a b c AB BC CA) = Triangle.area △a:b:c`.
 
-In space the same: `volume_mono`, `volume_cut` (by a plane), and `volume_tetrahedron`,
-`volumeOf (tetrahedron a b c d π₁ π₂ π₃ π₄) = Space.volume a b c d`.
+In space the same: `volume_mono`, `volume_cut` (by a plane), and `volume_pyramid`,
+`volumeOf (coneOver t π (triangle a' b' c' AB BC CA)) = Space.volume a b c t`: the pyramid
+"constructed from one plane to one point" (Def. 11.12), the straight lines from the apex
+to the triangle. (The note first had the pyramid as four half-spaces; that the two are
+one figure is not proved.)
 
 Each is true in ℝ², ℝ³ of the outer Lebesgue measure: it is monotone, a half-plane is
 measurable (Carathéodory: it cuts every set additively), and a line is null, so that the
@@ -116,9 +123,11 @@ Pyramids need no regions (12.3–12.9 are Book 11's volumes throughout):
 - 12.4's "cut again in the same way": `Space.mid a b` (chosen, 1.10 in space) and
   `prismsIn n a b c d`, the prisms of `n` cuts, by recursion on `n`.
 
-Anchors, proved once in `Lemmas.lean`: `coneOver t π (triangle …)` is the `tetrahedron`,
-and `columnOver` on a triangle is Book 11's `prism` (cut twice into its three
-tetrahedra).
+The upright prism on a triangle is Book 11's `prism` (`Upright.volume`, in `Solids.lean`):
+the plane through `a`, `b`, `f` cuts it into the pyramid `abcf` and the pyramid from `f`
+on the rectangle `abed`, which the plane through `a`, `e`, `f` cuts in two. That a
+straight line from `f` through a point of the prism meets the base or the rectangle is
+shown in the upright plane through `fc` and the point, as System E's plane.
 
 ## Polygons of any number of sides
 
@@ -181,7 +190,15 @@ to it (`Gon.similar`), so `v : w :: sq BD : sq FH` [12.1] `:: α : S` [5.11], al
 Each proposition keeps its own double reductio, the contriving of `S`, and its citations
 of 12.1 (12.6, 12.8), 5.11, 5.14, 5.16; only "doing this continually" is in the lemmas.
 12.5 exhausts with 12.3's prisms (`prismsIn`), 12.10–12.12 with the prisms and pyramids
-on `Gon`s (`exhaust_cylinder`, `exhaust_cone`, lifted from the plane as above).
+on `Gon`s (`exhaust_cylinder`, `exhaust_cone`). These are not proved again: the lemmas of
+the circle are stated of any `ar : Set Point → ℝ` with the three properties of the axioms
+(`AreaLike ar`), and the cones on the figures of a plane, and the upright solids of one
+height, have them (`areaLike_cone`, `areaLike_column`: `coneOver_cut`, `columnOver_cut`,
+`volume_pyramid`, `Upright.volume`), measured by the ratio of a pyramid to its base
+[12.5], as a number (`pyramid_kappa`, a fact of the model). The polygons are one sequence
+for every such measure (`stages`), so the cylinder and the cone of 12.10 are compared on
+the same polygon. A bounded figure is in a circle about a centre (`Bounded`), so that the
+solids on it are bounded.
 
 ## Circumferences
 
@@ -216,11 +233,4 @@ theorem proposition_17 : ∀ (o : Space.Point) (r s : ℝ), 0 < s ∧ s < r →
 ## Open points
 
 - 12.17's two comparisons with the spheres (above).
-- Still to prove where they are first used: the cuts of `coneOver` and `columnOver`,
-  and the anchors on a triangle (12.10).
-
-Done in `Lemmas.lean`: the lemma that carries every cut, `triangle_side` (a triangle is
-on one side of a straight line when its angles are); `disc_quadrilateral` (the circle is
-the inscribed quadrilateral and four segments); and the two comparisons of 12.2,
-`square_gt_half` and `triangle_gt_half`, both strict.
 -/

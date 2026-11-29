@@ -30,14 +30,6 @@ How Book 12 differs from the books before it:
 - **Exhaustion.** "Doing this continually" is 10.1 on a sequence of remainders (`Elements.Book10.proposition_1`, `proposition_1'` for halves), and the polygons and polyhedra it produces have 4·2ⁿ sides. They are indexed, not drawn one at a time, as Book 8's sequences are.
 - **Fourth proportionals.** Euclid's "let it be contrived that as S is to circle ABCD, so circle EFGH is to area T" (12.2's lemma, and the same step in 12.5, 12.10–12.12, 12.18) assumes a fourth proportional to curved magnitudes. Like 6.31's area fourth proportional (`Positive.fourth`), it is a fact of the model, with a comment.
 
-## T6. Props. 12.10–12.12: cones and cylinders by exhaustion
-
-- **12.10:** a cone is the third of the cylinder on its base with the same height (4.6, 4.7, 10.1, 11.32, 12.2, 12.7's corollary). Prisms and pyramids on the inscribed polygons, more than half of the cylinder and the cone, and each step of 4·2ⁿ sides.
-- **12.11:** cones and cylinders of the same height are as their bases (10.1, 12.1, 12.2, 12.6, 12.10, 4.6, 4.7, 5.11, 5.14, 5.16, 6.18).
-- **12.12:** similar cones and cylinders are in the cubed ratio of the diameters of their bases (10.1, 12.2, 12.8 and its corollary, 12.10, 4.6, 5.12, 5.16, 5.22, 6.5, 6.6, 6.18, Defs. 6.1, 11.9, 11.24).
-
-Risk: high. Three double reductios over curved solids, with the figure of T3 lifted into space.
-
 ## T7. Props. 12.13–12.15: cylinders cut, heights, reciprocal
 
 - **12.13:** a cylinder cut by a plane parallel to its bases is to the parts as axis to axis (12.11, Def. 5.5): equal cylinders laid along the axis, equimultiples compared, as 11.25 and 6.1 do. The additivity of a cylinder cut by a parallel plane must come from T1's axioms, not a new one.

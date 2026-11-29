@@ -28,3 +28,4 @@
     [Thus, every cone is the third part of the cylinder which has the same base as it, and an equal height. (Which is) the very thing it was required to show.],
   )
 ]
+#lean-proof("/lean/Elements/Book12/Prop10.lean")

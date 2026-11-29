@@ -20,7 +20,8 @@ until the segments of the cone left are less than its excess over the third of t
 cylinder (`exhaust_cone`): the pyramid is greater than the third of the cylinder, so the
 prism, three of it, is greater than the cylinder: and it is less (`cylinder_stage`).
 -/
-theorem proposition_10 : ∀ (t o : Space.Point) (π : Space.Plane) (o' : Point) (α : Circle),
+theorem proposition_10 : ∀ (t o : Space.Point) (π : Space.Plane) (o' : Point)
+    (α : Circle),
     Cone t o π o' α → size (cylinder t o π α) = 3 * size (cone t π α) := by
   intro t o π o' α C
   show volumeOf (cylinder t o π α) = 3 * volumeOf (cone t π α)

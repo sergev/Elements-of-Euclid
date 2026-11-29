@@ -30,6 +30,11 @@
 #include "Prop07.typ"
 #include "Prop08.typ"
 #include "Prop09.typ"
+
+#lean-proof("/lean/Elements/Book12/Solids.lean", title: [Cones and cylinders, for the Lean proofs])
+
+#if with-lean { pagebreak() }
+
 #include "Prop10.typ"
 #include "Prop11.typ"
 #include "Prop12.typ"

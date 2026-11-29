@@ -32,3 +32,4 @@
     [Thus, similar cones and cylinders are in the cubed ratio of the diameters of their bases. (Which is) the very thing it was required to show.],
   )
 ]
+#lean-proof("/lean/Elements/Book12/Prop12.lean")

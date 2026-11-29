@@ -32,3 +32,4 @@
     [Thus, cones and cylinders having the same height are to one another as their bases. (Which is) the very thing it was required to show.],
   )
 ]
+#lean-proof("/lean/Elements/Book12/Prop11.lean")
