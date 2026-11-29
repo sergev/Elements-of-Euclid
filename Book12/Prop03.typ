@@ -24,3 +24,4 @@
     [Thus, the whole pyramid, whose base (is) triangle $A B C$, and apex the point $D$, has been divided into two pyramids (which are) equal to one another [and similar to the whole], and into two equal prisms. And the (sum of the) two prisms is greater than half of the whole pyramid. (Which is) the very thing it was required to show.],
   )
 ]
+#lean-proof("/lean/Elements/Book12/Prop03.lean")

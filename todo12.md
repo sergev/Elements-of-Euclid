@@ -30,9 +30,8 @@ How Book 12 differs from the books before it:
 - **Exhaustion.** "Doing this continually" is 10.1 on a sequence of remainders (`Elements.Book10.proposition_1`, `proposition_1'` for halves), and the polygons and polyhedra it produces have 4·2ⁿ sides. They are indexed, not drawn one at a time, as Book 8's sequences are.
 - **Fourth proportionals.** Euclid's "let it be contrived that as S is to circle ABCD, so circle EFGH is to area T" (12.2's lemma, and the same step in 12.5, 12.10–12.12, 12.18) assumes a fourth proportional to curved magnitudes. Like 6.31's area fourth proportional (`Positive.fourth`), it is a fact of the model, with a comment.
 
-## T4. Props. 12.3–12.5: pyramids on triangular bases
+## T4. Props. 12.4, 12.5: pyramids on triangular bases
 
-- **12.3:** a pyramid is cut into two equal pyramids similar to the whole and two equal prisms, the prisms more than half the pyramid (1.4, 1.29, 1.34, 1.41, 6.2, 6.6, 11.10, 11.39, Defs. 6.1, 11.9, 11.10). Midpoints of the six edges; build the figure in a lemma.
 - **12.4:** for two pyramids of the same height cut as in 12.3, as base to base so all the prisms to all the prisms (11.17, 11.28, 11.32, 5.12, 5.16, 6.22), with the lemma (the prisms of the first cut as their bases). "Cut again in the same way" is induction: state it for the pyramids cut `n` times.
 - **12.5:** pyramids of the same height on triangular bases are as their bases (10.1, 12.3, 12.4, 5.11, 5.14, 5.16): the double reductio of 12.2 in space.
 
