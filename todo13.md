@@ -30,14 +30,6 @@ How Book 13 differs from the books before it:
 - **Named solids.** Books 11 and 12 have the parallelepiped, the prism, pyramids, and 12.17's polyhedron about a centre, but not the cube, octahedron, icosahedron and dodecahedron of Defs. 11.25–11.28. Book 13 constructs them and needs them stated.
 - **The closing claim.** "No other figure besides the five" is an argument about the angles at a solid angle (11.21), not a construction.
 
-## T10. Prop. 13.18: the five sides compared
-
-- **13.18:** set out the five sides on the diameter and compare them (Def. 5.9, Def. 11.11, 1.4, 1.32, 1.47, 3.1, 4.14, 4.15's corollary, 6.4, 6.8, 6.20's corollary, 11.21, 13.9, 13.13–13.17 and the corollaries of 13.16, 13.17), as T1 decides.
-- The lemma: the angle of an equilateral and equiangular pentagon is one and a fifth of a right angle (4.14, 3.1, 1.32).
-- The closing claim, as its own theorem: no solid besides the five is contained by equal, equilateral and equiangular figures (11.21, the angles of the triangle, square, pentagon and hexagon).
-
-Risk: medium.
-
 ## T11. Primer and docs
 
 - **`Book00/Lean.typ`:** a section on Book 13:

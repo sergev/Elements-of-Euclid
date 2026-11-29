@@ -62,3 +62,4 @@
     [For let $A B C D E$ be an equilateral and equiangular pentagon, and let the circle $A B C D E$ be circumscribed about it [Prop.~4.14]. And let its center, $F$, be found [Prop.~3.1]. And let $F A$, $F B$, $F C$, $F D$, and $F E$ be joined. Thus, they cut the angles of the pentagon in half at (points) $A$, $B$, $C$, $D$, and $E$ [Prop.~1.4]. And since the five angles at $F$ are equal (in sum) to four right-angles, and are also equal (to one another), (any) one of them, like $A F B$, is thus one less a fifth of a right-angle. Thus, the (sum of the) remaining (angles in triangle $A B F$), $F A B$ and $A B F$, is one plus a fifth of a right-angle [Prop.~1.32]. And $F A B$ (is) equal to $F B C$. Thus, the whole angle, $A B C$, of the pentagon is also one and one-fifth of a right-angle. (Which is) the very thing it was required to show.],
   )
 ]
+#lean-proof("/lean/Elements/Book13/Prop18.lean")
