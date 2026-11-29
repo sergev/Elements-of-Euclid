@@ -30,12 +30,6 @@ How Book 13 differs from the books before it:
 - **Named solids.** Books 11 and 12 have the parallelepiped, the prism, pyramids, and 12.17's polyhedron about a centre, but not the cube, octahedron, icosahedron and dodecahedron of Defs. 11.25–11.28. Book 13 constructs them and needs them stated.
 - **The closing claim.** "No other figure besides the five" is an argument about the angles at a solid angle (11.21), not a construction.
 
-## T4. Prop. 13.6: the pieces of a rational line are apotomes
-
-- **13.6** (Def. 6.3, 6.17, Def. 10.4, 10.6, 10.9, 10.73, 10.97, 13.1): through the bridge of T2 into Book 10's `Length`. Euclid shows each piece is a first apotome; state `Apotome ρ l` for the greater piece and `FirstApotome ρ r l` as he finds it, and the lesser piece as 10.97 gives.
-
-Risk: medium. The first proposition that crosses from the figure to Book 10.
-
 ## T5. Props. 13.7–13.10: the pentagon, hexagon and decagon
 
 - **13.7:** an equilateral pentagon with three equal angles, consecutive or not, is equiangular (1.4, 1.5, 1.6, 1.8). Two cases, as Euclid has them.
