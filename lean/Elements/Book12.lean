@@ -1,0 +1,198 @@
+/-
+Book 12: proportional stereometry by the method of exhaustion. Design note; the files
+of the book are added below it as they are written.
+
+## Curved figures: regions
+
+A figure is the set of its points: `Set Point` in System E's plane, `Set Space.Point` in
+space, with `areaOf : Set Point → ℝ` and `volumeOf : Set Space.Point → ℝ`, both opaque.
+The other choice, a primitive magnitude for each curved figure (`circleArea`,
+`segmentArea`, `cylinderVolume`, …) with an axiom for each comparison and each cut that
+Euclid makes, needs some fifteen axioms, and each containment (the inscribed square in
+the circle, the prism in the cylinder) is assumed. With regions there are three axioms in
+the plane and three in space, the same three, and every containment is proved.
+
+The figures are closed, and are built from two kinds of piece, so that a cut is an
+intersection:
+- `disc α`: the points inside or on `α` (Def. 1.15, the circle with what it contains);
+- `halfPlane L s`: the points of `L` and those on the side of `s`;
+- `triangle a b c AB BC CA`: the three half-planes; `segment α L s` (Def. 3.6):
+  `disc α ∩ halfPlane L s`; an inscribed polygon: the circle with its segments cut off;
+- in space `halfSpace π s`, `tetrahedron a b c d π₁ π₂ π₃ π₄` (four half-spaces, `πᵢ`
+  the plane of the face opposite the `i`th vertex), `sphere o r` (below).
+
+## Axioms (`Elements/Book12/Axioms.lean`)
+
+In the plane, with `Bounded S`: `S` is inside some circle.
+- `area_mono`: `S ⊆ T`, `T` bounded, gives `areaOf S ≤ areaOf T`. Euclid: the whole is
+  greater than the part (C.N. 5), "for it is enclosed by it".
+- `area_cut`: a bounded `S` cut by a straight line `L` is the parts together,
+  `areaOf S = areaOf (S ∩ halfPlane L s) + areaOf (S ∩ halfPlane L t)`, `s` and `t` on
+  opposite sides. Euclid: the circle is the polygon and the segments (C.N. 2).
+- `area_triangle`: `areaOf (triangle a b c AB BC CA) = Triangle.area △a:b:c`.
+
+In space the same: `volume_mono`, `volume_cut` (by a plane), and `volume_tetrahedron`,
+`volumeOf (tetrahedron a b c d π₁ π₂ π₃ π₄) = Space.volume a b c d`.
+
+Each is true in ℝ², ℝ³ of the outer Lebesgue measure: it is monotone, a half-plane is
+measurable (Carathéodory: it cuts every set additively), and a line is null, so that the
+two closed halves may share it. An unbounded set would have no real area, hence
+`Bounded`; its area is not used. No general additivity is assumed: Euclid cuts only by
+straight lines and planes.
+
+Not axioms, proved from these in `Lemmas.lean`: an area is not negative; a bounded
+figure on a straight line has no area (cut by the line, it is twice itself: tried, four
+lines); the same for a plane. So closed pieces that share a side add up, and nothing is
+said of open figures.
+
+No axiom for the fourth proportional: `Area.fourth` (`Positive.fourth`) is a fact of the
+model, as in 6.31, and `Volume.fourth` is added beside it in `Elements/Book5/Plane.lean`.
+Euclid's "let it be contrived that as `S` is to the circle `ABCD`, so the circle `EFGH`
+to `T`" is that, with a comment where it is used (12.2's lemma, 12.5, 12.10–12.12,
+12.18). No axiom for curved solids either: they are regions (below), and `solid_cut` of
+Book 11 remains the only other axiom.
+
+## Magnitudes and ratios
+
+`instance : Figure (Set Point) Area := ⟨areaOf⟩` and
+`instance : Figure (Set Space.Point) Volume := ⟨volumeOf⟩`: a region is a figure of Book
+6, a magnitude when its size is positive, and ratios are `p ∶ q ∷ r ∶ s`, mixing regions
+with System E's and Book 11's figures: `disc α ∶ disc β ∷ □b:d:x:y ∶ □f:h:z:u`. Nothing
+of Book 5 or Book 6 changes. The squares on the diameters are quadrilaterals given in
+the hypotheses (Book 4's `square`), as 6.22 takes its figures.
+
+## Definitions (`Elements/Book12/Definitions.lean`)
+
+Curved solids stand on a region of System E's plane, carried to a plane `π` of space by
+Book 11's `π.over`: `onPlane π R`. Two solids on it:
+- `coneOver t π R`: `t`, and the points of the straight lines from `t` to `onPlane π R`;
+- `columnOver π s h R`: the points at most `h` above `onPlane π R` on the side of `s`,
+  on the perpendiculars to `π`.
+
+Both are monotone in `R` and take a cut of `R` by a line to a cut by a plane (through
+`t`, or at right angles to `π`). So every containment and cut of 12.10–12.15 is the
+planar one of 12.2, lifted: the lemmas are `coneOver_mono`, `coneOver_cut`,
+`columnOver_mono`, `columnOver_cut`. Then
+- Defs. 11.18–11.20: `cone t π α := coneOver t π (disc α)`, with
+  `Cone t o π o' α`: `o'` the centre of `α`, over `o`, and the axis `to` at right angles
+  to `π`;
+- Defs. 11.21–11.23: `cylinder t o π α := columnOver π t (Space.dist t o) (disc α)`;
+- Def. 11.24: `SimilarCones`, axes and diameters of the bases proportional;
+- Def. 11.14: `sphere o r`: the points at most `r` from `o`; Def. 11.17, its diameter: a
+  straight line `ab` with `Space.dist a b = r + r`.
+
+Euclid defines these by revolution (a right-angled triangle, a rectangle, a semicircle
+carried round); they are stated by their points, which the doc comments say.
+
+Pyramids need no regions (12.3–12.9 are Book 11's volumes throughout):
+- `pyramid a b c d`, a `Figure` of size `Space.volume a b c d`; `tri a b c`, its base,
+  of size `Space.area a b c`;
+- on a polygon: `pyramidOn t n v`, the fan of tetrahedra `v 0`, `v (i + 1)`,
+  `v (i + 2)`, `t`; its base is a polygon of System E on the plane (`PolygonOn`);
+- prisms are Book 11's `prism`; `IsPrism a b c d e f π` says the three faces are
+  parallelograms;
+- of the same height: `ApexHeight t π h`, the perpendicular from `t` to `π` is `h`;
+- Def. 11.9: `SimilarPyramids`, the four faces similar triangles (`SimilarTri`, Def. 6.1
+  with `Space.angle` and `seg`), as `SimilarSolids` is for parallelepipeds;
+- 12.4's "cut again in the same way": `Space.mid a b` (chosen, 1.10 in space) and
+  `prismsIn n a b c d`, the prisms of `n` cuts, by recursion on `n`.
+
+Anchors, proved once in `Lemmas.lean`: `coneOver t π (triangle …)` is the `tetrahedron`,
+and `columnOver` on a triangle is Book 11's `prism` (cut twice into its three
+tetrahedra).
+
+## Polygons of any number of sides
+
+A polygon of `n + 3` sides is `v : ℕ → Point`, going round: `v (i + (n + 3)) = v i`, so
+that the next vertex is always `v (i + 1)` and "similarly" is induction on `i`, as in
+Book 8. (`ℕ →` with a period, not `Fin`: no arithmetic in `Fin`, and the doubling of
+12.2 is `w (2 * i) = v i`.)
+- `ConvexPolygon n v L`: sides on `L i`, the other vertices on one side of each (Book
+  4's figures, for any number);
+- `polygon n v`, a `Figure` of size `fan v (n + 1)`: the triangles `v 0`, `v (i + 1)`,
+  `v (i + 2)` together, as `□` and `⬠` are in Book 6;
+- `Inscribed n v L α` (Def. 4.3): convex, the vertices on `α`. Convexity is the order
+  round the circle;
+- `SimilarPolygons v w` (Def. 6.1): equal angles, and the sides about them
+  proportional, for every `i`.
+
+12.1 needs 6.20 for any number: the triangles of the two fans are similar, by induction
+along the fan (6.6, and the angle at `v (i + 1)` cut by `v 0`, from convexity). Proved
+in `Prop01.lean`.
+
+12.17's polyhedron is a family of pyramids about the centre, which is all that the
+corollary and 12.18 use: `Polyhedron` has the centre `o` and triangular faces `a i`,
+`b i`, `c i`, `i ≤ m` (Euclid's quadrilaterals `KBOS` cut in two); its size is the
+pyramids from `o` together. `P.InscribedIn r`: the vertices at `r` from `o`; `P.Clear s`:
+the plane of each face is more than `s` from `o`; `P.Similar Q`: the pyramids similar,
+each to each. Euclid's "enclosed, so less" is part of 12.17's conclusion (third example
+below), proved from `volume_mono` and `volume_cut` by cutting each sphere with the
+planes through the centre and the edges; in each piece the comparison is with one
+pyramid. This is the heaviest use of the axioms, and the main risk of the book.
+
+## Exhaustion
+
+`Lemmas.lean` has, for a circle `α` about `o`:
+- `Gon α o k v L`: the polygon of `4 · 2ᵏ` sides, inscribed, with equal angles
+  `∟ / 2 ^ k` at the centre. `gon_zero` (4.6), `gon_succ` (each circumference cut in
+  half, 3.30: `w (2 * i) = v i`), `gon_similar` (two of the same `k`, in two circles,
+  are similar: 1.32 on the triangles at the centres);
+- `segment_cut`: a segment is the triangle on its base to the middle of its
+  circumference, and the two segments left (`area_cut` twice);
+- `triangle_gt_half`: that triangle is more than half the segment (the parallelogram
+  on the base with the tangent contains the segment: `area_mono`); `square_gt_half`
+  the same for the inscribed square and the circle (4.7);
+- `gon_remainder`: the circle is the polygon and its segments, and
+  `exhaust_circle`: for any area `e` there is `k` and a `Gon` with the circle less the
+  polygon less than `e`: 10.1 (`Elements.Book10.proposition_1`) on the sequence of
+  remainders `x k`, the segments about the polygon of `4 · 2ᵏ` sides.
+
+One half of 12.2. Let `sq BD : sq FH :: α : S` with `S` less than the circle `β`, and
+`e` the excess of `β` over `S`. By `exhaust_circle` a `Gon` `w` in `β` leaves less than
+`e`, so the polygon is greater than `S`. The `Gon` `v` of the same `k` in `α` is similar
+to it (`gon_similar`), so `v : w :: sq BD : sq FH` [12.1] `:: α : S` [5.11], alternately
+`α : v :: S : w` [5.16]; `α` is greater than `v` (`gon_remainder`), so `S` is greater
+than `w` [5.14]: but less. The other half is the lemma and the first half, as in Euclid.
+
+Each proposition keeps its own double reductio, the contriving of `S`, and its citations
+of 12.1 (12.6, 12.8), 5.11, 5.14, 5.16; only "doing this continually" is in the lemmas.
+12.5 exhausts with 12.3's prisms (`prismsIn`), 12.10–12.12 with the prisms and pyramids
+on `Gon`s (`exhaust_cylinder`, `exhaust_cone`, lifted from the plane as above).
+
+## Circumferences
+
+12.16 halves a circumference continually. Book 6 already has circumferences as
+magnitudes (`ArcSize`, `⌒α:b:c:s`, over Book 3's `α.arc` and its axioms), and 3.30 halves
+one; so 12.16 cites 10.1 over `ArcSize`, as Euclid does, and 3.29 for the equal chords.
+No new axiom, and no reals beyond those of 6.33.
+
+## Statements
+
+Tried in scratch with these definitions (12.1, 12.2 and its lemma, 12.3, 12.5–12.8,
+12.10, 12.12, 12.13, 12.16–12.18): all are well-typed. Three of them:
+
+theorem proposition_2 : ∀ (α β : Circle)
+    (o b d x y p f h z u : Point) (BD DX XY YB FH HZ ZU UF : Line),
+    o.isCentre α ∧ b.onCircle α ∧ d.onCircle α ∧ between b o d ∧
+    p.isCentre β ∧ f.onCircle β ∧ h.onCircle β ∧ between f p h ∧
+    square b d x y BD DX XY YB ∧ square f h z u FH HZ ZU UF →
+    disc α ∶ disc β ∷ □b:d:x:y ∶ □f:h:z:u
+
+theorem proposition_10 : ∀ (t o : Space.Point) (π : Space.Plane) (o' : Point)
+    (α : Circle), Cone t o π o' α →
+    size (cylinder t o π α) = 3 * size (cone t π α)
+
+theorem proposition_17 : ∀ (o : Space.Point) (r s : ℝ), 0 < s ∧ s < r →
+    ∃ P : Polyhedron, P.o = o ∧ P.InscribedIn r ∧ P.Clear s ∧
+      size (sphere o s) < size P ∧ size P < size (sphere o r)
+
+12.13's parts are the cylinder cut by the plane, `cylinder t o π α ∩ halfSpace κ o` and
+`… ∩ halfSpace κ t`, so their sum is `volume_cut` and no new axiom.
+
+## Open points
+
+- The lemma that carries every cut: a triangle (a tetrahedron) lies in a half-plane
+  (half-space) that has its vertices. It is not yet tried; T2 proves it first, with the
+  first half of 12.2's argument.
+- 12.17's two comparisons with the spheres (above).
+-/

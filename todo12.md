@@ -10,8 +10,6 @@ Exhaustion (10.1) is cited by 12.2, 12.5, 12.10–12.12 and 12.16; the double re
 
 The tasks run in order. The common rules in [Roadmap.md](Roadmap.md) apply throughout, and so does Milestone 12 there.
 
-T1 ends with a design note for the user to review. Stop there: no proofs until the user has approved it.
-
 ## Routine for every task
 
 - Each task ends with these steps:
@@ -31,25 +29,6 @@ How Book 12 differs from the books before it:
 - **Curved figures as magnitudes.** Circles, segments of circles, cylinders, cones and spheres have areas and volumes, compared and in ratio. Book 11 has volumes only for sums of tetrahedra, and System E areas only for sums of triangles. Book 12 needs magnitudes for curved figures, with the facts Euclid uses about them: a figure inside another is less, and a figure cut into parts is the parts together.
 - **Exhaustion.** "Doing this continually" is 10.1 on a sequence of remainders (`Elements.Book10.proposition_1`, `proposition_1'` for halves), and the polygons and polyhedra it produces have 4·2ⁿ sides. They are indexed, not drawn one at a time, as Book 8's sequences are.
 - **Fourth proportionals.** Euclid's "let it be contrived that as S is to circle ABCD, so circle EFGH is to area T" (12.2's lemma, and the same step in 12.5, 12.10–12.12, 12.18) assumes a fourth proportional to curved magnitudes. Like 6.31's area fourth proportional (`Positive.fourth`), it is a fact of the model, with a comment.
-
-## T1. Design note (stop for review)
-
-Write the design note as the header comment of `lean/Elements/Book12.lean` (not yet imported anywhere), commit it, and give the user a summary. Settle these choices, with the reasons:
-- **Area and volume of curved figures.** Choose between:
-  - regions: a figure is a set of points (of System E's plane, or of space), with an area (a volume) on regions, additive on regions that meet only at their boundary, monotone under inclusion, and equal to System E's area on a triangle (to `Space.volume` on a tetrahedron). Circles, segments, cylinders, cones and spheres are then sets, and "inside" is inclusion;
-  - primitives: `circleArea α`, `segmentArea`, `cylinderVolume`, … as opaque magnitudes, with axioms for each comparison and cut Euclid makes (the inscribed square less than the circle, the circle less than the circumscribed square, a circle the inscribed polygon and the segments together, a segment the triangle and two segments, and the same for cylinders, cones and spheres).
-
-  Recommended: the first. One set of axioms serves the plane and space, the containments are proved rather than assumed, and it is what the Roadmap asks: area and volume additive and monotone, in the spirit of Book 5, not Mathlib's measure theory. Say how a region's area becomes a Book 5 magnitude (`Area`, `Volume` in `Elements/Book5/Plane.lean`), and how it connects to Book 6's figures (`Figure`, `size`) so that ratios are `p ∶ q ∷ r ∶ s`.
-- **Definitions.** Def. 11.14 (sphere), 11.17 (its diameter), 11.18–11.20 (cone, its axis and base), 11.21–11.23 (cylinder, its axis and bases), 11.24 (similar cones and cylinders), left by Book 11. Euclid's definitions are by revolution (a semicircle, a right triangle, a rectangle carried round); state them by their points (a sphere: the points at the radius from the centre; a cone: the segments from the apex to the base circle, in a plane at right angles to the axis), and say so in the doc comments. Pyramids: a triangular pyramid is a tetrahedron (Book 11's `Space.volume`); a pyramid on a polygonal base is the fan of tetrahedra from one vertex of the base. Prisms are Book 11's `prism`. "Of the same height": the apexes at equal distance from the planes of the bases (`Height σ π t`). Similar pyramids: Def. 11.9 (faces similar, as `SimilarSolids` for parallelepipeds).
-- **Polygons and polyhedra of any number of sides.** 12.2, 12.10–12.12, 12.16 inscribe polygons of 4·2ⁿ sides, and 12.6 has a polygon base of any number; 12.17 a polyhedron of many faces. Book 4 writes figures out per number of sides; here they are `Fin n → Point`, with Euclid's "similarly" by induction as in Book 8. Decide how a polygon is inscribed in a circle (vertices on it, in order around it) and how its area is the sum of a fan of triangles. 12.17's polyhedron: decide whether it is a family of pyramids with apex at the centre, which is all that 12.18 and the corollary use.
-- **Exhaustion.** Show how one of 12.2's halves goes: from 10.1 a polygon whose excess segments are less than the excess of the circle over `S`, then 12.1 and Book 5 for the contradiction. Decide what goes in `Lemmas.lean` (the bisection of the segments, the triangle on a segment more than half of it, the polygon of 4·2ⁿ sides) and what each proposition repeats, so that each still follows Euclid's double reductio.
-- **Circumferences as magnitudes.** 12.16 halves a circumference "continually" and cites 10.1 for it. Book 3's circumferences are opaque (`α.arc b c s`), and 6.33 compares them as reals (`⌒α:b:c:s`, `Wound`); decide whether 12.16 uses that, or halves the chords and angles instead with a comment.
-- **New axioms.** Only for what Euclid assumes: the curved magnitudes, and the fourth proportional of curved figures if it is not a fact of the model. Each true in ℝ² or ℝ³, one line each in the note, in `lean/Elements/Book12/Axioms.lean`.
-- **Statements to try.** Before writing the note, write in scratch (`tmp/`, with `sorry`, not committed) the statements of 12.1, 12.2 and its lemma, 12.3, 12.5, 12.6, 12.7 and its corollary, 12.8, 12.10, 12.12, 12.13, 12.16, 12.17 and 12.18, and check that the definitions carry them. Put three of them in the note as examples.
-
-Stop after the note. The user reviews it, and T2 starts only after that.
-
-Risk: high. Every later task depends on these choices, and a wrong axiom is not caught by the kernel.
 
 ## T2. Axioms, definitions and scaffolding
 
