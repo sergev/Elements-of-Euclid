@@ -42,3 +42,4 @@
     [So, (it is) clear, from this, that the square on the diameter of the sphere is five times the square on the radius of the circle from which the icosahedron has been described, and that the diameter of the sphere is the sum of (the side) of the hexagon, and two of (the sides) of the decagon, inscribed in the same circle.#content-box-note[If the radius of the sphere is unity then the radius of the circle is $2 \/ sqrt(5)$, and the sides of the hexagon, decagon, and pentagon/icosahedron are $2 \/ sqrt(5)$, $1-1 \/ sqrt(5)$, and $(1 \/ sqrt(5) ) thin sqrt(10-2 thin sqrt(5))$, respectively.] (Which is) the very thing it was required to show.],
   )
 ]
+#lean-proof("/lean/Elements/Book13/Prop16.lean")

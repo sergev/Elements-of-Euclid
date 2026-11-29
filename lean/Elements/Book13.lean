@@ -15,6 +15,7 @@ import Elements.Book13.Prop12
 import Elements.Book13.Prop13
 import Elements.Book13.Prop14
 import Elements.Book13.Prop15
+import Elements.Book13.Prop16
 
 /-
 Book 13: the regular solids. Design note; the propositions are imported above as they
@@ -156,6 +157,12 @@ The right angle at a corner comes from 11.4 and two right angles of the faces
 (`right_from_face`, applied once per corner in `cube_enclosed`). The recurring
 semicircle of 13.13–13.16 (`ab` cut at `c`, `cd` at right angles, `bd` a mean
 proportional, 6.8) is `semicircle_mean`.
+
+13.16's figure is built in two lemmas: `icosa_base` in the plane (the pentagon of 4.11,
+the middles of its circumferences, 13.9, 13.10; that the middles are a pentagon's side
+apart needs `bisector_side`, missed by Euclid), and `icosa_figure` in space, each of the
+thirty sides one of three kinds (`edge_level`, `edge_slant`, `edge_apex`, by Book 12's
+`above_sq`, `above_dist`). Its sphere's centre is the middle of `VW`, Euclid's `a`.
 
 ## Statement of 13.18
 
