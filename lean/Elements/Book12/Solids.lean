@@ -1647,4 +1647,319 @@ theorem Upright.volume (U : Upright π s h a' b' c' AB BC CA a b c d e f) :
 
 end
 
+/-! The solids on the figures of a plane, as areas -/
+
+noncomputable instance : Elements.Book10.Model Volume where
+  val a := a.1
+  pos a := a.2
+  val_mult := Positive.mult_val
+  val_lt := Iff.rfl
+  val_inj := Subtype.ext_iff.symm
+  val_add := Positive.coe_add
+
+/-- If an area is to an area as a solid to a solid, the product of the extremes is that
+of the means: a fact of the model (`proportion_iff_mul`), by which the solids on the
+figures of one plane are measured by their bases. -/
+theorem cross_mul {X Y Z W : Type} [Figure X Area] [Figure Y Area] [Figure Z Volume]
+    [Figure W Volume] {p : X} {q : Y} {r : Z} {s : W} (h : p ∶ q ∷ r ∶ s) :
+    size p * size s = size q * size r := by
+  obtain ⟨hp, hq, hr, hs, H⟩ := h
+  exact Elements.Book10.proportion_iff_mul.mp H
+
+/-- The pyramids with the apex `t` on the triangles of `π` are to their bases in one
+ratio [Prop. 12.5]: `κ`, as a number. -/
+theorem pyramid_kappa {t : Space.Point} {π : Space.Plane} (ht : ¬ t.onPlane π) :
+    ∃ κ : ℝ, 0 < κ ∧ ∀ (a' b' c' : Point) (L : Line) (a b c : Space.Point),
+      distinctPointsOnLine b' c' L → ¬ a'.onLine L → π.over a' a → π.over b' b →
+      π.over c' c → Space.volume a b c t = κ * Triangle.area △a':b':c' := by
+  obtain ⟨h, H⟩ := exists_height ht
+  -- a triangle of the plane
+  obtain ⟨b₀', -⟩ := arbitrary_point
+  obtain ⟨c₀', hbc⟩ := distinct_points b₀'
+  obtain ⟨L₀, hL₀⟩ := line_from_points b₀' c₀' hbc
+  obtain ⟨a₀', x₀', ha₀⟩ := exists_opposite L₀
+  obtain ⟨a₀, oa₀⟩ := Space.push_point a₀' π
+  obtain ⟨b₀, ob₀⟩ := Space.push_point b₀' π
+  obtain ⟨c₀, oc₀⟩ := Space.push_point c₀' π
+  obtain ⟨S₀, pa, pb, pc, -⟩ := base_triangle ⟨hL₀.1, hL₀.2, hbc⟩ ha₀.1 oa₀ ob₀ oc₀ ht
+  have r₀ := proposition_5 a₀ b₀ c₀ t a₀ b₀ c₀ t π π h
+    ⟨S₀, S₀, pa, pb, pc, pa, pb, pc, H, H⟩
+  have A₀ : 0 < Space.area a₀ b₀ c₀ := r₀.1
+  have V₀ : 0 < Space.volume a₀ b₀ c₀ t := r₀.2.2.1
+  refine ⟨Space.volume a₀ b₀ c₀ t / Space.area a₀ b₀ c₀, div_pos V₀ A₀, ?_⟩
+  intro a' b' c' L a b c hL ha oa ob oc
+  obtain ⟨S, qa, qb, qc, ar⟩ := base_triangle hL ha oa ob oc ht
+  have r := proposition_5 a b c t a₀ b₀ c₀ t π π h ⟨S, S₀, qa, qb, qc, pa, pb, pc, H, H⟩
+  have := cross_mul r
+  simp only [size_tri, size_pyramid] at this
+  rw [← ar, div_mul_eq_mul_div, eq_div_iff (ne_of_gt A₀)]
+  linarith
+
+section
+variable {t : Space.Point} {π : Space.Plane} {κ : ℝ}
+
+/-- The cones with the apex `t` on the figures of `π`, measured by `κ`, are as the areas
+of the figures: monotone (`volume_mono`), cut with them (`coneOver_cut`), and on a
+triangle the pyramid (`volume_pyramid`). -/
+theorem areaLike_cone (ht : ¬ t.onPlane π) (hκ : 0 < κ)
+    (K : ∀ (a' b' c' : Point) (L : Line) (a b c : Space.Point),
+      distinctPointsOnLine b' c' L → ¬ a'.onLine L → π.over a' a → π.over b' b →
+      π.over c' c → Space.volume a b c t = κ * Triangle.area △a':b':c') :
+    AreaLike fun R => volumeOf (coneOver t π R) / κ where
+  mono S T hT h := by
+    have := volume_mono _ _ (sbounded_coneOver hT t π) (coneOver_mono (t := t) (π := π) h)
+    simpa [div_eq_mul_inv] using mul_le_mul_of_nonneg_right this (inv_nonneg.mpr hκ.le)
+  cut S L x y hS hxy := by
+    show _ / κ = _ / κ + _ / κ
+    rw [coneOver_cut hS ht hxy, add_div]
+  tri a' b' c' AB BC CA T := by
+    obtain ⟨a, oa⟩ := Space.push_point a' π
+    obtain ⟨b, ob⟩ := Space.push_point b' π
+    obtain ⟨c, oc⟩ := Space.push_point c' π
+    show _ / κ = _
+    rw [volume_pyramid a' b' c' AB BC CA a b c t π T oa ob oc ht,
+      K a' b' c' BC a b c (by euclid_finish) (by euclid_finish) oa ob oc,
+      mul_div_cancel_left₀ _ (ne_of_gt hκ)]
+
+/-- The pyramid on a polygon of `π` is to the polygon in the same ratio. -/
+theorem sfan_kappa
+    (K : ∀ (a' b' c' : Point) (L : Line) (a b c : Space.Point),
+      distinctPointsOnLine b' c' L → ¬ a'.onLine L → π.over a' a → π.over b' b →
+      π.over c' c → Space.volume a b c t = κ * Triangle.area △a':b':c')
+    {n : ℕ} {v : ℕ → Point} {w : ℕ → Space.Point} {L : ℕ → Line}
+    (hv : ConvexPolygon n v L) (ow : ∀ i, π.over (v i) (w i)) :
+    size (pyramidOn t n w) = κ * size (polygon n v) := by
+  have key : ∀ k, k ≤ n → sfan t w (k + 1) = κ * fan v (k + 1) := by
+    intro k
+    induction k with
+    | zero =>
+      intro hk
+      show 0 + Space.volume _ _ _ _ = κ * (0 + Triangle.area _)
+      rw [K (v 0) (v 1) (v 2) (L 1) (w 0) (w 1) (w 2) (hv.2.2.1 1)
+        (off_of_sameSide _ _ _ (hv.side₁ hk)) (ow 0) (ow 1) (ow 2)]
+      ring
+    | succ k ih =>
+      intro hk
+      show sfan t w (k + 1) + Space.volume _ _ _ _ = κ * (fan v (k + 1) + Triangle.area _)
+      rw [ih (by omega), K (v 0) (v (k + 2)) (v (k + 3)) (L (k + 2)) (w 0) (w (k + 2))
+        (w (k + 3)) (hv.2.2.1 (k + 2)) (off_of_sameSide _ _ _ (hv.side₁ hk)) (ow 0)
+        (ow (k + 2)) (ow (k + 3))]
+      ring
+  exact key n le_rfl
+
+end
+
+/-- Exhaustion of the cone: there is left about the pyramid on a polygon of `4 · 2ᵏ`
+sides in its base less than any given solid `e`. The pyramid on the square is more than
+half the cone, those on the triangles more than half the segments of the cone, and so
+on [Prop. 10.1]: `exhaust_circle`, of the cones on the figures of the base. -/
+theorem exhaust_cone {t o : Space.Point} {π : Space.Plane} {o' : Point} {α : Circle}
+    (C : Cone t o π o' α) (e : ℝ) (he : 0 < e) :
+    ∃ (k : ℕ) (v : ℕ → Point) (L : ℕ → Line), IsGon α o' k v L ∧
+      ∀ w : ℕ → Space.Point, (∀ i, π.over (v i) (w i)) →
+        size (pyramidOn t (gonN k) w) < volumeOf (cone t π α) ∧
+        volumeOf (cone t π α) - size (pyramidOn t (gonN k) w) < e := by
+  obtain ⟨ho, -, R⟩ := C
+  obtain ⟨κ, hκ, K⟩ := pyramid_kappa R.2.1
+  obtain ⟨k, v, L, hG, h₁, h₂⟩ :=
+    exhaust_circle (areaLike_cone R.2.1 hκ K) ho (e / κ) (div_pos he hκ)
+  refine ⟨k, v, L, hG, fun w ow => ?_⟩
+  rw [sfan_kappa K (Gon.inscribed hG).1 ow]
+  have h₁' := (lt_div_iff₀ hκ).mp h₁
+  have h₂' := mul_lt_mul_of_pos_right h₂ hκ
+  rw [sub_mul, div_mul_cancel₀ _ (ne_of_gt hκ), div_mul_cancel₀ _ (ne_of_gt hκ)] at h₂'
+  exact ⟨by show κ * _ < volumeOf (coneOver t π (disc α)); linarith,
+    by show volumeOf (coneOver t π (disc α)) - κ * _ < e; linarith⟩
+
+/-- The pyramid on a polygon of `4 · 2ᵏ` sides in the base of a cone is less than the
+cone. -/
+theorem cone_gon {t o : Space.Point} {π : Space.Plane} {o' : Point} {α : Circle}
+    (C : Cone t o π o' α) (k : ℕ) :
+    ∃ (v : ℕ → Point) (L : ℕ → Line), IsGon α o' k v L ∧
+      ∀ w : ℕ → Space.Point, (∀ i, π.over (v i) (w i)) →
+        size (pyramidOn t (gonN k) w) < volumeOf (cone t π α) := by
+  obtain ⟨ho, -, R⟩ := C
+  obtain ⟨κ, hκ, K⟩ := pyramid_kappa R.2.1
+  obtain ⟨v, L, hG, h₁⟩ := exists_gon (areaLike_cone R.2.1 hκ K) ho k
+  refine ⟨v, L, hG, fun w ow => ?_⟩
+  rw [sfan_kappa K (Gon.inscribed hG).1 ow]
+  have h₁' := (lt_div_iff₀ hκ).mp h₁
+  show κ * _ < volumeOf (coneOver t π (disc α))
+  linarith
+
+/-! The upright solids on the figures of a plane -/
+
+/-- A point above `q` of `π`, on the side of `s`, at the height `c₀c₁` [Props. 11.12,
+1.3]. -/
+theorem raise {π : Space.Plane} {q s c₀ c₁ : Space.Point} (hq : q.onPlane π)
+    (hs : ¬ s.onPlane π) (hc : c₀ ≠ c₁) :
+    ∃ x : Space.Point, RightToPlane x q π ∧ x.sameSide s π ∧
+      Space.dist x q = Space.dist c₀ c₁ := by
+  obtain ⟨u, Ru⟩ := Elements.Book11.proposition_12 q π hq
+  have huq : u ≠ q := fun e => Ru.2.1 (e ▸ hq)
+  obtain ⟨U, uU, qU⟩ := Space.line_from_points u q huq
+  have mk : ∀ u' : Space.Point, RightToPlane u' q π → u'.onLine U → ¬ u'.sameSide s π →
+      ∃ x : Space.Point, RightToPlane x q π ∧ x.sameSide s π ∧
+        Space.dist x q = Space.dist c₀ c₁ := by
+    intro u' R' u'U hn
+    have hu'q : u' ≠ q := fun e => R'.2.1 (e ▸ hq)
+    obtain ⟨z, zU, hz, hd⟩ := beyond_space u' q c₀ c₁ U ⟨u'U, qU, hu'q, hc⟩
+    have hzq : z ≠ q := fun e => (Space.between_symm u' q z hz).2.2.2.1 e.symm
+    have Rz := RightToPlane.of_on_line u' q z U π ⟨R', u'U, qU, zU, hzq⟩
+    have h₁ : ¬ z.sameSide u' π := fun h =>
+      Space.between_opposite u' q z π ⟨hz, hq, R'.2.1⟩ (Space.same_side_symm z u' π h)
+    exact ⟨z, Rz, Space.same_side_two z u' s π ⟨Rz.2.1, R'.2.1, hs, h₁, hn⟩, by
+      rw [Space.dist_symm z q]; exact hd⟩
+  by_cases h : u.sameSide s π
+  · obtain ⟨u₂, u₂U, hu₂, -⟩ := beyond_space u q u q U ⟨uU, qU, huq, huq⟩
+    have hu₂q : u₂ ≠ q := fun e => (Space.between_symm u q u₂ hu₂).2.2.2.1 e.symm
+    have R₂ := RightToPlane.of_on_line u q u₂ U π ⟨Ru, uU, qU, u₂U, hu₂q⟩
+    refine mk u₂ R₂ u₂U fun h' => ?_
+    exact Space.between_opposite u q u₂ π ⟨hu₂, hq, Ru.2.1⟩
+      (Space.same_side_trans u s u₂ π ⟨h, Space.same_side_symm u₂ s π h'⟩)
+  · exact mk u Ru uU h
+
+/-- The opposite sides `ab`, `ed` of a rectangle do not meet [Prop. 1.33]. -/
+theorem rectangle_par : ∀ (a b d e : Point) (AB BE ED DA : Line),
+    distinctPointsOnLine a b AB ∧ distinctPointsOnLine b e BE ∧
+    distinctPointsOnLine e d ED ∧ distinctPointsOnLine d a DA ∧ ¬ d.onLine AB ∧
+    ∠ d:a:b = ∟ ∧ ∠ e:b:a = ∟ ∧ d.sameSide e AB ∧ |(d─a)| = |(e─b)| →
+    ¬ AB.intersectsLine ED := by
+  rintro a b d e AB BE ED DA ⟨hAB, hBE, hED, hDA, hd, a₁, a₂, hde, e₁⟩
+  have he : ¬ e.onLine AB := by euclid_finish
+  obtain ⟨par, s₁⟩ := perp_parallel a b d e AB DA BE
+    ⟨hAB.1, hAB.2.1, hAB.2.2, hd, he, a₁, a₂, hDA, ⟨hBE.2.1, hBE.1, hBE.2.2.symm⟩⟩
+  have := (Elements.Book1.proposition_33 d a e b DA BE ED AB (by euclid_finish)).2.1
+  euclid_finish
+
+section
+variable {π : Space.Plane} {s : Space.Point} {h : ℝ} {a' b' c' : Point} {AB BC CA : Line}
+  {a b c d e f : Space.Point}
+
+/-- The prism, read from `b`. -/
+theorem Upright.rot (U : Upright π s h a' b' c' AB BC CA a b c d e f) :
+    Upright π s h b' c' a' BC CA AB b c a e f d := by
+  have T := U.T
+  exact ⟨by euclid_finish, U.ob, U.oc, U.oa, U.Re, U.Rf, U.Rd, U.he, U.hf, U.hd, U.se,
+    U.sf, U.sd⟩
+
+/-- The side `abed` of an upright prism is a parallelogram [Props. 11.6, 1.33]. -/
+theorem Upright.pgram (U : Upright π s h a' b' c' AB BC CA a b c d e f) :
+    IsPgram a b e d := by
+  obtain ⟨σ, L, a₂, b₂, d₂, e₂, AB₂, BE₂, ED₂, DA₂, oL, W⟩ := U.exists_wall
+  have rect := U.rect W
+  have par := rectangle_par a₂ b₂ d₂ e₂ AB₂ BE₂ ED₂ DA₂ rect
+  obtain ⟨DE, oDE⟩ := Space.push_line ED₂ σ
+  have dDE := Space.over_on_line σ d₂ ED₂ d DE ⟨W.od, oDE, W.hED.2.1⟩
+  have eDE := Space.over_on_line σ e₂ ED₂ e DE ⟨W.oe, oDE, W.hED.1⟩
+  have hLDE : L ≠ DE := fun h' => U.Rd.2.1 (Space.on_plane_of_in_plane d L π
+    ⟨h' ▸ dDE, W.hLπ⟩)
+  have p₁ : Parallel L DE := ⟨σ, W.hL, Space.over_line_in_plane σ ED₂ DE oDE,
+    push_parallel L DE AB₂ ED₂ σ ⟨W.oAB, oDE, hLDE, par⟩⟩
+  have hda : d ≠ a := fun h' => U.Rd.2.1 (h' ▸ U.Rd.1)
+  have heb : e ≠ b := fun h' => U.Re.2.1 (h' ▸ U.Re.1)
+  obtain ⟨D, dD, aD⟩ := Space.line_from_points d a hda
+  obtain ⟨E, eE, bE⟩ := Space.line_from_points e b heb
+  have p₂ := Elements.Book11.proposition_6 d a e b D E π
+    ⟨U.Rd, U.Re, U.ne_ab, dD, aD, eE, bE⟩
+  exact ⟨L, DE, D, E, W.aL, W.bL, dDE, eDE, aD, dD, bE, eE, p₁, p₂⟩
+
+/-- An upright prism is a prism (Def. 11.13). -/
+theorem Upright.isPrism (U : Upright π s h a' b' c' AB BC CA a b c d e f) :
+    IsPrism a b c d e f π := by
+  have T := U.T
+  obtain ⟨S, ha, hb, hc, -⟩ := base_triangle (a' := a') (b' := b') (c' := c') (L := BC)
+    (by euclid_finish) (by euclid_finish) U.oa U.ob U.oc U.Rd.2.1
+  exact ⟨U.pgram, U.rot.pgram, U.rot.rot.pgram.swap, ha, hb, hc, S⟩
+
+/-- The upright prism on a triangle is three of the pyramid of the same height on it
+[Prop. 12.7 corollary]. -/
+theorem Upright.volume_eq (U : Upright π s h a' b' c' AB BC CA a b c d e f)
+    {g : Space.Point} (Hg : ApexHeight g π h) :
+    volumeOf (columnOver π s h (triangle a' b' c' AB BC CA)) =
+      3 * Space.volume a b c g := by
+  rw [U.volume]
+  have := proposition_7_corollary a b c d e f g π h ⟨U.isPrism, ⟨c, U.Rf, U.hf⟩, Hg⟩
+  simpa [size_prism, size_pyramid] using this
+
+end
+
+section
+variable {t o : Space.Point} {π : Space.Plane} {κ : ℝ}
+
+/-- The upright solids of the height of `t` on the figures of `π`, measured by three of
+`κ`, are as the areas of the figures: monotone, cut with them (`columnOver_cut`), and on
+a triangle the prism, three of the pyramid (`Upright.volume_eq`). -/
+theorem areaLike_column (R : RightToPlane t o π) (hκ : 0 < κ)
+    (K : ∀ (a' b' c' : Point) (L : Line) (a b c : Space.Point),
+      distinctPointsOnLine b' c' L → ¬ a'.onLine L → π.over a' a → π.over b' b →
+      π.over c' c → Space.volume a b c t = κ * Triangle.area △a':b':c') :
+    AreaLike fun S => volumeOf (columnOver π t (Space.dist t o) S) / (3 * κ) where
+  mono S T hT h := by
+    have := volume_mono _ _ (sbounded_columnOver hT π t (Space.dist t o))
+      (columnOver_mono (π := π) (s := t) (h := Space.dist t o) h)
+    simpa [div_eq_mul_inv] using
+      mul_le_mul_of_nonneg_right this (inv_nonneg.mpr (by linarith : (0 : ℝ) ≤ 3 * κ))
+  cut S L x y hS hxy := by
+    show _ / (3 * κ) = _ / (3 * κ) + _ / (3 * κ)
+    rw [columnOver_cut hS hxy, add_div]
+  tri a' b' c' AB BC CA T := by
+    obtain ⟨a, oa⟩ := Space.push_point a' π
+    obtain ⟨b, ob⟩ := Space.push_point b' π
+    obtain ⟨c, oc⟩ := Space.push_point c' π
+    have hto : t ≠ o := fun e => R.2.1 (e ▸ R.1)
+    obtain ⟨d, Rd, sd, hd⟩ := raise (Space.over_on_plane π a' a oa) R.2.1 hto
+    obtain ⟨e, Re, se, he⟩ := raise (Space.over_on_plane π b' b ob) R.2.1 hto
+    obtain ⟨f, Rf, sf, hf⟩ := raise (Space.over_on_plane π c' c oc) R.2.1 hto
+    have U : Upright π t (Space.dist t o) a' b' c' AB BC CA a b c d e f :=
+      ⟨T, oa, ob, oc, Rd, Re, Rf, hd, he, hf, sd, se, sf⟩
+    show _ / (3 * κ) = _
+    rw [U.volume_eq ⟨o, R, rfl⟩,
+      K a' b' c' BC a b c (by euclid_finish) (by euclid_finish) oa ob oc]
+    field_simp
+
+end
+
+/-- Exhaustion of the cylinder: there is left about the prism on a polygon of `4 · 2ᵏ`
+sides in its base less than any given solid `e`. The prism is three of the pyramid of
+the same height [Prop. 12.7 corollary]. -/
+theorem exhaust_cylinder {t o : Space.Point} {π : Space.Plane} {o' : Point} {α : Circle}
+    (C : Cone t o π o' α) (e : ℝ) (he : 0 < e) :
+    ∃ (k : ℕ) (v : ℕ → Point) (L : ℕ → Line), IsGon α o' k v L ∧
+      ∀ w : ℕ → Space.Point, (∀ i, π.over (v i) (w i)) →
+        3 * size (pyramidOn t (gonN k) w) < volumeOf (cylinder t o π α) ∧
+        volumeOf (cylinder t o π α) - 3 * size (pyramidOn t (gonN k) w) < e := by
+  obtain ⟨ho, -, R⟩ := C
+  obtain ⟨κ, hκ, K⟩ := pyramid_kappa R.2.1
+  have h3 : (0 : ℝ) < 3 * κ := by linarith
+  obtain ⟨k, v, L, hG, h₁, h₂⟩ :=
+    exhaust_circle (areaLike_column R hκ K) ho (e / (3 * κ)) (div_pos he h3)
+  refine ⟨k, v, L, hG, fun w ow => ?_⟩
+  rw [sfan_kappa K (Gon.inscribed hG).1 ow]
+  have h₁' := (lt_div_iff₀ h3).mp h₁
+  have h₂' := mul_lt_mul_of_pos_right h₂ h3
+  rw [sub_mul, div_mul_cancel₀ _ (ne_of_gt h3), div_mul_cancel₀ _ (ne_of_gt h3)] at h₂'
+  constructor
+  · show 3 * (κ * _) < volumeOf (columnOver π t (Space.dist t o) (disc α))
+    linarith
+  · show volumeOf (columnOver π t (Space.dist t o) (disc α)) - 3 * (κ * _) < e
+    linarith
+
+/-- The prism on a polygon of `4 · 2ᵏ` sides in the base of a cylinder is less than the
+cylinder. -/
+theorem cylinder_gon {t o : Space.Point} {π : Space.Plane} {o' : Point} {α : Circle}
+    (C : Cone t o π o' α) (k : ℕ) :
+    ∃ (v : ℕ → Point) (L : ℕ → Line), IsGon α o' k v L ∧
+      ∀ w : ℕ → Space.Point, (∀ i, π.over (v i) (w i)) →
+        3 * size (pyramidOn t (gonN k) w) < volumeOf (cylinder t o π α) := by
+  obtain ⟨ho, -, R⟩ := C
+  obtain ⟨κ, hκ, K⟩ := pyramid_kappa R.2.1
+  have h3 : (0 : ℝ) < 3 * κ := by linarith
+  obtain ⟨v, L, hG, h₁⟩ := exists_gon (areaLike_column R hκ K) ho k
+  refine ⟨v, L, hG, fun w ow => ?_⟩
+  rw [sfan_kappa K (Gon.inscribed hG).1 ow]
+  have h₁' := (lt_div_iff₀ h3).mp h₁
+  show 3 * (κ * _) < volumeOf (columnOver π t (Space.dist t o) (disc α))
+  linarith
+
 end Elements.Book12
