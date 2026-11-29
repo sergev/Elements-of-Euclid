@@ -2767,4 +2767,138 @@ theorem lat_side (j l : ℕ) (hl₁ : 1 ≤ l) (hl₂ : l < 2 ^ k) {σ Λ : Spac
 
 end
 
+/-- A point within the sphere less than the distance of every point of a plane is on the
+side of the centre. -/
+theorem near_side {σ : Space.Plane} {o p : Space.Point} {s : ℝ}
+    (hσ : ∀ z : Space.Point, z.onPlane σ → s < Space.dist o z) (hp : Space.dist o p ≤ s) :
+    p ∈ halfSpace σ o := by
+  have hpσ : ¬ p.onPlane σ := fun h => by have := hσ p h; linarith
+  have hoσ : ¬ o.onPlane σ := fun h => by
+    have := hσ o h; rw [Space.dist_self] at this; linarith [Space.dist_nonneg o p]
+  by_contra h
+  have hs : ¬ p.sameSide o σ := fun h' => h (Or.inr h')
+  obtain ⟨z, zσ, hz⟩ := Space.cross_plane p o σ ⟨hpσ, hoσ, hs⟩
+  have e := dist_between p z o hz
+  have := hσ z zσ
+  have := Space.dist_nonneg p z
+  rw [Space.dist_symm p o, Space.dist_symm z o] at *
+  linarith
+
+section
+variable {π : Space.Plane} {o : Space.Point} {o' : Point} {α : Circle} {k : ℕ}
+  {v : ℕ → Point} {L : ℕ → Line} {K : ℕ → Space.Point}
+
+/-- The plane at right angles to `π` on the diameter through `v j`. -/
+theorem exists_meridian (E : Equator π o o' α k v L K) (j : ℕ) :
+    ∃ (σ : Space.Plane) (M : Space.Line) (M' : Line), π.overLine M' M ∧ M.inPlane σ ∧
+      π ≠ σ ∧ (∀ p q : Space.Point, RightToPlane p q π → (p.onPlane σ ↔ q.onLine M)) ∧
+      o'.onLine M' ∧ (v j).onLine M' := by
+  have := E.ho
+  have hj := E.G.2.2.1 j
+  have hvo : v j ≠ o' := by euclid_finish
+  obtain ⟨M', hoM', hvM'⟩ := line_from_points o' (v j) hvo.symm
+  obtain ⟨M, oM⟩ := Space.push_line M' π
+  obtain ⟨σ, hMσ, hne, V⟩ := upright_plane oM
+  exact ⟨σ, M, M', oM, hMσ, hne, V, hoM', hvM'⟩
+
+end
+
+/-- A point has one foot on a plane [Prop. 11.13]. -/
+theorem foot_unique {π : Space.Plane} {a f g : Space.Point} (R₁ : RightToPlane a f π)
+    (R₂ : RightToPlane a g π) : f = g := by
+  by_contra hfg
+  have d₁ := above_dist R₁ R₂.1 (Ne.symm hfg)
+  have d₂ := above_dist R₂ R₁.1 hfg
+  have : Space.dist g f = Space.dist f g := Space.dist_symm _ _
+  have : Space.dist f g = 0 := by
+    rw [Space.dist_symm g a, Space.dist_symm f a] at *
+    nlinarith [Space.dist_nonneg f g]
+  exact hfg (Space.dist_zero f g this)
+
+section
+variable {π : Space.Plane} {o : Space.Point} {o' : Point} {α : Circle} {k : ℕ}
+  {v : ℕ → Point} {L : ℕ → Line} {K : ℕ → Space.Point} {P : Space.Point}
+  {f : ℕ → ℕ → Point} {F S : ℕ → ℕ → Space.Point}
+variable (E : Equator π o o' α k v L K) (T : Turned π o' v P (2 ^ k) f F S)
+  (RP : RightToPlane P o π) (hP : Space.dist P o = |(o'─v 0)|)
+include E T RP hP
+
+/-- The points of a meridian below the pole are off the axis. -/
+theorem merid_off_axis (j i : ℕ) (hi : i < 2 ^ k) (X : Space.Line) (oX : o.onLine X)
+    (PX : P.onLine X) : ¬ (merid (2 ^ k) K P S j i).onLine X := by
+  have hPo : P ≠ o := fun e => RP.2.1 (e ▸ RP.1)
+  intro h
+  rcases Nat.eq_zero_or_pos i with rfl | hi₀
+  · simp only [merid, ↓reduceIte] at h
+    have Kπ := Space.over_on_plane π _ _ (E.oK j)
+    have hKo : K j ≠ o := fun e => by
+      have e' := Space.over_inj π _ _ _ ⟨E.oK j, e ▸ E.oo⟩
+      have := E.G.2.2.1 j; have := E.ho; exact (by euclid_finish : v j ≠ o') e'
+    have hXπ := Space.line_in_plane (K j) o X π ⟨hKo, h, oX, Kπ, RP.1⟩
+    exact RP.2.1 (Space.on_plane_of_in_plane P X π ⟨PX, hXπ⟩)
+  · rw [merid_mid j i hi₀ hi] at h
+    obtain ⟨hb, -, oF, R, -, -⟩ := T j i hi₀ hi
+    have hSo : S j i ≠ o := fun e => R.2.1 (e ▸ RP.1)
+    have R' := RightToPlane.of_on_line P o (S j i) X π ⟨RP, PX, oX, h, hSo⟩
+    have := foot_unique R R'
+    have e' := Space.over_inj π _ _ _ ⟨oF, this ▸ E.oo⟩
+    have := E.ho
+    exact (by euclid_finish : f j i ≠ o') e'
+
+/-- The plane through the centre and the diagonal `ac` of the face between the latitudes
+`i`, `i + 1`: `d` is on the side of the pole, `b` on the other. -/
+theorem diag_side (j i : ℕ) (hi : i + 1 < 2 ^ k) {δ : Space.Plane} (oδ : o.onPlane δ)
+    (Aδ : (merid (2 ^ k) K P S j i).onPlane δ)
+    (Cδ : (merid (2 ^ k) K P S (j + 1) (i + 1)).onPlane δ) :
+    ¬ P.onPlane δ ∧ (merid (2 ^ k) K P S j (i + 1)).sameSide P δ ∧
+      (merid (2 ^ k) K P S (j + 1) i).sameSide (K (j + 1)) δ ∧
+      ¬ P.sameSide (K (j + 1)) δ := by
+  obtain ⟨σj, Mj, Mj', oMj, hMσj, hnej, Vj, hoMj', hvMj'⟩ := exists_meridian E j
+  obtain ⟨σk, Mk, Mk', oMk, hMσk, hnek, Vk, hoMk', hvMk'⟩ := exists_meridian E (j + 1)
+  have allj := merid_on E T RP hP oMj hMσj Vj j hoMj' hvMj'
+  have allk := merid_on E T RP hP oMk hMσk Vk (j + 1) hoMk' hvMk'
+  have oσj := Space.on_plane_of_in_plane o Mj σj
+    ⟨Space.over_on_line π o' Mj' o Mj ⟨E.oo, oMj, hoMj'⟩, hMσj⟩
+  have oσk := Space.on_plane_of_in_plane o Mk σk
+    ⟨Space.over_on_line π o' Mk' o Mk ⟨E.oo, oMk, hoMk'⟩, hMσk⟩
+  have hmn : ∀ j', merid (2 ^ k) K P S j' (2 ^ k) = P := by intro j'; simp [merid]
+  have Pσj : P.onPlane σj := hmn j ▸ allj (2 ^ k) le_rfl
+  have Cσj : ¬ (merid (2 ^ k) K P S (j + 1) (i + 1)).onPlane σj :=
+    (Space.same_side_not_on _ _ σj (merid_side E T oMj hMσj hnej Vj j hoMj' hvMj' (j + 1)
+      (i + 1) (by omega) (by have := Nat.one_le_two_pow (n := k); omega) hi)).1
+  have hσδ : σj ≠ δ := fun e => Cσj (e ▸ Cδ)
+  have hPo : P ≠ o := fun e => RP.2.1 (e ▸ RP.1)
+  have Pδ : ¬ P.onPlane δ := by
+    intro h
+    obtain ⟨X, oX, PX⟩ := Space.line_from_points o P hPo.symm
+    have hA := merid_off_axis E T RP hP j i (by omega) X oX PX
+    exact hσδ (Space.plane_unique o P _ X σj δ ⟨hPo.symm, oX, PX, hA, oσj, Pσj,
+      allj i (by omega), oδ, h, Aδ⟩)
+  refine ⟨Pδ, ?_, ?_⟩
+  · rcases Nat.eq_zero_or_pos i with rfl | hi₀
+    · have hA : merid (2 ^ k) K P S j 0 = K j := by simp [merid]
+      rw [hA] at Aδ
+      have KMj := Space.over_on_line π _ Mj' _ Mj ⟨E.oK j, oMj, hvMj'⟩
+      have oMjs := Space.over_on_line π o' Mj' o Mj ⟨E.oo, oMj, hoMj'⟩
+      have hKo : K j ≠ o := fun e => by
+        have e' := Space.over_inj π _ _ _ ⟨E.oK j, e ▸ E.oo⟩
+        have := E.G.2.2.1 j; have := E.ho; exact (by euclid_finish : v j ≠ o') e'
+      have hMδ := Space.line_in_plane (K j) o Mj δ ⟨hKo, KMj, oMjs, Aδ, oδ⟩
+      have hMπ := Space.over_line_in_plane π Mj' Mj oMj
+      obtain ⟨-, -, -, -, sD, -⟩ := col E T RP hP j 1 le_rfl (by
+        have := two_le E; omega)
+      obtain ⟨M₂, oM₂⟩ := Space.pull_line Mj σj hMσj
+      obtain ⟨d₂, od⟩ := Space.pull_point _ σj (allj 1 (by have := two_le E; omega))
+      obtain ⟨p₂, op⟩ := Space.pull_point P σj Pσj
+      have hσπ : σj ≠ π := hnej.symm
+      have := pull_same_side _ P Mj d₂ p₂ M₂ σj π ⟨od, op, oM₂, hMπ, sD⟩
+      exact push_same_side oM₂ hMδ hσδ od op this
+    · exact (lat_side E T RP hP j i hi₀ (by omega) oσj allj oδ Aδ Pδ).1 (i + 1) (by
+        omega) hi
+  · obtain ⟨-, h₂, h₃, -⟩ := lat_side E T RP hP (j + 1) (i + 1) (by omega) hi oσk allk oδ
+      Cδ Pδ
+    exact ⟨h₂ i (by omega), h₃⟩
+
+end
+
 end Elements.Book12
