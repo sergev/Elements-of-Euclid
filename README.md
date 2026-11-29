@@ -9,7 +9,7 @@ Get the free PDF books from the [latest release](https://github.com/sergev/Eleme
 
 - [ElementsEnglish.pdf](https://github.com/sergev/Elements-of-Euclid/releases/latest/download/ElementsEnglish.pdf) — in English
 - [ElementsGreekEnglish.pdf](https://github.com/sergev/Elements-of-Euclid/releases/latest/download/ElementsGreekEnglish.pdf) — the original Greek and the English side by side, with a small Greek–English dictionary
-- [LeanElementsOfEuclid.pdf](https://github.com/sergev/Elements-of-Euclid/releases/latest/download/LeanElementsOfEuclid.pdf) — Books 1–12 in English, each proposition followed by its proof in the [Lean](https://lean-lang.org/) proof assistant
+- [LeanElementsOfEuclid.pdf](https://github.com/sergev/Elements-of-Euclid/releases/latest/download/LeanElementsOfEuclid.pdf) — Books 1–13 in English, each proposition followed by its proof in the [Lean](https://lean-lang.org/) proof assistant
 
 ## What's inside
 
@@ -29,7 +29,7 @@ The propositions come with their diagrams.
   of Avigad, Dean and Mumma. The interface to the SMT solvers comes from
   [lean-smt](https://github.com/ufmg-smite/lean-smt) (Apache 2.0).
   The proofs of Books 2–4 and 6 were written for this edition in the same system,
-  Books 11 and 12 in its extension to space, and those of Books 5 and 7–10 in plain Lean.
+  Books 11–13 in its extension to space, and those of Books 5 and 7–10 in plain Lean.
 - Title picture: detail of Raphael's *School of Athens*.
 - Book title pictures are drawn in the colorful style of Oliver Byrne's 1847 Euclid.
 
@@ -39,14 +39,15 @@ Install [Typst](https://typst.app/open-source/#download), then run `make` in thi
 
 ## Check the Lean proofs
 
-The proofs of Books 1–12 are in [`lean/`](lean). Books 1–4 and 6 are written in System E,
+The proofs of Books 1–13 are in [`lean/`](lean). Books 1–4 and 6 are written in System E,
 a formal system for Euclid's style of geometry; Book 5, on proportion, is plain
 Lean over a class of magnitudes, which Book 6 applies to figures; Books 7–9, on
 numbers, are plain Lean over the natural numbers; Book 10, on incommensurable
 magnitudes, is plain Lean over Book 5's magnitudes, lines and areas; Book 11, on
 solids, extends System E to points, lines and planes in space; Book 12, on the method of
 exhaustion, adds the areas and volumes of circles, cones, cylinders and spheres, with
-axioms for the whole and its parts. Every step is checked by the Lean kernel.
+axioms for the whole and its parts; Book 13, on the regular solids, joins the plane, the
+irrational lines of Book 10 and space. Every step is checked by the Lean kernel.
 
 ### Install Lean on Debian or Ubuntu
 
@@ -65,7 +66,7 @@ first build. The only Lean library used is Mathlib.
 
 ```sh
 make cache          # download prebuilt Mathlib (a few GB, once)
-make check          # check Books 1–12
+make check          # check Books 1–13
 make check BOOK=1   # check one book
 ```
 
@@ -82,7 +83,7 @@ lake env lean --load-dynlib=.lake/build/lib/libelements_SaturateCore.so Elements
 
 Each step of a proof is first closed by a built-in search that produces a proof
 Lean can check. Only when that fails is the step handed to the SMT solvers Z3 and
-CVC5, and the solvers' answer is then taken on trust. Books 1–12 need no solver,
+CVC5, and the solvers' answer is then taken on trust. Books 1–13 need no solver,
 so you can check them without installing any. To write new proofs, install the
 solvers and `smt-portfolio`, which runs them in parallel:
 

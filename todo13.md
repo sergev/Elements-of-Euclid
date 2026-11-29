@@ -6,7 +6,7 @@ Book 13 constructs the five regular solids: 18 propositions, no definitions of i
 - 13.13–13.17: the pyramid, octahedron, cube, icosahedron and dodecahedron enclosed in a given sphere, each with its side compared with the diameter.
 - 13.18: the five sides set out on the diameter and compared, and no other solid contained by equal, equilateral and equiangular faces.
 
-The tasks run in order. The common rules in [Roadmap.md](Roadmap.md) apply throughout, and so does Milestone 13 there.
+The tasks run in order.
 
 The design note is the header of `lean/Elements/Book13.lean` (T1, done); later tasks follow it.
 
@@ -29,18 +29,6 @@ How Book 13 differs from the books before it:
 - **Three worlds meet.** The golden section and the pentagon are planar System E (Books 1–6). The kinds of irrational lines are Book 10's, over `Length` and `Area`. The solids are Book 11's space. Each proposition picks the world Euclid argues in, and the lines pass between them by `Length.of` and `over_dist`, as Books 6 and 12 do.
 - **Named solids.** Books 11 and 12 have the parallelepiped, the prism, pyramids, and 12.17's polyhedron about a centre, but not the cube, octahedron, icosahedron and dodecahedron of Defs. 11.25–11.28. Book 13 constructs them and needs them stated.
 - **The closing claim.** "No other figure besides the five" is an argument about the angles at a solid angle (11.21), not a construction.
-
-## T11. Primer and docs
-
-- **`Book00/Lean.typ`:** a section on Book 13:
-  - the regular solids by their vertices and faces, and what "enclosed in a sphere" is;
-  - the bridge from System E's figures to Book 10's lines, with 13.6 or 13.11 as the example;
-  - "similarly for the other faces" as one lemma applied per face;
-  - the closing claim and how it is stated;
-  - any axiom or fact of the model, the steps marked missed, and what is not formalized.
-- **`CLAUDE.md`:** a Book 13 note: definitions and where they are, the bridge, the face lemmas. Update "Books 1–12" to "Books 1–13".
-- **`Roadmap.md`:** with Milestone 13 done, all thirteen books are; replace the plan with a short record of what was done, or delete the file, as the user prefers (ask).
-- **README:** Books 1–13.
 
 ## T12. Final check
 
