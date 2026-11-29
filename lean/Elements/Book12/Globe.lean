@@ -2901,4 +2901,45 @@ theorem diag_side (j i : ℕ) (hi : i + 1 < 2 ^ k) {δ : Space.Plane} (oδ : o.o
 
 end
 
+/-- A convex cell `X` with the pyramid `oabc` (its apex and base on `σ`), within the three
+planes through `o` and the sides of the base: the lesser sphere, clear of `σ`, has in the
+cell no more than the pyramid (`in_pyramid`), and the greater sphere, through `a`, `b`,
+`c`, no less (`pyramid_sub`). -/
+theorem cell_compare {σ δab δbc δca : Space.Plane} {o a b c : Space.Point}
+    {a' b' c' : Point} {AB BC CA : Line} (oa : σ.over a' a) (ob : σ.over b' b)
+    (oc : σ.over c' c) (T : formTriangle a' b' c' AB BC CA) (ho : ¬ o.onPlane σ)
+    (oab : o.onPlane δab) (aab : a.onPlane δab) (bab : b.onPlane δab)
+    (cab : ¬ c.onPlane δab) (obc : o.onPlane δbc) (bbc : b.onPlane δbc)
+    (cbc : c.onPlane δbc) (abc : ¬ a.onPlane δbc) (oca : o.onPlane δca)
+    (cca : c.onPlane δca) (aca : a.onPlane δca) (bca : ¬ b.onPlane δca)
+    {r s : ℝ} (ha : Space.dist o a = r) (hb : Space.dist o b = r) (hc : Space.dist o c =
+        r)
+    (clear : ∀ z : Space.Point, z.onPlane σ → s < Space.dist o z) (X : Set Space.Point)
+    (hX : ∀ u w y, u ∈ X → w ∈ X → Space.between u y w → y ∈ X) (Xo : o ∈ X)
+    (Xa : a ∈ X) (Xb : b ∈ X) (Xc : c ∈ X)
+    (Xin : X ⊆ halfSpace δab c ∩ halfSpace δbc a ∩ halfSpace δca b) :
+    volumeOf (sphere o s ∩ X) ≤ Space.volume a b c o ∧
+      Space.volume a b c o ≤ volumeOf (sphere o r ∩ X) := by
+  have V := volume_pyramid a' b' c' AB BC CA a b c o σ T oa ob oc ho
+  have hR : Bounded (triangle a' b' c' AB BC CA) := bounded_triangle a' b' c' AB BC CA T
+  have hB := sbounded_coneOver hR o σ
+  constructor
+  · rw [← V]
+    apply volume_mono _ _ hB
+    rintro p ⟨hp, hpX⟩
+    obtain ⟨⟨h₁, h₂⟩, h₃⟩ := Xin hpX
+    exact in_pyramid oa ob oc T ho oab aab bab cab obc bbc cbc abc oca cca aca bca h₁ h₂
+        h₃
+      (near_side clear hp)
+  · rw [← V]
+    apply volume_mono _ _ ((sbounded_sphere o r).mono Set.inter_subset_left)
+    intro p hp
+    refine ⟨pyramid_sub oa ob oc T (sphere o r) (fun u w y hu hw h => sphere_between hu
+        hw h)
+      (by show Space.dist o o ≤ r; rw [Space.dist_self]; rw [← ha]; exact
+        Space.dist_nonneg _ _)
+      (by show Space.dist o a ≤ r; rw [ha]) (by show Space.dist o b ≤ r; rw [hb])
+      (by show Space.dist o c ≤ r; rw [hc]) hp,
+      pyramid_sub oa ob oc T X hX Xo Xa Xb Xc hp⟩
+
 end Elements.Book12
