@@ -1435,7 +1435,8 @@ theorem merid_plane (E : Equator π o o' α k v L K) (T : Turned π o' v P (2 ^ 
       o.onLine M ∧ (K j).onLine M ∧
       (∀ p q : Space.Point, RightToPlane p q π → (p.onPlane σ ↔ q.onLine M)) ∧
       (∀ i, i ≤ 2 ^ k → (merid (2 ^ k) K P S j i).onPlane σ) ∧
-      (∀ i, 1 ≤ i → i < 2 ^ k → ¬ (merid (2 ^ k) K P S (j + 1) i).onPlane σ) := by
+      (∀ i, 1 ≤ i → i < 2 ^ k → ¬ (merid (2 ^ k) K P S (j + 1) i).onPlane σ) ∧
+      ¬ (K (j + 1)).onPlane σ := by
   have := E.ho
   have hj := E.G.2.2.1 j
   have hvo : v j ≠ o' := by euclid_finish
@@ -1445,7 +1446,7 @@ theorem merid_plane (E : Equator π o o' α k v L K) (T : Turned π o' v P (2 ^ 
   have hMπ := Space.over_line_in_plane π M' M oM
   have oMo := Space.over_on_line π o' M' o M ⟨E.oo, oM, hoM'⟩
   have KM := Space.over_on_line π (v j) M' (K j) M ⟨E.oK j, oM, hvM'⟩
-  refine ⟨σ, M, hMσ, hMπ, hne, oMo, KM, V, fun i hi => ?_, fun i h₁ h₂ => ?_⟩
+  refine ⟨σ, M, hMσ, hMπ, hne, oMo, KM, V, fun i hi => ?_, fun i h₁ h₂ => ?_, fun h => ?_⟩
   · rcases Nat.eq_zero_or_pos i with rfl | hi₀
     · simp only [merid, ↓reduceIte]
       exact Space.on_plane_of_in_plane _ M σ ⟨KM, hMσ⟩
@@ -1468,6 +1469,9 @@ theorem merid_plane (E : Equator π o o' α k v L K) (T : Turned π o' v P (2 ^ 
       have : M' = N := two_points_determine_line o' (f (j + 1) i) M' N
         ⟨⟨hoM', fM, hfo.symm⟩, hoN, hfN⟩
       rw [this]; exact hvN)
+  · have := on_section oM hMσ hne (Space.over_on_plane π _ _ (E.oK (j + 1))) h
+    exact E.off j 1 le_rfl (by have := Nat.one_le_two_pow (n := k); omega) M' hoM' hvM'
+      (Space.over_on_line' π _ M' _ M ⟨E.oK (j + 1), oM, this⟩)
 
 end
 
@@ -1627,6 +1631,255 @@ theorem lat_par (E : Equator π o o' α k v L K) (T : Turned π o' v P (2 ^ k) f
     ⟨e ▸ hX.1, Space.over_line_in_plane π VV KK oKK⟩)
   exact par_trans hXρ hFρ d₁ (Space.over_line_in_plane π VV KK oKK)
     (Space.over_line_in_plane π FF' FF oFF) (fun p hp hp' => d₂ p hp' hp) hXK
+
+end
+
+/-! The faces -/
+section
+variable {π : Space.Plane} {o : Space.Point} {o' : Point} {α : Circle} {k : ℕ}
+  {v : ℕ → Point} {L : ℕ → Line} {K : ℕ → Space.Point} {P : Space.Point}
+  {f : ℕ → ℕ → Point} {F S : ℕ → ℕ → Space.Point}
+/-- The quarter has at least two sides. -/
+theorem two_le (E : Equator π o o' α k v L K) : 2 ≤ 2 ^ k := by
+  rcases Nat.eq_zero_or_pos k with h | h
+  · subst h; have := E.hθ; simp at this
+  · calc 2 = 2 ^ 1 := by norm_num
+      _ ≤ 2 ^ k := Nat.pow_le_pow_right (by norm_num) h
+
+variable (E : Equator π o o' α k v L K) (T : Turned π o' v P (2 ^ k) f F S)
+  (RP : RightToPlane P o π) (hP : Space.dist P o = |(o'─v 0)|)
+include E T RP hP
+
+omit RP hP in
+/-- The diagonal of a face is greater than its side on the meridian. -/
+theorem diag_gt (j i : ℕ) (hi : i + 1 < 2 ^ k) :
+    Space.dist (merid (2 ^ k) K P S j i) (merid (2 ^ k) K P S j (i + 1)) <
+      Space.dist (merid (2 ^ k) K P S j i) (merid (2 ^ k) K P S (j + 1) (i + 1)) := by
+  have := E.ho
+  rw [merid_mid j (i + 1) (by omega) hi, merid_mid (j + 1) (i + 1) (by omega) hi]
+  obtain ⟨hbD, -, oD, RD, sD, dD⟩ := T j (i + 1) (by omega) hi
+  obtain ⟨hbC, -, oC, RC, sC, dC⟩ := T (j + 1) (i + 1) (by omega) hi
+  obtain ⟨e₁, e₂⟩ := feet_congr E T j (j + 1) (i + 1) (by omega) hi
+  have hj := E.G.2.2.1 j
+  have hj' := E.G.2.2.1 (j + 1)
+  have hvo : v j ≠ o' := by euclid_finish
+  have hvo' : v (j + 1) ≠ o' := by euclid_finish
+  obtain ⟨M, hoM, hvM⟩ := line_from_points o' (v j) hvo.symm
+  obtain ⟨M', hoM', hvM'⟩ := line_from_points o' (v (j + 1)) hvo'.symm
+  have x₁ := E.off j 1 le_rfl (by have := Nat.one_le_two_pow (n := k); omega) M hoM hvM
+  have hdM : (f j (i + 1)).onLine M := by euclid_finish
+  have hcM' : (f (j + 1) (i + 1)).onLine M' := by euclid_finish
+  have hco : f (j + 1) (i + 1) ≠ o' := by euclid_finish
+  have hdo : f j (i + 1) ≠ o' := by euclid_finish
+  have hcM : ¬ (f (j + 1) (i + 1)).onLine M := fun h => x₁ (by
+    have : M = M' := two_points_determine_line o' (f (j + 1) (i + 1)) M M'
+      ⟨⟨hoM, h, hco.symm⟩, hoM', hcM'⟩
+    rw [this]; exact hvM')
+  have hh : Space.dist (S (j + 1) (i + 1)) (F (j + 1) (i + 1)) =
+      Space.dist (S j (i + 1)) (F j (i + 1)) := by
+    rw [dC, dD, ← e₂]
+  have n := fun (p q : Space.Point) => Space.dist_nonneg p q
+  have hss := Space.same_side_trans _ P _ π ⟨sD, Space.same_side_symm _ P π sC⟩
+  rcases Nat.eq_zero_or_pos i with rfl | hi₀
+  · -- from the equator
+    have hm : merid (2 ^ k) K P S j 0 = K j := by simp [merid]
+    rw [hm]
+    have Kπ := Space.over_on_plane π _ _ (E.oK j)
+    have hKD : K j ≠ F j (0 + 1) := fun e => by
+      have := Space.over_inj π _ _ _ ⟨E.oK j, e ▸ oD⟩
+      rw [this] at hbD; euclid_finish
+    have hKC : K j ≠ F (j + 1) (0 + 1) := fun e => by
+      have := Space.over_inj π _ _ _ ⟨E.oK j, e ▸ oC⟩
+      exact hcM (this ▸ hvM)
+    have q₁ := above_dist RD Kπ hKD
+    have q₂ := above_dist RC Kπ hKC
+    have fr := off_ray_farther o' (v j) (f j (0 + 1)) (f (j + 1) (0 + 1)) M
+      ⟨hoM, hvM, hdM, hvo, hdo, by euclid_finish, hcM, e₁.symm⟩
+    rw [← Space.over_dist π _ _ _ _ ⟨E.oK j, oD⟩,
+      ← Space.over_dist π _ _ _ _ ⟨E.oK j, oC⟩] at fr
+    rw [Space.dist_symm (F (j + 1) (0 + 1)), hh] at q₂
+    rw [Space.dist_symm (F j (0 + 1))] at q₁
+    by_contra hc
+    have hc := not_lt.mp hc
+    nlinarith [n (K j) (F j (0 + 1)), n (K j) (F (j + 1) (0 + 1)),
+      n (K j) (S j (0 + 1)), n (K j) (S (j + 1) (0 + 1))]
+  · rw [merid_mid j i hi₀ (by omega)]
+    obtain ⟨hbA, -, oA, RA, sA, dA⟩ := T j i hi₀ (by omega)
+    have hAM : (f j i).onLine M := by euclid_finish
+    have hAo : f j i ≠ o' := by euclid_finish
+    have hne := feet_ne E T j i (i + 1) hi₀ (by omega) hi
+    have hFAD : F j i ≠ F j (i + 1) := fun e => hne (Space.over_inj π _ _ _ ⟨oA, e ▸ oD⟩)
+    have hFAC : F j i ≠ F (j + 1) (i + 1) := fun e => by
+      have := Space.over_inj π _ _ _ ⟨oA, e ▸ oC⟩
+      rw [this] at hAM; exact hcM hAM
+    have sAD := Space.same_side_trans _ P _ π ⟨sA, Space.same_side_symm _ P π sD⟩
+    have sAC := Space.same_side_trans _ P _ π ⟨sA, Space.same_side_symm _ P π sC⟩
+    have q₁ := above_sq RA RD sAD hFAD
+    have q₂ := above_sq RA RC sAC hFAC
+    have fr := off_ray_farther o' (f j i) (f j (i + 1)) (f (j + 1) (i + 1)) M
+      ⟨hoM, hAM, hdM, hAo, hdo, by euclid_finish, hcM, e₁.symm⟩
+    rw [← Space.over_dist π _ _ _ _ ⟨oA, oD⟩, ← Space.over_dist π _ _ _ _ ⟨oA, oC⟩] at fr
+    rw [hh] at q₂
+    by_contra hc
+    have hc := not_lt.mp hc
+    nlinarith [n (F j i) (F j (i + 1)), n (F j i) (F (j + 1) (i + 1)),
+      n (S j i) (S j (i + 1)), n (S j i) (S (j + 1) (i + 1))]
+
+/-- A face of four sides between the meridians through `v j`, `v (j + 1)` and the
+latitudes `i`, `i + 1`: it is in a plane all of whose points are further from the centre
+than `r² - c²/2`, `c` the side of the polygon (`face_clear`). Euclid: `KBPS` is in one
+plane [Props. 6.2, 11.6, 1.33, 11.9, 11.7], and it is in a circle. -/
+theorem quad_face (j i : ℕ) (hi : i + 1 < 2 ^ k) :
+    ∃ σ : Space.Plane, (merid (2 ^ k) K P S j i).onPlane σ ∧
+      (merid (2 ^ k) K P S (j + 1) i).onPlane σ ∧
+      (merid (2 ^ k) K P S (j + 1) (i + 1)).onPlane σ ∧
+      (merid (2 ^ k) K P S j (i + 1)).onPlane σ ∧
+      ∀ p : Space.Point, p.onPlane σ → |(o'─v 0)| * |(o'─v 0)| -
+        |(v 0─v 1)| * |(v 0─v 1)| / 2 < Space.dist o p * Space.dist o p := by
+  have := E.ho
+  set A := merid (2 ^ k) K P S j i
+  set B := merid (2 ^ k) K P S (j + 1) i
+  set C := merid (2 ^ k) K P S (j + 1) (i + 1)
+  set D := merid (2 ^ k) K P S j (i + 1)
+  have rad : ∀ j' i', i' ≤ 2 ^ k →
+      Space.dist o (merid (2 ^ k) K P S j' i') = |(o'─v 0)| := by
+    intro j' i' h
+    rw [merid_radius E T RP hP j' i' h]
+    have := E.G.2.2.1 (j' + i'); have := E.G.2.2.1 0; euclid_finish
+  have hAD : Space.dist A D = |(v 0─v 1)| := by
+    rw [merid_dist E T RP hP j i (i + 1) (by omega) hi.le,
+      show j + (i + 1) = j + i + 1 by omega,
+      E.side_eq]
+  have hc : 0 < |(v 0─v 1)| := by
+    have := size_segment_pos.mpr (E.G.2.2.2.1 0).2.2
+    rwa [size_segment] at this
+  have hDm : D = S j (i + 1) := merid_mid j (i + 1) (by omega) hi
+  have hCm : C = S (j + 1) (i + 1) := merid_mid (j + 1) (i + 1) (by omega) hi
+  obtain ⟨hDC, -, dDC, -⟩ := lat_chord E T j (i + 1) (by omega) hi
+  have hdc : |(f j (i + 1)─f (j + 1) (i + 1))| < |(v 0─v 1)| := by
+    rw [← E.side_eq j]; exact (feet_chord E T j (i + 1) (by omega) hi).2
+  -- the equator's side and its parallels
+  obtain ⟨VV, hVV⟩ := line_from_points (v j) (v (j + 1)) (E.G.2.2.2.1 j).2.2
+  obtain ⟨KK, oKK⟩ := Space.push_line VV π
+  have KjK := Space.over_on_line π _ VV _ KK ⟨E.oK j, oKK, hVV.1⟩
+  have Kj'K := Space.over_on_line π _ VV _ KK ⟨E.oK (j + 1), oKK, hVV.2⟩
+  have hDC' : D ≠ C := by intro e; apply hDC; rw [← hDm, ← hCm]; exact e
+  obtain ⟨DCl, dD, cD⟩ := Space.line_from_points D C hDC'
+  obtain ⟨ρ₂, hDCρ, hKρ, par₂⟩ := lat_par E T j (i + 1) (by omega) hi VV hVV KK oKK DCl
+    ⟨hDm ▸ dD, hCm ▸ cD⟩
+  -- `d` is not on `ab`: `a`, `d` in the plane of the meridian, `b` not
+  obtain ⟨σj, Mj, -, -, -, -, -, -, inσ, outσ, Kout⟩ := merid_plane E T RP hP j
+  have Aσ := inσ i (by omega)
+  have Dσ := inσ (i + 1) hi.le
+  have Bσ : ¬ B.onPlane σj := by
+    rcases Nat.eq_zero_or_pos i with h | h
+    · subst h
+      have hB : B = K (j + 1) := by simp [B, merid]
+      rw [hB]; exact Kout
+    · exact outσ i h (by omega)
+  have hADne : A ≠ D := fun e => by
+    have := hAD; rw [e, Space.dist_self] at this; linarith
+  have sideD : ∀ X : Space.Line, A.onLine X → B.onLine X → ¬ D.onLine X := by
+    intro X aX bX dX
+    exact Bσ (Space.on_plane_of_in_plane B X σj ⟨bX,
+      Space.line_in_plane A D X σj ⟨hADne, aX, dX, Aσ, Dσ⟩⟩)
+  have rA := rad j i (by omega)
+  have rB := rad (j + 1) i (by omega)
+  have rC := rad (j + 1) (i + 1) hi.le
+  have rD := rad j (i + 1) hi.le
+  have l₃ := diag_gt E T j i hi
+  have l₂ : Space.dist D C < Space.dist A D := by
+    rw [hAD, hDm, hCm, dDC]; exact hdc
+  have fin : ∀ (σ : Space.Plane) (ABl : Space.Line), A.onLine ABl → B.onLine ABl →
+      ABl.inPlane σ → DCl.inPlane σ → A ≠ B →
+      (∀ p : Space.Point, p.onLine ABl → ¬ p.onLine DCl) →
+      Space.dist A B ≤ Space.dist A D →
+      ∃ σ : Space.Plane, A.onPlane σ ∧ B.onPlane σ ∧ C.onPlane σ ∧ D.onPlane σ ∧
+        ∀ p : Space.Point, p.onPlane σ → |(o'─v 0)| * |(o'─v 0)| -
+          |(v 0─v 1)| * |(v 0─v 1)| / 2 < Space.dist o p * Space.dist o p := by
+    intro σ ABl aA bA hAσ hDσ hAB par l₁
+    have on := fun (x : Space.Point) (X : Space.Line) (hx : x.onLine X)
+      (hX : X.inPlane σ) => Space.on_plane_of_in_plane x X σ ⟨hx, hX⟩
+    refine ⟨σ, on A ABl aA hAσ, on B ABl bA hAσ, on C DCl cD hDσ, on D DCl dD hDσ, ?_⟩
+    have := face_clear rA rB rC rD (on A ABl aA hAσ) (on B ABl bA hAσ) (on C DCl cD hDσ)
+      (on D DCl dD hDσ) ABl DCl aA bA dD cD hAσ hDσ hAB hDC' par
+      (sideD ABl aA bA) l₁ l₂ l₃
+    rwa [hAD] at this
+  rcases Nat.eq_zero_or_pos i with h | h
+  · subst h
+    have hA : A = K j := by simp [A, merid]
+    have hB : B = K (j + 1) := by simp [B, merid]
+    have hKK : K j ≠ K (j + 1) := fun e =>
+      (E.G.2.2.2.1 j).2.2 (Space.over_inj π _ _ _ ⟨E.oK j, e ▸ E.oK (j + 1)⟩)
+    refine fin ρ₂ KK (hA ▸ KjK) (hB ▸ Kj'K) hKρ hDCρ
+      (by intro e; apply hKK; rw [← hA, ← hB]; exact e)
+      (fun p hp hp' => par₂ p hp' hp) ?_
+    rw [hAD, hA, hB, Space.over_dist π _ _ _ _ ⟨E.oK j, E.oK (j + 1)⟩, ← E.side_eq j]
+  · have hAm : A = S j i := merid_mid j i h (by omega)
+    have hBm : B = S (j + 1) i := merid_mid (j + 1) i h (by omega)
+    obtain ⟨hAB, -, dAB, -⟩ := lat_chord E T j i h (by omega)
+    have hAB' : A ≠ B := by intro e; apply hAB; rw [← hAm, ← hBm]; exact e
+    obtain ⟨ABl, aA, bA⟩ := Space.line_from_points A B hAB'
+    obtain ⟨ρ₁, hABρ, hKρ₁, par₁⟩ := lat_par E T j i h (by omega) VV hVV KK oKK ABl
+      ⟨hAm ▸ aA, hBm ▸ bA⟩
+    have hne : ABl ≠ DCl := fun e => sideD ABl aA bA (e ▸ dD)
+    obtain ⟨σ, hσA, hσD, par⟩ := par_trans hABρ hKρ₁ par₁ hDCρ hKρ par₂ hne
+    refine fin σ ABl aA bA hσA hσD hAB' par ?_
+    rw [hAD, hAm, hBm, dAB, ← E.side_eq j]
+    exact (feet_chord E T j i h (by omega)).2.le
+/-- A face of three sides at the pole, on the latitude `n - 1` between the meridians
+through `v j`, `v (j + 1)` (`face_clear_tri`). -/
+theorem top_face (j : ℕ) :
+    ∃ σ : Space.Plane, (merid (2 ^ k) K P S j (2 ^ k - 1)).onPlane σ ∧
+      (merid (2 ^ k) K P S (j + 1) (2 ^ k - 1)).onPlane σ ∧ P.onPlane σ ∧
+      ∀ p : Space.Point, p.onPlane σ → |(o'─v 0)| * |(o'─v 0)| -
+        |(v 0─v 1)| * |(v 0─v 1)| / 2 < Space.dist o p * Space.dist o p := by
+  have := E.ho
+  have h2 := two_le E
+  have hi₁ : 1 ≤ 2 ^ k - 1 := Nat.le_sub_of_add_le h2
+  have hi₂ : 2 ^ k - 1 < 2 ^ k := by omega
+  have hin : 2 ^ k - 1 + 1 = 2 ^ k := by omega
+  set i := 2 ^ k - 1 with hi_def
+  set A := merid (2 ^ k) K P S j i
+  set B := merid (2 ^ k) K P S (j + 1) i
+  have hP' : ∀ j', merid (2 ^ k) K P S j' (2 ^ k) = P := by
+    intro j'; simp [merid]
+  have rad : ∀ j' i', i' ≤ 2 ^ k →
+      Space.dist o (merid (2 ^ k) K P S j' i') = |(o'─v 0)| := by
+    intro j' i' h
+    rw [merid_radius E T RP hP j' i' h]
+    have := E.G.2.2.1 (j' + i'); have := E.G.2.2.1 0; euclid_finish
+  have hc : 0 < |(v 0─v 1)| := by
+    have := size_segment_pos.mpr (E.G.2.2.2.1 0).2.2
+    rwa [size_segment] at this
+  have dPA : Space.dist P A = |(v 0─v 1)| := by
+    rw [Space.dist_symm, ← hP' j, merid_dist E T RP hP j i (2 ^ k) hi₂ le_rfl, ← hin,
+      show j + (i + 1) = j + i + 1 by omega, E.side_eq]
+  have dPB : Space.dist P B = |(v 0─v 1)| := by
+    rw [Space.dist_symm, ← hP' (j + 1), merid_dist E T RP hP (j + 1) i (2 ^ k) hi₂ le_rfl,
+      ← hin, show j + 1 + (i + 1) = j + 1 + i + 1 by omega, E.side_eq]
+  have hAm : A = S j i := merid_mid j i hi₁ hi₂
+  have hBm : B = S (j + 1) i := merid_mid (j + 1) i hi₁ hi₂
+  obtain ⟨hAB, -, dAB, -⟩ := lat_chord E T j i hi₁ hi₂
+  have hAB' : A ≠ B := by intro e; apply hAB; rw [← hAm, ← hBm]; exact e
+  obtain ⟨ABl, aA, bA⟩ := Space.line_from_points A B hAB'
+  obtain ⟨σj, -, -, -, -, -, -, -, inσ, outσ, -⟩ := merid_plane E T RP hP j
+  have Aσ := inσ i hi₂.le
+  have Pσ : P.onPlane σj := by rw [← hP' j]; exact inσ (2 ^ k) le_rfl
+  have Bσ := outσ i hi₁ hi₂
+  have hAP : A ≠ P := fun e => by
+    have := dPA; rw [e, Space.dist_self] at this; linarith
+  have hPAB : ¬ P.onLine ABl := fun h => Bσ (Space.on_plane_of_in_plane B ABl σj
+    ⟨bA, Space.line_in_plane A P ABl σj ⟨hAP, aA, h, Aσ, Pσ⟩⟩)
+  obtain ⟨σ, aσ, bσ, pσ⟩ := Space.plane_from_points A B P
+  have hABσ := Space.line_in_plane A B ABl σ ⟨hAB', aA, bA, aσ, bσ⟩
+  refine ⟨σ, aσ, bσ, pσ, ?_⟩
+  have := face_clear_tri (rad j i hi₂.le) (rad (j + 1) i hi₂.le)
+    (by rw [← hP' j]; exact rad j (2 ^ k) le_rfl) aσ bσ pσ ABl aA bA hABσ hAB' hPAB
+    (by rw [dPA, dPB]) (by
+      rw [dPA, merid_mid j i hi₁ hi₂, merid_mid (j + 1) i hi₁ hi₂, dAB, ← E.side_eq j]
+      exact (feet_chord E T j i hi₁ hi₂).2)
+  rwa [dPA] at this
 
 end
 
