@@ -39,4 +39,10 @@ axiom volume_pyramid : ∀ (a' b' c' : Point) (AB BC CA : Line) (a b c t : Space
   π.over c' c → ¬ t.onPlane π →
   volumeOf (coneOver t π (triangle a' b' c' AB BC CA)) = Space.volume a b c t
 
+/-- A sphere about the same centre, less than a sphere and equal to any less solid `S`.
+Euclid: "let sphere `ABC` have the cubed ratio to some sphere less than `DEF`" (12.18);
+the solid of the fourth proportional is taken to be a sphere. -/
+axiom sphere_less : ∀ (o : Space.Point) (r S : ℝ), 0 < S → S < volumeOf (sphere o r) →
+  ∃ g : Space.Point, g ≠ o ∧ Space.dist o g < r ∧ volumeOf (sphere o (Space.dist o g)) = S
+
 end Elements.Book12
