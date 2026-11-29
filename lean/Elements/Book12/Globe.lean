@@ -2500,4 +2500,93 @@ theorem merid_on (j : ℕ) (hoM : o'.onLine M') (hvM : (v j).onLine M') (i : ℕ
 
 end
 
+/-- Points `x 0`, …, `x n` equally distant from `o`, `x b` at the angle `(b - a) θ` from
+`x a`, the whole less than two right angles: the points after `x l` are on the side of
+`x n` of the radius to it, those before on the side of `x 0`. -/
+theorem ray_order (o : Point) (x : ℕ → Point) (n : ℕ) (θ : ℝ) (hθ : 0 < θ)
+    (hn : (n : ℝ) * θ < ∟ + ∟)
+    (hd : ∀ a b, a < b → b ≤ n → x a ≠ x b ∧ ∠ (x a):o:(x b) = ((b : ℝ) - a) * θ)
+    (hr : ∀ a, a ≤ n → |(o─x a)| = |(o─x 0)|) (ho : x 0 ≠ o) (l : ℕ) (hl₁ : 0 < l)
+    (hl₂ : l < n) (Ml : Line) (h₁ : o.onLine Ml) (h₂ : (x l).onLine Ml) :
+    (∀ i, i ≤ n → i ≠ l → ¬ (x i).onLine Ml) ∧
+    (∀ i, l < i → i < n → (x i).sameSide (x n) Ml) ∧
+    (∀ i, 0 < i → i < l → (x i).sameSide (x 0) Ml) ∧ (x 0).opposingSides (x n) Ml := by
+  have hO : ∀ a, a ≤ n → x a ≠ o := by
+    intro a ha e
+    have := hr a ha
+    rw [e] at this
+    have : |(o─o)| = 0 := zero_segment_onlyif o o rfl
+    have : 0 < |(o─x 0)| := by
+      have := size_segment_pos.mpr ho.symm; rwa [size_segment] at this
+    linarith
+  have hang : ∀ a b, a ≤ n → b ≤ n → a ≠ b → x a ≠ x b ∧ 0 < ∠ (x a):o:(x b) ∧
+      ∠ (x a):o:(x b) < ∟ + ∟ := by
+    intro a b ha hb hab
+    rcases lt_or_gt_of_ne hab with h | h
+    · obtain ⟨d, e⟩ := hd a b h hb
+      have : (1 : ℝ) ≤ (b : ℝ) - a := by
+        have : (a : ℝ) + 1 ≤ b := by exact_mod_cast h
+        linarith
+      have : ((b : ℝ) - a) ≤ n := by
+        have : (b : ℝ) ≤ n := by exact_mod_cast hb
+        have : (0 : ℝ) ≤ a := by positivity
+        linarith
+      refine ⟨d, by rw [e]; nlinarith, by rw [e]; nlinarith⟩
+    · obtain ⟨d, e⟩ := hd b a h ha
+      have : (1 : ℝ) ≤ (a : ℝ) - b := by
+        have : (b : ℝ) + 1 ≤ a := by exact_mod_cast h
+        linarith
+      have : ((a : ℝ) - b) ≤ n := by
+        have : (a : ℝ) ≤ n := by exact_mod_cast ha
+        have : (0 : ℝ) ≤ b := by positivity
+        linarith
+      have s := angle_symm (x a) o (x b) ⟨hO a ha, (hO b hb).symm⟩
+      refine ⟨d.symm, by rw [s, e]; nlinarith, by rw [s, e]; nlinarith⟩
+  obtain ⟨γ, hγ⟩ := circle_from_points o (x 0) ho.symm
+  have onγ : ∀ a, a ≤ n → (x a).onCircle γ := by
+    intro a ha; have := hr a ha; euclid_finish
+  have off : ∀ a b, a ≤ n → b ≤ n → a ≠ b → ∀ M : Line, o.onLine M → (x a).onLine M →
+      ¬ (x b).onLine M := by
+    intro a b ha hb hab M hoM haM hbM
+    obtain ⟨d, -, hlt⟩ := hang a b ha hb hab
+    have := circle_line_intersections o (x a) (x b) M γ
+      ⟨hoM, haM, hbM, by euclid_finish, onγ a ha, onγ b hb, d⟩
+    have := flat_angle_onlyif _ _ _ this
+    linarith
+  have hn0 : 0 < n := by omega
+  obtain ⟨M0, hoM0, h0M0⟩ := line_from_points o (x 0) ho.symm
+  obtain ⟨Mn, hoMn, hnMn⟩ := line_from_points o (x n) (hO n le_rfl).symm
+  have angle_add : ∀ a b c, a < b → b < c → c ≤ n →
+      ∠ (x a):o:(x c) = ∠ (x a):o:(x b) + ∠ (x b):o:(x c) := by
+    intro a b c h₁ h₂ h₃
+    rw [(hd a c (by omega) h₃).2, (hd a b h₁ (by omega)).2, (hd b c h₂ h₃).2]; ring
+  have inside : ∀ a b c (A C : Line), a < b → b < c → c ≤ n → o.onLine A → (x a).onLine
+      A →
+      o.onLine C → (x c).onLine C → (x a).sameSide (x b) C ∧ (x c).sameSide (x b) A := by
+    intro a b c A C h₁ h₂ h₃ hoA haA hoC hcC
+    exact sum_angles_if o (x a) (x c) (x b) A C ⟨hoA, hoC, haA, hcC, (hO a (by
+        omega)).symm,
+      (hO c h₃).symm, off a b (by omega) (by omega) (by omega) A hoA haA,
+      off c b h₃ (by omega) (by omega) C hoC hcC,
+      fun e => off a c (by omega) h₃ (by omega) A hoA haA (e ▸ hcC), angle_add a b c h₁
+          h₂ h₃⟩
+  refine ⟨fun i hi hil => off l i hl₂.le hi (Ne.symm hil) Ml h₁ h₂, fun i hli hin => ?_,
+    fun i hi hil => ?_, ?_⟩
+  · exact same_side_symm _ _ _ (inside l i n Ml Mn hli hin le_rfl h₁ h₂ hoMn hnMn).2
+  · exact same_side_symm _ _ _ (inside 0 i l M0 Ml hi hil hl₂.le hoM0 h0M0 h₁ h₂).1
+  · obtain ⟨-, s₂⟩ := inside 0 l n M0 Mn hl₁ hl₂ le_rfl hoM0 h0M0 hoMn hnMn
+    obtain ⟨X, hX⟩ := line_from_points (x 0) (x n) (hang 0 n (Nat.zero_le _) le_rfl (by
+        omega)).1
+    have hnM0 := off 0 n (Nat.zero_le _) le_rfl (by omega) M0 hoM0 h0M0
+    obtain ⟨g, hg, hb⟩ := crossbar (x 0) o (x n) (x l) M0 Mn X Ml
+      ⟨by euclid_finish, ⟨h₁, h₂, (hO l hl₂.le).symm⟩, same_side_symm _ _ _ s₂, by
+        rw [(hd 0 l hl₁ hl₂.le).2, (hd 0 n hn0 le_rfl).2]
+        have : (l : ℝ) < n := by exact_mod_cast hl₂
+        push_cast; nlinarith⟩
+    refine ⟨off l 0 hl₂.le (Nat.zero_le _) (by omega) Ml h₁ h₂,
+      off l n hl₂.le le_rfl (by omega) Ml h₁ h₂, ?_⟩
+    have := off l 0 hl₂.le (Nat.zero_le _) (by omega) Ml h₁ h₂
+    have := off l n hl₂.le le_rfl (by omega) Ml h₁ h₂
+    euclid_finish
+
 end Elements.Book12
