@@ -42,5 +42,10 @@
 #include "Prop14.typ"
 #include "Prop15.typ"
 #include "Prop16.typ"
+
+#lean-proof("/lean/Elements/Book12/Globe.lean", title: [The polyhedron in the sphere, for the Lean proofs])
+
+#if with-lean { pagebreak() }
+
 #include "Prop17.typ"
 #include "Prop18.typ"
