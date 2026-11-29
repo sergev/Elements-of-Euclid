@@ -5,7 +5,7 @@ set_option systemE.smt false
 
 namespace Elements.Book13
 
-open Elements.Book5 Elements.Book10
+open Elements.Book3 Elements.Book5 Elements.Book10
 
 /-- The icosahedron of 13.16 with its side `s` set out against the diameter: `t` the
 radius of the circle of its pentagons, `q` the decagon's side in it, the square on `s`
@@ -141,21 +141,69 @@ theorem proposition_18' : ∀ (ρ : Length) (a b : Space.Point) (hab : 0 < Space
     r _ q₁, r _ (Commensurable.of_measures ⟨2, q₂⟩),
     r _ (Commensurable.of_measures ⟨3, q₃⟩), M₄, A₅⟩
 
+/-- Five angles at the centre, each on a fifth of the circle, make four right angles:
+laid round the circle (Prop. 6.33's `Wound`), they fill it and pass no remainder. -/
+theorem five_angles {α : Circle} {f : Point} {θ A : ℝ}
+    (hw : Elements.Book6.Wound α f θ A 5)
+    (hu : 5 * A = α.circumference) (hf : f.isCentre α) : 5 * θ = 4 * ∟ := by
+  obtain ⟨k, u, v, x, L, hu', hv, hx, huv, hfL, hxL, h⟩ := hw
+  have s := Elements.Book6.semicircle_add f u v x L α ⟨hf, hu', hv, hx, huv, hfL, hxL⟩
+  obtain ⟨UX, uUX, xUX⟩ := line_from_points u x (by euclid_finish)
+  obtain ⟨XV, xXV, vXV⟩ := line_from_points x v (by euclid_finish)
+  have p₁ := arc_pos u x f UX α ⟨hu', hx, ⟨uUX, xUX, by euclid_finish⟩, by euclid_finish⟩
+  have p₂ := arc_pos x v f XV α ⟨hx, hv, ⟨xXV, vXV, by euclid_finish⟩, by euclid_finish⟩
+  push_cast at h
+  rcases h with ⟨-, h₂⟩ | ⟨h₁, h₂⟩
+  · -- the circle would be more than one semicircle and less than two
+    exfalso
+    have hk₁ : (k : ℝ) < 2 := by nlinarith
+    have hk₂ : (1 : ℝ) < k := by nlinarith
+    have : k < 2 := by exact_mod_cast hk₁
+    have : 1 < k := by exact_mod_cast hk₂
+    omega
+  · have hk : (k : ℝ) = 2 := by nlinarith
+    rw [h₁, hk]; ring
+
 set_option systemE.saturateBudget 100000 in
 set_option maxHeartbeats 4000000 in
 /-- The lemma of 13.18: the angle of an equilateral and equiangular pentagon is one and
-a fifth of a right angle. Euclid circumscribes the circle (4.14) and divides the four
-right angles about its centre into five; that needs the order of the corners about the
-centre, which System E's plane does not give. Here the diagonals from `a` cut the
-pentagon into three triangles, whose angles make the pentagon's, six right angles
-[Prop. 1.32] (`pentagon_angles`), five equal. -/
+a fifth of a right angle. The circle about it, its centre `f` [Prop. 4.14]; `fa`, …, `fe`
+cut the angles in half [Prop. 1.8]; the five angles at `f` are equal [Prop. 1.8] and make
+four right angles, each on a fifth of the circle [Prop. 3.28] (`five_angles`); so `afb`
+is four fifths of a right angle, and `fab`, `fba` together one and a fifth [Prop. 1.32];
+and `fab` is equal to `fbc` [Prop. 1.5], so the whole `abc` is one and a fifth. -/
 theorem proposition_18_lemma : ∀ (a b c d e : Point) (AB BC CD DE EA : Line),
     pentagon a b c d e AB BC CD DE EA ∧ equilateralPentagon a b c d e ∧
     equiangularPentagon a b c d e → 5 * ∠ e:a:b = 6 * ∟ := by
-  rintro a b c d e AB BC CD DE EA ⟨hP, -, h₁, h₂, h₃, h₄⟩
-  have := pentagon_angles a b c d e AB BC CD DE EA hP
+  rintro a b c d e AB BC CD DE EA ⟨hP, hE, hQ⟩
+  obtain ⟨f, α, hf, hI, s₁, s₂, s₃, s₄, s₅, s₆, s₇, s₈, s₉, s₁₀⟩ :=
+    pentagon_circle a b c d e AB BC CD DE EA ⟨hP, hE, hQ⟩
+  -- the circumferences equal [Prop. 3.28], each a fifth of the circle
+  have hu : 5 * α.arc a b f = α.circumference := by
+    have := pentagon_arcs a b c d e f AB BC CD DE EA α
+      ⟨hP, hI, s₁, s₂, s₈, by euclid_finish, s₅⟩
+    have := Elements.Book3.proposition_28 a b b c f f AB BC α α (by euclid_finish)
+    have := Elements.Book3.proposition_28 b c c d f f BC CD α α (by euclid_finish)
+    have := Elements.Book3.proposition_28 c d d e f f CD DE α α (by euclid_finish)
+    have := Elements.Book3.proposition_28 d e e a f f DE EA α α (by euclid_finish)
+    linarith
+  -- the angle `afb` four fifths of a right angle
+  have h₅ := five_angles (Elements.Book6.wound 5 a b f AB α (by euclid_finish)) hu hf
+  -- `fab`, `fba` the rest of two right angles [Prop. 1.32], equal [Prop. 1.5]
+  obtain ⟨FA, fFA, aFA⟩ := line_from_points f a (by euclid_finish)
+  obtain ⟨FB, fFB, bFB⟩ := line_from_points f b (by euclid_finish)
+  obtain ⟨FC, fFC, cFC⟩ := line_from_points f c (by euclid_finish)
+  have t := Elements.Book6.triangle_angles a f b FA FB AB (by euclid_finish)
+  have i := Elements.Book1.proposition_5' f a b FA AB FB
+    ⟨by euclid_finish, by euclid_finish⟩
+  -- `fb` cuts the angle at `b` in half [Prop. 1.8]
+  have j := Elements.Book1.proposition_8 b a f b c f AB FA FB BC FC FB (by euclid_finish)
+  have k := sum_angles_onlyif b a c f AB BC (by euclid_finish)
+  have q := hQ.1
+  have y₁ : ∠ b:a:f = ∠ f:a:b := by euclid_finish
+  have y₂ : ∠ a:b:f = ∠ f:b:a := by euclid_finish
+  have y₃ : ∠ c:b:f = ∠ f:b:c := by euclid_finish
   linarith
-
 /-- The closing claim of 13.18: no figure besides the five is contained by equilateral
 and equiangular figures equal to one another. `θ` the angle of an equilateral and
 equiangular figure of `n` sides (its angles with four right angles make twice as many

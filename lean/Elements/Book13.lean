@@ -193,11 +193,12 @@ s₁`, as Euclid concludes from the figure (the semicircle on `ab`, the sides se
 13.13–13.17's ratios). `proposition_18'`: with a rational diameter, the three squares
 `s₁²`, `s₂²`, `s₃²` commensurable with the diameter's, and `s₄` minor, `s₅` an apotome.
 The lemma, `proposition_18_lemma`, is planar: in an equilateral and equiangular pentagon,
-`5 * ∠ e:a:b = 6 * ∟`. Euclid divides the four right angles about the centre of the
-circle (4.14, 3.1, 1.32); System E's plane doesn't give the order of the corners about
-the centre, and the proof cuts the pentagon into three triangles instead
-(`pentagon_angles`, 1.32). The order of the sides is read from their squares, not from
-Euclid's figure on the semicircle.
+`5 * ∠ e:a:b = 6 * ∟`, as Euclid: the circle about it (4.14), the five equal angles at
+the centre four right angles, the base angles of a triangle the rest (1.32). System E has
+no angles past two right angles, so the four right angles are shown by laying the five
+angles round the circle with 6.33's `Wound` (`five_angles`), their circumferences filling
+it. The order of the sides is read from their squares, not from Euclid's figure on the
+semicircle.
 
 ## The closing claim
 
