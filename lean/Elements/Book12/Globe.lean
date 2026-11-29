@@ -1541,4 +1541,93 @@ theorem off_ray_farther : ∀ (o y d c : Point) (M : Line),
   have s₄ : |(y─c)| = |(c─y)| := by euclid_finish
   rcases this with h | h <;> linarith
 
+section
+variable {π : Space.Plane} {o : Space.Point} {o' : Point} {α : Circle} {k : ℕ}
+  {v : ℕ → Point} {L : ℕ → Line} {K : ℕ → Space.Point} {P : Space.Point}
+  {f : ℕ → ℕ → Point} {F S : ℕ → ℕ → Space.Point}
+
+/-- The sides of the polygon are equal. -/
+theorem Equator.side_eq (E : Equator π o o' α k v L K) (a : ℕ) :
+    |(v a─v (a + 1))| = |(v 0─v 1)| := by
+  induction a with
+  | zero => rfl
+  | succ a ih =>
+    have := E.G.chord E.ho a
+    have s₁ : |(v (a + 1)─v a)| = |(v a─v (a + 1))| := by euclid_finish
+    rw [← ih, ← s₁, this]
+
+/-- The feet on one radius are distinct. -/
+theorem feet_ne (E : Equator π o o' α k v L K) (T : Turned π o' v P (2 ^ k) f F S)
+    (j i i' : ℕ) (h₁ : 1 ≤ i) (h₂ : i < i') (h₃ : i' < 2 ^ k) : f j i ≠ f j i' := by
+  have := E.ho
+  have hj := E.G.2.2.1 j
+  have hvo : v j ≠ o' := by euclid_finish
+  obtain ⟨M, hoM, hvM⟩ := line_from_points o' (v j) hvo.symm
+  obtain ⟨hb, r, -⟩ := T j i h₁ (by omega)
+  obtain ⟨hb', r', -⟩ := T j i' (by omega) h₃
+  have hx := vert_off E j i h₁ (by omega) M hoM hvM
+  have hx' := vert_off E j i' (by omega) h₃.le M hoM hvM
+  have hxs := E.side j i i' h₁ h₂ h₃.le M hoM hvM
+  have hi := E.G.2.2.1 (j + i)
+  have hi' := E.G.2.2.1 (j + i')
+  have hfM : (f j i).onLine M := by euclid_finish
+  have hfv : f j i ≠ v j := by euclid_finish
+  have ain := circle_points_between o' (v j) (f j i) α
+    ⟨by euclid_finish, by euclid_finish, hb⟩
+  intro e
+  have hxx : v (j + i) ≠ v (j + i') := by
+    have := (E.angle (j + i) (i' - i) (by omega) (by omega)).2
+    rwa [show j + i + (i' - i) = j + i' by omega] at this
+  have hax : f j i ≠ v (j + i) := fun e => hx (e ▸ hfM)
+  have hax' : f j i ≠ v (j + i') := fun e => hx' (e ▸ hfM)
+  obtain ⟨AX, hAX⟩ := line_from_points (f j i) (v (j + i)) hax
+  obtain ⟨AX', hAX'⟩ := line_from_points (f j i) (v (j + i')) hax'
+  have e' : AX = AX' := perp_unique (f j i) (v j) (v (j + i)) (v (j + i')) M AX AX'
+    ⟨hfM, hvM, hfv, hx, hx', by euclid_finish, by rw [e]; euclid_finish,
+      ⟨hAX.2, hAX.1, hax.symm⟩, ⟨hAX'.2, hAX'.1, hax'.symm⟩⟩
+  rw [← e'] at hAX'
+  have := circle_line_intersections (f j i) (v (j + i)) (v (j + i')) AX α
+    ⟨hAX.1, hAX.2, hAX'.2, ain, hi, hi', hxx⟩
+  euclid_finish
+
+/-- The chord of the latitude `l` between the meridians through `v j`, `v (j + 1)` is
+parallel to the side `K j`, `K (j + 1)` [Props. 6.2, 11.6, 1.33, 11.9]. -/
+theorem lat_par (E : Equator π o o' α k v L K) (T : Turned π o' v P (2 ^ k) f F S)
+    (j l : ℕ) (h₁ : 1 ≤ l) (h₂ : l < 2 ^ k) (VV : Line)
+    (hV : (v j).onLine VV ∧ (v (j + 1)).onLine VV) (KK : Space.Line)
+    (oKK : π.overLine VV KK) (X : Space.Line)
+    (hX : (S j l).onLine X ∧ (S (j + 1) l).onLine X) :
+    ∃ ρ : Space.Plane, X.inPlane ρ ∧ KK.inPlane ρ ∧
+      ∀ p : Space.Point, p.onLine X → ¬ p.onLine KK := by
+  have := E.ho
+  obtain ⟨hff, -⟩ := feet_chord E T j l h₁ h₂
+  obtain ⟨hb, -, oA, RA, -, -⟩ := T j l h₁ h₂
+  obtain ⟨-, -, oB, -, -, -⟩ := T (j + 1) l h₁ h₂
+  obtain ⟨FF', hFF'⟩ := line_from_points (f j l) (f (j + 1) l) hff
+  obtain ⟨FF, oFF⟩ := Space.push_line FF' π
+  have FA := Space.over_on_line π _ FF' _ FF ⟨oA, oFF, hFF'.1⟩
+  have FB := Space.over_on_line π _ FF' _ FF ⟨oB, oFF, hFF'.2⟩
+  obtain ⟨ρ, hXρ, hFρ, d₁⟩ := (lat_chord E T j l h₁ h₂).2.2.2 X FF hX.1 hX.2 FA FB
+  have par' := feet_parallel E T j l h₁ h₂ FF' VV hFF' hV
+  have hj := E.G.2.2.1 j
+  have hvo : v j ≠ o' := by euclid_finish
+  obtain ⟨M, hoM, hvM⟩ := line_from_points o' (v j) hvo.symm
+  have hfM : (f j l).onLine M := by euclid_finish
+  have hfv : f j l ≠ v j := by euclid_finish
+  have x₁ := E.off j 1 le_rfl (by have := Nat.one_le_two_pow (n := k); omega) M hoM hvM
+  have hMV : M ≠ VV := fun e => x₁ (e ▸ hV.2)
+  have hfV : ¬ (f j l).onLine VV := fun h => hfv (by
+    by_contra h'
+    exact hMV (two_points_determine_line (f j l) (v j) M VV ⟨⟨hfM, hvM, h'⟩, h, hV.1⟩))
+  have hFK : FF ≠ KK := fun e => hfV (by
+    have := Space.over_line_inj π FF' VV FF ⟨oFF, e ▸ oKK⟩
+    rw [← this]; exact hFF'.1)
+  have d₂ := push_parallel FF KK FF' VV π ⟨oFF, oKK, hFK, par'⟩
+  have hXK : X ≠ KK := fun e => RA.2.1 (Space.on_plane_of_in_plane _ KK π
+    ⟨e ▸ hX.1, Space.over_line_in_plane π VV KK oKK⟩)
+  exact par_trans hXρ hFρ d₁ (Space.over_line_in_plane π VV KK oKK)
+    (Space.over_line_in_plane π FF' FF oFF) (fun p hp hp' => d₂ p hp' hp) hXK
+
+end
+
 end Elements.Book12
