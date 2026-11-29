@@ -133,29 +133,44 @@ theorem exists_opposite : ∀ L : Line, ∃ s t : Point, s.opposingSides t L := 
   euclid_apply (exists_point_opposite L s) as t
   exact ⟨s, t, by euclid_finish⟩
 
+/-- What Book 12 takes of the area of a figure: the three axioms. The solids on the
+figures of a plane, the cones and the upright solids of one height, have them too, so
+what is shown of the circle and its polygons is shown of the cone and the cylinder. -/
+structure AreaLike (ar : Set Point → ℝ) : Prop where
+  mono : ∀ (S T : Set Point), Bounded T → S ⊆ T → ar S ≤ ar T
+  cut : ∀ (S : Set Point) (L : Line) (s t : Point), Bounded S → s.opposingSides t L →
+    ar S = ar (S ∩ halfPlane L s) + ar (S ∩ halfPlane L t)
+  tri : ∀ (a b c : Point) (AB BC CA : Line), formTriangle a b c AB BC CA →
+    ar (triangle a b c AB BC CA) = Triangle.area △a:b:c
+
+/-- The area of a figure is so, by the axioms. -/
+theorem areaLike : AreaLike areaOf := ⟨area_mono, area_cut, area_triangle⟩
+
+variable {ar : Set Point → ℝ}
+
 theorem bounded_disc (α : Circle) : Bounded (disc α) := ⟨α, subset_rfl⟩
 
 theorem Bounded.mono {S T : Set Point} (hT : Bounded T) (h : S ⊆ T) : Bounded S :=
   hT.imp fun _ hα => h.trans hα
 
 /-- A figure on a straight line has no area: cut by the line, it is twice itself. -/
-theorem area_on_line (S : Set Point) (L : Line) (hS : Bounded S)
-    (h : ∀ p ∈ S, p.onLine L) : areaOf S = 0 := by
+theorem area_on_line (har : AreaLike ar) (S : Set Point) (L : Line) (hS : Bounded S)
+    (h : ∀ p ∈ S, p.onLine L) : ar S = 0 := by
   obtain ⟨s, t, hst⟩ := exists_opposite L
-  have h₁ := area_cut S L s t hS hst
+  have h₁ := har.cut S L s t hS hst
   have e : ∀ u, S ∩ halfPlane L u = S := fun u =>
     Set.inter_eq_left.mpr fun p hp => Or.inl (h p hp)
   rw [e, e] at h₁
   linarith
 
 /-- An area is not negative. -/
-theorem area_nonneg (S : Set Point) (hS : Bounded S) : 0 ≤ areaOf S := by
+theorem area_nonneg (har : AreaLike ar) (S : Set Point) (hS : Bounded S) : 0 ≤ ar S := by
   obtain ⟨a, -⟩ := arbitrary_point
   obtain ⟨b, hab⟩ := distinct_points a
   obtain ⟨L, -⟩ := line_from_points a b hab
-  have h₀ : areaOf ∅ = 0 :=
-    area_on_line ∅ L (hS.mono (Set.empty_subset _)) (fun p hp => hp.elim)
-  have := area_mono ∅ S hS (Set.empty_subset _)
+  have h₀ : ar ∅ = 0 :=
+    area_on_line har ∅ L (hS.mono (Set.empty_subset _)) (fun p hp => hp.elim)
+  have := har.mono ∅ S hS (Set.empty_subset _)
   linarith
 
 /-- A triangle is bounded. -/
@@ -246,9 +261,9 @@ theorem quadrangle_subset : ∀ (a b c d : Point) (AB BC CD DA : Line) (S : Set 
       exact h₄
 
 /-- The area of a quadrilateral is the two triangles on its diameter [C.N. 2]. -/
-theorem area_quadrangle : ∀ (a b c d : Point) (AB BC CD DA : Line),
+theorem area_quadrangle (har : AreaLike ar) : ∀ (a b c d : Point) (AB BC CD DA : Line),
     quadrilateral a b c d AB BC CD DA → Bounded (quadrangle a b c d AB BC CD DA) →
-    areaOf (quadrangle a b c d AB BC CD DA) = size (□a:b:c:d) := by
+    ar (quadrangle a b c d AB BC CD DA) = size (□a:b:c:d) := by
   intro a b c d AB BC CD DA Q hQ
   obtain ⟨AC, hAC⟩ := line_from_points a c (by euclid_finish)
   have hbd : b.opposingSides d AC := by euclid_finish
@@ -288,8 +303,8 @@ theorem area_quadrangle : ∀ (a b c d : Point) (AB BC CD DA : Line),
       obtain ⟨⟨h, h₃⟩, h₄⟩ := hp
       rw [← halfPlane_congr (L := DA) (s := b) (t := c) (by euclid_finish)] at h₄
       exact ⟨⟨⟨⟨h₁, h₂⟩, h₃⟩, h₄⟩, h⟩
-  rw [area_cut _ AC b d hQ hbd, e₁, e₂, area_triangle _ _ _ _ _ _ T₁,
-    area_triangle _ _ _ _ _ _ T₂, size_quadrilateral]
+  rw [har.cut _ AC b d hQ hbd, e₁, e₂, har.tri _ _ _ _ _ _ T₁,
+    har.tri _ _ _ _ _ _ T₂, size_quadrilateral]
 
 /-! The circle and its segments -/
 
@@ -321,12 +336,13 @@ theorem segment_apart_opposite : ∀ (a b c d p : Point) (AB BC CD DA : Line) (�
 
 /-- A figure in a circle, cut by a chord, is what is left and the segment, when it has
 the segment. -/
-theorem area_cut_segment {X : Set Point} {α : Circle} {L : Line} {c s : Point}
+theorem area_cut_segment (har : AreaLike ar)
+    {X : Set Point} {α : Circle} {L : Line} {c s : Point}
     (hX : X ⊆ disc α) (hcs : c.opposingSides s L) (h : segment α L s ⊆ X) :
-    areaOf X = areaOf (X ∩ halfPlane L c) + areaOf (segment α L s) := by
+    ar X = ar (X ∩ halfPlane L c) + ar (segment α L s) := by
   have e : X ∩ halfPlane L s = segment α L s :=
     Set.Subset.antisymm (fun p hp => ⟨hX hp.1, hp.2⟩) fun p hp => ⟨h hp, hp.2⟩
-  rw [area_cut X L c s ((bounded_disc α).mono hX) hcs, e]
+  rw [har.cut X L c s ((bounded_disc α).mono hX) hcs, e]
 
 /-- What is on the side of `s` of `L`, or on `L`, is not on the other side. -/
 theorem not_sameSide_of_mem {L : Line} {p s t : Point} (h : p ∈ halfPlane L s)
@@ -335,12 +351,13 @@ theorem not_sameSide_of_mem {L : Line} {p s t : Point} (h : p ∈ halfPlane L s)
 
 /-- A circle is the quadrilateral inscribed in it and the four segments on its sides
 [C.N. 2]: `s₁`, …, `s₄` are beyond `ab`, `bc`, `cd`, `da`. -/
-theorem disc_quadrilateral : ∀ (a b c d s₁ s₂ s₃ s₄ : Point) (AB BC CD DA : Line)
+theorem disc_quadrilateral (har : AreaLike ar)
+    : ∀ (a b c d s₁ s₂ s₃ s₄ : Point) (AB BC CD DA : Line)
     (α : Circle), quadrilateral a b c d AB BC CD DA ∧ inscribedQuadrilateral a b c d α ∧
     c.opposingSides s₁ AB ∧ d.opposingSides s₂ BC ∧ a.opposingSides s₃ CD ∧
     b.opposingSides s₄ DA →
-    areaOf (disc α) = size (□a:b:c:d) + areaOf (segment α AB s₁) +
-      areaOf (segment α BC s₂) + areaOf (segment α CD s₃) + areaOf (segment α DA s₄) := by
+    ar (disc α) = size (□a:b:c:d) + ar (segment α AB s₁) +
+      ar (segment α BC s₂) + ar (segment α CD s₃) + ar (segment α DA s₄) := by
   rintro a b c d s₁ s₂ s₃ s₄ AB BC CD DA α ⟨Q, I, o₁, o₂, o₃, o₄⟩
   obtain ⟨AC, hAC⟩ := line_from_points a c (by euclid_finish)
   obtain ⟨BD, hBD⟩ := line_from_points b d (by euclid_finish)
@@ -371,12 +388,12 @@ theorem disc_quadrilateral : ∀ (a b c d s₁ s₂ s₃ s₄ : Point) (AB BC CD
     exact this
   have sd : ∀ (L : Line) (s : Point), segment α L s ⊆ disc α := fun L s p hp => hp.1
   -- cut the circle by the four sides
-  have c₁ := area_cut_segment (X := disc α) subset_rfl o₁ (sd AB s₁)
-  have c₂ := area_cut_segment (X := disc α ∩ halfPlane AB c) Set.inter_subset_left o₂
+  have c₁ := area_cut_segment har (X := disc α) subset_rfl o₁ (sd AB s₁)
+  have c₂ := area_cut_segment har (X := disc α ∩ halfPlane AB c) Set.inter_subset_left o₂
     (fun p hp => ⟨hp.1, t₂₁ hp⟩)
-  have c₃ := area_cut_segment (X := disc α ∩ halfPlane AB c ∩ halfPlane BC d)
+  have c₃ := area_cut_segment har (X := disc α ∩ halfPlane AB c ∩ halfPlane BC d)
     (fun p hp => hp.1.1) o₃ (fun p hp => ⟨⟨hp.1, t₃₁ hp⟩, t₃₂ hp⟩)
-  have c₄ := area_cut_segment
+  have c₄ := area_cut_segment har
     (X := disc α ∩ halfPlane AB c ∩ halfPlane BC d ∩ halfPlane CD a)
     (fun p hp => hp.1.1.1) o₄ (fun p hp => ⟨⟨⟨hp.1, t₄₁ hp⟩, t₄₂ hp⟩, t₄₃ hp⟩)
   -- what is left is the quadrilateral
@@ -386,7 +403,7 @@ theorem disc_quadrilateral : ∀ (a b c d s₁ s₂ s₃ s₄ : Point) (AB BC CD
       quadrangle a b c d AB BC CD DA :=
     Set.Subset.antisymm (fun p hp => ⟨⟨⟨hp.1.1.1.2, hp.1.1.2⟩, hp.1.2⟩, hp.2⟩)
       fun p hp => ⟨⟨⟨⟨hq hp, hp.1.1.1⟩, hp.1.1.2⟩, hp.1.2⟩, hp.2⟩
-  rw [e, area_quadrangle a b c d AB BC CD DA Q ((bounded_disc α).mono hq)] at c₄
+  rw [e, area_quadrangle har a b c d AB BC CD DA Q ((bounded_disc α).mono hq)] at c₄
   linarith
 
 /-- A triangle is convex. -/
@@ -412,26 +429,28 @@ theorem area_triangle_pos : ∀ (a b c : Point) (AB BC CA : Line),
 
 /-- The whole is greater than the part [C.N. 5]: a figure `S` in `T` is less than `T`,
 when a straight line `M` has `S` on one side and a triangle of `T` on the other. -/
-theorem area_lt_of_corner {S T : Set Point} {M : Line} {u v x y z : Point}
+theorem area_lt_of_corner (har : AreaLike ar)
+    {S T : Set Point} {M : Line} {u v x y z : Point}
     {XY YZ ZX : Line} (hT : Bounded T) (hST : S ⊆ T) (huv : u.opposingSides v M)
     (hS : S ⊆ halfPlane M u) (D : formTriangle x y z XY YZ ZX)
-    (hD : triangle x y z XY YZ ZX ⊆ T ∩ halfPlane M v) : areaOf S < areaOf T := by
-  have h₁ := area_cut T M u v hT huv
-  have h₂ := area_mono S (T ∩ halfPlane M u) (hT.mono Set.inter_subset_left)
+    (hD : triangle x y z XY YZ ZX ⊆ T ∩ halfPlane M v) : ar S < ar T := by
+  have h₁ := har.cut T M u v hT huv
+  have h₂ := har.mono S (T ∩ halfPlane M u) (hT.mono Set.inter_subset_left)
     fun p hp => ⟨hST hp, hS hp⟩
-  have h₃ := area_mono _ (T ∩ halfPlane M v) (hT.mono Set.inter_subset_left) hD
-  rw [area_triangle x y z XY YZ ZX D] at h₃
+  have h₃ := har.mono _ (T ∩ halfPlane M v) (hT.mono Set.inter_subset_left) hD
+  rw [har.tri x y z XY YZ ZX D] at h₃
   have := area_triangle_pos x y z XY YZ ZX D
   linarith
 
 /-- The segment of a circle on `ab` is in the triangle made by `ab` and the straight
 lines touching the circle at `a`, `b`, which meet at `f`, and is less: the straight line
 touching the circle between `o` and `f` cuts off a triangle at `f`. -/
-theorem segment_lt_corner : ∀ (a b f o : Point) (AB TA TB : Line) (α : Circle),
+theorem segment_lt_corner (har : AreaLike ar)
+    : ∀ (a b f o : Point) (AB TA TB : Line) (α : Circle),
     o.isCentre α ∧ a.onCircle α ∧ b.onCircle α ∧ distinctPointsOnLine a b AB ∧
     TA.touchesCircleAt α a ∧ TB.touchesCircleAt α b ∧ f.onLine TA ∧ f.onLine TB ∧
     ¬ f.onLine AB →
-    areaOf (segment α AB f) < Triangle.area △a:b:f := by
+    ar (segment α AB f) < Triangle.area △a:b:f := by
   rintro a b f o AB TA TB α ⟨ho, ha, hb, hAB, hTA, hTB, fA, fB, hf⟩
   have T : formTriangle a b f AB TB TA := by euclid_finish
   have h₁ := Elements.Book4.centre_same_side_of_touches a b o TA α
@@ -472,20 +491,21 @@ theorem segment_lt_corner : ∀ (a b f o : Point) (AB TA TB : Line) (α : Circle
   have hT := bounded_triangle a b f AB TB TA T
   have cT := convex_triangle a b f AB TB TA
   obtain ⟨va, vb, vf⟩ := mem_triangle a b f AB TB TA T
-  have := area_lt_of_corner (S := segment α AB f) hT
+  have := area_lt_of_corner har (S := segment α AB f) hT
     (fun p hp => ⟨⟨hp.2, s₂ hp.1⟩, s₁ hp.1⟩) hof
     (fun p hp => disc_subset_tangent m o TM α ⟨by euclid_finish, ho⟩ hp.1) D
     (fun p hp => ⟨triangle_subset D cT (cT b f y vb vf hy) vf (cT a f x va vf hx) hp,
       hp.2⟩)
-  rwa [area_triangle a b f AB TB TA T] at this
+  rwa [har.tri a b f AB TB TA T] at this
 
 /-- The segment on a side `ab` of the square inscribed in a circle is less than
 the triangle `oab` at the centre: the straight lines touching the circle at `a`, `b`
 make with the radii a square [Prop. 4.7]. -/
-theorem segment_lt_quarter : ∀ (a b o s : Point) (AB : Line) (α : Circle),
+theorem segment_lt_quarter (har : AreaLike ar)
+    : ∀ (a b o s : Point) (AB : Line) (α : Circle),
     o.isCentre α ∧ a.onCircle α ∧ b.onCircle α ∧ distinctPointsOnLine a b AB ∧
     ∠ a:o:b = ∟ ∧ s.opposingSides o AB →
-    areaOf (segment α AB s) < Triangle.area △o:a:b := by
+    ar (segment α AB s) < Triangle.area △o:a:b := by
   rintro a b o s AB α ⟨ho, ha, hb, hAB, hr, hs⟩
   euclid_apply (line_from_points o a) as OA
   euclid_apply (line_from_points o b) as OB
@@ -501,7 +521,7 @@ theorem segment_lt_quarter : ∀ (a b o s : Point) (AB : Line) (α : Circle),
   have h₂ : Triangle.area △a:b:f = Triangle.area △o:a:b := by
     euclid_apply (Elements.Book1.proposition_4 f a b o b a TA AB TB OB AB OA)
     euclid_finish
-  have h₃ := segment_lt_corner a b f o AB TA TB α (by euclid_finish)
+  have h₃ := segment_lt_corner har a b f o AB TA TB α (by euclid_finish)
   have e : segment α AB s = segment α AB f := by
     unfold segment
     rw [halfPlane_congr (L := AB) (s := s) (t := f) (by euclid_finish)]
@@ -511,12 +531,13 @@ theorem segment_lt_quarter : ∀ (a b o s : Point) (AB : Line) (α : Circle),
 /-- The square inscribed in a circle, on two diameters `ac`, `bd` at right angles [Prop.
 4.6], is greater than half the circle: each segment is less than the triangle at the
 centre on its side. -/
-theorem square_gt_half : ∀ (a b c d o : Point) (AB BC CD DA : Line) (α : Circle),
+theorem square_gt_half (har : AreaLike ar)
+    : ∀ (a b c d o : Point) (AB BC CD DA : Line) (α : Circle),
     o.isCentre α ∧ inscribedQuadrilateral a b c d α ∧ between a o c ∧ between b o d ∧
     ∠ a:o:b = ∟ ∧ distinctPointsOnLine a b AB ∧ distinctPointsOnLine b c BC ∧
     distinctPointsOnLine c d CD ∧ distinctPointsOnLine d a DA →
     quadrilateral a b c d AB BC CD DA ∧
-    areaOf (disc α) < size (□a:b:c:d) + size (□a:b:c:d) := by
+    ar (disc α) < size (□a:b:c:d) + size (□a:b:c:d) := by
   rintro a b c d o AB BC CD DA α ⟨ho, I, hac, hbd, hr, hAB, hBC, hCD, hDA⟩
   obtain ⟨AC, hAC⟩ := line_from_points a c (by euclid_finish)
   obtain ⟨BD, hBD⟩ := line_from_points b d (by euclid_finish)
@@ -533,12 +554,12 @@ theorem square_gt_half : ∀ (a b c d o : Point) (AB BC CD DA : Line) (α : Circ
   obtain ⟨s₂, h₂⟩ := exists_point_opposite BC o (by euclid_finish)
   obtain ⟨s₃, h₃⟩ := exists_point_opposite CD o (by euclid_finish)
   obtain ⟨s₄, h₄⟩ := exists_point_opposite DA o (by euclid_finish)
-  have k := disc_quadrilateral a b c d s₁ s₂ s₃ s₄ AB BC CD DA α
+  have k := disc_quadrilateral har a b c d s₁ s₂ s₃ s₄ AB BC CD DA α
     ⟨Q, I, by euclid_finish, by euclid_finish, by euclid_finish, by euclid_finish⟩
-  have k₁ := segment_lt_quarter a b o s₁ AB α ⟨ho, I.1, I.2.1, hAB, hr, h₁⟩
-  have k₂ := segment_lt_quarter b c o s₂ BC α ⟨ho, I.2.1, I.2.2.1, hBC, r₁.1, h₂⟩
-  have k₃ := segment_lt_quarter c d o s₃ CD α ⟨ho, I.2.2.1, I.2.2.2, hCD, r₁.2.1, h₃⟩
-  have k₄ := segment_lt_quarter d a o s₄ DA α ⟨ho, I.2.2.2, I.1, hDA, r₁.2.2, h₄⟩
+  have k₁ := segment_lt_quarter har a b o s₁ AB α ⟨ho, I.1, I.2.1, hAB, hr, h₁⟩
+  have k₂ := segment_lt_quarter har b c o s₂ BC α ⟨ho, I.2.1, I.2.2.1, hBC, r₁.1, h₂⟩
+  have k₃ := segment_lt_quarter har c d o s₃ CD α ⟨ho, I.2.2.1, I.2.2.2, hCD, r₁.2.1, h₃⟩
+  have k₄ := segment_lt_quarter har d a o s₄ DA α ⟨ho, I.2.2.2, I.1, hDA, r₁.2.2, h₄⟩
   have e : size (□a:b:c:d) = Triangle.area △o:a:b + Triangle.area △o:b:c +
       Triangle.area △o:c:d + Triangle.area △o:d:a := by
     rw [size_quadrilateral]
@@ -694,10 +715,11 @@ theorem segment_frame_corner : ∀ (b m e b' o : Point) (TM : Line) (α : Circle
 /-- The triangle on the base of a segment, to the middle `m` of its circumference, is
 greater than half the segment: the parallelogram on the base, touching the circle at
 `m`, is double the triangle [Prop. 1.41], and the segment is less than it. -/
-theorem triangle_gt_half : ∀ (a b m o : Point) (AB : Line) (α : Circle),
+theorem triangle_gt_half (har : AreaLike ar)
+    : ∀ (a b m o : Point) (AB : Line) (α : Circle),
     o.isCentre α ∧ a.onCircle α ∧ b.onCircle α ∧ m.onCircle α ∧
     distinctPointsOnLine a b AB ∧ |(a─m)| = |(m─b)| ∧ m.opposingSides o AB →
-    areaOf (segment α AB m) < Triangle.area △a:b:m + Triangle.area △a:b:m := by
+    ar (segment α AB m) < Triangle.area △a:b:m + Triangle.area △a:b:m := by
   rintro a b m o AB α ⟨ho, ha, hb, hm, hAB, hmid, hopp⟩
   obtain ⟨a', b', d, e, P, Q, TM, BD, AE, G, hTM, mTM, s₂, s₄, T₁, T₂, dα, eα, dS, eS⟩ :=
     segment_frame a b m o AB α ⟨ho, ha, hb, hm, hAB, hmid, hopp⟩
@@ -727,21 +749,21 @@ theorem triangle_gt_half : ∀ (a b m o : Point) (AB : Line) (α : Circle),
   have e₂ : halfPlane Q a = halfPlane Q a' := halfPlane_congr (by euclid_finish)
   have hS : Bounded (segment α AB m) := (bounded_disc α).mono Set.inter_subset_left
   -- cut it by the diameter `a'b`
-  have c := area_cut (segment α AB m) X a b' hS hopp'
-  have m₁ := area_mono (segment α AB m ∩ halfPlane X a) (triangle a' a b P AB X)
+  have c := har.cut (segment α AB m) X a b' hS hopp'
+  have m₁ := har.mono (segment α AB m ∩ halfPlane X a) (triangle a' a b P AB X)
     (bounded_triangle a' a b P AB X T₃) fun p hp => ⟨⟨i₂ hp.1, e₁ ▸ hp.1.2⟩, hp.2⟩
-  rw [area_triangle a' a b P AB X T₃] at m₁
+  rw [har.tri a' a b P AB X T₃] at m₁
   have cT := convex_triangle a' b b' X Q TM
   obtain ⟨va, vb, vb'⟩ := mem_triangle a' b b' X Q TM T₄
   have vy := cT b' m y vb' (cT a' b' m va vb' s₂) s₈
-  have m₂ := area_lt_of_corner (S := segment α AB m ∩ halfPlane X b')
+  have m₂ := area_lt_of_corner har (S := segment α AB m ∩ halfPlane X b')
     (bounded_triangle a' b b' X Q TM T₄)
     (fun p hp => ⟨⟨hp.2, e₂ ▸ i₃ hp.1⟩, i₁ hp.1.1⟩)
     (by euclid_finish : o.opposingSides b' TB)
     (fun p hp => disc_subset_tangent b o TB α ⟨hTB, ho⟩ hp.1.1) D
     (fun p hp => ⟨triangle_subset D cT vb' vb vy hp,
       hp.1.2⟩)
-  rw [area_triangle a' b b' X Q TM T₄] at m₂
+  rw [har.tri a' b b' X Q TM T₄] at m₂
   have := area_symm_1 a b m
   linarith
 
@@ -892,22 +914,23 @@ theorem arc_middle : ∀ (a b o : Point) (AB : Line) (α : Circle),
 
 /-- A segment is the triangle on its base to the middle `m` of its circumference, and
 the two segments on `am`, `mb` [C.N. 2]. -/
-theorem cap_cut : ∀ (a b m o : Point) (AB AM MB : Line) (α : Circle),
+theorem cap_cut (har : AreaLike ar) : ∀ (a b m o : Point) (AB AM MB : Line) (α : Circle),
     a.onCircle α ∧ b.onCircle α ∧ m.onCircle α ∧ formTriangle a b m AB MB AM ∧
     m.opposingSides o AB ∧ b.sameSide o AM ∧ a.sameSide o MB →
-    areaOf (cap α o AB) = Triangle.area △a:b:m + areaOf (cap α o AM) +
-      areaOf (cap α o MB) := by
+    ar (cap α o AB) = Triangle.area △a:b:m + ar (cap α o AM) +
+      ar (cap α o MB) := by
   rintro a b m o AB AM MB α ⟨ha, hb, hm, T, hopp, sb, sa⟩
   obtain ⟨s₁, h₁⟩ := exists_point_opposite AM o (by euclid_finish)
   obtain ⟨s₂, h₂⟩ := exists_point_opposite MB o (by euclid_finish)
   have T₁ : formTriangle b a m AB AM MB := by euclid_finish
   have T₂ : formTriangle a m b AM MB AB := by euclid_finish
   rw [cap_eq_segment hopp, cap_eq_segment h₁, cap_eq_segment h₂]
-  have c₁ := area_cut_segment (X := segment α AB m) (c := b) (s := s₁) (L := AM)
+  have c₁ := area_cut_segment har (X := segment α AB m) (c := b) (s := s₁) (L := AM)
     Set.inter_subset_left (by euclid_finish) fun p hp =>
       ⟨hp.1, segment_apart b a m p AB AM MB α ⟨T₁, hb, ha, hm, hp.1,
         not_sameSide_of_mem hp.2 (by euclid_finish)⟩⟩
-  have c₂ := area_cut_segment (X := segment α AB m ∩ halfPlane AM b) (c := a) (s := s₂)
+  have c₂ := area_cut_segment har (X := segment α AB m ∩ halfPlane AM b) (c := a)
+    (s := s₂)
     (L := MB) (fun p hp => hp.1.1) (by euclid_finish) fun p hp =>
       ⟨⟨hp.1, segment_apart a b m p AB MB AM α ⟨T, ha, hb, hm, hp.1,
         not_sameSide_of_mem hp.2 (by euclid_finish)⟩⟩,
@@ -917,7 +940,7 @@ theorem cap_cut : ∀ (a b m o : Point) (AB AM MB : Line) (α : Circle),
     Set.Subset.antisymm (fun p hp => ⟨⟨hp.1.1.2, hp.2⟩, hp.1.2⟩) fun p hp =>
       ⟨⟨⟨triangle_subset_disc T (Or.inr ha) (Or.inr hb) (Or.inr hm) hp, hp.1.1⟩, hp.2⟩,
         hp.1.2⟩
-  rw [e, area_triangle a b m AB MB AM T] at c₂
+  rw [e, har.tri a b m AB MB AM T] at c₂
   linarith
 
 /-- The triangles from a point `z` of the circle on `am`, `mb` are those on `ab` and
@@ -1230,8 +1253,9 @@ noncomputable def fan' (v : ℕ → Point) (N : ℕ) : ℝ :=
   sumTo (fun i => Triangle.area △ v 0 : v i : v (i + 1)) N
 
 /-- The segments of the circle on the sides `L i`, `i < N`, together. -/
-noncomputable def segs (α : Circle) (o : Point) (L : ℕ → Line) (N : ℕ) : ℝ :=
-  sumTo (fun i => areaOf (cap α o (L i))) N
+noncomputable def segs (ar : Set Point → ℝ) (α : Circle) (o : Point) (L : ℕ → Line)
+    (N : ℕ) : ℝ :=
+  sumTo (fun i => ar (cap α o (L i))) N
 
 theorem fan'_eq {n : ℕ} {v : ℕ → Point} (h : v (n + 3) = v 0) :
     fan' v (n + 3) = size (polygon n v) := by
@@ -1254,8 +1278,10 @@ theorem fan'_eq {n : ℕ} {v : ℕ → Point} (h : v (n + 3) = v 0) :
 theorem cap_subset_disc (α : Circle) (o : Point) (K : Line) : cap α o K ⊆ disc α :=
   fun _ hp => hp.1
 
-theorem segs_nonneg (α : Circle) (o : Point) (L : ℕ → Line) (N : ℕ) : 0 ≤ segs α o L N :=
-  sumTo_nonneg fun _ _ => area_nonneg _ ((bounded_disc α).mono (cap_subset_disc α o _))
+theorem segs_nonneg (har : AreaLike ar)
+    (α : Circle) (o : Point) (L : ℕ → Line) (N : ℕ) : 0 ≤ segs ar α o L N :=
+  sumTo_nonneg fun _ _ =>
+    area_nonneg har _ ((bounded_disc α).mono (cap_subset_disc α o _))
 
 /-! The square in the circle -/
 
@@ -1314,11 +1340,11 @@ theorem cross_square : ∀ (a b c d o : Point) (AB BC CD DA : Line) (α : Circle
 
 /-- The square in a circle [Prop. 4.6] as a polygon about the centre: the circle is the
 square and the four segments, which are less than the square. -/
-theorem gon_base : ∀ (a b c d o : Point) (α : Circle),
+theorem gon_base (har : AreaLike ar) : ∀ (a b c d o : Point) (α : Circle),
     o.isCentre α ∧ a.onCircle α ∧ b.onCircle α ∧ c.onCircle α ∧ d.onCircle α ∧
     between a o c ∧ between b o d ∧ ∠ a:o:b = ∟ →
     ∃ (v : ℕ → Point) (L : ℕ → Line), Gon α o 1 ∟ v L ∧
-      areaOf (disc α) = fan' v 4 + segs α o L 4 ∧ segs α o L 4 < fan' v 4 := by
+      ar (disc α) = fan' v 4 + segs ar α o L 4 ∧ segs ar α o L 4 < fan' v 4 := by
   rintro a b c d o α ⟨ho, ha, hb, hc, hd, hac, hbd, hr⟩
   have hne : a ≠ b ∧ b ≠ c ∧ c ≠ d ∧ d ≠ a := by
     obtain ⟨AC, hAC⟩ := line_from_points a c (by euclid_finish)
@@ -1332,7 +1358,7 @@ theorem gon_base : ∀ (a b c d o : Point) (α : Circle),
   have dBC : distinctPointsOnLine b c BC := ⟨hBC.1, hBC.2, hne.2.1⟩
   have dCD : distinctPointsOnLine c d CD := ⟨hCD.1, hCD.2, hne.2.2.1⟩
   have dDA : distinctPointsOnLine d a DA := ⟨hDA.1, hDA.2, hne.2.2.2⟩
-  obtain ⟨Q, hlt⟩ := square_gt_half a b c d o AB BC CD DA α
+  obtain ⟨Q, hlt⟩ := square_gt_half har a b c d o AB BC CD DA α
     ⟨ho, ⟨ha, hb, hc, hd⟩, hac, hbd, hr, dAB, dBC, dCD, dDA⟩
   obtain ⟨f₁, f₂, f₃, f₄, f₅, f₆, f₇, f₈, r₁, r₂, r₃⟩ :=
     cross_square a b c d o AB BC CD DA α ⟨ho, ⟨ha, hb, hc, hd⟩, hac, hbd, hr, Q⟩
@@ -1395,7 +1421,7 @@ theorem gon_base : ∀ (a b c d o : Point) (α : Circle),
     obtain ⟨s₂, h₂⟩ := exists_point_opposite BC o (not_on_of_sameSide _ _ _ f₃)
     obtain ⟨s₃, h₃⟩ := exists_point_opposite CD o (not_on_of_sameSide _ _ _ f₅)
     obtain ⟨s₄, h₄⟩ := exists_point_opposite DA o (not_on_of_sameSide _ _ _ f₇)
-    have k := disc_quadrilateral a b c d s₁ s₂ s₃ s₄ AB BC CD DA α
+    have k := disc_quadrilateral har a b c d s₁ s₂ s₃ s₄ AB BC CD DA α
       ⟨Q, ⟨ha, hb, hc, hd⟩, by euclid_finish, by euclid_finish, by euclid_finish,
         by euclid_finish⟩
     rw [← cap_eq_segment h₁, ← cap_eq_segment h₂, ← cap_eq_segment h₃,
@@ -1407,8 +1433,8 @@ theorem gon_base : ∀ (a b c d o : Point) (α : Circle),
       simp only [fan', sumTo, size_quadrilateral, cyc4]
       norm_num
       linarith
-    have e₂ : segs α o (cyc4 AB BC CD DA) 4 = areaOf (cap α o AB) + areaOf (cap α o BC) +
-        areaOf (cap α o CD) + areaOf (cap α o DA) := by
+    have e₂ : segs ar α o (cyc4 AB BC CD DA) 4 = ar (cap α o AB) + ar (cap α o BC) +
+        ar (cap α o CD) + ar (cap α o DA) := by
       simp only [segs, sumTo, cyc4]
       norm_num
     rw [e₁, e₂]
@@ -1440,12 +1466,13 @@ theorem ne_of_on_sameSide : ∀ (x o : Point) (K K' : Line),
 straight lines joined, there is a polygon of twice as many sides, each subtending half the
 angle; it is the first and the triangles `t` on its sides, and the segments left are
 less than those triangles [`cap_cut`, `triangle_gt_half`]. -/
-theorem gon_double {α : Circle} {o : Point} {n : ℕ} {θ : ℝ} {v : ℕ → Point}
+theorem gon_double (har : AreaLike ar)
+    {α : Circle} {o : Point} {n : ℕ} {θ : ℝ} {v : ℕ → Point}
     {L : ℕ → Line} (ho : o.isCentre α) (h : Gon α o n θ v L) :
     ∃ (w : ℕ → Point) (M : ℕ → Line), Gon α o (2 * n + 3) (θ / 2) w M ∧
       ∃ t : ℝ, fan' w (2 * (n + 3)) = fan' v (n + 3) + t ∧
-        segs α o L (n + 3) = t + segs α o M (2 * (n + 3)) ∧
-        segs α o M (2 * (n + 3)) < t := by
+        segs ar α o L (n + 3) = t + segs ar α o M (2 * (n + 3)) ∧
+        segs ar α o M (2 * (n + 3)) < t := by
   obtain ⟨hv, hL, hon, hside, hin, hang⟩ := h
   have hoff : ∀ i, ¬ o.onLine (L i) := fun i =>
     not_on_of_sameSide _ _ _ (hin i 0 (by omega))
@@ -1593,9 +1620,9 @@ theorem gon_double {α : Circle} {o : Point} {n : ℕ} {θ : ℝ} {v : ℕ → P
       linarith
   · -- the areas
     have hw00 : w 0 = v 0 := hw0 0
-    have cut : ∀ i, areaOf (cap α o (L i)) = Triangle.area △ v i : v (i + 1) : m i +
-        areaOf (cap α o (A i)) + areaOf (cap α o (B i)) := fun i =>
-      cap_cut (v i) (v (i + 1)) (m i) o (L i) (A i) (B i) α ⟨hon i, hon (i + 1),
+    have cut : ∀ i, ar (cap α o (L i)) = Triangle.area △ v i : v (i + 1) : m i +
+        ar (cap α o (A i)) + ar (cap α o (B i)) := fun i =>
+      cap_cut har (v i) (v (i + 1)) (m i) o (L i) (A i) (B i) α ⟨hon i, hon (i + 1),
         (hm i).1, (tri i).1, (hm i).2.2.1, (hm i).2.2.2.2.2.2.2.1,
         (hm i).2.2.2.2.2.2.2.2⟩
     refine ⟨sumTo (fun i => Triangle.area △ v i : v (i + 1) : m i) (n + 3), ?_, ?_, ?_⟩
@@ -1618,28 +1645,28 @@ theorem gon_double {α : Circle} {o : Point} {n : ℕ} {θ : ℝ} {v : ℕ → P
       · right; right
         have := inner i (n + 3 - i) (by omega) (by omega)
         rwa [show i + (n + 3 - i) = 0 + (n + 3) by omega, hv] at this
-    · have e : segs α o M (2 * (n + 3)) =
-          sumTo (fun i => areaOf (cap α o (A i)) + areaOf (cap α o (B i))) (n + 3) := by
+    · have e : segs ar α o M (2 * (n + 3)) =
+          sumTo (fun i => ar (cap α o (A i)) + ar (cap α o (B i))) (n + 3) := by
         unfold segs
         rw [sumTo_double]
         refine sumTo_congr fun i _ => ?_
-        show areaOf (cap α o (M (2 * i))) + areaOf (cap α o (M (2 * i + 1))) = _
+        show ar (cap α o (M (2 * i))) + ar (cap α o (M (2 * i + 1))) = _
         rw [hM0, hM1]
       rw [e, ← sumTo_add]
       unfold segs
       refine sumTo_congr fun i _ => ?_
       rw [cut i]
       ring
-    · have e : segs α o M (2 * (n + 3)) =
-          sumTo (fun i => areaOf (cap α o (A i)) + areaOf (cap α o (B i))) (n + 3) := by
+    · have e : segs ar α o M (2 * (n + 3)) =
+          sumTo (fun i => ar (cap α o (A i)) + ar (cap α o (B i))) (n + 3) := by
         unfold segs
         rw [sumTo_double]
         refine sumTo_congr fun i _ => ?_
-        show areaOf (cap α o (M (2 * i))) + areaOf (cap α o (M (2 * i + 1))) = _
+        show ar (cap α o (M (2 * i))) + ar (cap α o (M (2 * i + 1))) = _
         rw [hM0, hM1]
       rw [e]
       refine sumTo_lt fun i _ => ?_
-      have h₁ := triangle_gt_half (v i) (v (i + 1)) (m i) o (L i) α ⟨ho, hon i,
+      have h₁ := triangle_gt_half har (v i) (v (i + 1)) (m i) o (L i) α ⟨ho, hon i,
         hon (i + 1), (hm i).1, hside i, (hm i).2.1, (hm i).2.2.1⟩
       rw [← cap_eq_segment (hm i).2.2.1, cut i] at h₁
       linarith
@@ -1657,119 +1684,129 @@ def IsGon (α : Circle) (o : Point) (k : ℕ) (v : ℕ → Point) (L : ℕ → L
   Gon α o (gonN k) (∟ / 2 ^ k) v L
 
 /-- The `k`th polygon, with the circle the polygon and the segments on its sides. -/
-structure Stage (α : Circle) (o : Point) (k : ℕ) where
+structure Stage (ar : Set Point → ℝ) (α : Circle) (o : Point) (k : ℕ) where
   v : ℕ → Point
   L : ℕ → Line
   gon : IsGon α o k v L
-  rem : areaOf (disc α) = fan' v (gonN k + 3) + segs α o L (gonN k + 3)
+  rem : ar (disc α) = fan' v (gonN k + 3) + segs ar α o L (gonN k + 3)
 
 /-- The segments left about the polygon. -/
-noncomputable def Stage.left {α : Circle} {o : Point} {k : ℕ} (s : Stage α o k) : ℝ :=
-  segs α o s.L (gonN k + 3)
+noncomputable def Stage.left {α : Circle} {o : Point} {k : ℕ} (s : Stage ar α o k) : ℝ :=
+  segs ar α o s.L (gonN k + 3)
 
 section
 variable {α : Circle} {o : Point}
 
-theorem Stage.size_polygon {k : ℕ} (s : Stage α o k) :
+theorem Stage.size_polygon {k : ℕ} (s : Stage ar α o k) :
     size (polygon (gonN k) s.v) = fan' s.v (gonN k + 3) :=
   (fan'_eq (by simpa using s.gon.1 0)).symm
 
-theorem stage_zero (ho : o.isCentre α) : ∃ s : Stage α o 0, s.left < fan' s.v 4 := by
+theorem stage_zero (har : AreaLike ar)
+    (ho : o.isCentre α) : ∃ s : Stage ar α o 0, s.left < fan' s.v 4 := by
   obtain ⟨a, b, c, d, ha, hb, hc, hd, hac, hbd, hr⟩ := exists_cross o α ho
-  obtain ⟨v, L, hG, h₁, h₂⟩ := gon_base a b c d o α ⟨ho, ha, hb, hc, hd, hac, hbd, hr⟩
+  obtain ⟨v, L, hG, h₁, h₂⟩ := gon_base har a b c d o α ⟨ho, ha, hb, hc, hd, hac, hbd, hr⟩
   exact ⟨⟨v, L, by simpa [IsGon, gonN] using hG, h₁⟩, h₂⟩
 
 /-- From each polygon the next, by `gon_double`: the triangles `t` on its sides are more
 than half the segments that were left. -/
-theorem Stage.next (ho : o.isCentre α) {k : ℕ} (s : Stage α o k) :
-    ∃ s' : Stage α o (k + 1), ∃ t : ℝ, s.left = t + s'.left ∧ s'.left < t := by
-  obtain ⟨w, M, hG, t, h₁, h₂, h₃⟩ := gon_double ho s.gon
+theorem Stage.next (har : AreaLike ar) (ho : o.isCentre α) {k : ℕ} (s : Stage ar α o k) :
+    ∃ s' : Stage ar α o (k + 1), ∃ t : ℝ, s.left = t + s'.left ∧ s'.left < t := by
+  obtain ⟨w, M, hG, t, h₁, h₂, h₃⟩ := gon_double har ho s.gon
   have e : ∟ / 2 ^ k / 2 = ∟ / 2 ^ (k + 1) := by rw [pow_succ]; field_simp
   have eN : gonN (k + 1) + 3 = 2 * (gonN k + 3) := by simp only [gonN]; omega
   rw [e] at hG
   refine ⟨⟨w, M, hG, ?_⟩, t, ?_, ?_⟩
   · rw [eN, h₁, s.rem]
-    have : segs α o s.L (gonN k + 3) = t + segs α o M (2 * (gonN k + 3)) := h₂
+    have : segs ar α o s.L (gonN k + 3) = t + segs ar α o M (2 * (gonN k + 3)) := h₂
     linarith
-  · show segs α o s.L (gonN k + 3) = t + segs α o M (gonN (k + 1) + 3)
+  · show segs ar α o s.L (gonN k + 3) = t + segs ar α o M (gonN (k + 1) + 3)
     rw [eN]; exact h₂
-  · show segs α o M (gonN (k + 1) + 3) < t
+  · show segs ar α o M (gonN (k + 1) + 3) < t
     rw [eN]; exact h₃
 
 /-- The polygons of 4, 8, 16, … sides in the circle, one after another. -/
-noncomputable def stages (ho : o.isCentre α) : (k : ℕ) → Stage α o k
-  | 0 => (stage_zero ho).choose
-  | k + 1 => (Stage.next ho (stages ho k)).choose
+noncomputable def stages (har : AreaLike ar)
+    (ho : o.isCentre α) : (k : ℕ) → Stage ar α o k
+  | 0 => (stage_zero har ho).choose
+  | k + 1 => (Stage.next har ho (stages har ho k)).choose
 
-theorem stages_step (ho : o.isCentre α) (k : ℕ) : ∃ t : ℝ,
-    (stages ho k).left = t + (stages ho (k + 1)).left ∧ (stages ho (k + 1)).left < t :=
-  (Stage.next ho (stages ho k)).choose_spec
+theorem stages_step (har : AreaLike ar) (ho : o.isCentre α) (k : ℕ) : ∃ t : ℝ,
+    (stages har ho k).left = t + (stages har ho (k + 1)).left ∧
+      (stages har ho (k + 1)).left < t :=
+  (Stage.next har ho (stages har ho k)).choose_spec
 
-theorem Stage.left_nonneg {k : ℕ} (s : Stage α o k) : 0 ≤ s.left := segs_nonneg _ _ _ _
+theorem Stage.left_nonneg (har : AreaLike ar)
+    {k : ℕ} (s : Stage ar α o k) : 0 ≤ s.left := segs_nonneg har _ _ _ _
 
-theorem stages_left_pos (ho : o.isCentre α) (k : ℕ) : 0 < (stages ho k).left := by
-  obtain ⟨t, h₁, h₂⟩ := stages_step ho k
-  have := (stages ho (k + 1)).left_nonneg
+theorem stages_left_pos (har : AreaLike ar)
+    (ho : o.isCentre α) (k : ℕ) : 0 < (stages har ho k).left := by
+  obtain ⟨t, h₁, h₂⟩ := stages_step har ho k
+  have := (stages har ho (k + 1)).left_nonneg har
   linarith
 
 /-- The polygon of `4 · 2ᵏ` sides in a circle is less than the circle. -/
-theorem exists_gon (ho : o.isCentre α) (k : ℕ) : ∃ (v : ℕ → Point) (L : ℕ → Line),
-    IsGon α o k v L ∧ size (polygon (gonN k) v) < areaOf (disc α) := by
-  refine ⟨(stages ho k).v, (stages ho k).L, (stages ho k).gon, ?_⟩
-  have h₁ := (stages ho k).rem
-  have h₂ : 0 < segs α o (stages ho k).L (gonN k + 3) := stages_left_pos ho k
-  rw [(stages ho k).size_polygon]
+theorem exists_gon (har : AreaLike ar)
+    (ho : o.isCentre α) (k : ℕ) : ∃ (v : ℕ → Point) (L : ℕ → Line),
+    IsGon α o k v L ∧ size (polygon (gonN k) v) < ar (disc α) := by
+  refine ⟨(stages har ho k).v, (stages har ho k).L, (stages har ho k).gon, ?_⟩
+  have h₁ := (stages har ho k).rem
+  have h₂ : 0 < segs ar α o (stages har ho k).L (gonN k + 3) := stages_left_pos har ho k
+  rw [(stages har ho k).size_polygon]
   linarith
 
 /-- Exhaustion: cutting the circumferences in half continually, there is left about the
 polygon less than any given area `e`. The square is more than half the circle, the
 triangles on its sides more than half the segments about it, and so on: Prop. 10.1. -/
-theorem exhaust_circle (ho : o.isCentre α) (e : ℝ) (he : 0 < e) :
+theorem exhaust_circle (har : AreaLike ar) (ho : o.isCentre α) (e : ℝ) (he : 0 < e) :
     ∃ (k : ℕ) (v : ℕ → Point) (L : ℕ → Line), IsGon α o k v L ∧
-      size (polygon (gonN k) v) < areaOf (disc α) ∧
-      areaOf (disc α) - size (polygon (gonN k) v) < e := by
-  have h₀ := (stage_zero ho).choose_spec
-  have r₀ := (stages ho 0).rem
-  have l₀ := stages_left_pos ho 0
-  have hl₀ : (stages ho 0).left < fan' (stages ho 0).v 4 := h₀
-  have hr₀ : areaOf (disc α) = fan' (stages ho 0).v 4 + (stages ho 0).left := r₀
+      size (polygon (gonN k) v) < ar (disc α) ∧
+      ar (disc α) - size (polygon (gonN k) v) < e := by
+  have h₀ := (stage_zero har ho).choose_spec
+  have r₀ := (stages har ho 0).rem
+  have l₀ := stages_left_pos har ho 0
+  have hl₀ : (stages har ho 0).left < fan' (stages har ho 0).v 4 := h₀
+  have hr₀ : ar (disc α) = fan' (stages har ho 0).v 4 + (stages har ho 0).left := r₀
   -- the circle, and what is left about each polygon
   let y : ℕ → ℝ := fun n => match n with
-    | 0 => areaOf (disc α)
-    | k + 1 => (stages ho k).left
+    | 0 => ar (disc α)
+    | k + 1 => (stages har ho k).left
   have hy : ∀ n, 0 < y n := by
     intro n
     cases n with
-    | zero => show 0 < areaOf (disc α); linarith
-    | succ k => exact stages_left_pos ho k
-  have result : ∀ k, (stages ho k).left < e → ∃ (k : ℕ) (v : ℕ → Point) (L : ℕ → Line),
-      IsGon α o k v L ∧ size (polygon (gonN k) v) < areaOf (disc α) ∧
-      areaOf (disc α) - size (polygon (gonN k) v) < e := by
+    | zero => show 0 < ar (disc α); linarith
+    | succ k => exact stages_left_pos har ho k
+  have result : ∀ k, (stages har ho k).left < e →
+      ∃ (k : ℕ) (v : ℕ → Point) (L : ℕ → Line),
+      IsGon α o k v L ∧ size (polygon (gonN k) v) < ar (disc α) ∧
+      ar (disc α) - size (polygon (gonN k) v) < e := by
     intro k hk
-    refine ⟨k, (stages ho k).v, (stages ho k).L, (stages ho k).gon, ?_, ?_⟩ <;>
-      rw [(stages ho k).size_polygon] <;>
-      have h₁ := (stages ho k).rem <;>
-      have h₂ : 0 < segs α o (stages ho k).L (gonN k + 3) := stages_left_pos ho k <;>
-      have h₃ : segs α o (stages ho k).L (gonN k + 3) < e := hk <;>
+    refine ⟨k, (stages har ho k).v, (stages har ho k).L, (stages har ho k).gon, ?_,
+      ?_⟩ <;>
+      rw [(stages har ho k).size_polygon] <;>
+      have h₁ := (stages har ho k).rem <;>
+      have h₂ : 0 < segs ar α o (stages har ho k).L (gonN k + 3) :=
+        stages_left_pos har ho k <;>
+      have h₃ : segs ar α o (stages har ho k).L (gonN k + 3) < e := hk <;>
       linarith
-  by_cases hlt : e < areaOf (disc α)
+  by_cases hlt : e < ar (disc α)
   · let x : ℕ → Area := fun n => Kind.of (y n) (hy n)
     have hstep : ∀ n, ∃ t, x (n + 1) + t = x n ∧ x (n + 1) < t := by
       intro n
       cases n with
       | zero =>
-        refine ⟨Kind.of (fan' (stages ho 0).v 4) (by linarith), ?_, Kind.of_lt.mpr hl₀⟩
+        refine ⟨Kind.of (fan' (stages har ho 0).v 4) (by linarith), ?_,
+          Kind.of_lt.mpr hl₀⟩
         show Kind.of _ _ + Kind.of _ _ = Kind.of _ _
         rw [Kind.of_add]
-        exact Kind.of_inj.mpr (by show (stages ho 0).left + _ = areaOf (disc α); linarith)
+        exact Kind.of_inj.mpr (by show (stages har ho 0).left + _ = ar (disc α); linarith)
       | succ k =>
-        obtain ⟨t, h₁, h₂⟩ := stages_step ho k
-        have ht : 0 < t := by have := (stages ho (k + 1)).left_nonneg; linarith
+        obtain ⟨t, h₁, h₂⟩ := stages_step har ho k
+        have ht : 0 < t := by have := (stages har ho (k + 1)).left_nonneg har; linarith
         refine ⟨Kind.of t ht, ?_, Kind.of_lt.mpr h₂⟩
         show Kind.of _ _ + Kind.of _ _ = Kind.of _ _
         rw [Kind.of_add]
         exact Kind.of_inj.mpr (by
-          show (stages ho (k + 1)).left + t = (stages ho k).left; linarith)
+          show (stages har ho (k + 1)).left + t = (stages har ho k).left; linarith)
     obtain ⟨n, hn⟩ := Elements.Book10.proposition_1 (a := x 0) (c := Kind.of e he)
       (Kind.of_lt.mpr hlt) x rfl hstep
     have hn' : y n < e := Kind.of_lt.mp hn

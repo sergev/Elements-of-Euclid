@@ -40,13 +40,13 @@ theorem proposition_2_less : ∀ (α β : Circle) (o b d x y p f h z u : Point)
     ⟨ho, hb, hd, hbd, hp, hf, hh, hfh, S₁, S₂, hprop⟩ hS
   -- let the square be inscribed in `β`, and the circumferences cut in half, and so on,
   -- until the segments left are less than the excess of the circle over `S`
-  obtain ⟨k, w, M, hw, -, hrem⟩ := exhaust_circle hp (size (disc β) - size S)
+  obtain ⟨k, w, M, hw, -, hrem⟩ := exhaust_circle areaLike hp (size (disc β) - size S)
     (sub_pos.mpr hS)
   have h₁ : size S < size (polygon (gonN k) w) := by
     have : areaOf (disc β) = size (disc β) := rfl
     linarith
   -- the polygon similar to it in `α`
-  obtain ⟨v, L, hv, hlt⟩ := exists_gon ho k
+  obtain ⟨v, L, hv, hlt⟩ := exists_gon areaLike ho k
   have h₂ := proposition_1 (gonN k) v w L M α β o b d x y p f h z u BD DX XY YB FH HZ ZU
     UF ⟨hv.inscribed, hw.inscribed, Gon.similar ho hp hv hw, ho, hb, hd, hbd, hp, hf, hh,
       hfh, S₁, S₂⟩
@@ -75,8 +75,8 @@ theorem proposition_2 : ∀ (α β : Circle)
   rintro α β o b d x y p f h z u BD DX XY YB FH HZ ZU UF
     ⟨ho, hb, hd, hbd, hp, hf, hh, hfh, S₁, S₂⟩
   -- the squares and the circles are magnitudes: the squares in the circles are
-  obtain ⟨v, L, hv, hvlt⟩ := exists_gon ho 0
-  obtain ⟨w, M, hw, hwlt⟩ := exists_gon hp 0
+  obtain ⟨v, L, hv, hvlt⟩ := exists_gon areaLike ho 0
+  obtain ⟨w, M, hw, hwlt⟩ := exists_gon areaLike hp 0
   obtain ⟨hpv, hpw, hq₁, hq₂, -⟩ := proposition_1 (gonN 0) v w L M α β o b d x y p f h z
     u BD DX XY YB FH HZ ZU UF ⟨hv.inscribed, hw.inscribed, Gon.similar ho hp hv hw, ho,
       hb, hd, hbd, hp, hf, hh, hfh, S₁, S₂⟩
