@@ -1471,4 +1471,74 @@ theorem merid_plane (E : Equator π o o' α k v L K) (T : Turned π o' v P (2 ^ 
 
 end
 
+/-- Straight lines parallel to the same are parallel to one another [Prop. 11.9; in one
+plane, Prop. 1.30]. -/
+theorem par_trans {X Y Z : Space.Line} {ρ₁ ρ₂ : Space.Plane} (hX : X.inPlane ρ₁)
+    (hZ₁ : Z.inPlane ρ₁) (hXZ : ∀ p : Space.Point, p.onLine X → ¬ p.onLine Z)
+    (hY : Y.inPlane ρ₂) (hZ₂ : Z.inPlane ρ₂)
+    (hYZ : ∀ p : Space.Point, p.onLine Y → ¬ p.onLine Z)
+    (hXY : X ≠ Y) :
+    ∃ σ : Space.Plane, X.inPlane σ ∧ Y.inPlane σ ∧
+      ∀ p : Space.Point, p.onLine X → ¬ p.onLine Y := by
+  by_cases h : Y.inPlane ρ₁
+  · refine ⟨ρ₁, hX, h, fun p pX pY => ?_⟩
+    obtain ⟨X', oX⟩ := Space.pull_line X ρ₁ hX
+    obtain ⟨Y', oY⟩ := Space.pull_line Y ρ₁ h
+    obtain ⟨Z', oZ⟩ := Space.pull_line Z ρ₁ hZ₁
+    have pρ := Space.on_plane_of_in_plane p X ρ₁ ⟨pX, hX⟩
+    obtain ⟨p', op⟩ := Space.pull_point p ρ₁ pρ
+    have e := parallel_line_unique p' Z' X' Y' ⟨fun h' => hXZ p pX
+      (Space.over_on_line ρ₁ p' Z' p Z ⟨op, oZ, h'⟩),
+      Space.over_on_line' ρ₁ p' X' p X ⟨op, oX, pX⟩,
+      Space.over_on_line' ρ₁ p' Y' p Y ⟨op, oY, pY⟩,
+      fun h' => (pull_parallel X Z X' Z' ρ₁ ⟨oX, oZ, hXZ⟩) (intersection_symm _ _ h'),
+      fun h' => (pull_parallel Y Z Y' Z' ρ₁ ⟨oY, oZ, hYZ⟩) (intersection_symm _ _ h')⟩
+    subst e
+    exact hXY (Space.over_line_unique ρ₁ X' X Y ⟨oX, oY⟩)
+  · exact Elements.Book11.proposition_9 X Y Z ρ₁ ρ₂ ⟨hX, hZ₁, hY, hZ₂, h, hXZ, hYZ⟩
+
+/-- `s`, `s'` above `f`, `f'` on one side of `π`: the square on `ss'` is those on `ff'`
+and the difference of the heights. -/
+theorem above_sq {π : Space.Plane} {f f' s s' : Space.Point} (Rs : RightToPlane s f π)
+    (Rs' : RightToPlane s' f' π) (hss : s.sameSide s' π) (hff : f ≠ f') :
+    Space.dist s s' * Space.dist s s' = Space.dist f f' * Space.dist f f' +
+      (Space.dist s f - Space.dist s' f') * (Space.dist s f - Space.dist s' f') := by
+  rcases lt_trichotomy (Space.dist s' f') (Space.dist s f) with h | h | h
+  · exact above_pair Rs Rs' hss hff h
+  · rw [above_equal Rs Rs' hss hff h, h]; ring
+  · have := above_pair Rs' Rs (Space.same_side_symm _ _ π hss) hff.symm h
+    rw [Space.dist_symm s' s, Space.dist_symm f' f] at this
+    rw [this]; ring
+
+/-- Of points `y`, `d` on one ray from `o`, and `c` off it as far from `o` as `d`, `y` is
+further from `c` than from `d` [Prop. 1.20]. -/
+theorem off_ray_farther : ∀ (o y d c : Point) (M : Line),
+    o.onLine M ∧ y.onLine M ∧ d.onLine M ∧ y ≠ o ∧ d ≠ o ∧ ¬ between y o d ∧
+    ¬ c.onLine M ∧ |(o─c)| = |(o─d)| → |(y─d)| < |(y─c)| := by
+  rintro o y d c M ⟨hoM, hyM, hdM, hyo, hdo, hb, hc, e⟩
+  obtain ⟨OY, hOY⟩ := line_from_points o y hyo.symm
+  have hMY : M = OY :=
+    two_points_determine_line o y M OY ⟨⟨hoM, hyM, hyo.symm⟩, hOY.1, hOY.2⟩
+  subst hMY
+  obtain ⟨OC, hOC⟩ := line_from_points o c (fun h => hc (h ▸ hoM))
+  obtain ⟨YC, hYC⟩ := line_from_points y c (fun h => hc (h ▸ hyM))
+  have t₁ := Elements.Book1.proposition_20 o y c M YC OC (by euclid_finish)
+  have t₂ := Elements.Book1.proposition_20 y c o YC OC M (by euclid_finish)
+  have t₃ := Elements.Book1.proposition_20 c o y OC M YC (by euclid_finish)
+  by_cases hyd : y = d
+  · subst hyd
+    have : |(y─y)| = 0 := zero_segment_onlyif y y rfl
+    have : 0 < |(y─c)| := by euclid_finish
+    linarith
+  have : |(o─y)| = |(o─d)| + |(d─y)| ∨ |(o─d)| = |(o─y)| + |(y─d)| := by
+    rcases between_points o y d M ⟨hyo.symm, hyd, hdo, hoM, hyM, hdM⟩ with h | h | h
+    · right; euclid_finish
+    · exact absurd h hb
+    · left; euclid_finish
+  have s₁ : |(y─d)| = |(d─y)| := by euclid_finish
+  have s₂ : |(o─y)| = |(y─o)| := by euclid_finish
+  have s₃ : |(o─c)| = |(c─o)| := by euclid_finish
+  have s₄ : |(y─c)| = |(c─y)| := by euclid_finish
+  rcases this with h | h <;> linarith
+
 end Elements.Book12
