@@ -2301,4 +2301,83 @@ theorem in_pyramid {σ δab δbc δca : Space.Plane} {o a b c p : Space.Point}
     (by euclid_finish) cca aca bca (tr δca b oca h₃)
   exact Or.inr ⟨q, ⟨q', ⟨⟨t₁, t₂⟩, t₃⟩, oq⟩, hq⟩
 
+/-- A closed half-space has the straight lines joining its points. -/
+theorem halfSpace_between {δ : Space.Plane} {x u w y : Space.Point}
+    (hu : u ∈ halfSpace δ x) (hw : w ∈ halfSpace δ x) (h : Space.between u y w) :
+    y ∈ halfSpace δ x := by
+  rcases hu with hu | hu <;> rcases hw with hw | hw
+  · exact Or.inl (Space.between_on_plane u y w δ ⟨h, hu, hw⟩)
+  · exact Or.inr (Space.same_side_trans y w x δ
+      ⟨Space.ray_same_side u y w δ ⟨h, hu, (Space.same_side_not_on w x δ hw).1⟩, hw⟩)
+  · exact Or.inr (Space.same_side_trans y u x δ
+      ⟨Space.ray_same_side w y u δ ⟨(Space.between_symm u y w h).1, hw,
+        (Space.same_side_not_on u x δ hu).1⟩, hu⟩)
+  · have := Space.between_same_side u y w δ ⟨h, Space.same_side_trans u x w δ
+      ⟨hu, Space.same_side_symm w x δ hw⟩⟩
+    exact Or.inr (Space.same_side_trans y u x δ ⟨Space.same_side_symm u y δ this, hu⟩)
+
+/-- A sphere has the straight lines joining its points [Prop. 3.2]. -/
+theorem sphere_between {o u w y : Space.Point} {r : ℝ} (hu : Space.dist o u ≤ r)
+    (hw : Space.dist o w ≤ r) (h : Space.between u y w) : Space.dist o y ≤ r := by
+  obtain ⟨ρ, oρ, uρ, wρ⟩ := Space.plane_from_points o u w
+  have yρ : y.onPlane ρ := Space.between_on_plane u y w ρ ⟨h, uρ, wρ⟩
+  obtain ⟨o', oo⟩ := Space.pull_point o ρ oρ
+  obtain ⟨u', ou⟩ := Space.pull_point u ρ uρ
+  obtain ⟨w', ow⟩ := Space.pull_point w ρ wρ
+  obtain ⟨y', oy⟩ := Space.pull_point y ρ yρ
+  have hb := Space.over_between' ρ u' y' w' u y w ⟨ou, oy, ow, h⟩
+  rw [Space.over_dist ρ o' u' o u ⟨oo, ou⟩] at hu
+  rw [Space.over_dist ρ o' w' o w ⟨oo, ow⟩] at hw
+  rw [Space.over_dist ρ o' y' o y ⟨oo, oy⟩]
+  -- the circle about `o'` through the further of `u'`, `w'`
+  have hne : u' ≠ w' := by euclid_finish
+  have key : ∀ (u w : Point), (u = u' ∧ w = w' ∨ u = w' ∧ w = u') →
+      |(o'─u)| ≤ |(o'─w)| → |(o'─y')| ≤ |(o'─w)| := by
+    intro u w e hle
+    have hw0 : o' ≠ w := by
+      intro hw0
+      subst hw0
+      have h0 : |(o'─o')| = 0 := zero_segment_onlyif o' o' rfl
+      have : |(o'─u)| = 0 := by have := segment_gte_zero (o'─u); linarith
+      have hu0 : o' = u := by euclid_finish
+      subst hu0
+      rcases e with ⟨e₁, e₂⟩ | ⟨e₁, e₂⟩ <;> exact hne (by rw [← e₁, ← e₂]) |>.elim
+    obtain ⟨γ, hγ⟩ := circle_from_points o' w hw0
+    have hu' : ¬ u.outsideCircle γ := by
+      rcases lt_or_eq_of_le hle with h | h <;> euclid_finish
+    have : y'.insideCircle γ := by
+      rcases e with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+      · exact circle_points_between u w y' γ ⟨hu', by euclid_finish, hb⟩
+      · exact circle_points_between w u y' γ ⟨by euclid_finish, hu', hb⟩
+    euclid_finish
+  rcases le_total |(o'─u')| |(o'─w')| with h' | h'
+  · exact le_trans (key u' w' (Or.inl ⟨rfl, rfl⟩) h') hw
+  · exact le_trans (key w' u' (Or.inr ⟨rfl, rfl⟩) h') hu
+
+/-- A pyramid is in any solid which has its angles and the straight lines joining its
+points. -/
+theorem pyramid_sub {σ : Space.Plane} {o a b c : Space.Point} {a' b' c' : Point}
+    {AB BC CA : Line} (oa : σ.over a' a) (ob : σ.over b' b) (oc : σ.over c' c)
+    (T : formTriangle a' b' c' AB BC CA) (X : Set Space.Point)
+    (hX : ∀ u w y, u ∈ X → w ∈ X → Space.between u y w → y ∈ X) (ho : o ∈ X) (ha : a ∈ X)
+    (hb : b ∈ X) (hc : c ∈ X) : coneOver o σ (triangle a' b' c' AB BC CA) ⊆ X := by
+  rintro p (rfl | ⟨q, ⟨q', ⟨⟨t₁, t₂⟩, t₃⟩, oq⟩, hpq⟩)
+  · exact ho
+  have hq : q ∈ X := by
+    by_cases e : q' = a'
+    · rw [Space.over_unique σ q' q a ⟨oq, e ▸ oa⟩]; exact ha
+    obtain ⟨y', hy, hqy⟩ := triangle_ray a' b' c' q' AB BC CA ⟨T, t₁, t₂, t₃, e⟩
+    obtain ⟨y, oy⟩ := Space.push_point y' σ
+    have hyX : y ∈ X := by
+      rcases hy with rfl | rfl | h
+      · rw [Space.over_unique σ _ y b ⟨oy, ob⟩]; exact hb
+      · rw [Space.over_unique σ _ y c ⟨oy, oc⟩]; exact hc
+      · exact hX b c y hb hc (Space.over_between σ b' y' c' b y c ⟨ob, oy, oc, h⟩)
+    rcases hqy with rfl | h
+    · rw [Space.over_unique σ _ q y ⟨oq, oy⟩]; exact hyX
+    · exact hX a y q ha hyX (Space.over_between σ a' q' y' a q y ⟨oa, oq, oy, h⟩)
+  rcases hpq with rfl | h
+  · exact hq
+  · exact hX o q p ho hq h
+
 end Elements.Book12
