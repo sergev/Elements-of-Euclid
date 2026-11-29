@@ -30,16 +30,6 @@ How Book 13 differs from the books before it:
 - **Named solids.** Books 11 and 12 have the parallelepiped, the prism, pyramids, and 12.17's polyhedron about a centre, but not the cube, octahedron, icosahedron and dodecahedron of Defs. 11.25–11.28. Book 13 constructs them and needs them stated.
 - **The closing claim.** "No other figure besides the five" is an argument about the angles at a solid angle (11.21), not a construction.
 
-## T2. Definitions and scaffolding
-
-- `lean/Elements/Book13/Definitions.lean`: the definitions of T1 (the regular solids of Defs. 11.25–11.28 and the regular pyramid, the decagon or its side, what "enclosed in a sphere" means), each with its number. Put `@[simp] abbrev`s in `SystemE/Book13.lean` where saturation should see through them, as in Books 3, 4, 6 and 11.
-- `lean/Elements/Book13/Lemmas.lean`: the bridge between System E's extreme and mean ratio and `Length`, and lemmas shared across the book.
-- Typeset `Definitions.lean` at the start of `Book13/Book13.typ`, after the title, with `#lean-proof(..., title: [...])`. Any page break goes in the Lean edition only.
-- `lean/Elements/Book13.lean` with the header comment of T1, imported in `lean/Elements.lean`. Add `13` to `lean-books` in `functions.typ`; the subtitle becomes "Books 1–13". Check that `ElementsEnglish.pdf` and `ElementsGreekEnglish.pdf` don't change (compare their `pdftotext` output). Add the Book 13 names to `lean/lean4.sublime-syntax`.
-- As a test, state one solid (the cube) and show that its definition is satisfied by eight points built from 11.12 and 11.6, before going on.
-
-Risk: medium.
-
 ## T3. Props. 13.1–13.5: the line in extreme and mean ratio
 
 - **13.1:** the square on the greater piece with half the whole is five times the square on the half (Def. 6.3, 6.17, 1.43, 6.1): the gnomon figure, as Book 2.

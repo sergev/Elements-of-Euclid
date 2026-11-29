@@ -1,3 +1,6 @@
+import Elements.Book13.Definitions
+import Elements.Book13.Lemmas
+
 /-
 Book 13: the regular solids. Design note; the propositions are imported above as they
 are written.
@@ -26,11 +29,11 @@ with the magnitudes of Books 5 and 10.
 The bridge to Book 10, in `Elements/Book13/Lemmas.lean`:
 - `CutExtremeMean l x` (`Definitions.lean`): Def. 6.3 for lengths, `∃ y, x + y = l ∧
   rect l y = sq x`, `x` the greater piece;
-- `extremeMeanRatio.cut`: from `extremeMeanRatio a b c` to `CutExtremeMean (Length.of a
-  b _) (Length.of a c _)`, by 6.17 and `Length.of_add`;
-- `sq`/`rect` of `Length.of` are the products of the figure (`rfl`), and a real `5 * A`
-  is `(5 : ℕ+) • A` (`Positive.mult_val`), so 13.1's "five times" is 10.6's "as a number
-  to a number".
+- `cut_of_extremeMeanRatio`: from `extremeMeanRatio a b c` to `CutExtremeMean
+  (Length.of a b _) (Length.of a c _)`, by 6.17 and `Length.of_add`;
+- `sq_of`, `rect_of`: `sq`/`rect` of `Length.of` are the products of the figure (`rfl`),
+  and `Area.mult_val`: a real `5 * A` is `(5 : ℕ+) • A`, so 13.1's "five times" is
+  10.6's "as a number to a number".
 13.6, 13.11, 13.16, 13.17 and 13.18 cross by it; 13.17's corollary states the cut of the
 cube's side with `CutExtremeMean`.
 
@@ -79,7 +82,16 @@ equilateral triangles" asks. The vertices are numbered after Euclid's letters, w
 table in the doc comment. Lists of tuples, not `Fin 20 → Fin 3 → Fin 12`: Mathlib's
 `![…]` is not imported, and `simp only [icosaFaces, List.forall_mem_cons]` splits the
 condition into one goal per face, each closed by the face lemma with the labels turned:
-that is Euclid's "similarly for the other faces".
+that is Euclid's "similarly for the other faces". The definitions are plain `def`s, not
+`@[simp] abbrev`s in `SystemE/`: saturation never needs to see through a face, which is
+unfolded once where it is built, and `DecagonSide` is about Book 3's circumferences,
+which System E doesn't import.
+
+The cube is built once, in `Lemmas.lean` (`exists_cube`, for 13.15 and 13.17): the
+square on `ab` in a plane, `ae` equal to it at right angles (11.12), and Book 11's
+`complete_solid` (11.27); each face is the base of the parallelepiped turned
+(`Parallelepiped.turn₁`, `.turn₂`, `.flip`), a square by `Parallelepiped.square` from
+two sides and the angle at a corner, and `cubeFaces` lists them in that order.
 
   `Enclosed n v o r := ∀ i < n, Space.dist o (v i) = r`: the vertices on the surface of
   Book 12's `sphere o r` (the points at most `r` from `o`).

@@ -1,0 +1,178 @@
+import Elements.Book13.Definitions
+import Elements.Book6.Prop17
+
+set_option systemE.smt false
+
+/-
+Lemmas for Book 13: the bridge from System E's figures to Book 10's lengths, and the cube
+on a right angle (for 13.15, 13.17).
+-/
+
+namespace Elements.Book13
+
+open Elements.Book5 Elements.Book6 Elements.Book10 Elements.Book11
+
+/-! The bridge -/
+
+/-- `ab` cut at `c` in extreme and mean ratio is so cut as lengths [Def. 6.3,
+Prop. 6.17]. -/
+theorem cut_of_extremeMeanRatio : ∀ (a b c : Point) (hab : a ≠ b) (hac : a ≠ c),
+    extremeMeanRatio a b c → CutExtremeMean (Length.of a b hab) (Length.of a c hac) := by
+  intro a b c hab hac ⟨hb, hp⟩
+  have hcb : c ≠ b := by euclid_finish
+  exact ⟨Length.of c b hcb, Length.of_add hb hac hcb hab,
+    Subtype.ext (Elements.Book6.proposition_17 a b a c c b hp)⟩
+
+/-- The square on `Length.of a b` is the product of the figure. -/
+theorem sq_of (a b : Point) (h : a ≠ b) :
+    (sq (Length.of a b h)).val = |(a─b)| * |(a─b)| :=
+  rfl
+
+/-- The rectangle on `Length.of a b`, `Length.of c d` is the product of the figure. -/
+theorem rect_of (a b c d : Point) (h : a ≠ b) (h' : c ≠ d) :
+    (rect (Length.of a b h) (Length.of c d h')).val = |(a─b)| * |(c─d)| :=
+  rfl
+
+/-- A multiple of an area, `n • A`, is the real `n * A`. -/
+theorem Area.mult_val (n : ℕ+) (A : Area) : (n • A).val = n * A.val :=
+  Positive.mult_val n A
+
+/-! The cube -/
+
+set_option systemE.saturateBudget 100000 in
+set_option maxHeartbeats 4000000 in
+/-- The face `abcd` of a parallelepiped with equal sides `ab`, `ad` at a right angle is a
+square [Props. 11.24, 1.34, 1.29]. -/
+theorem _root_.Elements.Book11.Parallelepiped.square {a b c d e f g h : Space.Point}
+    {π₁ π₂ σ₁ σ₂ τ₁ τ₂ : Space.Plane}
+    (P : Parallelepiped a b c d e f g h π₁ π₂ σ₁ σ₂ τ₁ τ₂) {s : ℝ}
+    (hab : Space.dist a b = s) (had : Space.dist a d = s)
+    (hR : Space.angle d a b = ∟) :
+    Space.dist b c = s ∧ Space.dist c d = s ∧ Space.angle a b c = ∟ ∧
+      Space.angle b c d = ∟ ∧ Space.angle c d a = ∟ := by
+  obtain ⟨h₁, h₂⟩ := P.face
+  obtain ⟨h₃, h₄, h₅⟩ := P.base_angles
+  have := Space.dist_symm c d
+  refine ⟨by linarith, by linarith, by linarith, by linarith, by linarith⟩
+
+/-- The square face of the cube, from the face of the parallelepiped. -/
+theorem squareFace_of (v : ℕ → Space.Point) (s : ℝ) (i j k l : ℕ) (π : Space.Plane)
+    (hi : (v i).onPlane π) (hj : (v j).onPlane π) (hk : (v k).onPlane π)
+    (hl : (v l).onPlane π) (h₁ : Space.dist (v i) (v j) = s)
+    (h₂ : Space.dist (v i) (v l) = s) (h₃ : Space.angle (v l) (v i) (v j) = ∟)
+    (h : Space.dist (v j) (v k) = s ∧ Space.dist (v k) (v l) = s ∧
+      Space.angle (v i) (v j) (v k) = ∟ ∧ Space.angle (v j) (v k) (v l) = ∟ ∧
+      Space.angle (v k) (v l) (v i) = ∟) :
+    SquareFace v s (i, j, k, l) := by
+  have := Space.dist_symm (v i) (v l)
+  exact ⟨⟨π, hi, hj, hk, hl⟩, h₁, h.1, h.2.1, by linarith, h₃, h.2.2⟩
+
+set_option systemE.saturateBudget 100000 in
+set_option maxHeartbeats 4000000 in
+/-- A cube on `ab` in the plane `π`, its upper face on the side of `p` [Def. 11.25]: the
+square on `ab` [Prop. 1.46], `ae` equal to it at right angles to the plane [Props. 11.12,
+1.3], and the solid on `ab`, `ad`, `ae` completed [Prop. 11.27]; its faces are squares,
+each with a right angle at a corner [Def. 11.3, Prop. 11.10]. `v 0 = a`, `v 1 = b`, the
+lower face `v 0`–`v 3` in `π`. -/
+theorem exists_cube : ∀ (a b p : Space.Point) (π : Space.Plane),
+    a ≠ b ∧ a.onPlane π ∧ b.onPlane π ∧ ¬ p.onPlane π →
+    ∃ v : ℕ → Space.Point, Cube v (Space.dist a b) ∧ v 0 = a ∧ v 1 = b ∧
+      (∀ i < 4, (v i).onPlane π) ∧ (∀ i, 4 ≤ i → i < 8 → (v i).sameSide p π) := by
+  rintro a b p π ⟨hab, ha, hb, hp⟩
+  -- the square on `ab` in `π`: its side `ad` at right angles [Prop. 1.46]
+  obtain ⟨a', oa⟩ := Space.pull_point a π ha
+  obtain ⟨b', ob⟩ := Space.pull_point b π hb
+  have hab' : a' ≠ b' := fun h => hab (Space.over_unique π a' a b ⟨oa, h ▸ ob⟩)
+  euclid_apply line_from_points a' b' as AB'
+  euclid_apply (Elements.Book1.proposition_46 a' b' AB') as (d', e', DE', AD', BE')
+  obtain ⟨d, od⟩ := Space.push_point d' π
+  have hd := Space.over_on_plane π d' d od
+  obtain ⟨AB, oAB⟩ := Space.push_line AB' π
+  have aAB := Space.over_on_line π a' AB' a AB ⟨oa, oAB, by euclid_finish⟩
+  have bAB := Space.over_on_line π b' AB' b AB ⟨ob, oAB, by euclid_finish⟩
+  have dAB : ¬ d.onLine AB := fun h =>
+    (by euclid_finish : ¬ d'.onLine AB') (Space.over_on_line' π d' AB' d AB ⟨od, oAB, h⟩)
+  have hd₁ : Space.dist a d = Space.dist a b := by
+    rw [Space.over_dist π a' d' a d ⟨oa, od⟩, Space.over_dist π a' b' a b ⟨oa, ob⟩]
+    euclid_finish
+  have hd₂ : Space.angle d a b = ∟ := by
+    rw [Space.over_angle π d' a' b' d a b ⟨od, oa, ob⟩]
+    euclid_finish
+  have had : a ≠ d := fun h => dAB (h ▸ aAB)
+  -- `ae` at right angles to `π` on the side of `p`, equal to `ab` [Props. 11.12, 1.3]
+  obtain ⟨x, R, hx⟩ := Elements.Book11.perp_on_side a p π ⟨ha, hp⟩
+  have hxa : x ≠ a := fun h => R.2.1 (h ▸ ha)
+  obtain ⟨AX, aX, xX⟩ := Space.line_from_points a x hxa.symm
+  obtain ⟨e, eX, hea, hnb, hae⟩ :=
+    Elements.Book11.lay_space a x a b AX ⟨aX, xX, hxa.symm, hab⟩
+  have Re := RightToPlane.of_on_line x a e AX π ⟨R, xX, aX, eX, hea⟩
+  have hep : e.sameSide p π := Space.same_side_trans e x p π
+    ⟨same_side_on_ray e a x AX π ⟨ha, R.2.1, aX, xX, eX, hea, hnb⟩, hx⟩
+  have hS : SolidAngle a b d e := fun ψ haψ hbψ hdψ heψ => Re.2.1 (by
+    have :=
+      Space.plane_unique a b d AB ψ π ⟨hab, aAB, bAB, dAB, haψ, hbψ, hdψ, ha, hb, hd⟩
+    exact this ▸ heψ)
+  -- the solid completed [Prop. 11.27]
+  obtain ⟨c, f, g, h, π₁, π₂, σ₁, σ₂, τ₁, τ₂, P⟩ := complete_solid a b d e hS
+  have P₁ := P
+  obtain ⟨hπ, -, -, a₁, b₁, c₁, d₁, e₂, f₂, g₂, h₂, aσ, bσ, fσ, eσ, dσ, cσ, gσ, hσ,
+    aτ, dτ, hτ, eτ, bτ, cτ, gτ, fτ⟩ := P₁
+  have hπ₁ : π = π₁ :=
+    Space.plane_unique a b d AB π π₁ ⟨hab, aAB, bAB, dAB, ha, hb, hd, a₁, b₁, d₁⟩
+  subst hπ₁
+  -- the sides and right angles at `a` [Def. 11.3]
+  have hea' : Space.angle e a b = ∟ := Re.2.2 b hb (Ne.symm hab)
+  have hed : Space.angle e a d = ∟ := Re.2.2 d hd (Ne.symm had)
+  -- the opposite sides of the faces are equal [Prop. 11.24], and the angles at `e`, `d`,
+  -- `b` of the faces opposite those at `a` equal to them [Prop. 11.10]
+  obtain ⟨s₁, s₂⟩ := P.face
+  obtain ⟨s₃, s₄⟩ := P.turn₁.face
+  obtain ⟨s₅, s₆⟩ := P.turn₂.turn₁.face
+  have t₁ := P.top_angle
+  have t₂ := P.turn₁.top_angle
+  have t₃ := P.turn₂.turn₁.top_angle
+  -- each face a square
+  have F₀ := P.square rfl hd₁ hd₂
+  have F₂ := P.turn₁.square rfl hae hea'
+  have F₄ := P.turn₂.turn₁.square hd₁ hae hed
+  have u₁ : Space.dist e f = Space.dist a b := by linarith
+  have u₂ : Space.dist e h = Space.dist a b := by linarith
+  have u₃ : Space.angle h e f = ∟ := by linarith
+  have u₄ : Space.dist d c = Space.dist a b := by linarith
+  have u₅ : Space.dist d h = Space.dist a b := by linarith
+  have u₆ : Space.angle h d c = ∟ := by linarith
+  have u₇ : Space.dist b c = Space.dist a b := by linarith
+  have u₈ : Space.dist b f = Space.dist a b := by linarith
+  have u₉ : Space.angle f b c = ∟ := by linarith
+  have F₁ := P.flip.square u₁ u₂ u₃
+  have F₅ := P.turn₁.flip.square u₄ u₅ u₆
+  have F₃ := P.turn₂.turn₁.flip.square u₇ u₈ u₉
+  let v : ℕ → Space.Point := fun n => match n with
+    | 0 => a | 1 => b | 2 => c | 3 => d | 4 => e | 5 => f | 6 => g | _ => h
+  refine ⟨v, ⟨Elements.Book11.dist_pos hab, ?_⟩, rfl, rfl, ?_, ?_⟩
+  · intro F hF
+    simp only [cubeFaces, List.mem_cons, List.not_mem_nil, or_false] at hF
+    rcases hF with rfl | rfl | rfl | rfl | rfl | rfl
+    · exact squareFace_of v _ 0 1 2 3 π a₁ b₁ c₁ d₁ rfl hd₁ hd₂ F₀
+    · exact squareFace_of v _ 4 5 6 7 π₂ e₂ f₂ g₂ h₂ u₁ u₂ u₃ F₁
+    · exact squareFace_of v _ 0 1 5 4 σ₁ aσ bσ fσ eσ rfl hae hea' F₂
+    · exact squareFace_of v _ 1 2 6 5 τ₂ bτ cτ gτ fτ u₇ u₈ u₉ F₃
+    · exact squareFace_of v _ 3 2 6 7 σ₂ dσ cσ gσ hσ u₄ u₅ u₆ F₅
+    · exact squareFace_of v _ 0 3 7 4 τ₁ aτ dτ hτ eτ hd₁ hae hed F₄
+  · intro i hi
+    rcases (by omega : i = 0 ∨ i = 1 ∨ i = 2 ∨ i = 3) with rfl | rfl | rfl | rfl
+    · exact ha
+    · exact hb
+    · exact c₁
+    · exact hd
+  · -- the upper face is in a plane parallel to `π` [Def. 11.8]
+    have side : ∀ q : Space.Point, q.onPlane π₂ → q.sameSide p π := fun q hq =>
+      Space.same_side_trans q e p π ⟨same_side_of_parallel q e π π₂ ⟨hπ, hq, e₂⟩, hep⟩
+    intro i h₄ h₈
+    rcases (by omega : i = 4 ∨ i = 5 ∨ i = 6 ∨ i = 7) with rfl | rfl | rfl | rfl
+    · exact side e e₂
+    · exact side f f₂
+    · exact side g g₂
+    · exact side h h₂
+
+end Elements.Book13
