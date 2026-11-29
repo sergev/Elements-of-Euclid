@@ -3525,4 +3525,181 @@ theorem merid_before (c i : ℕ) (hi : i < 2 ^ k) :
 
 end
 
+section
+variable {π : Space.Plane} {o : Space.Point} {o' : Point} {α : Circle} {k : ℕ}
+  {v : ℕ → Point} {L : ℕ → Line} {K : ℕ → Space.Point} {P : Space.Point}
+  {f : ℕ → ℕ → Point} {F S : ℕ → ℕ → Space.Point}
+variable (E : Equator π o o' α k v L K) (T : Turned π o' v P (2 ^ k) f F S)
+  (RP : RightToPlane P o π) (hP : Space.dist P o = |(o'─v 0)|)
+  (hS : ∀ j i, S (j + (gonN k + 3)) i = S j i)
+  {Mp : ℕ → Space.Plane} (hMp : ∀ c, Mp (c + 2 * 2 ^ k) = Mp c)
+  (DM : ∀ c, ∃ (M : Space.Line) (M' : Line), π.overLine M' M ∧ M.inPlane (Mp c) ∧
+    π ≠ Mp c ∧ (∀ p q : Space.Point, RightToPlane p q π → (p.onPlane (Mp c) ↔
+      q.onLine M)) ∧ o'.onLine M' ∧ (v c).onLine M' ∧ (v (c + 2 * 2 ^ k)).onLine M')
+
+include E DM in
+theorem centre_in (c : ℕ) : o.onPlane (Mp c) := by
+  obtain ⟨M, M', oM, hMσ, -, -, hoM, -, -⟩ := DM c
+  exact Space.on_plane_of_in_plane o M _ ⟨Space.over_on_line π o' M' o M ⟨E.oo, oM,
+      hoM⟩, hMσ⟩
+
+include E T RP hP in
+theorem merid_upper (j i : ℕ) (hi : i ≤ 2 ^ k) :
+    merid (2 ^ k) K P S j i ∈ halfSpace π P := by
+  rcases Nat.eq_zero_or_pos i with rfl | hi₀
+  · simp only [merid, ↓reduceIte]
+    exact Or.inl (Space.over_on_plane π _ _ (E.oK j))
+  · exact Or.inr (col E T RP hP j i hi₀ hi).2.2.2.2.1
+
+include E T RP hP DM in
+theorem vert_after (l j i : ℕ) (h₁ : l ≤ j) (h₂ : j ≤ l + 2 * 2 ^ k) (hi : i ≤ 2 ^ k) :
+    merid (2 ^ k) K P S j i ∈ halfSpace (Mp l) (K (l + 1)) := by
+  rcases eq_or_lt_of_le hi with rfl | hi'
+  · have : merid (2 ^ k) K P S j (2 ^ k) = merid (2 ^ k) K P S l (2 ^ k) := by
+      simp only [merid, show 2 ^ k ≠ 0 by positivity, ↓reduceIte]
+    rw [this]; exact Or.inl (merid_in_plane E T RP hP DM l (2 ^ k) le_rfl).1
+  rcases eq_or_lt_of_le h₁ with rfl | h₁'
+  · exact Or.inl (merid_in_plane E T RP hP DM _ i hi).1
+  rcases eq_or_lt_of_le h₂ with rfl | h₂'
+  · exact Or.inl (merid_in_plane E T RP hP DM l i hi).2
+  · exact Or.inr (merid_after E T DM l j i h₁' h₂' hi')
+
+include E T RP hP hS hMp DM in
+theorem vert_before (c i : ℕ) (hi : i ≤ 2 ^ k) :
+    merid (2 ^ k) K P S c i ∈ halfSpace (Mp (c + 1)) (K c) := by
+  rcases eq_or_lt_of_le hi with rfl | hi'
+  · have : merid (2 ^ k) K P S c (2 ^ k) = merid (2 ^ k) K P S (c + 1) (2 ^ k) := by
+      simp only [merid, show 2 ^ k ≠ 0 by positivity, ↓reduceIte]
+    rw [this]; exact Or.inl (merid_in_plane E T RP hP DM (c + 1) (2 ^ k) le_rfl).1
+  · exact Or.inr (merid_before E T hS hMp DM c i hi')
+
+include E DM in
+/-- The vertices on either side of `v (a + 1)` are on opposite sides of its plane. -/
+theorem K_opposite (a : ℕ) : ¬ (K a).sameSide (K (a + 2)) (Mp (a + 1)) := by
+  obtain ⟨M, M', oM, hMσ, hne, V, hoM, hv, -⟩ := DM (a + 1)
+  intro h
+  have h' := pull_same_side (K a) (K (a + 2)) M (v a) (v (a + 2)) M' π (Mp (a + 1))
+    ⟨E.oK a, E.oK (a + 2), oM, hMσ, h⟩
+  have := E.ho
+  have hy := E.G.2.2.1 (a + 1)
+  have hyo : v (a + 1) ≠ o' := by euclid_finish
+  have ch := E.G.chord E.ho a
+  have θ : ∠ (v (a + 1)):o':(v a) < ∟ + ∟ ∧ ∠ (v (a + 1)):o':(v (a + 2)) < ∟ + ∟ := by
+    have g₁ := E.G.2.2.2.2.2 a
+    have g₂ := E.G.2.2.2.2.2 (a + 1)
+    have hx : v a ≠ o' := by have := E.G.2.2.1 a; euclid_finish
+    rw [angle_symm (v (a + 1)) o' (v a) ⟨hyo, hx.symm⟩, g₁, g₂]
+    have := E.hθ; constructor <;> linarith [E.right_pos]
+  have op := chord_sides o' (v (a + 1)) (v a) (v (a + 2)) α M'
+    ⟨E.ho, hy, E.G.2.2.1 _, E.G.2.2.1 _, ⟨hoM, hv, hyo.symm⟩, ch, E.G.ne_two a,
+      (E.G.2.2.2.1 a).2.2, (E.G.2.2.2.1 (a + 1)).2.2.symm, θ.1, θ.2⟩
+  exact op.2.2 h'
+
+include E T RP hP hS hMp DM in
+/-- Half the hemisphere, from the plane through `v b0` round to it again, cut by the
+planes of the meridians between: the lesser sphere has in it no more than the pyramids of
+the columns, the greater no less (`column_cells`). -/
+theorem half_cells (b0 : ℕ) {s : ℝ} (hs₀ : 0 < s)
+    (hs : s * s < |(o'─v 0)| * |(o'─v 0)| - |(v 0─v 1)| * |(v 0─v 1)| / 2) :
+    volumeOf (sphere o s ∩ (halfSpace π P ∩ halfSpace (Mp b0) (K (b0 + 1)))) ≤
+        sumTo (fun l => colVol (2 ^ k) K P S o (b0 + l)) (2 * 2 ^ k) ∧
+      sumTo (fun l => colVol (2 ^ k) K P S o (b0 + l)) (2 * 2 ^ k) ≤
+        volumeOf (sphere o |(o'─v 0)| ∩
+          (halfSpace π P ∩ halfSpace (Mp b0) (K (b0 + 1)))) := by
+  have h2 := two_le E
+  set n := 2 ^ k with hn
+  set M := merid n K P S with hM
+  set Z := halfSpace π P ∩ halfSpace (Mp b0) (K (b0 + 1)) with hZ
+  set δ' : ℕ → Space.Plane := fun l => Mp (b0 + l + 1)
+  set b' : ℕ → Space.Point := fun l => K (b0 + l + 2)
+  have hZc : SConvex Z := (sconvex_halfSpace _ _).inter (sconvex_halfSpace _ _)
+  -- the vertices of the column `b0 + l`
+  have vZ : ∀ l j' i, l < 2 * n → (j' = b0 + l ∨ j' = b0 + l + 1) → i ≤ n → M j' i ∈ Z :=
+    fun l j' i hl hj' hi => ⟨merid_upper E T RP hP j' i hi,
+      vert_after E T RP hP DM b0 j' i (by omega) (by omega) hi⟩
+  have vPre : ∀ l j' i, l < 2 * n → (j' = b0 + l ∨ j' = b0 + l + 1) → i ≤ n →
+      M j' i ∈ cutPre δ' b' l := by
+    intro l j' i hl hj' hi
+    refine mem_cutPre (fun l' hl' => ?_)
+    have := vert_after E T RP hP DM (b0 + l' + 1) j' i (by omega) (by omega) hi
+    simpa [δ', b', show b0 + l' + 1 + 1 = b0 + l' + 2 by omega] using this
+  have oZ : o ∈ Z := ⟨Or.inl RP.1, Or.inl (centre_in E DM b0)⟩
+  have oPre : ∀ l, o ∈ cutPre δ' b' l := fun l =>
+    mem_cutPre (fun l' _ => Or.inl (centre_in E DM _))
+  have sub₁ : ∀ l, l < 2 * n → Z ∩ cutPre δ' b' l ⊆ halfSpace (Mp (b0 + l)) (K (b0 + l +
+      1)) := by
+    intro l hl p hp
+    rcases Nat.eq_zero_or_pos l with rfl | hl₀
+    · simpa using hp.1.2
+    · have := cutPre_sub (δ := δ') (b := b') (l := l - 1) (by omega) hp.2
+      simpa [δ', b', show b0 + (l - 1) + 1 = b0 + l by omega,
+        show b0 + (l - 1) + 2 = b0 + l + 1 by omega] using this
+  have apply := fun (l : ℕ) (hl : l < 2 * n) (W : Set Space.Point) (hW : SConvex W)
+      (Wo : o ∈ W)
+      (Wv : ∀ j', j' = b0 + l ∨ j' = b0 + l + 1 → ∀ i, i ≤ n → M j' i ∈ W)
+      (WZ : W ⊆ Z ∩ cutPre δ' b' l) (W₂ : W ⊆ halfSpace (Mp (b0 + l + 1)) (K (b0 + l))) =>
+    column_cells E T RP hP (b0 + l) (centre_in E DM _)
+      (fun i hi => (merid_in_plane E T RP hP DM _ i hi).1) (centre_in E DM _)
+      (fun i hi => (merid_in_plane E T RP hP DM _ i hi).1)
+      (fun i hi => merid_after E T DM _ _ i (by omega) (by omega) hi)
+      (fun i hi => merid_before E T hS hMp DM _ i hi) W hW Wo Wv
+      (fun p hp => (WZ hp).1.1) (fun p hp => sub₁ l hl (WZ hp)) W₂ hs₀ hs
+  set Wm := fun l => Z ∩ cutPre δ' b' l ∩ halfSpace (Mp (b0 + l + 1)) (K (b0 + l))
+  set Wl := Z ∩ cutPre δ' b' (2 * n - 1)
+  have mid : ∀ l, l < 2 * n - 1 →
+      volumeOf (sphere o s ∩ Wm l) ≤ colVol n K P S o (b0 + l) ∧
+        colVol n K P S o (b0 + l) ≤ volumeOf (sphere o |(o'─v 0)| ∩ Wm l) := by
+    intro l hl
+    refine apply l (by omega) (Wm l) ((hZc.inter (sconvex_cutPre _ _ _)).inter
+      (sconvex_halfSpace _ _)) ⟨⟨oZ, oPre l⟩, Or.inl (centre_in E DM _)⟩
+      (fun j' hj' i hi => ⟨⟨vZ l j' i (by omega) hj' hi, vPre l j' i (by omega) hj' hi⟩,
+        ?_⟩)
+      (fun p hp => hp.1) (fun p hp => hp.2)
+    rcases hj' with rfl | rfl
+    · exact vert_before E T RP hP hS hMp DM _ i hi
+    · exact Or.inl (merid_in_plane E T RP hP DM _ i hi).1
+  have last : volumeOf (sphere o s ∩ Wl) ≤ colVol n K P S o (b0 + (2 * n - 1)) ∧
+      colVol n K P S o (b0 + (2 * n - 1)) ≤ volumeOf (sphere o |(o'─v 0)| ∩ Wl) := by
+    refine apply (2 * n - 1) (by omega) Wl (hZc.inter (sconvex_cutPre _ _ _)) ⟨oZ, oPre _⟩
+      (fun j' hj' i hi => ⟨vZ _ j' i (by omega) hj' hi, vPre _ j' i (by omega) hj' hi⟩)
+      (fun p hp => hp) (fun p hp => ?_)
+    have e : b0 + (2 * n - 1) + 1 = b0 + 2 * n := by omega
+    rw [e, hMp]
+    have sK := merid_after E T DM b0 (b0 + (2 * n - 1)) 0 (by omega) (by omega) (by omega)
+    have hK : merid (2 ^ k) K P S (b0 + (2 * n - 1)) 0 = K (b0 + (2 * n - 1)) := by
+      simp [merid]
+    rw [hK] at sK
+    rw [halfSpace_congr sK]
+    exact hp.1.2
+  have dec : ∀ X : Set Space.Point, SBounded X → volumeOf (X ∩ Z) =
+      sumTo (fun l => volumeOf (X ∩ Wm l)) (2 * n - 1) + volumeOf (X ∩ Wl) := by
+    intro X hX
+    rw [peel' (X ∩ Z) (hX.mono Set.inter_subset_left) δ' (fun l => K (b0 + l)) b'
+      (2 * n - 1) (fun l hl => ?_)]
+    · congr 1
+      · apply sumTo_congr
+        intro l hl
+        simp only [Wm, δ', Set.inter_assoc]
+      · simp only [Wl, Set.inter_assoc]
+    · have h₁ := merid_before E T hS hMp DM (b0 + l) 0 (by positivity)
+      have h₂ := merid_after E T DM (b0 + l + 1) (b0 + l + 2) 0 (by omega) (by omega)
+        (by positivity)
+      have hK : ∀ j, merid (2 ^ k) K P S j 0 = K j := by intro j; simp [merid]
+      rw [hK] at h₁ h₂
+      refine ⟨(Space.same_side_not_on _ _ _ h₁).1, ?_, ?_⟩
+      · exact (Space.same_side_not_on _ _ _ h₂).1
+      · simpa [δ', b', show b0 + l + 1 + 1 = b0 + l + 2 by omega] using
+          K_opposite E DM (b0 + l)
+  have split : sumTo (fun l => colVol n K P S o (b0 + l)) (2 * n) =
+      sumTo (fun l => colVol n K P S o (b0 + l)) (2 * n - 1) +
+        colVol n K P S o (b0 + (2 * n - 1)) := by
+    rw [show 2 * n = 2 * n - 1 + 1 by omega]; simp only [sumTo]; rw [show 2 * n - 1 + 1
+        - 1 = 2 * n - 1 by omega]
+  rw [split, dec _ (sbounded_sphere o s), dec _ (sbounded_sphere o _)]
+  exact ⟨add_le_add (sumTo_mono (fun l hl => (mid l hl).1)) last.1,
+    add_le_add (sumTo_mono (fun l hl => (mid l hl).2)) last.2⟩
+
+
+end
+
 end Elements.Book12
