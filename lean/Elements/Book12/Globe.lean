@@ -2442,4 +2442,62 @@ theorem antipode (E : Equator π o o' α k v L K) (l : ℕ) (M : Line) (hoM : o'
 
 end Equator
 
+section
+variable {π : Space.Plane} {o : Space.Point} {o' : Point} {α : Circle} {k : ℕ}
+  {v : ℕ → Point} {L : ℕ → Line} {K : ℕ → Space.Point} {P : Space.Point}
+  {f : ℕ → ℕ → Point} {F S : ℕ → ℕ → Space.Point}
+variable (E : Equator π o o' α k v L K) (T : Turned π o' v P (2 ^ k) f F S)
+  (RP : RightToPlane P o π) (hP : Space.dist P o = |(o'─v 0)|)
+  {σ : Space.Plane} {M : Space.Line} {M' : Line} (oM : π.overLine M' M) (hMσ : M.inPlane
+      σ)
+  (hne : π ≠ σ) (V : ∀ p q : Space.Point, RightToPlane p q π → (p.onPlane σ ↔ q.onLine M))
+include E T oM hMσ hne V
+
+/-- The points of the meridians within half the polygon on from `v l` are on the side
+of `K (l + 1)` of the plane at right angles to `π` on the diameter through `v l`. -/
+theorem merid_side (l : ℕ) (hoM : o'.onLine M') (hvM : (v l).onLine M') (m i : ℕ)
+    (h₁ : l < m) (h₂ : m < l + 2 * 2 ^ k) (hi : i < 2 ^ k) :
+    (merid (2 ^ k) K P S m i).sameSide (K (l + 1)) σ := by
+  have := E.ho
+  have hvm : (v m).sameSide (v (l + 1)) M' := by
+    by_cases e : m = l + 1
+    · subst e; exact same_side_rfl _ _ (E.off l 1 le_rfl (by omega) M' hoM hvM)
+    · have := E.side l 1 (m - l) le_rfl (by omega) (by omega) M' hoM hvM
+      rw [show l + (m - l) = m by omega] at this
+      exact same_side_symm _ _ _ this
+  rcases Nat.eq_zero_or_pos i with rfl | hi₀
+  · simp only [merid, ↓reduceIte]
+    exact push_same_side oM hMσ hne (E.oK m) (E.oK (l + 1)) hvm
+  · rw [merid_mid m i hi₀ hi]
+    obtain ⟨hb, -, oF, R, -, -⟩ := T m i hi₀ hi
+    have hm := E.G.2.2.1 m
+    have hmM : ¬ (v m).onLine M' := by
+      have := E.off l (m - l) (by omega) (by omega) M' hoM hvM
+      rwa [show l + (m - l) = m by omega] at this
+    have hf : (f m i).sameSide (v (l + 1)) M' := by
+      have : (f m i).sameSide (v m) M' := by euclid_finish
+      euclid_finish
+    have h₃ := push_same_side oM hMσ hne oF (E.oK (l + 1)) hf
+    have hF : ¬ (F m i).onLine M := fun h =>
+      (by euclid_finish : ¬ (f m i).onLine M') (Space.over_on_line' π _ M' _ M ⟨oF, oM,
+        h⟩)
+    have hS : ¬ (S m i).onPlane σ := fun h => hF ((V _ _ R).mp h)
+    have := (upright_side oM hMσ hne V R).mpr (Or.inr h₃)
+    exact this.resolve_left hS
+
+omit hne in
+include RP hP in
+/-- The points of the meridian through a vertex on the diameter are in the plane. -/
+theorem merid_on (j : ℕ) (hoM : o'.onLine M') (hvM : (v j).onLine M') (i : ℕ)
+    (hi : i ≤ 2 ^ k) : (merid (2 ^ k) K P S j i).onPlane σ := by
+  rcases Nat.eq_zero_or_pos i with rfl | hi₀
+  · simp only [merid, ↓reduceIte]
+    exact Space.on_plane_of_in_plane _ M σ
+      ⟨Space.over_on_line π _ M' _ M ⟨E.oK j, oM, hvM⟩, hMσ⟩
+  obtain ⟨-, -, oA, R, -, -⟩ := col E T RP hP j i hi₀ hi
+  obtain ⟨aM, -, -⟩ := foot_on E T RP hP j i hi₀ hi M' hoM hvM
+  exact (V _ _ R).mpr (Space.over_on_line π _ M' _ M ⟨oA, oM, aM⟩)
+
+end
+
 end Elements.Book12
