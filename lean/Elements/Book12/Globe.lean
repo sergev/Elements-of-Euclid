@@ -1270,4 +1270,122 @@ theorem feet_parallel (E : Equator π o o' α k v L K) (T : Turned π o' v P (2 
 
 end
 
+/-! The planes of the faces -/
+/-- Points of `σ` all at the distance `r` from `o`: their distances from the foot `x` of
+the perpendicular from `o` (or `o` itself, in `σ`) are equal, and the square on `r` is
+those on it and on the perpendicular [Props. 11.11, 1.47]. -/
+theorem sphere_section {σ : Space.Plane} {o : Space.Point} :
+    ∃ x : Space.Point, x.onPlane σ ∧
+      (∀ p : Space.Point, p.onPlane σ →
+        Space.dist o p * Space.dist o p =
+          Space.dist o x * Space.dist o x + Space.dist x p * Space.dist x p) := by
+  by_cases ho : o.onPlane σ
+  · refine ⟨o, ho, fun p _ => ?_⟩
+    rw [Space.dist_self]; ring
+  · obtain ⟨x, R⟩ := Elements.Book11.proposition_11 o σ ho
+    refine ⟨x, R.1, fun p hp => ?_⟩
+    by_cases hpx : p = x
+    · subst hpx; rw [Space.dist_self]; ring
+    have := above_dist R hp hpx
+    rw [Space.dist_symm o p, this, Space.dist_symm x o, Space.dist_symm p x]
+    ring
+
+/-- A face `abcd` of 12.17's polyhedron in its plane `σ`, the vertices on the sphere about
+`o` with the radius `r`: `ab`, `dc` parallel, the side `ad` not less than `ab`, greater
+than `dc`, less than the diagonal `ac`. The square on the distance of any point of `σ`
+from `o` is greater than the square on the radius less half the square on `ad`
+(`trapezoid_circle`). -/
+theorem face_clear {σ : Space.Plane} {o a b c d : Space.Point} {r : ℝ}
+    (ha : Space.dist o a = r) (hb : Space.dist o b = r) (hc : Space.dist o c = r)
+    (hd : Space.dist o d = r) (aσ : a.onPlane σ) (bσ : b.onPlane σ) (cσ : c.onPlane σ)
+    (dσ : d.onPlane σ) (AB DC : Space.Line) (aAB : a.onLine AB) (bAB : b.onLine AB)
+    (dDC : d.onLine DC) (cDC : c.onLine DC) (hABσ : AB.inPlane σ) (hDCσ : DC.inPlane σ)
+    (hab : a ≠ b) (hdc : d ≠ c) (par : ∀ p : Space.Point, p.onLine AB → ¬ p.onLine DC)
+    (hdAB : ¬ d.onLine AB) (l₁ : Space.dist a b ≤ Space.dist a d)
+    (l₂ : Space.dist d c < Space.dist a d) (l₃ : Space.dist a d < Space.dist a c) :
+    ∀ p : Space.Point, p.onPlane σ →
+      r * r - Space.dist a d * Space.dist a d / 2 < Space.dist o p * Space.dist o p := by
+  obtain ⟨x, xσ, H⟩ := sphere_section (σ := σ) (o := o)
+  have Ha := H a aσ
+  have Hb := H b bσ
+  have Hc := H c cσ
+  have Hd := H d dσ
+  rw [ha] at Ha
+  rw [hb] at Hb
+  rw [hc] at Hc
+  rw [hd] at Hd
+  obtain ⟨a', oa⟩ := Space.pull_point a σ aσ
+  obtain ⟨b', ob⟩ := Space.pull_point b σ bσ
+  obtain ⟨c', oc⟩ := Space.pull_point c σ cσ
+  obtain ⟨d', od⟩ := Space.pull_point d σ dσ
+  obtain ⟨x', ox⟩ := Space.pull_point x σ xσ
+  obtain ⟨AB', oAB⟩ := Space.pull_line AB σ hABσ
+  obtain ⟨DC', oDC⟩ := Space.pull_line DC σ hDCσ
+  have dist := fun (p q : Space.Point) (p' q' : Point) (op : σ.over p' p)
+      (oq : σ.over q' q) =>
+    Space.over_dist σ p' q' p q ⟨op, oq⟩
+  have n := fun (p q : Space.Point) => Space.dist_nonneg p q
+  have exa : Space.dist x a = Space.dist x b := sq_inj (n _ _) (n _ _) (by linarith)
+  have exc : Space.dist x a = Space.dist x c := sq_inj (n _ _) (n _ _) (by linarith)
+  have exd : Space.dist x a = Space.dist x d := sq_inj (n _ _) (n _ _) (by linarith)
+  have T := trapezoid_circle a' b' c' d' x' AB' DC' ⟨⟨Space.over_on_line' σ a' AB' a AB
+      ⟨oa, oAB, aAB⟩, Space.over_on_line' σ b' AB' b AB ⟨ob, oAB, bAB⟩,
+      fun e => hab (Space.over_unique σ a' a b ⟨oa, e ▸ ob⟩)⟩,
+    ⟨Space.over_on_line' σ d' DC' d DC ⟨od, oDC, dDC⟩,
+      Space.over_on_line' σ c' DC' c DC ⟨oc, oDC, cDC⟩,
+      fun e => hdc (Space.over_unique σ d' d c ⟨od, e ▸ oc⟩)⟩,
+    pull_parallel AB DC AB' DC' σ ⟨oAB, oDC, par⟩,
+    fun h => hdAB (Space.over_on_line σ d' AB' d AB ⟨od, oAB, h⟩),
+    by rw [← dist a b a' b' oa ob, ← dist a d a' d' oa od]; exact l₁,
+    by rw [← dist d c d' c' od oc, ← dist a d a' d' oa od]; exact l₂,
+    by rw [← dist a d a' d' oa od, ← dist a c a' c' oa oc]; exact l₃,
+    by rw [← dist x a x' a' ox oa, ← dist x b x' b' ox ob]; exact exa,
+    by rw [← dist x a x' a' ox oa, ← dist x c x' c' ox oc]; exact exc,
+    by rw [← dist x a x' a' ox oa, ← dist x d x' d' ox od]; exact exd⟩
+  rw [← dist x a x' a' ox oa, ← dist a d a' d' oa od] at T
+  intro p hp
+  have Hp := H p hp
+  nlinarith [n x p]
+
+/-- The same for a triangle `pab`, the base `ab` less than the equal sides
+(`isosceles_circle`). -/
+theorem face_clear_tri {σ : Space.Plane} {o a b t : Space.Point} {r : ℝ}
+    (ha : Space.dist o a = r) (hb : Space.dist o b = r) (ht : Space.dist o t = r)
+    (aσ : a.onPlane σ) (bσ : b.onPlane σ) (tσ : t.onPlane σ) (AB : Space.Line)
+    (aAB : a.onLine AB) (bAB : b.onLine AB) (hABσ : AB.inPlane σ) (hab : a ≠ b)
+    (htAB : ¬ t.onLine AB) (e : Space.dist t a = Space.dist t b)
+    (l : Space.dist a b < Space.dist t a) :
+    ∀ p : Space.Point, p.onPlane σ →
+      r * r - Space.dist t a * Space.dist t a / 2 < Space.dist o p * Space.dist o p := by
+  obtain ⟨x, xσ, H⟩ := sphere_section (σ := σ) (o := o)
+  have Ha := H a aσ
+  have Hb := H b bσ
+  have Ht := H t tσ
+  rw [ha] at Ha
+  rw [hb] at Hb
+  rw [ht] at Ht
+  obtain ⟨a', oa⟩ := Space.pull_point a σ aσ
+  obtain ⟨b', ob⟩ := Space.pull_point b σ bσ
+  obtain ⟨t', ot⟩ := Space.pull_point t σ tσ
+  obtain ⟨x', ox⟩ := Space.pull_point x σ xσ
+  obtain ⟨AB', oAB⟩ := Space.pull_line AB σ hABσ
+  have dist := fun (p q : Space.Point) (p' q' : Point) (op : σ.over p' p)
+      (oq : σ.over q' q) =>
+    Space.over_dist σ p' q' p q ⟨op, oq⟩
+  have n := fun (p q : Space.Point) => Space.dist_nonneg p q
+  have exb : Space.dist x a = Space.dist x b := sq_inj (n _ _) (n _ _) (by linarith)
+  have ext : Space.dist x a = Space.dist x t := sq_inj (n _ _) (n _ _) (by linarith)
+  have T := isosceles_circle a' b' t' x' AB' ⟨⟨Space.over_on_line' σ a' AB' a AB
+      ⟨oa, oAB, aAB⟩, Space.over_on_line' σ b' AB' b AB ⟨ob, oAB, bAB⟩,
+      fun e => hab (Space.over_unique σ a' a b ⟨oa, e ▸ ob⟩)⟩,
+    fun h => htAB (Space.over_on_line σ t' AB' t AB ⟨ot, oAB, h⟩),
+    by rw [← dist t a t' a' ot oa, ← dist t b t' b' ot ob]; exact e,
+    by rw [← dist a b a' b' oa ob, ← dist t a t' a' ot oa]; exact l,
+    by rw [← dist x a x' a' ox oa, ← dist x b x' b' ox ob]; exact exb,
+    by rw [← dist x a x' a' ox oa, ← dist x t x' t' ox ot]; exact ext⟩
+  rw [← dist x a x' a' ox oa, ← dist t a t' a' ot oa] at T
+  intro p hp
+  have Hp := H p hp
+  nlinarith [n x p]
+
 end Elements.Book12
