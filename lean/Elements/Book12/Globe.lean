@@ -2589,4 +2589,121 @@ theorem ray_order (o : Point) (x : ℕ → Point) (n : ℕ) (θ : ℝ) (hθ : 0 
     have := off l n hl₂.le le_rfl (by omega) Ml h₁ h₂
     euclid_finish
 
+/-- Triangles with three sides equal, the second a triangle: the first is a triangle too
+[Prop. 1.20], and the angles are equal [Prop. 1.8]. -/
+theorem sss_angle : ∀ (o p q o' p' q' : Point) (OP' PQ' QO' : Line),
+    formTriangle o' p' q' OP' PQ' QO' ∧ |(o─p)| = |(o'─p')| ∧ |(o─q)| = |(o'─q')| ∧
+    |(p─q)| = |(p'─q')| → ∠ p:o:q = ∠ p':o':q' := by
+  rintro o p q o' p' q' OP' PQ' QO' ⟨T, e₁, e₂, e₃⟩
+  have t₁ := Elements.Book1.proposition_20 o' p' q' OP' PQ' QO' T
+  have t₂ := Elements.Book1.proposition_20 p' q' o' PQ' QO' OP' (by euclid_finish)
+  have t₃ := Elements.Book1.proposition_20 q' o' p' QO' OP' PQ' (by euclid_finish)
+  have hop : o ≠ p := fun e => by
+    subst e
+    have : |(o─o)| = 0 := zero_segment_onlyif o o rfl
+    have : 0 < |(o'─p')| := by
+      have := size_segment_pos.mpr (show o' ≠ p' by euclid_finish); rwa [size_segment]
+          at this
+    linarith
+  have hoq : o ≠ q := fun e => by
+    subst e
+    have : |(o─o)| = 0 := zero_segment_onlyif o o rfl
+    have : 0 < |(o'─q')| := by
+      have := size_segment_pos.mpr (show o' ≠ q' by euclid_finish); rwa [size_segment]
+          at this
+    linarith
+  have hpq : p ≠ q := fun e => by
+    subst e
+    have : |(p─p)| = 0 := zero_segment_onlyif p p rfl
+    have : 0 < |(p'─q')| := by
+      have := size_segment_pos.mpr (show p' ≠ q' by euclid_finish); rwa [size_segment]
+          at this
+    linarith
+  have y₁ : |(q'─p')| = |(p'─q')| := by euclid_finish
+  have y₂ : |(q'─o')| = |(o'─q')| := by euclid_finish
+  have y₃ : |(p'─o')| = |(o'─p')| := by euclid_finish
+  obtain ⟨OP, hOP⟩ := line_from_points o p hop
+  have hq : ¬ q.onLine OP := by
+    intro h
+    rcases between_points o p q OP ⟨hop, hpq, hoq.symm, hOP.1, hOP.2, h⟩ with b | b | b
+    · have : |(o─q)| = |(o─p)| + |(p─q)| := by euclid_finish
+      have : |(q'─o')| = |(o'─q')| := by euclid_finish
+      have : |(o'─p')| = |(p'─o')| := by euclid_finish
+      linarith
+    · have : |(p─q)| = |(p─o)| + |(o─q)| := by euclid_finish
+      have : |(p─o)| = |(o─p)| := by euclid_finish
+      have : |(p'─o')| = |(o'─p')| := by euclid_finish
+      have : |(q'─o')| = |(o'─q')| := by euclid_finish
+      linarith
+    · have : |(o─p)| = |(o─q)| + |(q─p)| := by euclid_finish
+      have : |(q─p)| = |(p─q)| := by euclid_finish
+      have : |(q'─o')| = |(o'─q')| := by euclid_finish
+      linarith
+  obtain ⟨PQ, hPQ⟩ := line_from_points p q hpq
+  obtain ⟨QO, hQO⟩ := line_from_points q o hoq.symm
+  have := Elements.Book1.proposition_8 o p q o' p' q' OP PQ QO OP' PQ' QO'
+    ⟨by euclid_finish, T, e₁, e₂, e₃⟩
+  euclid_finish
+
+section
+variable {π : Space.Plane} {o : Space.Point} {o' : Point} {α : Circle} {k : ℕ}
+  {v : ℕ → Point} {L : ℕ → Line} {K : ℕ → Space.Point} {P : Space.Point}
+  {f : ℕ → ℕ → Point} {F S : ℕ → ℕ → Space.Point}
+variable (E : Equator π o o' α k v L K) (T : Turned π o' v P (2 ^ k) f F S)
+  (RP : RightToPlane P o π) (hP : Space.dist P o = |(o'─v 0)|)
+include E T RP hP
+
+/-- A meridian in its plane: the points at the angles `i θ` from the equator, as the
+vertices of the equator they are turned up from [Prop. 1.8]. -/
+theorem merid_pull (j : ℕ) {σ : Space.Plane} (oσ : o.onPlane σ)
+    (hall : ∀ i, i ≤ 2 ^ k → (merid (2 ^ k) K P S j i).onPlane σ) :
+    ∃ (o₂ : Point) (x : ℕ → Point), σ.over o₂ o ∧
+      (∀ a, a ≤ 2 ^ k → σ.over (x a) (merid (2 ^ k) K P S j a)) ∧
+      (∀ a b, a < b → b ≤ 2 ^ k → x a ≠ x b ∧
+        ∠ (x a):o₂:(x b) = ((b : ℝ) - a) * (∟ / 2 ^ k)) ∧
+      (∀ a, a ≤ 2 ^ k → |(o₂─x a)| = |(o₂─x 0)|) ∧ x 0 ≠ o₂ := by
+  have := E.ho
+  obtain ⟨o₂, oo⟩ := Space.pull_point o σ oσ
+  have H : ∀ a, ∃ y : Point, a ≤ 2 ^ k → σ.over y (merid (2 ^ k) K P S j a) := by
+    intro a
+    by_cases h : a ≤ 2 ^ k
+    · obtain ⟨y, hy⟩ := Space.pull_point _ σ (hall a h)
+      exact ⟨y, fun _ => hy⟩
+    · exact ⟨o₂, fun h' => absurd h' h⟩
+  choose x hx using H
+  have rad : ∀ a, a ≤ 2 ^ k → |(o₂─x a)| = |(o'─v (j + a))| := by
+    intro a ha
+    rw [← Space.over_dist σ o₂ (x a) o _ ⟨oo, hx a ha⟩, merid_radius E T RP hP j a ha]
+  have rad0 : ∀ a, |(o'─v (j + a))| = |(o'─v 0)| := by
+    intro a; have := E.G.2.2.1 (j + a); have := E.G.2.2.1 0; euclid_finish
+  have hpos : 0 < |(o'─v 0)| := by
+    have h0 := E.G.2.2.1 0
+    have := size_segment_pos.mpr (show o' ≠ v 0 by euclid_finish)
+    rwa [size_segment] at this
+  refine ⟨o₂, x, oo, hx, fun a b hab hb => ?_, fun a ha => by rw [rad a ha, rad 0
+    (Nat.zero_le _), rad0, rad0], fun e => by
+      have := rad 0 (Nat.zero_le _); rw [e, rad0] at this
+      have : |(o₂─o₂)| = 0 := zero_segment_onlyif o₂ o₂ rfl
+      linarith⟩
+  have ch : |(x a─x b)| = |(v (j + a)─v (j + b))| := by
+    rw [← Space.over_dist σ (x a) (x b) _ _ ⟨hx a (by omega), hx b hb⟩,
+      merid_dist E T RP hP j a b hab hb]
+  obtain ⟨ang, dv⟩ := E.angle (j + a) (b - a) (by omega) (by omega)
+  rw [show j + a + (b - a) = j + b by omega] at ang dv
+  refine ⟨fun e => dv (by
+    have : |(x a─x b)| = 0 := by rw [e]; exact zero_segment_onlyif _ _ rfl
+    rw [this] at ch
+    exact (by euclid_finish : v (j + a) = v (j + b))), ?_⟩
+  have hvo : v (j + a) ≠ o' := by have := E.G.2.2.1 (j + a); euclid_finish
+  obtain ⟨M, hoM, hvM⟩ := line_from_points o' (v (j + a)) hvo.symm
+  have off := E.off (j + a) (b - a) (by omega) (by omega) M hoM hvM
+  rw [show j + a + (b - a) = j + b by omega] at off
+  obtain ⟨PQ, hPQ⟩ := line_from_points (v (j + a)) (v (j + b)) dv
+  obtain ⟨QO, hQO⟩ := line_from_points (v (j + b)) o' (by euclid_finish)
+  rw [sss_angle o₂ (x a) (x b) o' (v (j + a)) (v (j + b)) M PQ QO
+    ⟨by euclid_finish, rad a (by omega), rad b hb, ch⟩, ang]
+  push_cast [Nat.cast_sub hab.le]; ring
+
+end
+
 end Elements.Book12
