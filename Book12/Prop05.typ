@@ -24,3 +24,4 @@
     [For, if possible, let it be (in this ratio) to some greater (solid), $W$. Thus, inversely, as base $D E F$ (is) to base $A B C$, so solid $W$ (is) to pyramid $A B C G$ [Prop.~5.7 corr.]. And as solid $W$ (is) to pyramid $A B C G$, so pyramid $D E F H$ (is) to some (solid) less than pyramid $A B C G$, as shown before [Prop.~12.2 lem.]. And, thus, as base $D E F$ (is) to base $A B C$, so pyramid $D E F H$ (is) to some (solid) less than pyramid $A B C G$ [Prop.~5.11]. The very thing was shown (to be) absurd. Thus, base $A B C$ is not to base $D E F$, as pyramid $A B C G$ (is) to some solid greater than pyramid $D E F H$. And, it was shown that neither (is it in this ratio) to a lesser (solid). Thus, as base $A B C$ is to base $D E F$, so pyramid $A B C G$ (is) to pyramid $D E F H$. (Which is) the very thing it was required to show.],
   )
 ]
+#lean-proof("/lean/Elements/Book12/Prop05.lean")

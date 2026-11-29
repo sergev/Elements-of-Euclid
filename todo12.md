@@ -30,12 +30,6 @@ How Book 12 differs from the books before it:
 - **Exhaustion.** "Doing this continually" is 10.1 on a sequence of remainders (`Elements.Book10.proposition_1`, `proposition_1'` for halves), and the polygons and polyhedra it produces have 4·2ⁿ sides. They are indexed, not drawn one at a time, as Book 8's sequences are.
 - **Fourth proportionals.** Euclid's "let it be contrived that as S is to circle ABCD, so circle EFGH is to area T" (12.2's lemma, and the same step in 12.5, 12.10–12.12, 12.18) assumes a fourth proportional to curved magnitudes. Like 6.31's area fourth proportional (`Positive.fourth`), it is a fact of the model, with a comment.
 
-## T4. Prop. 12.5: pyramids on triangular bases
-
-- **12.5:** pyramids of the same height on triangular bases are as their bases (10.1, 12.3, 12.4, 5.11, 5.14, 5.16): the double reductio of 12.2 in space.
-
-Risk: high.
-
 ## T5. Props. 12.6–12.9: pyramids on polygons, prisms, similar pyramids
 
 - **12.6:** pyramids of the same height on polygonal bases are as their bases (12.5, 5.18, 5.22). Euclid's bases are pentagons; state it for any number of sides, by the fan of 12.5's pyramids and induction.
