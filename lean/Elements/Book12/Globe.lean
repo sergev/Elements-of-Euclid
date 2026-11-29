@@ -1388,4 +1388,87 @@ theorem face_clear_tri {σ : Space.Plane} {o a b t : Space.Point} {r : ℝ}
   have Hp := H p hp
   nlinarith [n x p]
 
+/-! Latitudes and meridians in space -/
+section
+variable {π : Space.Plane} {o : Space.Point} {o' : Point} {α : Circle} {k : ℕ}
+  {v : ℕ → Point} {L : ℕ → Line} {K : ℕ → Space.Point} {P : Space.Point}
+  {f : ℕ → ℕ → Point} {F S : ℕ → ℕ → Space.Point}
+
+theorem merid_mid (j i : ℕ) (h₁ : 1 ≤ i) (h₂ : i < 2 ^ k) :
+    merid (2 ^ k) K P S j i = S j i := by
+  unfold merid
+  simp only [show i ≠ 0 by omega, show i ≠ 2 ^ k by omega, ↓reduceIte]
+
+/-- Points of two meridians at the same latitude: the straight line joining them is the
+one joining their feet, and parallel to it [Props. 11.6, 1.33]. -/
+theorem lat_chord (E : Equator π o o' α k v L K) (T : Turned π o' v P (2 ^ k) f F S)
+    (j i : ℕ) (h₁ : 1 ≤ i) (h₂ : i < 2 ^ k) :
+    S j i ≠ S (j + 1) i ∧ F j i ≠ F (j + 1) i ∧
+    Space.dist (S j i) (S (j + 1) i) = |(f j i─f (j + 1) i)| ∧
+    ∀ (SS FF : Space.Line), (S j i).onLine SS → (S (j + 1) i).onLine SS →
+      (F j i).onLine FF → (F (j + 1) i).onLine FF →
+      ∃ ρ : Space.Plane, SS.inPlane ρ ∧ FF.inPlane ρ ∧
+        ∀ p : Space.Point, p.onLine SS → ¬ p.onLine FF := by
+  obtain ⟨-, -, oA, RA, sA, dA⟩ := T j i h₁ h₂
+  obtain ⟨-, -, oB, RB, sB, dB⟩ := T (j + 1) i h₁ h₂
+  obtain ⟨hff, -⟩ := feet_chord E T j i h₁ h₂
+  obtain ⟨-, e⟩ := feet_congr E T j (j + 1) i h₁ h₂
+  have hFF : F j i ≠ F (j + 1) i := fun h => hff (Space.over_inj π _ _ _ ⟨oA, h ▸ oB⟩)
+  have hss := Space.same_side_trans _ P _ π ⟨sA, Space.same_side_symm _ P π sB⟩
+  have he : Space.dist (S (j + 1) i) (F (j + 1) i) = Space.dist (S j i) (F j i) := by
+    rw [dA, dB, e]
+  have d := above_equal RA RB hss hFF he
+  rw [Space.over_dist π _ _ _ _ ⟨oA, oB⟩] at d
+  have hpos : 0 < Space.dist (F j i) (F (j + 1) i) := dist_pos hFF
+  refine ⟨fun h => ?_, hFF, d, fun SS FF h₁ h₂ h₃ h₄ =>
+    above_parallel RA RB hss hFF he SS FF h₁ h₂ h₃ h₄⟩
+  have := above_equal RA RB hss hFF he
+  rw [h, Space.dist_self] at this
+  linarith
+
+/-- The plane of the meridian through `v j`, at right angles to `π` on the radius: it has
+the points of the meridian, and not those of the next between the equator and the pole
+[Props. 11.6, 11.3]. -/
+theorem merid_plane (E : Equator π o o' α k v L K) (T : Turned π o' v P (2 ^ k) f F S)
+    (RP : RightToPlane P o π) (hP : Space.dist P o = |(o'─v 0)|) (j : ℕ) :
+    ∃ (σ : Space.Plane) (M : Space.Line), M.inPlane σ ∧ M.inPlane π ∧ π ≠ σ ∧
+      o.onLine M ∧ (K j).onLine M ∧
+      (∀ p q : Space.Point, RightToPlane p q π → (p.onPlane σ ↔ q.onLine M)) ∧
+      (∀ i, i ≤ 2 ^ k → (merid (2 ^ k) K P S j i).onPlane σ) ∧
+      (∀ i, 1 ≤ i → i < 2 ^ k → ¬ (merid (2 ^ k) K P S (j + 1) i).onPlane σ) := by
+  have := E.ho
+  have hj := E.G.2.2.1 j
+  have hvo : v j ≠ o' := by euclid_finish
+  obtain ⟨M', hoM', hvM'⟩ := line_from_points o' (v j) hvo.symm
+  obtain ⟨M, oM⟩ := Space.push_line M' π
+  obtain ⟨σ, hMσ, hne, V⟩ := upright_plane oM
+  have hMπ := Space.over_line_in_plane π M' M oM
+  have oMo := Space.over_on_line π o' M' o M ⟨E.oo, oM, hoM'⟩
+  have KM := Space.over_on_line π (v j) M' (K j) M ⟨E.oK j, oM, hvM'⟩
+  refine ⟨σ, M, hMσ, hMπ, hne, oMo, KM, V, fun i hi => ?_, fun i h₁ h₂ => ?_⟩
+  · rcases Nat.eq_zero_or_pos i with rfl | hi₀
+    · simp only [merid, ↓reduceIte]
+      exact Space.on_plane_of_in_plane _ M σ ⟨KM, hMσ⟩
+    obtain ⟨-, -, oA, R, -, -⟩ := col E T RP hP j i hi₀ hi
+    obtain ⟨aM, -, -⟩ := foot_on E T RP hP j i hi₀ hi M' hoM' hvM'
+    exact (V _ _ R).mpr (Space.over_on_line π _ M' _ M ⟨oA, oM, aM⟩)
+  · rw [merid_mid (j + 1) i h₁ h₂]
+    obtain ⟨hb, -, oA, R, -, -⟩ := T (j + 1) i h₁ h₂
+    intro hσ
+    have FM := (V _ _ R).mp hσ
+    have fM := Space.over_on_line' π _ M' _ M ⟨oA, oM, FM⟩
+    have hj' := E.G.2.2.1 (j + 1)
+    have hvo' : v (j + 1) ≠ o' := by euclid_finish
+    obtain ⟨N, hoN, hvN⟩ := line_from_points o' (v (j + 1)) hvo'.symm
+    have x₁ := E.off j 1 le_rfl (by have := Nat.one_le_two_pow (n := k); omega) M' hoM'
+      hvM'
+    have hfN : (f (j + 1) i).onLine N := by euclid_finish
+    have hfo : f (j + 1) i ≠ o' := by euclid_finish
+    exact x₁ (by
+      have : M' = N := two_points_determine_line o' (f (j + 1) i) M' N
+        ⟨⟨hoM', fM, hfo.symm⟩, hoN, hfN⟩
+      rw [this]; exact hvN)
+
+end
+
 end Elements.Book12
