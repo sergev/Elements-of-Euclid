@@ -3702,4 +3702,69 @@ theorem half_cells (b0 : ℕ) {s : ℝ} (hs₀ : 0 < s)
 
 end
 
+section
+variable {π : Space.Plane} {o : Space.Point} {o' : Point} {α : Circle} {k : ℕ}
+  {v : ℕ → Point} {L : ℕ → Line} {K : ℕ → Space.Point} {P : Space.Point}
+  {f : ℕ → ℕ → Point} {F S : ℕ → ℕ → Space.Point}
+variable (E : Equator π o o' α k v L K) (T : Turned π o' v P (2 ^ k) f F S)
+  (RP : RightToPlane P o π) (hP : Space.dist P o = |(o'─v 0)|)
+  (hS : ∀ j i, S (j + (gonN k + 3)) i = S j i)
+  {Mp : ℕ → Space.Plane} (hMp : ∀ c, Mp (c + 2 * 2 ^ k) = Mp c)
+  (DM : ∀ c, ∃ (M : Space.Line) (M' : Line), π.overLine M' M ∧ M.inPlane (Mp c) ∧
+    π ≠ Mp c ∧ (∀ p q : Space.Point, RightToPlane p q π → (p.onPlane (Mp c) ↔
+      q.onLine M)) ∧ o'.onLine M' ∧ (v c).onLine M' ∧ (v (c + 2 * 2 ^ k)).onLine M')
+
+include E T RP hP hS hMp DM in
+/-- The hemisphere on the side of the pole `P`: the lesser sphere has in it no more than
+the pyramids on the faces, the greater no less. -/
+theorem hemisphere_cells {s : ℝ} (hs₀ : 0 < s)
+    (hs : s * s < |(o'─v 0)| * |(o'─v 0)| - |(v 0─v 1)| * |(v 0─v 1)| / 2) :
+    volumeOf (sphere o s ∩ halfSpace π P) ≤
+        sumTo (fun c => colVol (2 ^ k) K P S o c) (4 * 2 ^ k) ∧
+      sumTo (fun c => colVol (2 ^ k) K P S o c) (4 * 2 ^ k) ≤
+        volumeOf (sphere o |(o'─v 0)| ∩ halfSpace π P) := by
+  have h2 := two_le E
+  set n := 2 ^ k with hn
+  have h₁ := half_cells E T RP hP hS hMp DM 0 hs₀ hs
+  have h₂ := half_cells E T RP hP hS hMp DM (2 * n) hs₀ hs
+  have e : Mp (2 * n) = Mp 0 := by have := hMp 0; rwa [zero_add] at this
+  rw [e] at h₂
+  have hK : ∀ j, merid (2 ^ k) K P S j 0 = K j := by intro j; simp [merid]
+  have K₁ := merid_after E T DM 0 1 0 (by omega) (by omega) (by omega)
+  have K₂ := merid_after E T DM (2 * n) (2 * n + 1) 0 (by omega) (by omega) (by omega)
+  rw [hK] at K₁ K₂
+  rw [e] at K₂
+  have opp : ¬ (K (0 + 1)).sameSide (K (2 * n + 1)) (Mp 0) := by
+    obtain ⟨M, M', oM, hMσ, hne, V, hoM, hv, -⟩ := DM 0
+    intro h
+    have h' := pull_same_side _ _ M (v (0 + 1)) (v (2 * n + 1)) M' π (Mp 0)
+      ⟨E.oK _, E.oK _, oM, hMσ, h⟩
+    obtain ⟨-, hb⟩ := E.antipode 1 (Classical.choose (line_from_points o' (v 1) (by
+      have := E.G.2.2.1 1; have := E.ho; euclid_finish)))
+      (Classical.choose_spec (line_from_points o' (v 1) (by
+      have := E.G.2.2.1 1; have := E.ho; euclid_finish))).1
+      (Classical.choose_spec (line_from_points o' (v 1) (by
+      have := E.G.2.2.1 1; have := E.ho; euclid_finish))).2
+    have hb' : between (v (0 + 1)) o' (v (2 * n + 1)) := by
+      rw [show 2 * n + 1 = 1 + 2 * 2 ^ k by omega]; simpa using hb
+    have x₁ := (Space.same_side_not_on _ _ _ K₁).1
+    have x₁' : ¬ (v (0 + 1)).onLine M' := fun h₀ => x₁ (Space.on_plane_of_in_plane _ M _
+      ⟨Space.over_on_line π _ M' _ M ⟨E.oK _, oM, h₀⟩, hMσ⟩)
+    exact (by euclid_finish : ¬ (v (0 + 1)).sameSide (v (2 * n + 1)) M') h'
+  have dec : ∀ X : Set Space.Point, SBounded X → volumeOf (X ∩ halfSpace π P) =
+      volumeOf (X ∩ (halfSpace π P ∩ halfSpace (Mp 0) (K (0 + 1)))) +
+      volumeOf (X ∩ (halfSpace π P ∩ halfSpace (Mp 0) (K (2 * n + 1)))) := by
+    intro X hX
+    have := volume_cut (X ∩ halfSpace π P) (Mp 0) (K (0 + 1)) (K (2 * n + 1))
+      (hX.mono Set.inter_subset_left) (Space.same_side_not_on _ _ _ K₁).1
+      (Space.same_side_not_on _ _ _ K₂).1 opp
+    simpa [Set.inter_assoc] using this
+  have split := sumTo_split (fun c => colVol n K P S o c) (2 * n) (2 * n)
+  rw [show 2 * n + 2 * n = 4 * n by ring] at split
+  rw [split, dec _ (sbounded_sphere o s), dec _ (sbounded_sphere o _)]
+  simp only [zero_add] at h₁ ⊢
+  exact ⟨add_le_add h₁.1 h₂.1, add_le_add h₁.2 h₂.2⟩
+
+end
+
 end Elements.Book12
