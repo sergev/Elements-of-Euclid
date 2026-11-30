@@ -150,28 +150,18 @@ by
 /-- The tangents make a convex pentagon `GHKLM`: the vertices next to each side are on the
 circle's side of it, and so, by `proposition_12_convex`, is the vertex opposite. -/
 theorem proposition_12_pentagon : ∀ (a b c d e f g h k l m : Point)
-    (GH HK KL LM MG : Line) (α : Circle),
-  f.isCentre α ∧ GH.touchesCircleAt α a ∧ HK.touchesCircleAt α b ∧
-  KL.touchesCircleAt α c ∧ LM.touchesCircleAt α d ∧ MG.touchesCircleAt α e ∧
+    (GH HK KL LM MG : Line),
   g.onLine GH ∧ h.onLine GH ∧ h.onLine HK ∧ k.onLine HK ∧ k.onLine KL ∧ l.onLine KL ∧
   l.onLine LM ∧ m.onLine LM ∧ m.onLine MG ∧ g.onLine MG ∧
   between g a h ∧ between h b k ∧ between k c l ∧ between l d m ∧ between m e g ∧
-  a ≠ b ∧ b ≠ c ∧ c ≠ d ∧ d ≠ e ∧ e ≠ a ∧
+  f.sameSide b GH ∧ f.sameSide e GH ∧ f.sameSide c HK ∧ f.sameSide a HK ∧
+  f.sameSide d KL ∧ f.sameSide b KL ∧ f.sameSide e LM ∧ f.sameSide c LM ∧
+  f.sameSide a MG ∧ f.sameSide d MG ∧
   l.sameSide f GH ∧ m.sameSide f HK ∧ g.sameSide f KL ∧ h.sameSide f LM ∧
   k.sameSide f MG →
   pentagon g h k l m GH HK KL LM MG :=
 by
   euclid_intros
-  euclid_apply (centre_same_side_of_touches a b f GH α)
-  euclid_apply (centre_same_side_of_touches a e f GH α)
-  euclid_apply (centre_same_side_of_touches b a f HK α)
-  euclid_apply (centre_same_side_of_touches b c f HK α)
-  euclid_apply (centre_same_side_of_touches c b f KL α)
-  euclid_apply (centre_same_side_of_touches c d f KL α)
-  euclid_apply (centre_same_side_of_touches d c f LM α)
-  euclid_apply (centre_same_side_of_touches d e f LM α)
-  euclid_apply (centre_same_side_of_touches e d f MG α)
-  euclid_apply (centre_same_side_of_touches e a f MG α)
   euclid_finish
 
 /-- To circumscribe an equilateral and equiangular pentagon `GHKLM` about a given circle
@@ -209,12 +199,6 @@ by
   euclid_assert between k c l
   euclid_assert between l d m
   euclid_assert between m e g
-  -- the angles AFB, BFC, CFD, DFE, EFA are halved by FH, FK, FL, FM, FG
-  euclid_apply (sum_angles_onlyif f a b h FA FB)
-  euclid_apply (sum_angles_onlyif f b c k FB FC)
-  euclid_apply (sum_angles_onlyif f c d l FC FD)
-  euclid_apply (sum_angles_onlyif f d e m FD FE)
-  euclid_apply (sum_angles_onlyif f e a g FE FA)
   -- the circumferences AB, BC, CD, DE, EA are equal [Prop. 3.28], and so are the angles
   -- AFB, BFC, CFD, DFE, EFA on them [Prop. 3.27]
   euclid_apply (point_on_circle_onlyif f a b α)
@@ -237,7 +221,7 @@ by
   euclid_apply (proposition_12_convex c e a f g KL MG CE EA FE FC α)
   euclid_apply (proposition_12_convex d a b f h LM GH AD AB FA FD α)
   euclid_apply (proposition_12_convex e b c f k MG HK BE BC FB FE α)
-  euclid_apply (proposition_12_pentagon a b c d e f g h k l m GH HK KL LM MG α)
+  euclid_apply (proposition_12_pentagon a b c d e f g h k l m GH HK KL LM MG)
   use g, h, k, l, m, a, b, c, d, e, GH, HK, KL, LM, MG
 
 end Elements.Book4

@@ -49,11 +49,9 @@ by
   -- the circle with center D and radius DE goes through F and G, and touches AB, BC,
   -- CA, the angles at E, F, G being right [Prop. 3.16 corollary]
   euclid_apply (circle_from_points d e) as α
-  euclid_apply (point_on_circle_if d e f α)
-  euclid_apply (point_on_circle_if d e g α)
-  euclid_apply (touches_of_perpendicular d e b AB α)
-  euclid_apply (touches_of_perpendicular d f b BC α)
-  euclid_apply (touches_of_perpendicular d g c CA α)
+  euclid_apply (touches_of_perpendicular d e e b AB α)
+  euclid_apply (touches_of_perpendicular d f e b BC α)
+  euclid_apply (touches_of_perpendicular d g e c CA α)
   -- Missed by Euclid: E, F, G are between the vertices, being on the circle's side,
   -- and the center's, of the other sides. E and G are not both at A, where the right
   -- angles would make a straight line BAC.

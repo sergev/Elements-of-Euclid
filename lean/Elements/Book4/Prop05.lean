@@ -60,17 +60,8 @@ by
   euclid_apply (line_from_points e y) as EY
   -- Missed by Euclid: they meet, at F.
   euclid_apply (perpendiculars_meet a d e x y AB CA DX EY) as f
-  -- They meet inside the triangle (on A's side of BC), on BC, or beyond BC.
-  by_cases (f.sameSide a BC)
-  · -- inside: join FB, FC, FA
-    euclid_apply (proposition_5_lemma a b c d e f x y AB CA DX EY) as α
-    use f, α
-  · by_cases (f.onLine BC)
-    · -- on BC: join AF
-      euclid_apply (proposition_5_lemma a b c d e f x y AB CA DX EY) as α
-      use f, α
-    · -- beyond BC: join AF, BF, CF
-      euclid_apply (proposition_5_lemma a b c d e f x y AB CA DX EY) as α
-      use f, α
+  -- They meet inside the triangle, on BC, or beyond BC: the argument is the same.
+  euclid_apply (proposition_5_lemma a b c d e f x y AB CA DX EY) as α
+  use f, α
 
 end Elements.Book4

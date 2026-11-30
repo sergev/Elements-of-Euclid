@@ -93,28 +93,16 @@ by
   euclid_apply (proposition_11' k α) as (a, b, c, d, e, AB, BC, CD, DE, EA, AC, AD, BD,
     BE, CE)
   -- the circumferences AB, BC, CD, DE, EA are equal [Prop. 3.28], and make the whole
-  euclid_apply (point_on_circle_onlyif k a b α)
-  euclid_apply (point_on_circle_onlyif k a c α)
-  euclid_apply (point_on_circle_onlyif k a d α)
-  euclid_apply (point_on_circle_onlyif k a e α)
-  euclid_apply (Elements.Book3.proposition_28 a b e a k k AB EA α α)
-  euclid_apply (Elements.Book3.proposition_28 a b d e k k AB DE α α)
-  euclid_apply (Elements.Book3.proposition_28 a b c d k k AB CD α α)
-  euclid_apply (Elements.Book3.proposition_28 a b b c k k AB BC α α)
+  euclid_apply (chord_arc a b e a k c b AB EA α)
+  euclid_apply (chord_arc a b d e k c b AB DE α)
+  euclid_apply (chord_arc a b c d k c b AB CD α)
+  euclid_apply (chord_arc a b b c k c d AB BC α)
+  euclid_apply (Elements.Book3.arc_side a b c k AB α)
   euclid_apply (points_on_both_sides a b c AB α) as (s, s')
   euclid_apply (Elements.Book3.arc_whole a b c s AB α)
   euclid_apply (Elements.Book3.arc_add a b e s AB α)
   euclid_apply (Elements.Book3.arc_add e b d a BE α)
   euclid_apply (Elements.Book3.arc_add d b c e BD α)
-  euclid_apply (Elements.Book3.arc_side a b c k AB α)
-  euclid_apply (Elements.Book3.arc_side a e b k EA α)
-  euclid_apply (Elements.Book3.arc_side e d b k DE α)
-  euclid_apply (Elements.Book3.arc_side d c b k CD α)
-  euclid_apply (Elements.Book3.arc_side c b d k BC α)
-  have := Elements.Book3.arc_symm e a k α
-  have := Elements.Book3.arc_symm d e k α
-  have := Elements.Book3.arc_symm c d k α
-  have := Elements.Book3.arc_symm b c k α
   use a, b, AB
   euclid_finish
 

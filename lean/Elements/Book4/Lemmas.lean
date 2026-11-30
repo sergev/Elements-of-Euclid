@@ -8,9 +8,11 @@ import Elements.Book1.Prop23
 import Elements.Book1.Prop27
 import Elements.Book1.Prop29
 import Elements.Book1.Prop32
+import Elements.Book3.Lemmas
 import Elements.Book3.Prop16
 import Elements.Book3.Prop18
-import Elements.Book3.Prop31
+import Elements.Book3.Prop20
+import Elements.Book3.Prop28
 
 /-
 Facts Book 4 takes from the figure, and a few constructions it repeats: tangents and
@@ -25,12 +27,8 @@ theorem not_on_line_of_right_angle : ∀ (x y z : Point) (L : Line),
   distinctPointsOnLine y z L ∧ x ≠ y ∧ ∠ x:y:z = ∟ → ¬(x.onLine L) :=
 by
   euclid_intros
-  have := Elements.Book1.right_angle_pos
-  by_cases (between x y z)
-  · euclid_apply (flat_angle_onlyif x y z)
-    euclid_finish
-  · euclid_apply (degenerated_angle_if y x z L)
-    euclid_finish
+  euclid_apply (Elements.Book3.off_line_of_right y z x L)
+  euclid_finish
 
 /-- An angle whose sides are on different lines is less than two right angles. -/
 theorem angle_lt_flat : ∀ (a b c : Point) (L : Line),
@@ -70,6 +68,22 @@ by
   use x, y
   euclid_finish
 
+/-- A line at right angles to `de` at `e`, as far from the center `d` as the circle,
+touches the circle there [Prop. 3.16 corollary]. -/
+theorem touches_of_perpendicular : ∀ (d e g x : Point) (L : Line) (α : Circle),
+  d.isCentre α ∧ g.onCircle α ∧ |(d─e)| = |(d─g)| ∧ e.onLine L ∧ x.onLine L ∧ x ≠ e ∧
+  ∠ x:e:d = ∟ →
+  L.touchesCircleAt α e :=
+by
+  euclid_intros
+  euclid_apply (point_on_circle_if d g e α)
+  euclid_apply (Elements.Book3.off_line_of_right e x d L)
+  euclid_apply (line_from_points d e) as DE
+  euclid_apply (intersection_circle_line_extending_points α DE d e) as e'
+  euclid_apply (right_angle_on_lines x e d x e' L DE)
+  euclid_apply (Elements.Book3.proposition_16_corollary e e' d x L α)
+  euclid_finish
+
 /-- A line touching a circle at a given point `a`: at right angles to the radius `ka`
 [Props. 1.11, 3.16 corollary]. -/
 theorem exists_tangent : ∀ (a k : Point) (α : Circle),
@@ -79,9 +93,7 @@ by
   euclid_apply (line_from_points k a) as KA
   euclid_apply (Elements.Book1.proposition_11_end a k KA) as h
   euclid_apply (line_from_points a h) as T
-  euclid_apply (intersection_circle_line_extending_points α KA k a) as a'
-  euclid_apply (right_angle_on_lines k a h a' h KA T)
-  euclid_apply (Elements.Book3.proposition_16_corollary a a' k h T α)
+  euclid_apply (touches_of_perpendicular k a a h T α)
   use T
 
 /-- The center is on the circle's side of a line touching it. -/
@@ -112,14 +124,17 @@ by
 
 /--
 The lines touching a circle at the ends `a`, `b` of a chord, not a diameter, meet at `m`
-(Post. 5), across the chord from the center `k`, and within the angle `akb`.
+(Post. 5), across the chord from the center `k`, and within the angle `akb`. The angles
+at `a`, `b` with the radii are right [Prop. 3.18], and the center is on the circle's side
+of each tangent.
 -/
 theorem tangents_meet : ∀ (a b k : Point) (TA TB AB AK BK : Line) (α : Circle),
   k.isCentre α ∧ a.onCircle α ∧ b.onCircle α ∧ TA.touchesCircleAt α a ∧
   TB.touchesCircleAt α b ∧ distinctPointsOnLine a b AB ∧ distinctPointsOnLine a k AK ∧
   distinctPointsOnLine b k BK ∧ ¬(b.onLine AK) →
   ∃ m : Point, m.onLine TA ∧ m.onLine TB ∧ m.opposingSides k AB ∧ m.sameSide b AK ∧
-  m.sameSide a BK :=
+  m.sameSide a BK ∧ ∠ k:a:m = ∟ ∧ ∠ k:b:m = ∟ ∧ k.sameSide b TA ∧ k.sameSide a TB ∧
+  ∠ a:k:b = ∠ a:k:m + ∠ m:k:b :=
 by
   euclid_intros
   euclid_apply (point_on_line_opposite a k TA AB) as p
@@ -135,21 +150,10 @@ by
   euclid_apply (point_on_circle_onlyif k a b α)
   euclid_apply (Elements.Book1.proposition_5' k a b AK AB BK)
   euclid_apply (lines_intersect p a b r TA AB TB) as m
+  euclid_apply (Elements.Book3.proposition_18 a m k TA α)
+  euclid_apply (Elements.Book3.proposition_18 b m k TB α)
+  euclid_apply (sum_angles_onlyif k a b m AK BK)
   use m
-  euclid_finish
-
-/-- A line at right angles to the radius `de` at its end touches the circle
-[Prop. 3.16 corollary]. -/
-theorem touches_of_perpendicular : ∀ (d e x : Point) (L : Line) (α : Circle),
-  d.isCentre α ∧ e.onCircle α ∧ e.onLine L ∧ x.onLine L ∧ x ≠ e ∧ ¬(d.onLine L) ∧
-  ∠ x:e:d = ∟ →
-  L.touchesCircleAt α e :=
-by
-  euclid_intros
-  euclid_apply (line_from_points d e) as DE
-  euclid_apply (intersection_circle_line_extending_points α DE d e) as e'
-  euclid_apply (right_angle_on_lines x e d x e' L DE)
-  euclid_apply (Elements.Book3.proposition_16_corollary e e' d x L α)
   euclid_finish
 
 /-- The perpendicular from `d` falls on the ray from `b` through `a` when the angle at
@@ -308,22 +312,18 @@ by
   euclid_finish
 
 /-- An angle `bxc` in a circle less than a right angle has the center on its side of
-`bc` [Props. 3.31, 3.31'']. -/
+`bc` [Prop. 3.20]. -/
 theorem centre_same_side_of_acute : ∀ (b c k x : Point) (BC : Line) (α : Circle),
   k.isCentre α ∧ b.onCircle α ∧ c.onCircle α ∧ x.onCircle α ∧
   distinctPointsOnLine b c BC ∧
   ¬(x.onLine BC) ∧ ∠ b:x:c < ∟ → k.sameSide x BC :=
 by
   euclid_intros
-  by_cases (k.onLine BC)
-  · exfalso
-    euclid_apply (Elements.Book3.proposition_31 x b c k BC α)
-    euclid_finish
-  · by_cases (k.sameSide x BC)
-    · assumption
-    · exfalso
-      euclid_apply (Elements.Book3.proposition_31'' b c x k BC α)
-      euclid_finish
+  rcases Elements.Book3.proposition_20_position x b c k BC α (by euclid_finish)
+    with h | h | h
+  · exact h.2.1
+  · linarith
+  · linarith
 
 /-- A line `CX` within an angle `ACD` in a circle meets the circle again at `E`, across
 `AD` from `C`. -/
@@ -367,5 +367,47 @@ by
   · exfalso
     euclid_apply (between_symm a b e)
     euclid_finish
+
+/-- Two diameters `AC`, `BD` at right angles to one another [Props. 3.1, 1.11]. -/
+theorem right_diameters : ∀ (e : Point) (α : Circle),
+  e.isCentre α →
+  ∃ (a b c d : Point) (AC BD : Line), inscribedQuadrilateral a b c d α ∧
+  distinctPointsOnLine a c AC ∧ distinctPointsOnLine b d BD ∧ ¬(b.onLine AC) ∧
+  between a e c ∧ between b e d ∧ ∠ a:e:b = ∟ ∧ ∠ b:e:c = ∟ ∧ ∠ c:e:d = ∟ ∧ ∠ d:e:a = ∟ ∧
+  |(e─b)| = |(e─a)| ∧ |(e─c)| = |(e─a)| ∧ |(e─d)| = |(e─a)| :=
+by
+  euclid_intros
+  euclid_apply (exists_point_on_circle α) as a
+  euclid_apply (line_from_points a e) as AC
+  euclid_apply (intersection_circle_line_extending_points α AC e a) as c
+  euclid_apply (Elements.Book1.proposition_11 a c e AC) as x
+  euclid_apply (line_from_points e x) as BD
+  euclid_apply (intersection_circle_line_extending_points α BD e x) as b
+  euclid_apply (intersection_circle_line_extending_points α BD e b) as d
+  euclid_apply (point_on_circle_onlyif e a b α)
+  euclid_apply (point_on_circle_onlyif e a c α)
+  euclid_apply (point_on_circle_onlyif e a d α)
+  euclid_apply (right_angle_on_lines a e x a b AC BD)
+  euclid_apply (right_angle_on_lines a e x c b AC BD)
+  euclid_apply (right_angle_on_lines a e x c d AC BD)
+  euclid_apply (right_angle_on_lines a e x a d AC BD)
+  use a, b, c, d, AC, BD
+  euclid_finish
+
+/-- Equal chords `AB`, `CD` of a circle cut off equal circumferences [Prop. 3.28], away
+from points `s`, `t` on the center's sides of them; from either end. -/
+theorem chord_arc : ∀ (a b c d k s t : Point) (AB CD : Line) (α : Circle),
+  k.isCentre α ∧ a.onCircle α ∧ b.onCircle α ∧ c.onCircle α ∧ d.onCircle α ∧
+  distinctPointsOnLine a b AB ∧ distinctPointsOnLine c d CD ∧ |(a─b)| = |(c─d)| ∧
+  s.sameSide k AB ∧ t.sameSide k CD →
+  α.arc a b s = α.arc c d t ∧ α.arc a b s = α.arc d c t :=
+by
+  euclid_intros
+  euclid_apply (point_on_circle_onlyif k a c α)
+  euclid_apply (Elements.Book3.proposition_28 a b c d k k AB CD α α)
+  euclid_apply (Elements.Book3.arc_side a b s k AB α)
+  euclid_apply (Elements.Book3.arc_side c d t k CD α)
+  have := Elements.Book3.arc_symm c d t α
+  euclid_finish
 
 end Elements.Book4

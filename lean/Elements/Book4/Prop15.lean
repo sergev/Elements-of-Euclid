@@ -45,51 +45,6 @@ by
   euclid_apply (quadrilateral_of_circle f a c e FA AC CE EF CF α)
   euclid_finish
 
-/--
-A hexagon `ABCDEF` in a circle with center `g` on the diameters `AD`, `BE`, `CF`, with
-`FA = ED`: the circumferences `FA`, `ED` are equal [Prop. 3.28]; adding `ABCD`, the whole
-`FABCD` is equal to the whole `EDCBA`, and the angles `FED`, `AFE` on them are equal.
--/
-theorem proposition_15_angle : ∀ (a b c d e f g : Point)
-    (AB BC CD DE EF FA AD BE CF : Line) (α : Circle),
-  g.isCentre α ∧ inscribedHexagon a b c d e f α ∧ hexagon a b c d e f AB BC CD DE EF FA ∧
-  distinctPointsOnLine a d AD ∧ distinctPointsOnLine b e BE ∧
-  distinctPointsOnLine c f CF ∧ between a g d ∧ between b g e ∧ between c g f ∧
-  |(f─a)| = |(d─e)| →
-  ∠ d:e:f = ∠ e:f:a :=
-by
-  euclid_intros
-  euclid_apply (line_from_points a c) as AC
-  euclid_apply (line_from_points b d) as BD
-  euclid_apply (line_from_points d f) as DF
-  euclid_apply (line_from_points a e) as AE
-  -- the circumferences FA, ED are equal [Prop. 3.28]
-  euclid_apply (point_on_circle_onlyif g a d α)
-  euclid_apply (point_on_circle_onlyif g a f α)
-  euclid_apply (Elements.Book3.proposition_28 f a d e g g FA DE α α)
-  -- FABCD is FA, AB, BC, CD; and EDCBA is ED, DC, CB, BA (C.N. 2)
-  euclid_apply (Elements.Book3.arc_add d f c e DF α)
-  euclid_apply (Elements.Book3.arc_add c f a d CF α)
-  euclid_apply (Elements.Book3.arc_add c a b f AC α)
-  euclid_apply (Elements.Book3.arc_add a e d f AE α)
-  euclid_apply (Elements.Book3.arc_add a d b e AD α)
-  euclid_apply (Elements.Book3.arc_add b d c a BD α)
-  euclid_apply (Elements.Book3.arc_side d c f g CD α)
-  euclid_apply (Elements.Book3.arc_side a f c g FA α)
-  euclid_apply (Elements.Book3.arc_side c b a g BC α)
-  euclid_apply (Elements.Book3.arc_side b a c g AB α)
-  euclid_apply (Elements.Book3.arc_side d e a g DE α)
-  euclid_apply (Elements.Book3.arc_side a b d g AB α)
-  euclid_apply (Elements.Book3.arc_side b c d g BC α)
-  euclid_apply (Elements.Book3.arc_side c d b g CD α)
-  have := Elements.Book3.arc_symm c d g α
-  have := Elements.Book3.arc_symm b c g α
-  have := Elements.Book3.arc_symm a b g α
-  have := Elements.Book3.arc_symm a f g α
-  -- FED stands on FABCD, and AFE on EDCBA [Prop. 3.27]
-  euclid_apply (proposition_11_greater e d f f a e g g DF AE α α)
-  euclid_finish
-
 /-- To inscribe an equilateral and equiangular hexagon `ABCDEF` in a given circle `α`,
 with center `g`; its side is equal to the radius. -/
 theorem proposition_15' : ∀ (g : Point) (α : Circle),
@@ -169,12 +124,19 @@ by
   euclid_apply (Elements.Book3.proposition_29 f a d e g g FA DE α α)
   -- Missed by Euclid: ABCDEF is convex.
   euclid_apply (proposition_15_hexagon a b c d e f g AB BC CD DE EF FA AD BE CF α)
-  -- FA = ED; adding ABCD, FED = AFE [Prop. 3.27]; and so the other angles
-  euclid_apply (proposition_15_angle a b c d e f g AB BC CD DE EF FA AD BE CF α)
-  euclid_apply (proposition_15_angle b c d e f a g BC CD DE EF FA AB BE CF AD α)
-  euclid_apply (proposition_15_angle c d e f a b g CD DE EF FA AB BC CF AD BE α)
-  euclid_apply (proposition_15_angle d e f a b c g DE EF FA AB BC CD AD BE CF α)
-  euclid_apply (proposition_15_angle e f a b c d g EF FA AB BC CD DE BE CF AD α)
+  -- FA = ED; adding ABCD, FED = AFE [Prop. 3.27], as in Prop. 4.11; and so the other
+  -- angles
+  euclid_apply (line_from_points a c) as AC
+  euclid_apply (line_from_points b d) as BD
+  euclid_apply (line_from_points c e) as CE
+  euclid_apply (line_from_points d f) as DF
+  euclid_apply (line_from_points e a) as EA
+  euclid_apply (line_from_points f b) as FB
+  euclid_apply (proposition_11_angle f a d e g FA DE DF EA α)
+  euclid_apply (proposition_11_angle a b e f g AB EF EA FB α)
+  euclid_apply (proposition_11_angle b c f a g BC FA FB AC α)
+  euclid_apply (proposition_11_angle c d a b g CD AB AC BD α)
+  euclid_apply (proposition_11_angle d e b c g DE BC BD CE α)
   use a, b, c, d, e, f, AB, BC, CD, DE, EF, FA
   euclid_finish
 

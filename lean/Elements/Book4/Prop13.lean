@@ -111,15 +111,11 @@ by
   -- the circle with center F and radius FG goes through H, K, L, M, and touches the
   -- sides, the angles at G, H, K, L, M being right [Prop. 3.16 corollary]
   euclid_apply (circle_from_points f g) as α
-  euclid_apply (point_on_circle_if f g h α)
-  euclid_apply (point_on_circle_if f g k α)
-  euclid_apply (point_on_circle_if f g l α)
-  euclid_apply (point_on_circle_if f g m α)
-  euclid_apply (touches_of_perpendicular f g a AB α)
-  euclid_apply (touches_of_perpendicular f h b BC α)
-  euclid_apply (touches_of_perpendicular f k c CD α)
-  euclid_apply (touches_of_perpendicular f l d DE α)
-  euclid_apply (touches_of_perpendicular f m e EA α)
+  euclid_apply (touches_of_perpendicular f g g a AB α)
+  euclid_apply (touches_of_perpendicular f h g b BC α)
+  euclid_apply (touches_of_perpendicular f k g c CD α)
+  euclid_apply (touches_of_perpendicular f l g d DE α)
+  euclid_apply (touches_of_perpendicular f m g e EA α)
   use f, g, h, k, l, m, α
 
 end Elements.Book4

@@ -65,13 +65,10 @@ by
   -- the circle with center G and radius GE goes through F, H, K, and touches the sides,
   -- the angles at E, F, H, K being right [Prop. 3.16 corollary]
   euclid_apply (circle_from_points g e) as α
-  euclid_apply (point_on_circle_if g e f α)
-  euclid_apply (point_on_circle_if g e h α)
-  euclid_apply (point_on_circle_if g e k α)
-  euclid_apply (touches_of_perpendicular g f a AB α)
-  euclid_apply (touches_of_perpendicular g e a DA α)
-  euclid_apply (touches_of_perpendicular g h b BC α)
-  euclid_apply (touches_of_perpendicular g k d CD α)
+  euclid_apply (touches_of_perpendicular g f e a AB α)
+  euclid_apply (touches_of_perpendicular g e e a DA α)
+  euclid_apply (touches_of_perpendicular g h e b BC α)
+  euclid_apply (touches_of_perpendicular g k e d CD α)
   use g, f, h, k, e, α
   euclid_finish
 

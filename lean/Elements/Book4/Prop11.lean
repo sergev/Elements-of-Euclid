@@ -50,44 +50,53 @@ by
   euclid_finish
 
 /--
-A pentagon `ABCDE` in a circle with center `k`, with `AB = DE` and `BC = CD`, and `k`
-within it: the circumferences `AB`, `DE` are equal, and `BC`, `CD` [Prop. 3.28]; adding
-`BCD`, the whole `ABCD` is equal to the whole `EDCB`, and the angles `AED`, `BAE` on them
-are equal.
+Points `A`, `B`, `D`, `E` in order on a circle with center `k`, with `AB = DE`: the
+circumferences `AB`, `DE` are equal [Prop. 3.28]; adding `BD`, the whole `ABD` is equal
+to the whole `EDB`, and the angles `AED`, `BAE` on them are equal. The center is across
+`AD` from `E`, and across `BE` from `A`.
 -/
-theorem proposition_11_angle : ∀ (a b c d e k : Point)
-    (AB BC CD DE EA AC AD BD BE : Line) (α : Circle),
-  k.isCentre α ∧ inscribedPentagon a b c d e α ∧ pentagon a b c d e AB BC CD DE EA ∧
-  distinctPointsOnLine a c AC ∧ distinctPointsOnLine a d AD ∧
-  distinctPointsOnLine b d BD ∧ distinctPointsOnLine b e BE ∧
-  |(a─b)| = |(d─e)| ∧ |(b─c)| = |(c─d)| ∧
-  k.sameSide c AB ∧ k.sameSide d BC ∧ k.sameSide e CD ∧ k.sameSide a DE ∧
-  k.sameSide c AD ∧ k.sameSide d BE →
+theorem proposition_11_angle : ∀ (a b d e k : Point) (AB DE AD BE : Line) (α : Circle),
+  k.isCentre α ∧ inscribedQuadrilateral a b d e α ∧ distinctPointsOnLine a b AB ∧
+  distinctPointsOnLine d e DE ∧ distinctPointsOnLine a d AD ∧
+  distinctPointsOnLine b e BE ∧ |(a─b)| = |(d─e)| ∧ b.opposingSides e AD ∧
+  k.sameSide d AB ∧ k.sameSide b DE ∧ k.opposingSides e AD ∧ k.opposingSides a BE →
   ∠ a:e:d = ∠ e:a:b :=
 by
   euclid_intros
-  -- the circumferences AB, DE are equal, and BC, CD [Prop. 3.28]
-  euclid_apply (point_on_circle_onlyif k a b α)
-  euclid_apply (point_on_circle_onlyif k a d α)
-  euclid_apply (point_on_circle_onlyif k a c α)
-  euclid_apply (Elements.Book3.proposition_28 a b d e k k AB DE α α)
-  euclid_apply (Elements.Book3.proposition_28 b c c d k k BC CD α α)
-  -- ABCD is AB, BC, CD; and EDCB is ED, DC, CB (C.N. 2)
-  euclid_apply (Elements.Book3.arc_add a d c e AD α)
-  euclid_apply (Elements.Book3.arc_add a c b d AC α)
+  euclid_apply (line_from_points b d) as BD
+  euclid_apply (line_from_points e a) as EA
+  euclid_apply (quadrilateral_of_circle a b d e AB BD DE EA AD α)
+  -- the circumferences AB, DE are equal [Prop. 3.28]
+  euclid_apply (chord_arc a b d e k d b AB DE α)
+  -- ABD is AB, BD; and EDB is ED, DB (C.N. 2)
+  euclid_apply (Elements.Book3.arc_add a d b e AD α)
   euclid_apply (Elements.Book3.arc_add e b d a BE α)
-  euclid_apply (Elements.Book3.arc_add d b c e BD α)
-  euclid_apply (Elements.Book3.arc_side a b c k AB α)
-  euclid_apply (Elements.Book3.arc_side b c a k BC α)
-  euclid_apply (Elements.Book3.arc_side c d a k CD α)
-  euclid_apply (Elements.Book3.arc_side e d b k DE α)
-  euclid_apply (Elements.Book3.arc_side d c b k CD α)
-  euclid_apply (Elements.Book3.arc_side c b d k BC α)
-  have := Elements.Book3.arc_symm d e k α
-  have := Elements.Book3.arc_symm c d k α
-  have := Elements.Book3.arc_symm b c k α
-  -- AED stands on ABCD, and BAE on EDCB [Prop. 3.27]
+  euclid_apply (Elements.Book3.arc_side b d a e BD α)
+  have := Elements.Book3.arc_symm b d e α
+  -- AED stands on ABD, and BAE on EDB [Prop. 3.27]
+  euclid_apply (point_on_circle_onlyif k a e α)
   euclid_apply (proposition_11_greater e a d a e b k k AD BE α α)
+  euclid_finish
+
+/--
+Equal angles `BAC`, `EDF` at the circumference, less than right angles: the center is on
+their sides of `BC`, `EF` [Prop. 3.20]; they stand on equal circumferences [Prop. 3.26],
+and the straight lines under these are equal [Prop. 3.29].
+-/
+theorem proposition_11_side : ∀ (a b c d e f k : Point) (BC EF : Line) (α : Circle),
+  k.isCentre α ∧ inscribedTriangle a b c α ∧ inscribedTriangle d e f α ∧
+  distinctPointsOnLine b c BC ∧ distinctPointsOnLine e f EF ∧ ¬(a.onLine BC) ∧
+  ¬(d.onLine EF) ∧ ∠ b:a:c = ∠ e:d:f ∧ ∠ b:a:c < ∟ →
+  |(b─c)| = |(e─f)| ∧ k.sameSide a BC ∧ k.sameSide d EF :=
+by
+  euclid_intros
+  euclid_apply (centre_same_side_of_acute b c k a BC α)
+  euclid_apply (centre_same_side_of_acute e f k d EF α)
+  euclid_apply (point_on_circle_onlyif k b e α)
+  euclid_apply (Elements.Book3.proposition_26 a b c d e f k k BC EF α α)
+  euclid_apply (Elements.Book3.arc_side b c a k BC α)
+  euclid_apply (Elements.Book3.arc_side e f d k EF α)
+  euclid_apply (Elements.Book3.proposition_29 b c e f k k BC EF α α)
   euclid_finish
 
 /--
@@ -146,32 +155,13 @@ by
   euclid_apply (line_from_points d e) as DE
   euclid_apply (line_from_points e a) as EA
   euclid_apply (pentagon_of_circle a b c d e AB BC CD DE EA AC AD α)
-  -- Missed by Euclid: the five equal angles are less than right angles, and the center
-  -- is on their sides of the circumferences they stand on [Props. 3.31, 3.31''].
-  euclid_apply (centre_same_side_of_acute d c k a CD α)
-  euclid_apply (centre_same_side_of_acute a e k c EA α)
-  euclid_apply (centre_same_side_of_acute e d k c DE α)
-  euclid_apply (centre_same_side_of_acute c b k d BC α)
-  euclid_apply (centre_same_side_of_acute b a k d AB α)
-  -- equal angles stand on equal circumferences [Prop. 3.26]: AB, BC, CD, DE, EA are
-  -- equal, and so are the sides [Prop. 3.29]
-  euclid_apply (point_on_circle_onlyif k a b α)
-  euclid_apply (point_on_circle_onlyif k a c α)
-  euclid_apply (point_on_circle_onlyif k a d α)
-  euclid_apply (point_on_circle_onlyif k a e α)
-  euclid_apply (Elements.Book3.proposition_26 c a e a d c k k EA CD α α)
-  euclid_apply (Elements.Book3.proposition_26 c e d a d c k k DE CD α α)
-  euclid_apply (Elements.Book3.proposition_26 d c b a d c k k BC CD α α)
-  euclid_apply (Elements.Book3.proposition_26 d b a a d c k k AB CD α α)
-  euclid_apply (Elements.Book3.arc_side d c a k CD α)
-  euclid_apply (Elements.Book3.arc_side a e c k EA α)
-  euclid_apply (Elements.Book3.arc_side e d c k DE α)
-  euclid_apply (Elements.Book3.arc_side c b d k BC α)
-  euclid_apply (Elements.Book3.arc_side b a d k AB α)
-  euclid_apply (Elements.Book3.proposition_29 a e d c k k EA CD α α)
-  euclid_apply (Elements.Book3.proposition_29 e d d c k k DE CD α α)
-  euclid_apply (Elements.Book3.proposition_29 c b d c k k BC CD α α)
-  euclid_apply (Elements.Book3.proposition_29 b a d c k k AB CD α α)
+  -- the five equal angles stand on equal circumferences [Prop. 3.26]: AB, BC, CD, DE,
+  -- EA are equal, and so are the sides [Prop. 3.29]. Missed by Euclid: the angles are
+  -- less than right angles, and the center is on their sides of the circumferences.
+  euclid_apply (proposition_11_side c a e a d c k EA CD α)
+  euclid_apply (proposition_11_side c e d a d c k DE CD α)
+  euclid_apply (proposition_11_side d c b a d c k BC CD α)
+  euclid_apply (proposition_11_side d b a a d c k AB CD α)
   euclid_assert equilateralPentagon a b c d e
   -- Missed by Euclid: the center is across each diagonal from the vertex it cuts off,
   -- the angles at the other vertices on that diagonal being less than right angles
@@ -192,10 +182,10 @@ by
   euclid_apply (centre_same_side_of_acute e c k a CE α)
   -- the circumferences ABCD and EDCB are equal: BAE = AED [Prop. 3.27]; and so for the
   -- angles at B, C, D
-  euclid_apply (proposition_11_angle a b c d e k AB BC CD DE EA AC AD BD BE α)
-  euclid_apply (proposition_11_angle b c d e a k BC CD DE EA AB BD BE CE AC α)
-  euclid_apply (proposition_11_angle c d e a b k CD DE EA AB BC CE AC AD BD α)
-  euclid_apply (proposition_11_angle d e a b c k DE EA AB BC CD AD BD BE CE α)
+  euclid_apply (proposition_11_angle a b d e k AB DE AD BE α)
+  euclid_apply (proposition_11_angle b c e a k BC EA BE AC α)
+  euclid_apply (proposition_11_angle c d a b k CD AB AC BD α)
+  euclid_apply (proposition_11_angle d e b c k DE BC BD CE α)
   use a, b, c, d, e, AB, BC, CD, DE, EA, AC, AD, BD, BE, CE
   euclid_finish
 

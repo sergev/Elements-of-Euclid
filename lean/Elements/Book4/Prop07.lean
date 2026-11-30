@@ -1,8 +1,6 @@
 import SystemE
-import Elements.Book1.Prop11
 import Elements.Book1.Prop27
 import Elements.Book1.Prop34
-import Elements.Book3.Prop18
 import Elements.Book4.Lemmas
 
 namespace Elements.Book4
@@ -38,22 +36,9 @@ theorem proposition_7 : ∀ (e : Point) (α : Circle),
 by
   euclid_intros
   -- two diameters AC, BD at right angles to one another [Props. 3.1, 1.11]
-  euclid_apply (exists_point_on_circle α) as a
-  euclid_apply (line_from_points a e) as AC
-  euclid_apply (intersection_circle_line_extending_points α AC e a) as c
-  euclid_apply (Elements.Book1.proposition_11 a c e AC) as x
-  euclid_apply (line_from_points e x) as BD
-  euclid_apply (intersection_circle_line_extending_points α BD e x) as b
-  euclid_apply (intersection_circle_line_extending_points α BD e b) as d
-  euclid_apply (point_on_circle_onlyif e a b α)
-  euclid_apply (point_on_circle_onlyif e a c α)
-  euclid_apply (point_on_circle_onlyif e a d α)
-  euclid_apply (right_angle_on_lines a e x a b AC BD)
-  euclid_apply (right_angle_on_lines a e x c b AC BD)
-  euclid_apply (right_angle_on_lines a e x c d AC BD)
-  euclid_apply (right_angle_on_lines a e x a d AC BD)
-  -- FG, GH, HK, KF touching the circle at A, B, C, D. Missed by Euclid: they meet
-  -- (Post. 5).
+  euclid_apply (right_diameters e α) as (a, b, c, d, AC, BD)
+  -- FG, GH, HK, KF touching the circle at A, B, C, D, the angles there with the radii
+  -- being right [Prop. 3.18]. Missed by Euclid: they meet (Post. 5).
   euclid_apply (exists_tangent a e α) as FG
   euclid_apply (exists_tangent b e α) as GH
   euclid_apply (exists_tangent c e α) as HK
@@ -66,15 +51,6 @@ by
   euclid_apply (tangents_meet b c e GH HK BC BD AC α) as h
   euclid_apply (tangents_meet c d e HK KF CD AC BD α) as k
   euclid_apply (tangents_meet d a e KF FG DA BD AC α) as f
-  -- the angles at A, B, C, D are right [Prop. 3.18]
-  euclid_apply (Elements.Book3.proposition_18 a g e FG α)
-  euclid_apply (Elements.Book3.proposition_18 a f e FG α)
-  euclid_apply (Elements.Book3.proposition_18 b g e GH α)
-  euclid_apply (Elements.Book3.proposition_18 b h e GH α)
-  euclid_apply (Elements.Book3.proposition_18 c h e HK α)
-  euclid_apply (Elements.Book3.proposition_18 c k e HK α)
-  euclid_apply (Elements.Book3.proposition_18 d k e KF α)
-  euclid_apply (Elements.Book3.proposition_18 d f e KF α)
   -- GBEA, HCEB, KDEC, FAED are parallelograms: their opposite sides are equal, and
   -- the angles at G, H, K, F right [Prop. 1.34]
   euclid_apply (proposition_7_lemma a b e g AC BD FG GH)
