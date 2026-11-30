@@ -9,15 +9,19 @@ open Elements.Book1 Elements.Book11 Elements.Book12
 
 /-! The face in its plane: the pentagon about its axis -/
 
-/-- Points of a straight line `M` not meeting `L` are on one side of `L`. -/
-theorem same_side_of_parallel : ∀ (a b : Point) (L M : Line),
-    a.onLine M ∧ b.onLine M ∧ ¬ L.intersectsLine M ∧ ¬ a.onLine L ∧ ¬ b.onLine L →
-    a.sameSide b L := by
+/-- On the ray from `p` towards `n`, at `g` less than `pn`: between `p`, `n`. -/
+theorem lay_short : ∀ (p n r : Point) (L : Line), p.onLine L ∧ n.onLine L ∧ r.onLine L ∧
+    r ≠ p ∧ ¬ between r p n ∧ |(p─r)| < |(p─n)| → between p r n := by
   euclid_intros
-  by_contra hn
-  have : a.opposingSides b L := by euclid_finish
-  have := intersection_lines_opposing a b L M ⟨this, ‹_›, ‹_›⟩
-  contradiction
+  have hrn : r ≠ n := fun e => by subst e; linarith
+  have hpn : p ≠ n := by euclid_finish
+  rcases between_points p r n L ⟨‹r ≠ p›.symm, hrn, hpn.symm, ‹_›, ‹_›, ‹_›⟩
+    with h' | h' | h'
+  · exact h'
+  · exact absurd h' ‹_›
+  · have := between_if p n r h'
+    have := length_pos_of_ne n r hrn.symm
+    linarith
 
 /-- The side `UV`: `b`, `c` and `w` on one side. -/
 theorem axis_side_uv : ∀ (u b w c v x h : Point) (UV BC XH : Line),
@@ -26,14 +30,6 @@ theorem axis_side_uv : ∀ (u b w c v x h : Point) (UV BC XH : Line),
     between b h c ∧ ¬ UV.intersectsLine BC ∧ ¬ h.onLine UV →
     b.sameSide w UV ∧ w.sameSide c UV := by
   euclid_intros
-  have hb : ¬ b.onLine UV := fun hb => ‹¬ UV.intersectsLine BC›
-    (intersection_lines_common_point b UV BC ⟨hb, ‹_›,
-      fun e => by subst e; contradiction⟩)
-  have hc : ¬ c.onLine UV := fun hc => ‹¬ UV.intersectsLine BC›
-    (intersection_lines_common_point c UV BC ⟨hc, ‹_›,
-      fun e => by subst e; contradiction⟩)
-  have := same_side_of_parallel b h UV BC ⟨‹_›, ‹_›, ‹_›, hb, ‹_›⟩
-  have := same_side_of_parallel h c UV BC ⟨‹_›, ‹_›, ‹_›, ‹_›, hc⟩
   euclid_finish
 
 /-- The side `UB`: `w`, `c`, `v` on one side. The parallel `uk` to the axis, `k` on
@@ -56,19 +52,7 @@ theorem axis_side_ub : ∀ (u b w c v x h : Point) (UV BC XH UB : Line),
   euclid_apply intersection_lines K BC hK as k
   -- `hk` is `xu`, so `k` is between `h`, `b`
   have e := (proposition_34' u x k h UV BC K XH (by euclid_finish)).1
-  have hk : between h k b := by
-    have : k.sameSide b XH := by euclid_finish
-    have hkh : k ≠ h := by euclid_finish
-    have hkb : k ≠ b := by
-      intro e; subst e
-      linarith [segment_symmetric x u, segment_symmetric h k, segment_symmetric k h]
-    rcases between_points h k b BC ⟨hkh.symm, hkb, by euclid_finish, by euclid_finish,
-      by euclid_finish, by euclid_finish⟩ with h' | h' | h'
-    · exact h'
-    · exfalso; euclid_finish
-    · have := between_if h b k h'
-      have := length_pos_of_ne b k (Ne.symm hkb)
-      linarith [segment_symmetric x u, segment_symmetric h k, segment_symmetric k h]
+  have hk : between h k b := lay_short h b k BC (by euclid_finish)
   -- `x`, `h`, `w` on one side of `UB`
   have side : x.sameSide h UB ∧ h.sameSide w UB := by
     by_cases hq : UB.intersectsLine XH
@@ -94,9 +78,6 @@ theorem axis_side_bw : ∀ (u b w c v x h : Point) (UV BC XH BW : Line),
     u.sameSide b XH ∧ |(x─u)| < |(h─b)| ∧ ¬ h.onLine UV →
     c.sameSide v BW ∧ v.sameSide u BW := by
   euclid_intros
-  have hb : ¬ b.onLine UV := fun hb => ‹¬ UV.intersectsLine BC›
-    (intersection_lines_common_point b UV BC ⟨hb, ‹_›,
-      fun e => by subst e; contradiction⟩)
   have hx : ¬ x.onLine BC := by euclid_finish
   have hw : ¬ w.onLine BC := by euclid_finish
   have hxh : x.sameSide h BW ∧ h.sameSide c BW := by euclid_finish
@@ -105,8 +86,7 @@ theorem axis_side_bw : ∀ (u b w c v x h : Point) (UV BC XH BW : Line),
     by_cases hq : BW.intersectsLine UV
     · euclid_apply intersection_lines BW UV hq as p
       have hpx : p ≠ x := by euclid_finish
-      have px : p.sameSide x BC := same_side_of_parallel p x BC UV
-        ⟨‹_›, ‹_›, by euclid_finish, by euclid_finish, hx⟩
+      have px : p.sameSide x BC := by euclid_finish
       have hpb : p.sameSide b XH := by
         by_contra hn
         have : between b w p := by euclid_finish
@@ -121,28 +101,11 @@ theorem axis_side_bw : ∀ (u b w c v x h : Point) (UV BC XH BW : Line),
         euclid_finish
       euclid_apply intersection_lines K UV hK as k
       have e := (proposition_34' k x b h UV BC K XH (by euclid_finish)).1
-      have wx : w.sameSide x K := same_side_of_parallel w x K XH
-        ⟨‹_›, ‹_›, by euclid_finish, by euclid_finish, by euclid_finish⟩
+      have wx : w.sameSide x K := by euclid_finish
       have hxkp : between x k p := by euclid_finish
-      have l₁ := between_if x k p hxkp
-      have l₂ := length_pos_of_ne k p (by euclid_finish)
-      have hxup : between x u p := by
-        have hup : u ≠ p := by
-          intro e'; subst e'
-          linarith [segment_symmetric x u, segment_symmetric h b, segment_symmetric x k]
-        rcases between_points x u p UV ⟨by euclid_finish, hup, hpx, by euclid_finish,
-          by euclid_finish, by euclid_finish⟩ with h' | h' | h'
-        · exact h'
-        · exfalso; euclid_finish
-        · have := between_if x p u h'
-          have := length_pos_of_ne p u (Ne.symm hup)
-          linarith [segment_symmetric x u, segment_symmetric h b, segment_symmetric x k]
+      have hxup : between x u p := lay_short x p u UV (by euclid_finish)
       euclid_finish
-    · have := same_side_of_parallel u x BW UV ⟨‹_›, ‹_›, by euclid_finish,
-        by euclid_finish, by euclid_finish⟩
-      have := same_side_of_parallel x v BW UV ⟨‹_›, ‹_›, by euclid_finish,
-        by euclid_finish, by euclid_finish⟩
-      exact ⟨by assumption, by assumption⟩
+    · euclid_finish
   euclid_finish
 
 /-- The face `wcvub` of 13.17 about its axis `xhw` is a pentagon: `uv` parallel to `bc`,
@@ -689,20 +652,6 @@ theorem sphere0 {w : ℕ → Space.Point} {h g : ℝ} (RG : Ridged w h g)
   linear_combination (2 : ℝ) * hg
 
 /-! The construction -/
-
-/-- On the ray from `p` towards `n`, at `g` less than `pn`: between `p`, `n`. -/
-theorem lay_short : ∀ (p n r : Point) (L : Line), p.onLine L ∧ n.onLine L ∧ r.onLine L ∧
-    r ≠ p ∧ ¬ between r p n ∧ |(p─r)| < |(p─n)| → between p r n := by
-  euclid_intros
-  have hrn : r ≠ n := fun e => by subst e; linarith
-  have hpn : p ≠ n := by euclid_finish
-  rcases between_points p r n L ⟨‹r ≠ p›.symm, hrn, hpn.symm, ‹_›, ‹_›, ‹_›⟩
-    with h' | h' | h'
-  · exact h'
-  · exact absurd h' ‹_›
-  · have := between_if p n r h'
-    have := length_pos_of_ne n r hrn.symm
-    linarith
 
 /-- In the square `abcd` with the side `2h`, the middles `n`, `m` of `da`, `bc` [Prop.
 1.10], the centre `p` the middle of `nm`, and `r`, `s` on `pn`, `pm` at `g` from `p`
