@@ -164,34 +164,6 @@ theorem pentagon_of_axis : ∀ (u b w c v x h : Point) (WC CV VU UB BW BC XH : L
 
 /-! The ridge and the axis -/
 
-/-- Perpendiculars `ru`, `px`, `sv` of equal length on one side of `rs`, `p` between `r`,
-`s`: `x` is between `u`, `v`, `ux` is `rp` and `xv` is `ps` [Props. 1.33, 1.14]. -/
-theorem rect_mid : ∀ (r p s u x v : Point) (L : Line),
-    r.onLine L ∧ p.onLine L ∧ s.onLine L ∧ between r p s ∧ u.sameSide x L ∧
-    x.sameSide v L ∧ ∠ u:r:p = ∟ ∧ ∠ x:p:r = ∟ ∧ ∠ v:s:p = ∟ ∧ |(r─u)| = |(p─x)| ∧
-    |(p─x)| = |(s─v)| → between u x v ∧ |(u─x)| = |(r─p)| ∧ |(x─v)| = |(p─s)| := by
-  euclid_intros
-  obtain ⟨e₁, -, a₁⟩ := rect_side r p u x L ⟨by euclid_finish, ‹_›, ‹_›, ‹_›, ‹_›⟩
-  euclid_apply line_from_points p x as PX
-  have a₂ : ∠ x:p:s = ∟ := right_angle_on_lines x p r x s PX L ⟨by euclid_finish,
-    by euclid_finish, by euclid_finish, by euclid_finish, by euclid_finish,
-      by euclid_finish,
-    by euclid_finish, by euclid_finish, by euclid_finish, by euclid_finish,
-      by euclid_finish,
-    by euclid_finish⟩
-  obtain ⟨e₂, a₃, -⟩ := rect_side p s x v L ⟨by euclid_finish, ‹_›, a₂, ‹_›, ‹_›⟩
-  euclid_apply line_from_points u r as UR
-  euclid_apply line_from_points v s as VS
-  obtain ⟨-, s₁⟩ := perp_parallel p r x u L PX UR (by euclid_finish)
-  obtain ⟨-, s₂⟩ := perp_parallel p s x v L PX VS (by euclid_finish)
-  have o : u.opposingSides v PX := by euclid_finish
-  euclid_apply line_from_points x u as XU
-  euclid_apply line_from_points x v as XV
-  have := Elements.Book1.proposition_14 p x u v PX XU XV ⟨by euclid_finish,
-      by euclid_finish,
-    by euclid_finish, by euclid_finish, by euclid_finish⟩
-  refine ⟨by euclid_finish, by euclid_finish, by euclid_finish⟩
-
 /-- Euclid's 6.32 for the axis: `tw` at right angles to `hq` at `t`, `px` to `hp` at `p`,
 the angle `qhp` right, `tw` to `th` as `hp` to `px` (`th` the lesser piece of `hp`, `tw`,
 `px` the greater): `whx` is one straight line. -/
@@ -227,7 +199,7 @@ theorem ridge_straight : ∀ (h q t w p x : Point) (HQ HP : Line) (g k : ℝ),
     by euclid_finish, by euclid_finish, by euclid_finish, by euclid_finish,
     by euclid_finish, r⟩
 
-/-- `rect_mid` in space: `u`, `x`, `v` raised to equal heights over `r`, `p`, `s` of `τ`,
+/-- Points `u`, `x`, `v` raised to equal heights over `r`, `p`, `s` of `τ`,
 on one side, `p` between `r`, `s` [Props. 11.6, 11.7]. -/
 theorem above_mid {τ : Space.Plane} {r p s u x v : Space.Point} (Ru : RightToPlane u r τ)
     (Rx : RightToPlane x p τ) (Rv : RightToPlane v s τ) (hux : u.sameSide x τ)
@@ -236,47 +208,15 @@ theorem above_mid {τ : Space.Plane} {r p s u x v : Space.Point} (Ru : RightToPl
     (e₂ : Space.dist p x = Space.dist s v) :
     Space.between u x v ∧ Space.dist u x = Space.dist r p ∧
       Space.dist x v = Space.dist p s := by
-  have hrp : r ≠ p := (Space.between_symm _ _ _ b).2.1
-  have hps : p ≠ s := (Space.between_symm _ _ _ b).2.2.2.1
-  have hrs : r ≠ s := (Space.between_symm _ _ _ b).2.2.1
-  have ne := fun {a c : Space.Point} (R : RightToPlane a c τ) => (R.ne : a ≠ c)
-  obtain ⟨U, uU, rU⟩ := Space.line_from_points u r (ne Ru)
-  obtain ⟨X, xX, pX⟩ := Space.line_from_points x p (ne Rx)
-  obtain ⟨V, vV, sV⟩ := Space.line_from_points v s (ne Rv)
-  obtain ⟨ρ, hUρ, hXρ, -⟩ := Elements.Book11.proposition_6 u r x p U X τ ⟨Ru, Rx, hrp,
-      uU, rU, xX, pX⟩
-  obtain ⟨ρ', hUρ', hVρ', -⟩ := Elements.Book11.proposition_6 u r v s U V τ ⟨Ru, Rv,
-      hrs, uU, rU, vV, sV⟩
-  have on := fun (y : Space.Point) (M : Space.Line) (π : Space.Plane) (h : y.onLine M)
-    (hM : M.inPlane π) => Space.on_plane_of_in_plane y M π ⟨h, hM⟩
-  obtain ⟨L, rL, sL⟩ := Space.line_from_points r s hrs
-  have pL : p.onLine L := (Space.between_on_line_1 r p s L ⟨b, rL, sL⟩)
-  have hLρ' := Space.line_in_plane r s L ρ' ⟨hrs, rL, sL, on r U ρ' rU hUρ',
-      on s V ρ' sV hVρ'⟩
-  have hLτ := Space.line_in_plane r s L τ ⟨hrs, rL, sL, Ru.1, Rv.1⟩
-  have uL : ¬ u.onLine L := fun h => Ru.2.1 (on u L τ h hLτ)
-  have eρ : ρ = ρ' := Space.plane_unique r p u L ρ ρ' ⟨hrp, rL, pL, uL, on r U ρ rU hUρ,
-    on p X ρ pX hXρ, on u U ρ uU hUρ, on r L ρ' rL hLρ', on p L ρ' pL hLρ',
-    on u U ρ' uU hUρ'⟩
-  subst eρ
-  obtain ⟨r', or⟩ := Space.pull_point r ρ (on r U ρ rU hUρ)
-  obtain ⟨p', op⟩ := Space.pull_point p ρ (on p X ρ pX hXρ)
-  obtain ⟨s', os⟩ := Space.pull_point s ρ (on s V ρ sV hVρ')
-  obtain ⟨u', ou⟩ := Space.pull_point u ρ (on u U ρ uU hUρ)
-  obtain ⟨x', ox⟩ := Space.pull_point x ρ (on x X ρ xX hXρ)
-  obtain ⟨v', ov⟩ := Space.pull_point v ρ (on v V ρ vV hVρ')
-  obtain ⟨L', oL⟩ := Space.pull_line L ρ hLρ'
-  have R := rect_mid r' p' s' u' x' v' L' ⟨or.pull_on oL rL, op.pull_on oL pL, os.pull_on oL sL,
-    or.pull_between op os b,
-    pull_same_side u x L u' x' L' ρ τ ⟨ou, ox, oL, hLτ, hux⟩,
-    pull_same_side x v L x' v' L' ρ τ ⟨ox, ov, oL, hLτ, hxv⟩,
-    by rw [← ou.angle or op]; exact Ru.2.2 p Rx.1 hrp.symm,
-    by rw [← ox.angle op or]; exact Rx.2.2 r Ru.1 hrp,
-    by rw [← ov.angle os op]; exact Rv.2.2 p Rx.1 hps,
-    by rw [← or.dist ou, ← op.dist ox]; exact e₁, by rw [← op.dist ox, ← os.dist ov]; exact e₂⟩
-  obtain ⟨b', f₁, f₂⟩ := R
-  exact ⟨ou.push_between ox ov b',
-    by rw [ou.dist ox, or.dist op]; exact f₁, by rw [ox.dist ov, op.dist os]; exact f₂⟩
+  obtain ⟨-, hrp, hrs, hps, -⟩ := Space.between_symm _ _ _ b
+  have sy : ∀ {a b c d : Space.Point}, Space.dist a b = Space.dist c d →
+      Space.dist d c = Space.dist b a := fun {a b c d} h => by
+    rw [Space.dist_symm d c, Space.dist_symm b a]; exact h.symm
+  have ux := above_equal Ru Rx hux hrp (sy e₁)
+  have xv := above_equal Rx Rv hxv hps (sy e₂)
+  have uv := above_equal Ru Rv (Space.same_side_trans _ _ _ τ ⟨hux, hxv⟩) hrs (sy (e₁.trans e₂))
+  exact ⟨between_of_sum u x v ⟨above_ne Ru Rx hrp, above_ne Rx Rv hps, above_ne Ru Rv hrs,
+    by rw [ux, xv, uv]; exact dist_between r p s b⟩, ux, xv⟩
 
 /-- `ridge_straight` in space, in the plane `σ` through `h`, `p`, `x`: `tw` at right
 angles to the face `π` at `t` on `hq`, `px` to `τ` at `p`, `hq` to `τ` at `h`; `w`, `p` on
