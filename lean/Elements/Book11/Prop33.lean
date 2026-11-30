@@ -328,7 +328,6 @@ theorem corner_ratio : ∀ (a b c d e f g h k c' f' g' h' : Space.Point)
       euclid_finish
   exact Proportional.trans h₅ h₃
 
-set_option maxHeartbeats 1000000 in
 /-- 11.33 from the solid angles at `a`, `p` alone: the three plane angles at `a` equal to
 those at `p`, and the straight lines about them proportional. Euclid: `ak`, `al`, `am` on
 `ba`, `da`, `ea` produced equal to `pq`, `ps`, `pp'`, and the solids on `ak`, `ad`, `ae`;

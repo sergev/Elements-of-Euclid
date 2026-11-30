@@ -83,7 +83,6 @@ theorem diagonal_center : ∀ (a b g h u s t : Point) (AH BG AB HG AG : Line),
     exact hbAG (this ▸ ‹b.onLine BG›)
   exact half_join u a t g s AH BG AG (by euclid_finish)
 
-set_option maxHeartbeats 1000000 in
 /-- If the sides of the opposite faces `adhe`, `bcgf` of a cube are cut in half, at `o`,
 `p` and `q`, `r`, and planes are produced through the pieces, the common section `us` of
 the planes and the diameter `ag` of the cube cut one another in half. Euclid: `u`, `s` are
