@@ -39,38 +39,28 @@ theorem globe_size (n : ℕ) (hn : 1 ≤ n) (K : ℕ → Space.Point) (P P' : Sp
     show 2 * (4 * n * Fc) - 1 + 1 = _
     have : 0 < 4 * n * Fc := Nat.mul_pos (Nat.mul_pos (by norm_num) (by omega)) (by omega)
     omega
-  rw [hm, sumTo_split]
+  -- each hemisphere, by columns
+  have col : ∀ (Q : Space.Point) (R : ℕ → ℕ → Space.Point),
+      sumTo (fun t => Space.volume (faceA n K Q R (t / Fc) (t % Fc))
+        (faceB n K Q R (t / Fc) (t % Fc)) (faceC n K Q R (t / Fc) (t % Fc)) o) (4 * n * Fc) =
+      sumTo (fun c => colVol n K Q R o c) (4 * n) := by
+    intro Q R
+    rw [sumTo_mul]
+    apply sumTo_congr
+    intro c _
+    rw [colVol_eq n hn]
+    apply sumTo_congr
+    intro u hu
+    have e₁ : (c * Fc + u) / Fc = c := by
+      rw [Nat.add_comm, Nat.add_mul_div_right _ _ (by omega), Nat.div_eq_of_lt hu,
+          zero_add]
+    have e₂ : (c * Fc + u) % Fc = u := by
+      rw [Nat.add_comm, Nat.add_mul_mod_self_right, Nat.mod_eq_of_lt hu]
+    simp only [e₁, e₂]
+  rw [hm, sumTo_split, ← col, ← col]
   congr 1
-  · rw [sumTo_congr (g := fun t => Space.volume (faceA n K P S (t / Fc) (t % Fc))
-        (faceB n K P S (t / Fc) (t % Fc)) (faceC n K P S (t / Fc) (t % Fc)) o)
-        (fun t ht => by simp [globe, globeFace, ← hFc, ht]),
-      sumTo_mul]
-    apply sumTo_congr
-    intro c _
-    rw [colVol_eq n hn]
-    apply sumTo_congr
-    intro u hu
-    have e₁ : (c * Fc + u) / Fc = c := by
-      rw [Nat.add_comm, Nat.add_mul_div_right _ _ (by omega), Nat.div_eq_of_lt hu,
-          zero_add]
-    have e₂ : (c * Fc + u) % Fc = u := by
-      rw [Nat.add_comm, Nat.add_mul_mod_self_right, Nat.mod_eq_of_lt hu]
-    simp only [e₁, e₂]
-  · rw [sumTo_congr (g := fun t => Space.volume (faceA n K P' S' (t / Fc) (t % Fc))
-        (faceB n K P' S' (t / Fc) (t % Fc)) (faceC n K P' S' (t / Fc) (t % Fc)) o)
-        (fun t ht => by simp [globe, globeFace, ← hFc]),
-      sumTo_mul]
-    apply sumTo_congr
-    intro c _
-    rw [colVol_eq n hn]
-    apply sumTo_congr
-    intro u hu
-    have e₁ : (c * Fc + u) / Fc = c := by
-      rw [Nat.add_comm, Nat.add_mul_div_right _ _ (by omega), Nat.div_eq_of_lt hu,
-          zero_add]
-    have e₂ : (c * Fc + u) % Fc = u := by
-      rw [Nat.add_comm, Nat.add_mul_mod_self_right, Nat.mod_eq_of_lt hu]
-    simp only [e₁, e₂]
+  · exact sumTo_congr fun t ht => by simp [globe, globeFace, ← hFc, ht]
+  · exact sumTo_congr fun t _ => by simp [globe, globeFace, ← hFc]
 
 section
 variable {π : Space.Plane} {o : Space.Point} {o' : Point} {α : Circle} {k : ℕ}
@@ -84,11 +74,7 @@ theorem face_radius (E : Equator π o o' α k v L K) (T : Turned π o' v P (2 ^ 
     Space.dist o (faceA (2 ^ k) K P S c u) = |(o'─v 0)| ∧
       Space.dist o (faceB (2 ^ k) K P S c u) = |(o'─v 0)| ∧
       Space.dist o (faceC (2 ^ k) K P S c u) = |(o'─v 0)| := by
-  have rad : ∀ j' i, i ≤ 2 ^ k → Space.dist o (merid (2 ^ k) K P S j' i) = |(o'─v 0)| :=
-      by
-    intro j' i h
-    rw [merid_radius E T RP hP j' i h]
-    have := E.G.2.2.1 (j' + i); have := E.G.2.2.1 0; have := E.ho; euclid_finish
+  have rad := merid_rad E T RP hP
   simp only [faceA, faceB, faceC]
   split_ifs <;> exact ⟨rad _ _ (by omega), rad _ _ (by omega), rad _ _ (by omega)⟩
 
