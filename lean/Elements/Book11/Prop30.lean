@@ -46,47 +46,21 @@ theorem proposition_30 : ∀ (a b c d e f g h e' f' g' h' : Space.Point)
     Parallelepiped a b c d e' f' g' h' π₁ π₂ σ₃ σ₄ τ₃ τ₄ →
     size (solid a b c d e f g h) = size (solid a b c d e' f' g' h') := by
   rintro a b c d e f g h e' f' g' h' π₁ π₂ σ₁ σ₂ τ₁ τ₂ σ₃ σ₄ τ₃ τ₄ ⟨P, Q⟩
-  have P₀ := P
-  have Q₀ := Q
-  obtain ⟨hπ, hσ, hτ, a₁, b₁, c₁, d₁, e₂, f₂, g₂, h₂, aσ, bσ, fσ, eσ, dσ, cσ, gσ, hσ₂,
-    aτ, dτ, hτ₁, eτ, bτ, cτ, gτ, fτ⟩ := P₀
-  obtain ⟨-, -, hτ', -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, aτ₃, dτ₃,
-    -, -, bτ₄, cτ₄,
-    -, -⟩ := Q₀
-  have := hπ a a₁
-  have := hπ d d₁
-  have := hσ a aσ
-  have := hσ b bσ
-  have := hτ a aτ
-  have := hτ d dτ
-  have := hτ e eτ
-  have := hτ h hτ₁
-  obtain ⟨AB, aAB, bAB⟩ := Space.line_from_points a b (by euclid_finish)
-  obtain ⟨DC, dDC, cDC⟩ := Space.line_from_points d c (by euclid_finish)
-  obtain ⟨EF, eEF, fEF⟩ := Space.line_from_points e f (by euclid_finish)
-  obtain ⟨HG, hHG, gHG⟩ := Space.line_from_points h g (by euclid_finish)
-  have nAB : ∀ x : Space.Point, x.onLine EF → ¬ x.onLine AB := fun x h₁ h₂ =>
-    hπ x (by euclid_finish) (by euclid_finish)
-  have nDC : ∀ x : Space.Point, x.onLine HG → ¬ x.onLine DC := fun x h₁ h₂ =>
-    hπ x (by euclid_finish) (by euclid_finish)
+  obtain ⟨AB, DC, EF, HG, AD, BC, EH, FG, AE, BF, CG, DH, E, G⟩ := P.edges
+  have ⟨_, _, hτ', _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, aτ₃, dτ₃, _, _, bτ₄, cτ₄,
+    _, _⟩ := Q
+  have nAB : Apart EF AB := apart_of_parallel P.1.symm (by euclid_finish) (by euclid_finish)
+  have nDC : Apart HG DC := apart_of_parallel P.1.symm (by euclid_finish) (by euclid_finish)
   have hbτ₃ : ¬ b.onPlane τ₃ := fun h => hτ' b h bτ₄
   have haτ₄ : ¬ a.onPlane τ₄ := hτ' a aτ₃
   have hcτ₃ : ¬ c.onPlane τ₃ := fun h => hτ' c h cτ₄
   have hdτ₄ : ¬ d.onPlane τ₄ := hτ' d dτ₃
   -- the upper ends on `ef`, `hg` in the planes of `ae'h'd`, `bf'g'c`
-  obtain ⟨e'', he, heτ⟩ := meets_parallel a b EF AB σ₁ τ₃ ⟨by euclid_finish,
-    by euclid_finish, aAB, aτ₃, bAB, hbτ₃, nAB⟩
-  obtain ⟨f'', hf, hfτ⟩ := meets_parallel b a EF AB σ₁ τ₄ ⟨by euclid_finish,
-    by euclid_finish, bAB, bτ₄, aAB, haτ₄, nAB⟩
-  obtain ⟨h'', hh, hhτ⟩ := meets_parallel d c HG DC σ₂ τ₃ ⟨by euclid_finish,
-    by euclid_finish, dDC, dτ₃, cDC, hcτ₃, nDC⟩
-  obtain ⟨g'', hg, hgτ⟩ := meets_parallel c d HG DC σ₂ τ₄ ⟨by euclid_finish,
-    by euclid_finish, cDC, cτ₄, dDC, hdτ₄, nDC⟩
-  have R : Parallelepiped a b c d e'' f'' g'' h'' π₁ π₂ σ₁ σ₂ τ₃ τ₄ :=
-    ⟨hπ, hσ, hτ', a₁, b₁, c₁, d₁, by euclid_finish, by euclid_finish, by euclid_finish,
-      by euclid_finish, aσ, bσ, by euclid_finish, by euclid_finish, dσ, cσ, by
-        euclid_finish,
-      by euclid_finish, aτ₃, dτ₃, hhτ, heτ, bτ₄, cτ₄, hgτ, hfτ⟩
+  obtain ⟨e'', he, heτ⟩ := meets_parallel a b EF AB σ₁ τ₃ (by euclid_finish)
+  obtain ⟨f'', hf, hfτ⟩ := meets_parallel b a EF AB σ₁ τ₄ (by euclid_finish)
+  obtain ⟨h'', hh, hhτ⟩ := meets_parallel d c HG DC σ₂ τ₃ (by euclid_finish)
+  obtain ⟨g'', hg, hgτ⟩ := meets_parallel c d HG DC σ₂ τ₄ (by euclid_finish)
+  have R : Parallelepiped a b c d e'' f'' g'' h'' π₁ π₂ σ₁ σ₂ τ₃ τ₄ := by euclid_finish
   -- each is equal to it [Prop. 11.29]
   have h₁ := proposition_29 a b c d e f g h e'' f'' g'' h'' π₁ π₂ σ₁ σ₂ τ₁ τ₂ τ₃ τ₄ ⟨P, R⟩
   have h₂ := proposition_29 a d c b e'' h'' g'' f'' e' h' g' f' π₁ π₂ τ₃ τ₄ σ₁ σ₂ σ₃ σ₄

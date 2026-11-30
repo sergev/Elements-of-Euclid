@@ -133,6 +133,18 @@ theorem Parallelepiped.edges {a b c d e f g h : Space.Point}
     fun h' => hτ f h' fτ, fun h' => hπ g h' g₂, fun h' => hσ g h' gσ, fun h' => hτ g h' gτ,
     fun h' => hπ h h' h₂, fun h' => hσ h h' hσ', hτ h hτ'⟩, G⟩
 
+/-- The solid angle at `a`: `e` is off the plane of `a`, `b`, `d`. -/
+theorem Parallelepiped.solidAngle {a b c d e f g h : Space.Point}
+    {π₁ π₂ σ₁ σ₂ τ₁ τ₂ : Space.Plane}
+    (P : Parallelepiped a b c d e f g h π₁ π₂ σ₁ σ₂ τ₁ τ₂) : SolidAngle a b d e := by
+  obtain ⟨AB, DC, AD, BC, aAB, bAB, dDC, -, -, -, -, -, hab, -, -, -, -, -, nAB, -⟩ :=
+    P.base_lines
+  have ⟨hπ, _, _, a₁, b₁, _, d₁, e₂, _⟩ := P
+  intro ψ ha hb hd he
+  have := Space.plane_unique a b d AB ψ π₁ ⟨hab, aAB, bAB, fun h => nAB d h dDC, ha, hb, hd,
+    a₁, b₁, d₁⟩
+  exact hπ e (this ▸ he) e₂
+
 /-- The face `abcd` has its opposite sides equal [Props. 11.16, 1.34]. -/
 theorem Parallelepiped.face {a b c d e f g h : Space.Point}
     {π₁ π₂ σ₁ σ₂ τ₁ τ₂ : Space.Plane}

@@ -747,17 +747,9 @@ theorem to_right : ∀ (a b c d e f g h : Space.Point) (π₁ π₂ σ₁ σ₂ 
       RightToPlane f' b π₁ ∧ RightToPlane g' c π₁ ∧ RightToPlane h' d π₁ ∧
       size (solid a b c d e f g h) = size (solid a b c d e' f' g' h') := by
   intro a b c d e f g h π₁ π₂ σ₁ σ₂ τ₁ τ₂ P
-  have P₀ := P
-  obtain ⟨hπ, hσ, hτ, a₁, b₁, c₁, d₁, e₂, f₂, g₂, h₂, aσ, bσ, fσ, eσ, dσ, cσ, gσ, hσ',
-    aτ, dτ, hτ', eτ, bτ, cτ, gτ, fτ⟩ := P₀
-  have := hσ a aσ
-  have := hσ b bσ
-  have := hτ a aτ
-  have := hτ d dτ
-  obtain ⟨AB, aAB, bAB⟩ := Space.line_from_points a b (by euclid_finish)
-  obtain ⟨DC, dDC, cDC⟩ := Space.line_from_points d c (by euclid_finish)
-  obtain ⟨AD, aAD, dAD⟩ := Space.line_from_points a d (by euclid_finish)
-  obtain ⟨BC, bBC, cBC⟩ := Space.line_from_points b c (by euclid_finish)
+  obtain ⟨AB, DC, AD, BC, aAB, bAB, dDC, cDC, aAD, dAD, bBC, cBC, hab, had, iAB, iDC, iAD,
+    iBC, nAB, nAD⟩ := P.base_lines
+  have ⟨hπ, _, _, a₁, b₁, c₁, d₁, e₂, _⟩ := P
   obtain ⟨e', e₂', Re⟩ := top_exists a e π₁ π₂ ⟨a₁, e₂, hπ⟩
   obtain ⟨f', f₂', Rf⟩ := top_exists b e π₁ π₂ ⟨b₁, e₂, hπ⟩
   obtain ⟨g', g₂', Rg⟩ := top_exists c e π₁ π₂ ⟨c₁, e₂, hπ⟩
@@ -768,10 +760,8 @@ theorem to_right : ∀ (a b c d e f g h : Space.Point) (π₁ π₂ σ₁ σ₂ 
   obtain ⟨τ₂', bτ', cτ', fτ'⟩ := Space.plane_from_points b c f'
   have R := right_solid a b c d e' f' g' h' AB DC AD BC π₁ π₂ σ₁' σ₂' τ₁' τ₂'
     ⟨hπ, aAB, bAB,
-    dDC, cDC, aAD, dAD, bBC, cBC, by euclid_finish, by euclid_finish, by euclid_finish,
-    by euclid_finish, by euclid_finish, by euclid_finish,
-    fun x h₁ h₂ => hσ x (by euclid_finish) (by euclid_finish),
-    fun x h₁ h₂ => hτ x (by euclid_finish) (by euclid_finish), e₂', f₂', g₂', h₂', Re, Rf,
+    dDC, cDC, aAD, dAD, bBC, cBC, iAB, iDC, iAD, iBC, hab, had, nAB, nAD, e₂', f₂', g₂',
+    h₂', Re, Rf,
     Rg, Rh, aσ', bσ', eσ', dσ', cσ', hσ'', aτ', dτ', eτ', bτ', cτ', fτ'⟩
   exact ⟨e', f', g', h', σ₁', σ₂', τ₁', τ₂', R, Re, Rf, Rg, Rh,
     proposition_30 a b c d e f g h e' f' g' h' π₁ π₂ σ₁ σ₂ τ₁ τ₂ σ₁' σ₂' τ₁' τ₂' ⟨P, R⟩⟩

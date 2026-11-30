@@ -22,14 +22,9 @@ theorem proposition_34 : ∀ (a b c d e f g h p q r s p' q' r' s' x y u v : Spac
   -- the solid standing at right angles on `pqrs` with the same upper plane [Prop. 11.30]
   obtain ⟨p₁, q₁, r₁, s₁, μ₁', μ₂', ν₁', ν₂', Qr, Rp, Rq, Rr, Rs, hQr⟩ :=
     to_right p q r s p' q' r' s' ρ₁ ρ₂ μ₁ μ₂ ν₁ ν₂ Q
-  have Qr₀ := Qr
-  obtain ⟨hρ, hμ, hν, p₁', q₁', r₁', s₁', p₂, q₂, r₂, s₂, pμ, qμ, -, -, sμ,
-    rμ, -, -, pν, sν,
-    -, -, qν, rν, -, -⟩ := Qr₀
-  have := hμ p pμ
-  have := hμ q qμ
-  have := hν p pν
-  have := hν s sν
+  obtain ⟨PQ, SR, PS, QR, pPQ, qPQ, sSR, rSR, pPS, sPS, qQR, rQR, hpq, hps, iPQ, iSR, iPS,
+    iQR, nPQ, nPS⟩ := Qr.base_lines
+  have ⟨hρ, _, _, _, q₁', r₁', s₁', p₂, _⟩ := Qr
   have hxy : x ≠ y := fun h => Rx.2.1 (h ▸ Rx.1)
   -- below `pqrs`, on `p₁p` produced, `pt` equal to `xy`
   have hp₁ : p₁ ≠ p := fun h => Rp.2.1 (h ▸ Rp.1)
@@ -38,13 +33,8 @@ theorem proposition_34 : ∀ (a b c d e f g h p q r s p' q' r' s' x y u v : Spac
   have htp : t ≠ p := (Space.between_symm _ _ _ hbt).2.2.2.1.symm
   have Rt := RightToPlane.of_on_line p₁ p t PP ρ₁ ⟨Rp, p₁PP, pPP, tPP, htp⟩
   -- the solid on `pqrs` with the height `xy`, below it [Props. 11.15, 11.12]
-  obtain ⟨PQ, pPQ, qPQ⟩ := Space.line_from_points p q (by euclid_finish)
-  obtain ⟨SR, sSR, rSR⟩ := Space.line_from_points s r (by euclid_finish)
-  obtain ⟨PS, pPS, sPS⟩ := Space.line_from_points p s (by euclid_finish)
-  obtain ⟨QR, qQR, rQR⟩ := Space.line_from_points q r (by euclid_finish)
-  obtain ⟨κ, tκ, hκ⟩ := parallel_plane t p q s PQ PS ρ₁ ⟨pPQ, qPQ, pPS, sPS,
-    by euclid_finish, by euclid_finish, fun h => hμ s (by euclid_finish) sμ,
-    by euclid_finish, by euclid_finish, Rt.2.1⟩
+  obtain ⟨κ, tκ, hκ⟩ := parallel_plane t p q s PQ PS ρ₁ ⟨pPQ, qPQ, pPS, sPS, hpq, hps,
+    fun h => nPQ s (h ▸ sPS) sSR, iPQ, iPS, Rt.2.1⟩
   have hρκ : ParallelPlanes ρ₁ κ := fun z h₁ h₂ => hκ z h₂ h₁
   obtain ⟨q₃, q₃κ, Rq₃⟩ := top_exists q t ρ₁ κ ⟨q₁', tκ, hρκ⟩
   obtain ⟨r₃, r₃κ, Rr₃⟩ := top_exists r t ρ₁ κ ⟨r₁', tκ, hρκ⟩
@@ -54,10 +44,8 @@ theorem proposition_34 : ∀ (a b c d e f g h p q r s p' q' r' s' x y u v : Spac
   obtain ⟨τ₃, pτ₃, sτ₃, tτ₃⟩ := Space.plane_from_points p s t
   obtain ⟨τ₄, qτ₄, rτ₄, q₃τ₄⟩ := Space.plane_from_points q r q₃
   have Qs := right_solid p q r s t q₃ r₃ s₃ PQ SR PS QR ρ₁ κ σ₃ σ₄ τ₃ τ₄ ⟨hρκ, pPQ, qPQ,
-    sSR, rSR, pPS, sPS, qQR, rQR, by euclid_finish, by euclid_finish, by euclid_finish,
-    by euclid_finish, by euclid_finish, by euclid_finish,
-    fun z h₁ h₂ => hμ z (by euclid_finish) (by euclid_finish),
-    fun z h₁ h₂ => hν z (by euclid_finish) (by euclid_finish), tκ, q₃κ, r₃κ, s₃κ, Rt, Rq₃,
+    sSR, rSR, pPS, sPS, qQR, rQR, iPQ, iSR, iPS, iQR, hpq, hps, nPQ, nPS, tκ, q₃κ, r₃κ, s₃κ,
+    Rt, Rq₃,
     Rr₃, Rs₃, pσ₃, qσ₃, tσ₃, sσ₄, rσ₄, s₃σ₄, pτ₃, sτ₃, tτ₃, qτ₄, rτ₄, q₃τ₄⟩
   -- as the bases, of the same height [Prop. 11.32]
   have h₁ := proposition_32 a b c d e f g h p q r s t q₃ r₃ s₃ π₁ π₂ σ₁ σ₂

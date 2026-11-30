@@ -12,37 +12,21 @@ theorem Parallelepiped.diag {a b c d e f g h : Space.Point}
       (P : Parallelepiped a b c d e f g h π₁ π₂ σ₁ σ₂ τ₁ τ₂) :
     (∃ ψ : Space.Plane, a.onPlane ψ ∧ c.onPlane ψ ∧ g.onPlane ψ ∧ e.onPlane ψ) ∧
     Space.dist a c = Space.dist e g ∧ Space.dist a e = Space.dist c g := by
-  obtain ⟨hπ, hσ, hτ, a₁, b₁, c₁, d₁, e₂, f₂, g₂, h₂, aσ, bσ, fσ, eσ, dσ, cσ, gσ, hσ',
-    aτ, dτ, hτ', eτ, bτ, cτ, gτ, fτ⟩ := P
-  have := hτ a aτ
-  have := hτ d dτ
-  have := hτ e eτ
-  have := hσ a aσ
-  have := hσ e eσ
-  have := hπ a a₁
-  have := hπ c c₁
-  have := hπ d d₁
-  obtain ⟨AE, hA, hE⟩ := Space.line_from_points a e (by euclid_finish)
-  obtain ⟨DH, hD, hH⟩ := Space.line_from_points d h (by euclid_finish)
-  obtain ⟨CG, hC, hG⟩ := Space.line_from_points c g (by euclid_finish)
+  obtain ⟨AB, DC, EF, HG, AD, BC, EH, FG, AE, BF, CG, DH, E, G⟩ := P.edges
+  have ⟨hπ, hσ, hτ, _⟩ := P
   obtain ⟨AC, hA', hC'⟩ := Space.line_from_points a c (by euclid_finish)
   obtain ⟨EG, hE', hG'⟩ := Space.line_from_points e g (by euclid_finish)
-  obtain ⟨_, _, _, p₁⟩ := proposition_16 AE DH σ₁ σ₂ τ₁ ⟨hσ, by euclid_finish,
-    by euclid_finish, by euclid_finish, by euclid_finish⟩
-  obtain ⟨_, _, _, p₂⟩ := proposition_16 DH CG τ₁ τ₂ σ₂ ⟨hτ, by euclid_finish,
-    by euclid_finish, by euclid_finish, by euclid_finish⟩
+  have p₁ : Apart AE DH := apart_of_parallel hσ (by euclid_finish) (by euclid_finish)
+  have p₂ : Apart CG DH := apart_of_parallel hτ.symm (by euclid_finish) (by euclid_finish)
   -- `ae`, `cg` are parallel [Prop. 11.9], in a plane `ψ`
   obtain ⟨ψ, hAEψ, hCGψ, p₃⟩ := proposition_9 AE CG DH τ₁ σ₂ ⟨by euclid_finish,
     by euclid_finish, by euclid_finish, by euclid_finish,
-    fun h' => hτ c (by euclid_finish) cτ, p₁, fun p h₁ h₂ => p₂ p h₂ h₁⟩
+    fun h' => hτ c (by euclid_finish) (by euclid_finish), p₁, p₂⟩
   have hACψ : AC.inPlane ψ := by euclid_finish
   have hEGψ : EG.inPlane ψ := by euclid_finish
-  obtain ⟨_, _, _, p₄⟩ := proposition_16 AC EG π₁ π₂ ψ ⟨hπ, by euclid_finish, hACψ,
-    by euclid_finish, hEGψ⟩
-  have := proposition_1_34 a e g c AE CG AC EG ψ ⟨hA, hE, hC, hG, hA', hC', hE', hG',
-    by euclid_finish, by euclid_finish, hAEψ, hCGψ, hACψ, hEGψ, p₃, p₄⟩
-  exact ⟨⟨ψ, by euclid_finish, by euclid_finish, by euclid_finish, by euclid_finish⟩,
-    this.2.1, this.1⟩
+  have p₄ : Apart AC EG := apart_of_parallel hπ (by euclid_finish) (by euclid_finish)
+  have := proposition_1_34 a e g c AE CG AC EG ψ (by euclid_finish)
+  exact ⟨⟨ψ, by euclid_finish⟩, this.2.1, this.1⟩
 
 /-- If a parallelepiped `abcd`-`efgh` is cut by the plane through the diagonals `ac`,
 `eg` of the opposite faces `abcd`, `efgh`, the solid is cut in half: into the prisms

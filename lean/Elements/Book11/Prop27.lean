@@ -36,24 +36,12 @@ theorem Parallelepiped.top_angle {a b c d e f g h : Space.Point}
     {π₁ π₂ σ₁ σ₂ τ₁ τ₂ : Space.Plane}
       (P : Parallelepiped a b c d e f g h π₁ π₂ σ₁ σ₂ τ₁ τ₂) :
     Space.angle h e f = Space.angle d a b := by
-  obtain ⟨hπ, hσ, hτ, a₁, b₁, c₁, d₁, e₂, f₂, g₂, h₂, aσ, bσ, fσ, eσ, dσ, cσ, gσ, hσ',
-    aτ, dτ, hτ', eτ, bτ, cτ, gτ, fτ⟩ := P
-  have := hτ a aτ
-  have := hτ e eτ
-  have := hσ a aσ
-  have := hσ e eσ
-  have := hπ a a₁
-  obtain ⟨AD, hA, hD⟩ := Space.line_from_points a d (by euclid_finish)
-  obtain ⟨AB, hA', hB⟩ := Space.line_from_points a b (by euclid_finish)
-  obtain ⟨EH, hE, hH⟩ := Space.line_from_points e h (by euclid_finish)
-  obtain ⟨EF, hE', hF⟩ := Space.line_from_points e f (by euclid_finish)
-  exact (proposition_10 d a b h e f AD AB EH EF τ₁ σ₁ ⟨hD, hA, hA', hB, hH, hE, hE', hF,
-    by euclid_finish, by euclid_finish, by euclid_finish, by euclid_finish,
-    by euclid_finish, by euclid_finish, by euclid_finish, by euclid_finish,
-    fun p h₁ h₂ => hπ p (by euclid_finish) (by euclid_finish),
-    fun p h₁ h₂ => hπ p (by euclid_finish) (by euclid_finish),
-    same_side_of_parallel d h σ₁ σ₂ ⟨hσ, dσ, hσ'⟩,
-    same_side_of_parallel b f τ₁ τ₂ ⟨hτ, bτ, fτ⟩⟩).symm
+  obtain ⟨AB, DC, EF, HG, AD, BC, EH, FG, AE, BF, CG, DH, E, G⟩ := P.edges
+  have n₁ : Apart AD EH := apart_of_parallel P.1 (by euclid_finish) (by euclid_finish)
+  have n₂ : Apart AB EF := apart_of_parallel P.1 (by euclid_finish) (by euclid_finish)
+  have s₁ := same_side_of_parallel d h σ₁ σ₂ ⟨P.2.1, by euclid_finish, by euclid_finish⟩
+  have s₂ := same_side_of_parallel b f τ₁ τ₂ ⟨P.2.2.1, by euclid_finish, by euclid_finish⟩
+  exact (proposition_10 d a b h e f AD AB EH EF τ₁ σ₁ (by euclid_finish)).symm
 
 /-- The faces `abcd`, `a'b'c'd'` are similar when the angles at `a`, `a'` are equal and
 the sides about them proportional: the other angles follow [Props. 1.29, 1.34], and the
@@ -230,21 +218,11 @@ theorem proposition_27 : ∀ (p q a b c d e f g h : Space.Point)
       Parallelepiped p q r s t u v w π₁' π₂' σ₁' σ₂' τ₁' τ₂' ∧
       SimilarSolids p q r s t u v w a b c d e f g h := by
   rintro p q a b c d e f g h π₁ π₂ σ₁ σ₂ τ₁ τ₂ ⟨hpq, P⟩
-  have P' := P
-  obtain ⟨hπ, hσ, hτ, a₁, b₁, c₁, d₁, e₂, f₂, g₂, h₂, aσ, bσ, fσ, eσ, dσ, cσ, gσ, hσ',
-    aτ, dτ, hτ', eτ, bτ, cτ, gτ, fτ⟩ := P'
-  have := hτ a aτ
-  have := hσ a aσ
-  have := hπ a a₁
-  have hab : a ≠ b := by euclid_finish
-  have had : a ≠ d := by euclid_finish
-  have hae : a ≠ e := by euclid_finish
-  obtain ⟨AB, hA, hB⟩ := Space.line_from_points a b hab
-  have hdAB : ¬ d.onLine AB := fun h' => hσ d (by euclid_finish) dσ
+  have hab := P.ne_ab
+  have had := P.turn₂.ne_ab
+  have hae := P.turn₁.turn₂.ne_ab
   -- the solid angle at `a`
-  have hS : SolidAngle a b d e := fun ψ ha hb hd he => hπ e (by
-    have := Space.plane_unique a b d AB ψ π₁ ⟨hab, hA, hB, hdAB, ha, hb, hd, a₁, b₁, d₁⟩
-    exact this ▸ he) e₂
+  have hS := P.solidAngle
   -- an equal one at `p` on `pq` [Prop. 11.26]
   obtain ⟨l, k, hS', h₁, h₂, h₃⟩ := proposition_26 p q a b d e ⟨hpq, hS⟩
   have hpl := hS'.swap₁.ne

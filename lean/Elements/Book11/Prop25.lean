@@ -1,4 +1,5 @@
 import Elements.Book11.Axioms
+import Elements.Book11.Solid
 import Elements.Book11.Prop15
 import Elements.Book11.Prop16
 
@@ -607,39 +608,31 @@ theorem section_exists : ∀ (a b c d e f g h r : Space.Point) (AB DC EF HG : Sp
     r.onLine AB → ∃ (d' e' h' : Space.Point) (κ : Space.Plane),
       TubeSec AB DC EF HG r d' e' h' κ ∧ (κ = τ₁ ∨ ParallelPlanes κ τ₁) := by
   rintro a b c d e f g h r AB DC EF HG π₁ π₂ σ₁ σ₂ τ₁ τ₂
-    ⟨⟨hπ, hσ, hτ, a₁, b₁, c₁, d₁, e₂, f₂,
-    g₂, h₂, aσ, bσ, fσ, eσ, dσ, cσ, gσ, hσ', aτ, dτ, hτ', eτ, bτ, cτ, gτ, fτ⟩, ha, hb, hd,
-    hc, he, hf, hh, hg, hr⟩
+    ⟨P, ha, hb, hd, hc, he, hf, hh, hg, hr⟩
+  have ⟨hπ, hσ, hτ, _⟩ := P
   by_cases hra : r = a
   · subst hra
-    exact ⟨d, e, h, τ₁, ⟨hr, hd, he, hh, aτ, dτ, eτ, hτ'⟩, Or.inl rfl⟩
-  have := hτ a aτ
-  have := hτ d dτ
-  have := hτ e eτ
-  have := hτ h hτ'
-  have := hπ a a₁
-  have := hσ a aσ
-  have := hπ d d₁
+    exact ⟨d, e, h, τ₁, by euclid_finish, Or.inl rfl⟩
+  obtain ⟨AB₂, DC₂, EF₂, HG₂, AD, BC, EH, FG, AE, BF, CG, DH, E, G⟩ := P.edges
   -- `r` is off `adhe`, which `AB` meets at `a` only
-  have hrτ : ¬ r.onPlane τ₁ := fun h' => hτ b (by euclid_finish) bτ
-  have had : a ≠ d := by euclid_finish
-  have hae : a ≠ e := by euclid_finish
-  euclid_apply Space.line_from_points a d had as AD
-  euclid_apply Space.line_from_points a e hae as AE
+  have hrτ : ¬ r.onPlane τ₁ := fun h' => hτ b (by euclid_finish) (by euclid_finish)
   have hne : AD ≠ AE := by
     intro h'
     subst h'
-    exact hσ d (by euclid_finish) dσ
+    exact hσ d (by euclid_finish) (by euclid_finish)
   obtain ⟨κ, hrκ, hκ⟩ := parallel_plane r a d e AD AE τ₁ ⟨by euclid_finish,
-    by euclid_finish, by euclid_finish, by euclid_finish, had, hae, hne, by euclid_finish,
-    by euclid_finish, hrτ⟩
+    by euclid_finish, by euclid_finish, by euclid_finish, P.turn₂.ne_ab,
+    P.turn₁.turn₂.ne_ab, hne, by euclid_finish, by euclid_finish, hrτ⟩
   -- `κ` meets `DC`, `EF` in the faces through `r`, and `HG` in the face through `DC`
-  obtain ⟨d', hd', hd'κ⟩ := meets_parallel_plane d r DC π₁ τ₁ κ ⟨by euclid_finish, hd, dτ,
-    fun h' => hτ c (by euclid_finish) cτ, hκ, by euclid_finish, hrκ⟩
-  obtain ⟨e', he', he'κ⟩ := meets_parallel_plane e r EF σ₁ τ₁ κ ⟨by euclid_finish, he, eτ,
-    fun h' => hτ f (by euclid_finish) fτ, hκ, by euclid_finish, hrκ⟩
+  obtain ⟨d', hd', hd'κ⟩ := meets_parallel_plane d r DC π₁ τ₁ κ ⟨by euclid_finish, hd,
+    by euclid_finish, fun h' => hτ c (by euclid_finish) (by euclid_finish), hκ,
+    by euclid_finish, hrκ⟩
+  obtain ⟨e', he', he'κ⟩ := meets_parallel_plane e r EF σ₁ τ₁ κ ⟨by euclid_finish, he,
+    by euclid_finish, fun h' => hτ f (by euclid_finish) (by euclid_finish), hκ,
+    by euclid_finish, hrκ⟩
   obtain ⟨h'', hh', hh'κ⟩ := meets_parallel_plane h d' HG σ₂ τ₁ κ ⟨by euclid_finish, hh,
-    hτ', fun h' => hτ g (by euclid_finish) gτ, hκ, by euclid_finish, hd'κ⟩
+    by euclid_finish, fun h' => hτ g (by euclid_finish) (by euclid_finish), hκ,
+    by euclid_finish, hd'κ⟩
   exact ⟨d', e', h'', κ, ⟨hr, hd', he', hh', hrκ, hd'κ, he'κ, hh'κ⟩, Or.inr hκ⟩
 
 /-- Sections at two points `r`, `s` of `AB` are parallel [`parallel_planes_trans`]. -/
@@ -650,30 +643,23 @@ theorem sections_parallel : ∀ (a b c d e f g h r s : Space.Point) (AB : Space.
     (κ = τ₁ ∨ ParallelPlanes κ τ₁) ∧ (μ = τ₁ ∨ ParallelPlanes μ τ₁) →
     ParallelPlanes κ μ := by
   rintro a b c d e f g h r s AB π₁ π₂ σ₁ σ₂ τ₁ τ₂ κ μ
-    ⟨⟨hπ, hσ, hτ, a₁, b₁, c₁, d₁, e₂, f₂,
-    g₂, h₂, aσ, bσ, fσ, eσ, dσ, cσ, gσ, hσ', aτ, dτ, hτ', eτ, bτ, cτ, gτ, fτ⟩, ha, hb, hr,
-    hs, hrs, hrκ, hsμ, hκ, hμ⟩
-  have := hτ a aτ
-  have := hτ d dτ
-  have := hπ a a₁
-  have := hσ a aσ
-  have hab : a ≠ b := by euclid_finish
+    ⟨P, ha, hb, hr, hs, hrs, hrκ, hsμ, hκ, hμ⟩
+  have ⟨hπ, hσ, hτ, _⟩ := P
+  obtain ⟨AB₂, DC₂, EF₂, HG₂, AD, BC, EH, FG, AE, BF, CG, DH, E, G⟩ := P.edges
   -- `AB` is in neither plane: it meets `adhe` only at `a`
   have off : ∀ ω : Space.Plane, (ω = τ₁ ∨ ParallelPlanes ω τ₁) → ¬ AB.inPlane ω := by
     rintro ω (rfl | hω) h'
-    · exact hτ b (by euclid_finish) bτ
-    · exact hω a (by euclid_finish) aτ
+    · exact hτ b (by euclid_finish) (by euclid_finish)
+    · exact hω a (by euclid_finish) (by euclid_finish)
   have hκμ : κ ≠ μ := by
     rintro rfl
     exact off κ hκ (by euclid_finish)
-  have had : a ≠ d := by euclid_finish
-  have hae : a ≠ e := by euclid_finish
-  euclid_apply Space.line_from_points a d had as AD
-  euclid_apply Space.line_from_points a e hae as AE
+  have had := P.turn₂.ne_ab
+  have hae := P.turn₁.turn₂.ne_ab
   have hne : AD ≠ AE := by
     intro h'
     subst h'
-    exact hσ d (by euclid_finish) dσ
+    exact hσ d (by euclid_finish) (by euclid_finish)
   rcases hκ with rfl | hκ <;> rcases hμ with rfl | hμ
   · exact absurd rfl hκμ
   · exact fun p h₁ h₂ => hμ p h₂ h₁
@@ -707,34 +693,14 @@ theorem proposition_25 : ∀ (a b c d e f g h x w z y : Space.Point)
     pgram a x w d ∶ pgram x b c w ∷ solid a x w d e y z h ∶ solid x b c w y f g z := by
   rintro a b c d e f g h x w z y π₁ π₂ σ₁ σ₂ τ₁ τ₂ κ ⟨P, hκ₁, hκ₂, xκ, wκ, zκ, yκ, hax,
     hdw, hhz, hey⟩
-  have P' := P
-  obtain ⟨hπ, hσ, hτ, a₁, b₁, c₁, d₁, e₂, f₂, g₂, h₂, aσ, bσ, fσ, eσ, dσ, cσ, gσ, hσ', aτ,
-    dτ, hτ', eτ, bτ, cτ, gτ, fτ⟩ := P'
-  have := hτ a aτ
-  have := hτ d dτ
-  have := hτ e eτ
-  have := hτ h hτ'
-  have := hπ a a₁
-  have := hπ b b₁
-  have := hπ c c₁
-  have := hπ d d₁
-  have := hσ a aσ
-  have := hσ b bσ
-  have := hσ e eσ
-  have := hσ f fσ
+  obtain ⟨AB, DC, EF, HG, AD, BC, EH, FG, AE, BF, CG, DH, E, G⟩ := P.edges
+  have ⟨hπ, hσ, hτ, a₁, b₁, _⟩ := P
   -- the edges along `ab`
-  obtain ⟨AB, hA, hB⟩ := Space.line_from_points a b (by euclid_finish)
-  obtain ⟨DC, hD, hC⟩ := Space.line_from_points d c (by euclid_finish)
-  obtain ⟨EF, hE, hF⟩ := Space.line_from_points e f (by euclid_finish)
-  obtain ⟨HG, hH, hG⟩ := Space.line_from_points h g (by euclid_finish)
-  have hx : x.onLine AB := by euclid_finish
-  have hw : w.onLine DC := by euclid_finish
-  have hy : y.onLine EF := by euclid_finish
-  have hz : z.onLine HG := by euclid_finish
-  obtain ⟨_, _, _, ad⟩ := proposition_16 AB DC σ₁ σ₂ π₁ ⟨hσ, by euclid_finish,
-    by euclid_finish, by euclid_finish, by euclid_finish⟩
-  obtain ⟨_, _, _, dh⟩ := proposition_16 DC HG π₁ π₂ σ₂ ⟨hπ, by euclid_finish,
-    by euclid_finish, by euclid_finish, by euclid_finish⟩
+  obtain ⟨hA, hB, hD, hC, hE, hF, hH, hG, hx, hw, hy, hz⟩ : a.onLine AB ∧ b.onLine AB ∧
+      d.onLine DC ∧ c.onLine DC ∧ e.onLine EF ∧ f.onLine EF ∧ h.onLine HG ∧ g.onLine HG ∧
+      x.onLine AB ∧ w.onLine DC ∧ y.onLine EF ∧ z.onLine HG := by euclid_finish
+  have ad : Apart AB DC := apart_of_parallel hσ (by euclid_finish) (by euclid_finish)
+  have dh : Apart DC HG := apart_of_parallel hπ (by euclid_finish) (by euclid_finish)
   -- `AB`, `HG` are parallel [Prop. 11.9], in a plane `ρ`
   obtain ⟨ρ, hABρ, hHGρ, -⟩ := proposition_9 AB HG DC π₁ σ₂ ⟨by euclid_finish,
     by euclid_finish, by euclid_finish, by euclid_finish,
@@ -744,11 +710,10 @@ theorem proposition_25 : ∀ (a b c d e f g h x w z y : Space.Point)
     { π := hπ, σ := hσ, AB₁ := by euclid_finish, DC₁ := by euclid_finish,
       EF₂ := by euclid_finish, HG₂ := by euclid_finish, AB₃ := by euclid_finish,
       EF₃ := by euclid_finish, DC₄ := by euclid_finish, HG₄ := by euclid_finish,
-      AB₅ := hABρ, HG₅ := hHGρ, ad := ad,
-      ae := fun p h₁ h₂ => hπ p (by euclid_finish) (by euclid_finish),
-      ah := fun p h₁ h₂ => hσ p (by euclid_finish) (by euclid_finish),
-      dh := dh,
-      eh := fun p h₁ h₂ => hσ p (by euclid_finish) (by euclid_finish) }
+      AB₅ := hABρ, HG₅ := hHGρ, ad := ad, dh := dh,
+      ae := apart_of_parallel hπ (by euclid_finish) (by euclid_finish),
+      ah := apart_of_parallel hσ (by euclid_finish) (by euclid_finish),
+      eh := apart_of_parallel hσ (by euclid_finish) (by euclid_finish) }
   -- sections along `AB`, pulled back to `AB'` in `π₁`
   obtain ⟨AB', hAB'⟩ := Space.pull_line AB π₁ T.AB₁
   let ok : Section → Prop := fun s => TubeSec AB DC EF HG s.p s.d s.e s.h s.κ ∧
@@ -810,10 +775,9 @@ theorem proposition_25 : ∀ (a b c d e f g h x w z y : Space.Point)
   obtain ⟨a', oa⟩ := Space.pull_point a π₁ a₁
   obtain ⟨x', ox⟩ := Space.pull_point x π₁ (by euclid_finish)
   obtain ⟨b', ob⟩ := Space.pull_point b π₁ b₁
-  have sa : ok ⟨a, a', d, e, h, τ₁⟩ := ⟨⟨hA, hD, hE, hH, aτ, dτ, eτ, hτ'⟩, Or.inl rfl, oa⟩
+  have sa : ok ⟨a, a', d, e, h, τ₁⟩ := ⟨by euclid_finish, Or.inl rfl, oa⟩
   have sx : ok ⟨x, x', w, y, z, κ⟩ := ⟨⟨hx, hw, hy, hz, xκ, wκ, yκ, zκ⟩, Or.inr hκ₁, ox⟩
-  have sb : ok ⟨b, b', c, f, g, τ₂⟩ :=
-    ⟨⟨hB, hC, hF, hG, bτ, cτ, fτ, gτ⟩, Or.inr fun p h₁ h₂ => hτ p h₂ h₁, ob⟩
+  have sb : ok ⟨b, b', c, f, g, τ₂⟩ := ⟨by euclid_finish, Or.inr hτ.symm, ob⟩
   obtain ⟨h₁, h₂, h₃, h₄, hp⟩ := Slabs.proportion (K := Area) (K' := Volume)
     sF sG sE sa sx
     sb (Space.over_between' π₁ a' x' b' a x b ⟨oa, ox, ob, hax⟩)
