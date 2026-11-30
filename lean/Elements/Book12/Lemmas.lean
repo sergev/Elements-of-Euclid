@@ -1390,18 +1390,6 @@ theorem exists_cross : ∀ (o : Point) (α : Circle), o.isCentre α →
 def cyc4 {P : Type} (a b c d : P) (i : ℕ) : P :=
   if i % 4 = 0 then a else if i % 4 = 1 then b else if i % 4 = 2 then c else d
 
-theorem cyc4_0 {P : Type} (a b c d : P) {i : ℕ} (h : i % 4 = 0) : cyc4 a b c d i = a := by
-  simp [cyc4, h]
-
-theorem cyc4_1 {P : Type} (a b c d : P) {i : ℕ} (h : i % 4 = 1) : cyc4 a b c d i = b := by
-  simp [cyc4, h]
-
-theorem cyc4_2 {P : Type} (a b c d : P) {i : ℕ} (h : i % 4 = 2) : cyc4 a b c d i = c := by
-  simp [cyc4, h]
-
-theorem cyc4_3 {P : Type} (a b c d : P) {i : ℕ} (h : i % 4 = 3) : cyc4 a b c d i = d := by
-  simp [cyc4, h]
-
 /-- The square on two diameters at right angles: where the centre is, and the angles at
 the centre. -/
 theorem cross_square : ∀ (a b c d o : Point) (AB BC CD DA : Line) (α : Circle),
@@ -1446,60 +1434,17 @@ theorem gon_base : ∀ (a b c d o : Point) (α : Circle),
     ⟨ho, ⟨ha, hb, hc, hd⟩, hac, hbd, hr, dAB, dBC, dCD, dDA⟩
   obtain ⟨f₁, f₂, f₃, f₄, f₅, f₆, f₇, f₈, r₁, r₂, r₃⟩ :=
     cross_square a b c d o AB BC CD DA α ⟨ho, ⟨ha, hb, hc, hd⟩, hac, hbd, hr, Q⟩
+  have m4 : ∀ i, i % 4 = 0 ∨ i % 4 = 1 ∨ i % 4 = 2 ∨ i % 4 = 3 := by omega
   refine ⟨cyc4 a b c d, cyc4 AB BC CD DA, ⟨?_, ?_, ?_, ?_, ?_, ?_⟩, ?_⟩
   · intro i
     simp only [cyc4, show (i + (1 + 3)) % 4 = i % 4 by omega]
   · intro i
     simp only [cyc4, show (i + (1 + 3)) % 4 = i % 4 by omega]
-  · intro i
-    have : i % 4 = 0 ∨ i % 4 = 1 ∨ i % 4 = 2 ∨ i % 4 = 3 := by omega
-    rcases this with h | h | h | h
-    · rw [cyc4_0 a b c d h]; exact ha
-    · rw [cyc4_1 a b c d h]; exact hb
-    · rw [cyc4_2 a b c d h]; exact hc
-    · rw [cyc4_3 a b c d h]; exact hd
-  · intro i
-    have : i % 4 = 0 ∨ i % 4 = 1 ∨ i % 4 = 2 ∨ i % 4 = 3 := by omega
-    rcases this with h | h | h | h
-    · rw [cyc4_0 a b c d h, cyc4_1 a b c d (show (i + 1) % 4 = 1 by omega),
-        cyc4_0 AB BC CD DA h]
-      exact dAB
-    · rw [cyc4_1 a b c d h, cyc4_2 a b c d (show (i + 1) % 4 = 2 by omega),
-        cyc4_1 AB BC CD DA h]
-      exact dBC
-    · rw [cyc4_2 a b c d h, cyc4_3 a b c d (show (i + 1) % 4 = 3 by omega),
-        cyc4_2 AB BC CD DA h]
-      exact dCD
-    · rw [cyc4_3 a b c d h, cyc4_0 a b c d (show (i + 1) % 4 = 0 by omega),
-        cyc4_3 AB BC CD DA h]
-      exact dDA
+  all_goals try (intro i; rcases m4 i with h | h | h | h <;>
+    simp only [cyc4, Nat.add_mod i, h] <;> norm_num <;> assumption)
   · intro i j hj
-    have : i % 4 = 0 ∨ i % 4 = 1 ∨ i % 4 = 2 ∨ i % 4 = 3 := by omega
-    have hj' : j = 0 ∨ j = 1 := by omega
-    rcases this with h | h | h | h <;> rcases hj' with rfl | rfl
-    · rw [cyc4_2 a b c d (show (i + 2 + 0) % 4 = 2 by omega), cyc4_0 AB BC CD DA h]
-      exact f₁
-    · rw [cyc4_3 a b c d (show (i + 2 + 1) % 4 = 3 by omega), cyc4_0 AB BC CD DA h]
-      exact f₂
-    · rw [cyc4_3 a b c d (show (i + 2 + 0) % 4 = 3 by omega), cyc4_1 AB BC CD DA h]
-      exact f₃
-    · rw [cyc4_0 a b c d (show (i + 2 + 1) % 4 = 0 by omega), cyc4_1 AB BC CD DA h]
-      exact f₄
-    · rw [cyc4_0 a b c d (show (i + 2 + 0) % 4 = 0 by omega), cyc4_2 AB BC CD DA h]
-      exact f₅
-    · rw [cyc4_1 a b c d (show (i + 2 + 1) % 4 = 1 by omega), cyc4_2 AB BC CD DA h]
-      exact f₆
-    · rw [cyc4_1 a b c d (show (i + 2 + 0) % 4 = 1 by omega), cyc4_3 AB BC CD DA h]
-      exact f₇
-    · rw [cyc4_2 a b c d (show (i + 2 + 1) % 4 = 2 by omega), cyc4_3 AB BC CD DA h]
-      exact f₈
-  · intro i
-    have : i % 4 = 0 ∨ i % 4 = 1 ∨ i % 4 = 2 ∨ i % 4 = 3 := by omega
-    rcases this with h | h | h | h
-    · rw [cyc4_0 a b c d h, cyc4_1 a b c d (show (i + 1) % 4 = 1 by omega)]; exact hr
-    · rw [cyc4_1 a b c d h, cyc4_2 a b c d (show (i + 1) % 4 = 2 by omega)]; exact r₁
-    · rw [cyc4_2 a b c d h, cyc4_3 a b c d (show (i + 1) % 4 = 3 by omega)]; exact r₂
-    · rw [cyc4_3 a b c d h, cyc4_0 a b c d (show (i + 1) % 4 = 0 by omega)]; exact r₃
+    rcases m4 i with h | h | h | h <;> rcases (by omega : j = 0 ∨ j = 1) with rfl | rfl <;>
+      simp only [cyc4, Nat.add_mod (i + 2), Nat.add_mod i, h] <;> norm_num <;> assumption
   · -- the circle is the square and the segments [C.N. 2]
     intro ar har
     obtain ⟨-, hlt⟩ := square_gt_half har a b c d o AB BC CD DA α
