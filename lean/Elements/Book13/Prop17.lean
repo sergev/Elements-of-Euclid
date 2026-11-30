@@ -1,6 +1,7 @@
 import Elements.Book13.Dodecahedron
 import Elements.Book13.Prop06
 import Elements.Book13.Prop07
+import Elements.Book13.Prop15
 
 namespace Elements.Book13
 

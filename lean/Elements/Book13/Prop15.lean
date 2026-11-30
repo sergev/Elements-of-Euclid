@@ -1,68 +1,8 @@
-import Elements.Book13.Lemmas
+import Elements.Book13.Space
 
 namespace Elements.Book13
 
 open Elements.Book11 Elements.Book12
-
-/-- A point `b` at right angles to the straight line `pa` at `p` is off it. -/
-theorem right_off_line : ∀ (a p b : Space.Point) (L : Space.Line),
-    p.onLine L ∧ a.onLine L ∧ p ≠ a ∧ b ≠ p ∧ Space.angle a p b = ∟ → ¬ b.onLine L := by
-  rintro a p b L ⟨hp, ha, hpa, hbp, hR⟩ hb
-  obtain ⟨π, hL, -⟩ := Space.plane_from_line L a
-  euclid_apply Space.pull_point a π as a'
-  euclid_apply Space.pull_point p π as p'
-  euclid_apply Space.pull_point b π as b'
-  euclid_apply Space.pull_line L π as L'
-  have h₁ : ∠ a':p':b' = ∟ := by euclid_finish
-  have := off_line_of_right a' p' b' L' (by euclid_finish)
-  euclid_finish
-
-/-- At a corner `p` of a face in the plane `σ`, with sides `pa`, `pb` at right angles,
-`qp` at right angles to both is at right angles to the plane [Prop. 11.4], and so to `pr`
-for any `r` of the plane [Def. 11.3]. -/
-theorem right_from_face : ∀ (q p a b r : Space.Point) (σ : Space.Plane),
-    p.onPlane σ ∧ a.onPlane σ ∧ b.onPlane σ ∧ r.onPlane σ ∧ a ≠ p ∧ b ≠ p ∧ q ≠ p ∧
-    r ≠ p ∧ Space.angle a p b = ∟ ∧ Space.angle q p a = ∟ ∧ Space.angle q p b = ∟ →
-    Space.angle q p r = ∟ := by
-  rintro q p a b r σ ⟨hp, ha, hb, hr, hap, hbp, hqp, hrp, h₁, h₂, h₃⟩
-  obtain ⟨PA, pPA, aPA⟩ := Space.line_from_points p a (Ne.symm hap)
-  obtain ⟨PB, pPB, bPB⟩ := Space.line_from_points p b (Ne.symm hbp)
-  have hbPA := right_off_line a p b PA ⟨pPA, aPA, Ne.symm hap, hbp, h₁⟩
-  have R := proposition_4 a b p q PA PB σ
-    ⟨Space.line_in_plane p a PA σ ⟨Ne.symm hap, pPA, aPA, hp, ha⟩,
-      Space.line_in_plane p b PB σ ⟨Ne.symm hbp, pPB, bPB, hp, hb⟩, pPA, pPB, aPA, bPB,
-      hap, hbp, fun h => hbPA (h ▸ bPB), hqp, h₂, h₃⟩
-  exact R.2.2 r hr hrp
-
-/-- Prop. 1.47 in space, for a right angle `bac`. -/
-theorem right_sq : ∀ (a b c : Space.Point), b ≠ a ∧ c ≠ a ∧ Space.angle b a c = ∟ →
-    Space.dist b c * Space.dist b c =
-      Space.dist b a * Space.dist b a + Space.dist a c * Space.dist a c := by
-  rintro a b c ⟨hba, hca, hR⟩
-  obtain ⟨AB, aAB, bAB⟩ := Space.line_from_points a b (Ne.symm hba)
-  obtain ⟨CA, cCA, aCA⟩ := Space.line_from_points c a hca
-  have hc := right_off_line b a c AB ⟨aAB, bAB, Ne.symm hba, hca, hR⟩
-  have hbc : b ≠ c := fun h => hc (h ▸ bAB)
-  obtain ⟨BC, bBC, cBC⟩ := Space.line_from_points b c hbc
-  exact proposition_1_47 a b c AB BC CA ⟨⟨aAB, bAB, Ne.symm hba, bBC, cBC, cCA, aCA,
-    fun h => hc (h ▸ cBC), fun h => hc (by
-      have : CA = AB := Space.line_unique a b CA AB ⟨Ne.symm hba, aCA, h ▸ bBC,
-        aAB, bAB⟩
-      exact this ▸ cCA), fun h => hc (h ▸ cCA)⟩, hR⟩
-
-/-- Ends of a side of length `s > 0` are distinct. -/
-theorem ne_of_dist {a b : Space.Point} {s : ℝ} (h : Space.dist a b = s) (hs : 0 < s) :
-    a ≠ b := fun e => by
-  subst e
-  rw [Space.dist_self] at h
-  linarith
-
-/-- A right angle at `p` makes `p`, `q`, `r` three points. -/
-theorem ne_of_right {q p r : Space.Point} (hq : q ≠ p) (hr : r ≠ p)
-    (h : Space.angle q p r = ∟) : q ≠ r := by
-  obtain ⟨L, pL, qL⟩ := Space.line_from_points p q (Ne.symm hq)
-  have := right_off_line q p r L ⟨pL, qL, Ne.symm hq, hr, h⟩
-  exact fun e => this (e ▸ qL)
 
 /-- `on_sphere` for a right angle `kpg`, `o` the middle of `kg`. -/
 theorem on_sphere' : ∀ (k p g o : Space.Point), p ≠ k ∧ p ≠ g ∧ Space.between k o g ∧

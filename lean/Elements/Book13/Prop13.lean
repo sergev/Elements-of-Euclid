@@ -1,5 +1,5 @@
 import Elements.Book13.Prop12
-import Elements.Book13.Prop15
+import Elements.Book13.Space
 
 namespace Elements.Book13
 
@@ -22,31 +22,6 @@ theorem inscribed_equilateral : ∀ (o d : Point) (α : Circle), o.isCentre α �
   euclid_apply proposition_6 f g e FG GE EF
   use e, f, g
   euclid_finish
-
-/-- On a straight line of space, of two points on one side of `c`, the nearer is between
-`c` and the farther. -/
-theorem between_of_lt : ∀ (c x y : Space.Point) (L : Space.Line),
-    c.onLine L ∧ x.onLine L ∧ y.onLine L ∧ x ≠ c ∧ y ≠ c ∧ ¬ Space.between x c y ∧
-    Space.dist c x < Space.dist c y → Space.between c x y := by
-  rintro c x y L ⟨hc, hx, hy, hxc, hyc, hn, hlt⟩
-  obtain ⟨π, hL, -⟩ := Space.plane_from_line L c
-  euclid_apply Space.pull_point c π as c'
-  euclid_apply Space.pull_point x π as x'
-  euclid_apply Space.pull_point y π as y'
-  euclid_apply Space.pull_line L π as L'
-  have e₁ : Space.dist c x = |(c'─x')| := by euclid_finish
-  have e₂ : Space.dist c y = |(c'─y')| := by euclid_finish
-  have hxy : x' ≠ y' := fun h => by
-    have : x = y := Space.over_unique π x' x y ⟨‹_›, h ▸ ‹_›⟩
-    subst this; linarith
-  rcases between_points c' x' y' L' (by euclid_finish) with h | h | h
-  · exact Space.over_between π c' x' y' c x y ⟨‹_›, ‹_›, ‹_›, h⟩
-  · exact absurd (Space.over_between π x' c' y' x c y ⟨‹_›, ‹_›, ‹_›, h⟩) hn
-  · exfalso
-    have := between_if c' y' x' h
-    have : 0 < |(y'─x')| := length_pos_of_ne y' x' (Ne.symm hxy)
-    have : |(c'─x')| = |(c'─y')| + |(y'─x')| := by linarith
-    linarith
 
 /-- To construct a pyramid, enclose it in a sphere with the given diameter `ab`, and show
 that the square on the diameter is one and a half times the square on the side. `ab` cut

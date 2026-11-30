@@ -1,7 +1,7 @@
 import Elements.Book13.Prop09
 import Elements.Book13.Prop10
 import Elements.Book13.Prop11
-import Elements.Book13.Prop13
+import Elements.Book13.Space
 
 namespace Elements.Book13
 
@@ -231,76 +231,6 @@ theorem icosa_base : ∀ (g y : Point), g ≠ y →
   linarith
 
 open Elements.Book11 Elements.Book12
-
-/-- Two points raised to equal heights over `e`, `e'` of the plane, on one side, are as
-far apart as `e`, `e'` [Props. 11.6, 1.33]. -/
-theorem edge_level {π : Space.Plane} {e e' q q' : Space.Point} {t s : ℝ}
-    (R : RightToPlane q e π) (R' : RightToPlane q' e' π) (hs : q.sameSide q' π)
-    (hee : e ≠ e') (h₁ : Space.dist e q = t) (h₂ : Space.dist e' q' = t)
-    (h : Space.dist e e' = s) : Space.dist q q' = s := by
-  have := above_sq R R' hs hee
-  rw [Space.dist_symm q e, Space.dist_symm q' e', h₁, h₂, h] at this
-  exact sq_inj (Space.dist_nonneg q q') (h ▸ Space.dist_nonneg e e') (by linarith)
-
-/-- A point raised to the height `t` over `e`, and `m` of the plane at `d` from `e`: as
-far apart as the sides of the hexagon and decagon make the pentagon's `s` [Prop. 1.47]. -/
-theorem edge_slant {π : Space.Plane} {e m q : Space.Point} {t d s : ℝ}
-    (R : RightToPlane q e π) (hm : m.onPlane π) (hme : m ≠ e)
-    (h₁ : Space.dist m e = d) (h₂ : Space.dist e q = t) (hs : s * s = t * t + d * d)
-    (hs₀ : 0 ≤ s) : Space.dist m q = s := by
-  have := above_dist R hm hme
-  rw [h₁, h₂] at this
-  exact sq_inj (Space.dist_nonneg m q) hs₀ (by linarith)
-
-/-- A point raised to the height `h'` over `v`, and one to `t` over `e` on the same side:
-`s` when the plane distance is `t`, and the excess of the heights `d`. -/
-theorem edge_apex {π : Space.Plane} {v e z q : Space.Point} {t d s : ℝ}
-    (Rz : RightToPlane z v π) (Rq : RightToPlane q e π) (hs : z.sameSide q π)
-    (hve : v ≠ e) (h₁ : Space.dist v z = t + d) (h₂ : Space.dist e q = t)
-    (h₃ : Space.dist v e = t) (hss : s * s = t * t + d * d) (hs₀ : 0 ≤ s) :
-    Space.dist z q = s := by
-  have := above_sq Rz Rq hs hve
-  rw [Space.dist_symm z v, Space.dist_symm q e, h₁, h₂, h₃] at this
-  exact sq_inj (Space.dist_nonneg z q) hs₀ (by linarith)
-
-/-- At `e` of the plane `π`, `eq` at right angles to it on the side of `p`, equal to
-`c₀c₁` [Props. 11.12, 1.3]. -/
-theorem raise : ∀ (e c₀ c₁ p : Space.Point) (π : Space.Plane),
-    e.onPlane π ∧ ¬ p.onPlane π ∧ c₀ ≠ c₁ →
-    ∃ q : Space.Point, RightToPlane q e π ∧ q.sameSide p π ∧
-      Space.dist e q = Space.dist c₀ c₁ := by
-  rintro e c₀ c₁ p π ⟨he, hp, hc⟩
-  obtain ⟨x, R, hx⟩ := perp_on_side e p π ⟨he, hp⟩
-  have hxe : x ≠ e := fun h => R.2.1 (h ▸ he)
-  obtain ⟨L, eL, xL⟩ := Space.line_from_points e x (Ne.symm hxe)
-  obtain ⟨q, qL, hqe, hn, hd⟩ := lay_space e x c₀ c₁ L ⟨eL, xL, Ne.symm hxe, hc⟩
-  have Rq := RightToPlane.of_on_line x e q L π ⟨R, xL, eL, qL, hqe⟩
-  exact ⟨q, Rq, Space.same_side_trans q x p π
-    ⟨same_side_on_ray q e x L π ⟨he, R.2.1, eL, xL, qL, hqe, hn⟩, hx⟩, hd⟩
-
-/-- On a straight line, `o` on the ray from `b` towards `z`, and `x` on the ray towards
-`y` beyond `b` from `z`: `b` is between `o` and `x`. -/
-theorem between_rays : ∀ (z b y o x : Space.Point) (L : Space.Line),
-    z.onLine L ∧ b.onLine L ∧ y.onLine L ∧ o.onLine L ∧ x.onLine L ∧ Space.between z b y ∧
-    o ≠ b ∧ x ≠ b ∧ ¬ Space.between o b z ∧ ¬ Space.between x b y →
-    Space.between o b x := by
-  rintro z b y o x L ⟨hz, hb, hy, ho, hx, hzby, hob, hxb, h₁, h₂⟩
-  obtain ⟨π, hL, -⟩ := Space.plane_from_line L b
-  euclid_apply Space.pull_point z π as z'
-  euclid_apply Space.pull_point b π as b'
-  euclid_apply Space.pull_point y π as y'
-  euclid_apply Space.pull_point o π as o'
-  euclid_apply Space.pull_point x π as x'
-  euclid_apply Space.pull_line L π as L'
-  have m₁ : between z' b' y' := Space.over_between' π z' b' y' z b y ⟨‹_›, ‹_›, ‹_›, hzby⟩
-  have m₂ : ¬ between o' b' z' := fun h => h₁ (Space.over_between π o' b' z' o b z
-    ⟨‹_›, ‹_›, ‹_›, h⟩)
-  have m₃ : ¬ between x' b' y' := fun h => h₂ (Space.over_between π x' b' y' x b y
-    ⟨‹_›, ‹_›, ‹_›, h⟩)
-  have m₄ : o' ≠ b' := fun h => hob (Space.over_unique π o' o b ⟨‹_›, h ▸ ‹_›⟩)
-  have m₅ : x' ≠ b' := fun h => hxb (Space.over_unique π x' x b ⟨‹_›, h ▸ ‹_›⟩)
-  have : between o' b' x' := by euclid_finish
-  exact Space.over_between π o' b' x' o b x ⟨‹_›, ‹_›, ‹_›, this⟩
 
 /-- Radii of one circle are equal (Def. 1.15). -/
 theorem radius_eq : ∀ (g x y : Point) (α : Circle),

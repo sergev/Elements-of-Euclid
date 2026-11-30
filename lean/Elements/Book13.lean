@@ -1,5 +1,6 @@
 import Elements.Book13.Definitions
 import Elements.Book13.Lemmas
+import Elements.Book13.Space
 import Elements.Book13.Prop01
 import Elements.Book13.Prop02
 import Elements.Book13.Prop03

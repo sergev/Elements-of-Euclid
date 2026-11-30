@@ -1,4 +1,4 @@
-import Elements.Book13.Prop15
+import Elements.Book13.Space
 
 namespace Elements.Book13
 

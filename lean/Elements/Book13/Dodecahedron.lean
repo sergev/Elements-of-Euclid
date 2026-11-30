@@ -1,4 +1,4 @@
-import Elements.Book13.Prop16
+import Elements.Book13.Space
 
 /-!
 The figure of 13.17: the cube with a ridge over each face. Space lemmas first, then the

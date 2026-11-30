@@ -31,6 +31,11 @@
 #include "Prop10.typ"
 #include "Prop11.typ"
 #include "Prop12.typ"
+
+#lean-proof("/lean/Elements/Book13/Space.lean", title: [Lemmas of space, for the Lean proofs])
+
+#if with-lean { pagebreak() }
+
 #include "Prop13.typ"
 #include "Prop14.typ"
 #include "Prop15.typ"
