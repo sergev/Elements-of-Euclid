@@ -21,8 +21,8 @@ theorem proposition_1 : ∀ (a b c d : Point),
   -- complements `LH`, `HC` [Prop. 2.4]
   obtain ⟨d₁, e₁, f₁, g₁, h₁, k₁, hDF, hDH, hHF, hHC, hLH, -, hgn, -, -⟩ :=
     Elements.Book2.proposition_4_figure d c a hd
-  have q₁ : |(d─a)| = |(a─d)| := by euclid_finish
-  have q₂ : |(d─c)| = |(c─d)| := by euclid_finish
+  have q₁ : |(d─a)| = |(a─d)| := segment_symmetric d a
+  have q₂ : |(d─c)| = |(c─d)| := segment_symmetric d c
   -- `CE` is equal to `FH`
   have s₁ : ▱ g:e:c:b = ▱ g₁:k₁:a:c := by rw [hCE, hHF]; linarith
   -- `KA` is double `AH`, so `CK` is double `CH` [Prop. 6.1]

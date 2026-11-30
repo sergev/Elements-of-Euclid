@@ -28,7 +28,7 @@ theorem proposition_6 : ∀ (ρ : Length) (a b c : Point) (hab : a ≠ b) (hac :
   have hcd : c ≠ d := Ne.symm hdc
   set CD := Length.of c d hcd
   set DA := Length.of d a hda
-  have q : |(d─a)| = |(a─d)| := by euclid_finish
+  have q : |(d─a)| = |(a─d)| := segment_symmetric d a
   have hsq : sq CD = (5 : ℕ+) • sq DA := Model.ext (by
     rw [Model.val_mult]
     show |(c─d)| * |(c─d)| = ((5 : ℕ+) : ℝ) * (|(d─a)| * |(d─a)|)
@@ -56,14 +56,14 @@ theorem proposition_6 : ∀ (ρ : Length) (a b c : Point) (hab : a ≠ b) (hac :
     show |(d─a)| < |(c─d)|
     have : |(d─a)| + |(a─c)| = |(d─c)| := between_if d a c hd
     have : 0 < |(a─c)| := by euclid_finish
-    have : |(d─c)| = |(c─d)| := by euclid_finish
+    have : |(d─c)| = |(c─d)| := segment_symmetric d c
     linarith
   -- `ac` is the excess of `cd` over `da`: an apotome [Prop. 10.73]
   have hAC : Apotome ρ (Length.of a c hac) := ⟨CD, DA, ⟨hCD, hDA, hI, hlt⟩, Model.ext (by
     rw [Model.val_add]
     show |(a─c)| + |(d─a)| = |(c─d)|
     have : |(d─a)| + |(a─c)| = |(d─c)| := between_if d a c hd
-    have : |(d─c)| = |(c─d)| := by euclid_finish
+    have : |(d─c)| = |(c─d)| := segment_symmetric d c
     linarith)⟩
   -- the rectangle on `ab`, `bc` is the square on `ac` [Def. 6.3, Prop. 6.17]: the square
   -- on the apotome `ac` applied to the rational `ab` makes `bc` the breadth, a first

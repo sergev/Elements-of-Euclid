@@ -291,9 +291,9 @@ theorem on_sphere : ∀ (k p g o : Space.Point) (KG : Space.Line),
   have := on_semicircle k' p' g' o' KG' (by euclid_finish)
   have e₁ : Space.dist o p = |(o'─p')| := by euclid_finish
   have e₂ : Space.dist o k = |(o'─k')| := by euclid_finish
-  have e₃ : |(o'─k')| = |(k'─o')| := by euclid_finish
+  have e₃ : |(o'─k')| = |(k'─o')| := segment_symmetric o' k'
   rw [e₁, e₂, e₃]
-  have e₄ : |(o'─p')| = |(p'─o')| := by euclid_finish
+  have e₄ : |(o'─p')| = |(p'─o')| := segment_symmetric o' p'
   linarith
 
 set_option systemE.saturateBudget 100000 in
@@ -326,11 +326,11 @@ theorem semicircle_mean : ∀ (a b c : Point) (AB : Line),
     ‹(a─b) ∶ (b─d) ∷ (d─b) ∶ (b─c)›
   have r₃ := Elements.Book6.proposition_16 d c c a b c c d
     ‹(d─c) ∶ (c─a) ∷ (b─c) ∶ (c─d)›
-  have q₁ : |(d─a)| = |(a─d)| := by euclid_finish
-  have q₂ : |(c─a)| = |(a─c)| := by euclid_finish
-  have q₃ : |(d─b)| = |(b─d)| := by euclid_finish
-  have q₄ : |(d─c)| = |(c─d)| := by euclid_finish
-  have q₅ : |(b─c)| = |(c─b)| := by euclid_finish
+  have q₁ : |(d─a)| = |(a─d)| := segment_symmetric d a
+  have q₂ : |(c─a)| = |(a─c)| := segment_symmetric c a
+  have q₃ : |(d─b)| = |(b─d)| := segment_symmetric d b
+  have q₄ : |(d─c)| = |(c─d)| := segment_symmetric d c
+  have q₅ : |(b─c)| = |(c─b)| := segment_symmetric b c
   refine ⟨d, by euclid_finish, by euclid_finish, by euclid_finish, ?_, ?_, ?_⟩
   · rw [q₃] at r₂; linarith
   · rw [q₁, q₂] at r₁; linarith

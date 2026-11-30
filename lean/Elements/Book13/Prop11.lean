@@ -95,7 +95,7 @@ theorem diagonal_five : ∀ (a b c d e m : Point) (AB BC CD DE EA : Line),
   have h₅ := proposition_1 c a p w ⟨hp, by euclid_finish, by euclid_finish⟩
   have r₁ : |(p─w)| = |(c─p)| + |(c─w)| := by
     have := between_if p c w (by euclid_finish)
-    have : |(p─c)| = |(c─p)| := by euclid_finish
+    have : |(p─c)| = |(c─p)| := segment_symmetric p c
     linarith
   have : |(w─c)| = |(c─m)| := by euclid_finish
   have : |(c─w)| = |(c─m)| := by euclid_finish
@@ -190,10 +190,10 @@ theorem proposition_11_figure : ∀ (a b c d e f : Point) (AB BC CD DE EA : Line
     ⟨m₂, by euclid_finish, by euclid_finish, by euclid_finish⟩
   have q₄ : |(m─k)| = |(f─m)| + |(f─k)| := by
     have := between_if m f k b₁
-    have : |(m─f)| = |(f─m)| := by euclid_finish
+    have : |(m─f)| = |(f─m)| := segment_symmetric m f
     linarith
-  have q₅ : |(a─f)| = |(f─a)| := by euclid_finish
-  have q₆ : |(k─f)| = |(f─k)| := by euclid_finish
+  have q₅ : |(a─f)| = |(f─a)| := segment_symmetric a f
+  have q₆ : |(k─f)| = |(f─k)| := segment_symmetric k f
   have hw : 0 < |(c─m)| := by euclid_finish
   -- as `dc` to `cm`, so `mf` to `fk`; via composition, as `dc`, `cm` to `cm`, so `mk` to
   -- `kf` [Prop. 5.18], and so their squares: the square on `mk` is five times that on
@@ -215,7 +215,7 @@ theorem proposition_11_figure : ∀ (a b c d e f : Point) (AB BC CD DE EA : Line
     linear_combination this
   refine ⟨h, k, m, by euclid_finish, by euclid_finish, by euclid_finish, by euclid_finish,
     by euclid_finish, by euclid_finish, q₃, by euclid_finish, by euclid_finish, r₅, ?_⟩
-  have : |(b─a)| = |(a─b)| := by euclid_finish
+  have : |(b─a)| = |(a─b)| := segment_symmetric b a
   rw [this] at r₃
   linarith
 

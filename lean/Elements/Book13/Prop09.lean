@@ -50,7 +50,7 @@ theorem proposition_9 : ∀ (b c d g : Point) (BC : Line) (α : Circle),
   have h₂ : |(d─b)| * |(c─b)| = |(d─c)| * |(d─c)| := by
     have q₁ : |(b─g)| = |(d─c)| := by euclid_finish
     have q₂ : |(g─b)| = |(d─c)| := by euclid_finish
-    have q₃ : |(b─c)| = |(c─b)| := by euclid_finish
+    have q₃ : |(b─c)| = |(c─b)| := segment_symmetric b c
     rw [← q₃, h₁, q₁, q₂]
   have hdb : d ≠ b := by euclid_finish
   have hdc : d ≠ c := by euclid_finish

@@ -23,7 +23,7 @@ theorem proposition_3 : ∀ (a b c d : Point),
     Elements.Book2.proposition_4_figure d b c hdcb
   have q₁ : |(a─d)| + |(d─c)| = |(a─c)| := between_if a d c hd
   have q₂ : |(a─c)| + |(c─b)| = |(a─b)| := between_if a c b hb
-  have q₃ : |(b─d)| = |(d─b)| := by euclid_finish
+  have q₃ : |(b─d)| = |(d─b)| := segment_symmetric b d
   -- `ac` is double `dc`: the square `RS` on `ac` is four times `FG`, and so is `CE`
   have s₁ : |(a─c)| * |(a─c)| = 4 * ▱ d₁:f₁:h₁:g₁ := by
     rw [hFG, ← q₁, hh]; ring

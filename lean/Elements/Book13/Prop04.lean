@@ -17,7 +17,7 @@ theorem proposition_4 : ∀ (a b c : Point), extremeMeanRatio a b c →
   -- `bc`
   obtain ⟨d, e, f, g, h, k, hAE, hHG, hCK, hAF, hFE, hAK, hsum, hAK', hCE⟩ :=
     Elements.Book2.proposition_4_figure a b c hb
-  have q : |(c─b)| = |(b─c)| := by euclid_finish
+  have q : |(c─b)| = |(b─c)| := segment_symmetric c b
   -- `AK` is equal to `HG`
   have s₁ : ▱ h:k:a:b = ▱ d:f:h:g := by rw [hAK, hHG, ← q]; exact h17
   -- `AF` is equal to `FE` [Prop. 1.43]: with `CK`, `AK` is equal to `CE`

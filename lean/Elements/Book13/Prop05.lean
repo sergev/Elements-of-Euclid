@@ -25,9 +25,9 @@ theorem proposition_5 : ∀ (a b c d : Point),
     Elements.Book2.rectangle_on' b d d a BD ⟨by euclid_finish, hda⟩
   have q₁ : |(d─a)| + |(a─b)| = |(d─b)| := between_if d a b hd
   have q₂ : |(a─c)| + |(c─b)| = |(a─b)| := between_if a c b hb
-  have q₃ : |(d─a)| = |(a─d)| := by euclid_finish
-  have q₄ : |(b─d)| = |(d─b)| := by euclid_finish
-  have q₅ : |(b─c)| = |(c─b)| := by euclid_finish
+  have q₃ : |(d─a)| = |(a─d)| := segment_symmetric d a
+  have q₄ : |(b─d)| = |(d─b)| := segment_symmetric b d
+  have q₅ : |(b─c)| = |(c─b)| := segment_symmetric b c
   -- `CE` is equal to `CH`, `HE` to `CE` [Prop. 1.43], and `DH`, the square on `da`, to
   -- `HC`: so `DH` is equal to `HE`
   have s₁ : ▱ h₁:k₁:a:b = ▱ d₁:f₁:h₁:g₁ := by rw [hCE, hCH, q₅]; exact h17
@@ -42,7 +42,7 @@ theorem proposition_5 : ∀ (a b c d : Point),
   have hbd : b ≠ d := by euclid_finish
   have hba : b ≠ a := by euclid_finish
   have had : a ≠ d := by euclid_finish
-  have q₆ : |(b─a)| = |(a─b)| := by euclid_finish
+  have q₆ : |(b─a)| = |(a─b)| := segment_symmetric b a
   refine ⟨⟨by euclid_finish, proposition_17' b d b a a d ⟨hbd, hba, had, ?_⟩⟩, ?_⟩
   · rw [q₆, ← q₃]; exact s₃
   -- `db` is greater than `ba`, so `ba` than `ad` [Prop. 5.14]

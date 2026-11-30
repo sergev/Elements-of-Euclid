@@ -50,7 +50,7 @@ theorem proposition_8_one : ∀ (a b c d e h : Point) (AB BC CD DE EA : Line),
   have h₂ : |(e─b)| * |(h─b)| = |(e─h)| * |(e─h)| := by
     have q₁ : |(b─a)| = |(e─h)| := by euclid_finish
     have q₂ : |(a─b)| = |(e─h)| := by euclid_finish
-    have q₃ : |(b─h)| = |(h─b)| := by euclid_finish
+    have q₃ : |(b─h)| = |(h─b)| := segment_symmetric b h
     rw [← q₃, h₁, q₁, q₂]
   have heb : e ≠ b := by euclid_finish
   have heh : e ≠ h := by euclid_finish

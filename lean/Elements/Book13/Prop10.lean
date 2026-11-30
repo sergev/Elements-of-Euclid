@@ -104,9 +104,9 @@ theorem proposition_10 : ∀ (a b c d e f p q : Point) (AB BC CD DE EA PQ : Line
       by euclid_finish, hfAK, hfPQ, r₄⟩
   have q₁ : |(b─f)| = |(f─a)| := by euclid_finish
   have q₂ : |(f─b)| = |(f─a)| := by euclid_finish
-  have q₃ : |(k─a)| = |(a─k)| := by euclid_finish
-  have q₄ : |(n─a)| = |(a─n)| := by euclid_finish
-  have q₅ : |(b─a)| = |(a─b)| := by euclid_finish
+  have q₃ : |(k─a)| = |(a─k)| := segment_symmetric k a
+  have q₄ : |(n─a)| = |(a─n)| := segment_symmetric n a
+  have q₅ : |(b─a)| = |(a─b)| := segment_symmetric b a
   rw [q₁, q₂] at r₁
   rw [q₃, q₄] at r₂
   rw [q₅] at r₃
