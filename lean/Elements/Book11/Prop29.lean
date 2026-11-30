@@ -15,7 +15,7 @@ theorem flip22 : ∀ (p q₁ q₂ q₃ q₄ o : Space.Point),
   have := Space.volume_split q₁ p q₄ q₃ o h₁
   have := Space.volume_split q₂ p q₁ q₄ o h₂
   have := Space.volume_split q₂ p q₃ q₄ o h₂
-  euclid_finish
+  volume_linarith
 
 /-- A prism on `pqr` cut through its lateral edge at `p` and `xx'` (`x` on `qr`, `x'` on
 `q'r'`) is the two prisms on `pqx`, `pxr` (C.N. 2): the three tetrahedra of each, cut at
@@ -31,8 +31,7 @@ theorem prism_split : ∀ (p q r x p' q' r' x' o : Space.Point),
   have := Space.volume_split q' p q r' x' h₂
   have := Space.volume_split q' p p' r' x' h₂
   have := flip22 p q x r' x' o ⟨h₃, h₄⟩
-  simp only [size_prism]
-  euclid_finish
+  volume_linarith
 
 /-- A prism is the same, its first two vertices exchanged: the tetrahedra on the face
 `pqq'p'` turned about its centre `o`. -/
@@ -41,13 +40,7 @@ theorem prism_swap₁ : ∀ (p q r p' q' r' o : Space.Point),
     size (prism q p r q' p' r') = size (prism p q r p' q' r') := by
   rintro p q r p' q' r' o ⟨h₁, h₂⟩
   have := flip22 r' p q q' p' o ⟨h₁, h₂⟩
-  have := Space.volume_symm_1 q p r r'
-  have : Space.volume r' p q q' = Space.volume p q q' r' := by euclid_finish
-  have : Space.volume r' p q' p' = Space.volume p p' q' r' := by euclid_finish
-  have : Space.volume r' p q p' = Space.volume q p p' r' := by euclid_finish
-  have : Space.volume r' q q' p' = Space.volume q q' p' r' := by euclid_finish
-  simp only [size_prism]
-  linarith
+  volume_linarith
 
 /-- A prism is the same, its last two vertices exchanged: the tetrahedra on the face
 `qrr'q'` turned about its centre `o`. -/
@@ -56,12 +49,7 @@ theorem prism_swap₂ : ∀ (p q r p' q' r' o : Space.Point),
     size (prism p r q p' r' q') = size (prism p q r p' q' r') := by
   rintro p q r p' q' r' o ⟨h₁, h₂⟩
   have := flip22 p q r r' q' o ⟨h₁, h₂⟩
-  have : Space.volume p r q q' = Space.volume p q r q' := by euclid_finish
-  have : Space.volume p r r' q' = Space.volume p r r' q' := rfl
-  have : Space.volume p p' r' q' = Space.volume p p' q' r' := by euclid_finish
-  have : Space.volume p q r' q' = Space.volume p q q' r' := by euclid_finish
-  simp only [size_prism]
-  linarith
+  volume_linarith
 
 
 /-- A straight line `xy` across the strip between the parallels `L`, `M`, its ends on

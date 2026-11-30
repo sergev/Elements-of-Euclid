@@ -80,24 +80,11 @@ theorem feet_on_ray : ∀ (a g h l k : Space.Point) (AG : Space.Line) (π : Spac
     obtain ⟨GL', oGL⟩ := Space.pull_line GL ψ hGLψ
     obtain ⟨HK', oHK⟩ := Space.pull_line HK ψ hHKψ
     have hp := pull_parallel GL HK GL' HK' ψ ⟨oGL, oHK, hpar⟩
-    have on := fun (x : Space.Point) (x' : Point) (L : Space.Line) (L' : Line)
-      (hx : ψ.over x' x) (hL : ψ.overLine L' L) (h : x.onLine L) =>
-      Space.over_on_line' ψ x' L' x L ⟨hx, hL, h⟩
-    have off := fun (x : Space.Point) (x' : Point) (L : Space.Line) (L' : Line)
-      (hx : ψ.over x' x) (hL : ψ.overLine L' L) (h : ¬ x.onLine L) (h' : x'.onLine L') =>
-      h (Space.over_on_line ψ x' L' x L ⟨hx, hL, h'⟩)
-    have ne := fun (x y : Space.Point) (x' y' : Point) (hx : ψ.over x' x)
-      (hy : ψ.over y' y)
-      (h : x ≠ y) => Space.over_ne ψ x' y' x y ⟨hx, hy, h⟩
     intro hb'
-    refine ray_of_parallels a' g' h' l' k' AG' AL' GL' HK' ⟨on _ _ _ _ oa oAG aAG,
-      on _ _ _ _ og oAG gAG, on _ _ _ _ oh oAG hAG, on _ _ _ _ oa oAL aAL,
-      on _ _ _ _ ol oAL lAL, on _ _ _ _ ok oAL kAL, on _ _ _ _ og oGL gGL,
-      on _ _ _ _ ol oGL lGL, on _ _ _ _ oh oHK hHK, on _ _ _ _ ok oHK kHK, hp,
-      ne _ _ _ _ og oa hga, ne _ _ _ _ oh oa hha, ne _ _ _ _ og oh hgh,
-      ne _ _ _ _ ol oa hla, ne _ _ _ _ ok oa hka, off _ _ _ _ ol oAG hlAG,
-      off _ _ _ _ ok oAG hkAG, fun h'' => hb (Space.over_between ψ _ _ _ _ _ _
-        ⟨oh, oa, og, h''⟩)⟩ (Space.over_between' ψ _ _ _ _ _ _ ⟨ok, oa, ol, hb'⟩)
+    have hb₁ : ¬ between h' a' g' := fun h'' =>
+      hb (Space.over_between ψ _ _ _ _ _ _ ⟨oh, oa, og, h''⟩)
+    exact ray_of_parallels a' g' h' l' k' AG' AL' GL' HK' (by euclid_finish)
+      (Space.over_between' ψ _ _ _ _ _ _ ⟨ok, oa, ol, hb'⟩)
   refine ⟨hka, ?_⟩
   -- the angles at `a` along the rays [`angle_same_ray`]
   have a₁ := angle_same_ray g a l k AL ⟨aAL, lAL, kAL, hla, hka, fun h' => hkl

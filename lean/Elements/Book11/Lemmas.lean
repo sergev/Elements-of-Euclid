@@ -10,6 +10,13 @@ namespace Elements.Book11
 
 open Elements.Book5 Elements.Book6
 
+/-- `linarith` over volumes: solids and prisms as their tetrahedra, each tetrahedron the
+same in any order of its vertices. -/
+macro "volume_linarith" : tactic => `(tactic|
+  (simp only [size_solid, size_prism, Space.volume_symm_1, Space.volume_symm_2,
+    Space.volume_symm_3] at *
+   linarith))
+
 theorem dist_pos {a b : Space.Point} (h : a ≠ b) : 0 < Space.dist a b :=
   lt_of_le_of_ne (Space.dist_nonneg a b) fun h' => h (Space.dist_zero a b h'.symm)
 

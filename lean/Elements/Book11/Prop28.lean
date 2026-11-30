@@ -63,7 +63,6 @@ theorem proposition_28 : ∀ (a b c d e f g h : Space.Point)
     f₂.2.symm.trans (f₄.2.trans (S d h)), hha, hda⟩
   have v₃ := Space.volume_congr a e f g g c d a ⟨d₂.trans (S c g), hgd, S a g,
     f₂.1.symm.trans (f₁.1.trans (S d c)), d₁.symm.trans (S a c), hda⟩
-  simp only [size_prism]
-  euclid_finish
+  volume_linarith
 
 end Elements.Book11

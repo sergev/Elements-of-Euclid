@@ -105,15 +105,11 @@ theorem copy_point_off : ∀ (a b l d e c g : Point) (AB DE : Line),
           linarith
         have hkl : k ≠ l := fun h => hgc' (by subst h; euclid_finish)
         rcases between_points d g c DC (by euclid_finish) with h | h | h
-        · rcases between_points a k l AL (by euclid_finish) with h' | h' | h'
-          · euclid_finish
-          · euclid_finish
-          · euclid_finish
+        · rcases between_points a k l AL (by euclid_finish) with h' | h' | h' <;>
+            euclid_finish
         · exact absurd h hb
-        · rcases between_points a k l AL (by euclid_finish) with h' | h' | h'
-          · euclid_finish
-          · euclid_finish
-          · euclid_finish
+        · rcases between_points a k l AL (by euclid_finish) with h' | h' | h' <;>
+            euclid_finish
     euclid_apply angle_between g d c DC
     euclid_apply Elements.Book1.not_on_line_of_angle l a k AL AF
     euclid_apply line_from_points k l as KL
@@ -210,20 +206,10 @@ theorem proposition_26 : ∀ (a b d e c f : Space.Point), a ≠ b ∧ SolidAngle
   -- `kh` set up at right angles to the plane through `bal` [Prop. 11.12], equal to `gf`
   obtain ⟨x, hX⟩ := proposition_12 k σ (Space.over_on_plane σ k' k hk)
   obtain ⟨KX, hkKX, hxKX⟩ := Space.line_from_points k x (fun e => hX.2.1 (e ▸ hX.1))
-  obtain ⟨τ, hKXτ, -⟩ := Space.plane_from_line KX k
-  obtain ⟨ρ, hgρ, hfρ, -⟩ := Space.plane_from_points g f g
-  obtain ⟨k₁, hk₁'⟩ := Space.pull_point k τ (by euclid_finish)
-  obtain ⟨x₁, hx₁⟩ := Space.pull_point x τ (by euclid_finish)
-  obtain ⟨KX₁, hKX₁⟩ := Space.pull_line KX τ hKXτ
-  obtain ⟨g₁, hg₁⟩ := Space.pull_point g ρ hgρ
-  obtain ⟨f₁, hf₁⟩ := Space.pull_point f ρ hfρ
-  obtain ⟨h₁', hhKX, hhk, hhr, hhlen⟩ :=
-    Elements.Book6.lay_on_ray k₁ x₁ g₁ f₁ KX₁ (by euclid_finish)
-  obtain ⟨h, hh⟩ := Space.push_point h₁' τ
-  have hRh := RightToPlane.of_on_line x k h KX σ
-    ⟨hX, hxKX, hkKX, by euclid_finish, by euclid_finish⟩
+  obtain ⟨h, hhKX, hhk, -, hkh⟩ := lay_space k x g f KX
+    ⟨hkKX, hxKX, fun e => hX.2.1 (e ▸ hX.1), fun e => hfπ (e ▸ hR.1)⟩
+  have hRh := RightToPlane.of_on_line x k h KX σ ⟨hX, hxKX, hkKX, hhKX, hhk⟩
   -- `ha` equal to `fd`, `hb` to `fe`, `hl` to `fc` [Prop. 1.4]
-  have hkh : Space.dist k h = Space.dist g f := by euclid_finish
   have d₁ := dist_from_foot h k a f g d σ π
     ⟨hRh, hR, haσ, hdπ, hkh, by euclid_finish⟩
   have d₂ := dist_from_foot h k b f g e₀ σ π
