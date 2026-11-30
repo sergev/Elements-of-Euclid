@@ -11,14 +11,10 @@ theorem proposition_10 {a c d f m n : ℕ} (ha : 0 < a) (hd : 0 < d) (h₁ : Par
   -- `a` divided into the `m` parts `x` of `c`, and `d` into the parts `y` of `f`
   obtain ⟨-, -, x, rfl, rfl⟩ := h₁
   obtain ⟨-, -, y, rfl, rfl⟩ := h₂
-  have hx : 0 < x := Nat.pos_of_ne_zero (by rintro rfl; rw [Nat.zero_mul] at ha; omega)
-  have hy : 0 < y := Nat.pos_of_ne_zero (by rintro rfl; rw [Nat.zero_mul] at hd; omega)
-  -- whichever parts `x` is of `y` (its units), `c` is the same of `f` [Prop. 7.9], and
-  -- so is `a` of `d` [Props. 7.5, 7.6]
-  refine proportion_iff.mpr ⟨x, y, m, n, hx, hy, ?_, ?_, ?_, ?_⟩
-  · simpa only [Nat.one_mul] using mul_swap 1 x m
-  · simpa only [Nat.one_mul] using mul_swap 1 y m
-  · simpa only [Nat.one_mul] using mul_swap 1 x n
-  · simpa only [Nat.one_mul] using mul_swap 1 y n
+  have hx := pos_of_mul_left ha rfl
+  have hy := pos_of_mul_left hd rfl
+  -- as `x` is to `y`, so is `c` to `f` [Prop. 7.9], and so is `a` to `d` [Props. 7.5,
+  -- 7.6]; so they are as one another -- Missed by Euclid.
+  exact proportion_trans ha hd hx hy (proposition_9' m hx hy).symm (proposition_9' n hx hy)
 
 end Elements.Book7

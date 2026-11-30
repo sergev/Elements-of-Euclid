@@ -1,3 +1,4 @@
+import Elements.Book7.Prop16
 import Elements.Book7.Prop20
 
 namespace Elements.Book7
@@ -13,7 +14,7 @@ theorem proposition_21 {a b : ℕ} (ha : 0 < a) (hb : 0 < b) (h : PrimeTo a b) :
   have hca : c < a := Nat.lt_of_le_of_lt (hmin c₀ d₀ hc₀ hd₀ hcd₀) hca₀
   -- `c` measures `a` as many times as `d` measures `b`, `e` times [Prop. 7.20]
   obtain ⟨e, hae, hbe⟩ := proposition_20 ha hb hc hd hl hcd'
-  have he : 0 < e := Nat.pos_of_ne_zero (by rintro rfl; rw [Nat.mul_zero] at hae; omega)
+  have he := pos_of_mul_right ha hae
   -- so `e` measures `a` according to the units in `c`, and `b` according to the units in
   -- `d` [Prop. 7.16]
   rw [proposition_16 he hc] at hae

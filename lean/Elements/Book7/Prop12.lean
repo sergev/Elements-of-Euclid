@@ -1,4 +1,5 @@
-import Elements.Book7.Prop11
+import Elements.Book7.Prop05
+import Elements.Book7.Prop06
 
 namespace Elements.Book7
 
@@ -30,5 +31,14 @@ theorem proposition_12 {n : ℕ} {a b : Fin (n + 1) → ℕ} (ha : ∀ i, 0 < a 
     have hl := proportion_trans hsa hsb (ha 0) (hb 0) ih.symm (h (Fin.last (n + 1))).symm
     -- and all of them [Prop. 7.12, two pairs]
     exact proportion_trans (ha 0) (hb 0) hsa hsb ih (proposition_12' hl)
+
+/-- Any multitude `n` of numbers equal to `x`, and as many equal to `y`: as `x` is to
+`y`, so are all to all [Prop. 7.12]. -/
+theorem proposition_12_equal {x y n : ℕ} (hx : 0 < x) (hy : 0 < y) (hn : 0 < n) :
+    x ∶ y ∷ x * n ∶ y * n := by
+  obtain ⟨k, rfl⟩ : ∃ k, n = k + 1 := ⟨n - 1, by omega⟩
+  have h := proposition_12 (a := fun _ : Fin (k + 1) => x) (b := fun _ => y)
+    (fun _ => hx) (fun _ => hy) (fun _ => Proportion.refl hx hy)
+  rwa [sum_const, sum_const] at h
 
 end Elements.Book7

@@ -14,11 +14,8 @@ theorem proposition_8 {a b e f m n : ℕ} (h₁ : PartsOf a b m n) (h₂ : Parts
     by_contra h
     have := Nat.mul_lt_mul_of_pos_right (Nat.lt_of_not_le h) (by omega : m > 0)
     omega
-  -- the remainder `x - y` is the same part of the remainder `b - f` [Prop. 7.7]
-  have h := proposition_7 (n := n) ⟨by omega, rfl⟩ ⟨by omega, rfl⟩ hyx
-  -- and the `m` remainders are together `a - e` [Prop. 7.5]
-  have h' := (proposition_5 (a := y) (d := x - y) ⟨hm, rfl⟩ ⟨hm, rfl⟩).2
-  rw [Nat.add_sub_cancel' hyx] at h'
-  exact ⟨hm, hmn, x - y, by omega, h.2⟩
+  -- the remainder `x - y` is the same part of the remainder `b - f` [Prop. 7.7], and
+  -- the `m` remainders are together `a - e`
+  exact ⟨hm, hmn, x - y, proposition_7' m hyx, proposition_7' n hyx⟩
 
 end Elements.Book7

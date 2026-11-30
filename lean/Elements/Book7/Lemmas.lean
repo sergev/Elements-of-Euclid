@@ -73,6 +73,18 @@ theorem sum_const (x : ℕ) {n : ℕ} : sum (fun _ : Fin (n + 1) => x) = x * (n 
 theorem lt_mul {a n : ℕ} (ha : 0 < a) (hn : 1 < n) : a < a * n :=
   by simpa only [Nat.mul_one] using Nat.mul_lt_mul_of_pos_left hn ha
 
+/-- A number taken some number of times is greater only if taken more than once. -/
+theorem one_lt_of_lt_mul {a n : ℕ} (h : a < a * n) : 1 < n :=
+  Nat.lt_of_mul_lt_mul_left (a := a) (by rwa [Nat.mul_one])
+
+/-- If `x` taken `n` times is a number (or the unit), so is `x`. -/
+theorem pos_of_mul_left {a x n : ℕ} (ha : 0 < a) (h : a = x * n) : 0 < x :=
+  Nat.pos_of_ne_zero (by rintro rfl; rw [Nat.zero_mul] at h; omega)
+
+/-- If `x` taken `n` times is a number (or the unit), it is taken at least once. -/
+theorem pos_of_mul_right {a x n : ℕ} (ha : 0 < a) (h : a = x * n) : 0 < n :=
+  Nat.pos_of_ne_zero (by rintro rfl; rw [Nat.mul_zero] at h; omega)
+
 /-- Numbers prime to one another, either way round (Def. 7.12). -/
 theorem PrimeTo.symm {a b : ℕ} (h : PrimeTo a b) : PrimeTo b a :=
   fun d hb ha => h d ha hb
@@ -105,6 +117,18 @@ theorem remainder_pos {a b : ℕ} (ha : 0 < a) (hb : 0 < b) : 0 < remainder a b 
 
 /-! The four cases of Def. 7.20 at once. -/
 
+/-- The same multiple (Def. 7.20). -/
+theorem Proportion.of_multiple {a b n : ℕ} (hn : 0 < n) : a * n ∶ a ∷ b * n ∶ b :=
+  Or.inl ⟨n, hn, rfl, rfl⟩
+
+/-- The same part, or equals to equals when taken once (Def. 7.20). -/
+theorem Proportion.of_part {a b n : ℕ} (hn : 0 < n) : a ∶ a * n ∷ b ∶ b * n := by
+  rcases Nat.lt_or_ge 1 n with h | h
+  · exact Or.inr (Or.inl ⟨n, ⟨h, rfl⟩, ⟨h, rfl⟩⟩)
+  · obtain rfl : n = 1 := by omega
+    rw [Nat.mul_one, Nat.mul_one]
+    exact Or.inl ⟨1, hn, (Nat.mul_one _).symm, (Nat.mul_one _).symm⟩
+
 /--
 `a ∶ b ∷ c ∶ d` exactly when `a`, `b` are some `e` taken `m` and `n` times, and `c`, `d`
 are some `f` taken as many times. This is Def. 7.20 and nothing more: the same multiple is
@@ -134,13 +158,13 @@ theorem proportion_iff {a b c d : ℕ} :
       · exact Or.inr (Or.inr (Or.inl ⟨m, n, ⟨h1, h, e, rfl, rfl⟩, ⟨h1, h, f, rfl, rfl⟩⟩))
       · obtain rfl : m = 1 := by omega
         rw [Nat.mul_one, Nat.mul_one]
-        exact Or.inr (Or.inl ⟨n, ⟨h, rfl⟩, ⟨h, rfl⟩⟩)
+        exact .of_part hn
     · exact Or.inl ⟨1, Nat.one_pos, (Nat.mul_one _).symm, (Nat.mul_one _).symm⟩
     · rcases Nat.lt_or_ge 1 n with h1 | h1
       · exact Or.inr (Or.inr (Or.inr ⟨n, m, ⟨h1, h, e, rfl, rfl⟩, ⟨h1, h, f, rfl, rfl⟩⟩))
       · obtain rfl : n = 1 := by omega
         rw [Nat.mul_one, Nat.mul_one]
-        exact Or.inl ⟨m, hm, rfl, rfl⟩
+        exact .of_multiple hm
 
 /-- If as the first is to the second, so the third is to the fourth, then as the third is
 to the fourth, so the first is to the second (Def. 7.20). -/

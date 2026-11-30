@@ -1,3 +1,4 @@
+import Elements.Book7.Prop16
 import Elements.Book7.Prop17
 
 namespace Elements.Book7

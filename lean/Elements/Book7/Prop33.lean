@@ -1,4 +1,7 @@
-import Elements.Book7.Prop32
+import Elements.Book7.Prop03
+import Elements.Book7.Prop13
+import Elements.Book7.Prop16
+import Elements.Book7.Prop19
 
 namespace Elements.Book7
 
@@ -10,7 +13,7 @@ theorem least_of_greatest {a b c d e f g : ℕ} (hd : 0 < d) (he : 0 < e) (hae :
   -- if not, there are numbers `h`, `k`, `l` less than `e`, `f`, `g` in the same ratio:
   -- the same parts `m` of some `x`, `y`, `z` as `e`, `f`, `g` are `n` of them
   rintro h k l - - - ⟨m, n, x, y, z, hm, -, rfl, rfl, rfl, rfl, rfl, rfl⟩ ⟨hlt, -, -⟩
-  have hx : 0 < x := Nat.pos_of_ne_zero (by rintro rfl; rw [Nat.zero_mul] at he; omega)
+  have hx := pos_of_mul_left he rfl
   have hn : 1 < n := by
     have := Nat.lt_of_mul_lt_mul_left hlt
     omega
@@ -45,9 +48,9 @@ theorem proposition_33 {a b c : ℕ} (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) :
   obtain ⟨e, rfl⟩ := hda
   obtain ⟨f, rfl⟩ := hdb
   obtain ⟨g, rfl⟩ := hdc
-  have he : 0 < e := Nat.pos_of_ne_zero (by rintro rfl; rw [Nat.mul_zero] at ha; omega)
-  have hf : 0 < f := Nat.pos_of_ne_zero (by rintro rfl; rw [Nat.mul_zero] at hb; omega)
-  have hg : 0 < g := Nat.pos_of_ne_zero (by rintro rfl; rw [Nat.mul_zero] at hc; omega)
+  have he := pos_of_mul_right ha rfl
+  have hf := pos_of_mul_right hb rfl
+  have hg := pos_of_mul_right hc rfl
   -- `e`, `f`, `g` measure `a`, `b`, `c` according to the units in `d` [Prop. 7.15]
   rw [proposition_16 he hd, proposition_16 hf hd, proposition_16 hg hd] at hgreat ⊢
   -- an equal number of times: they are in the same ratio [Def. 7.20]; and the least

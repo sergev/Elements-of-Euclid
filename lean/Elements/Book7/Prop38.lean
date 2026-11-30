@@ -1,4 +1,4 @@
-import Elements.Book7.Prop37
+import Elements.Book7.Prop15
 
 namespace Elements.Book7
 

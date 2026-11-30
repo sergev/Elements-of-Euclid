@@ -87,4 +87,15 @@ What is taken from Mathlib, `Lemmas.lean`:
   (`Nat.lcm`). Once proved, the proposition (or the Mathlib lemma that says the same) is
   cited with a comment naming it. Associativity of multiplication, which Euclid uses
   without proof, is Mathlib's `Nat.mul_assoc`, marked `-- Missed by Euclid.`
+
+Shared arguments. `Lemmas.lean`: `pos_of_mul_left`/`_right` (what makes a number is not
+nothing), `one_lt_of_lt_mul`, and the first two cases of Def. 7.20 as
+`Proportion.of_multiple`, `Proportion.of_part` (equals when taken once). A primed
+proposition is its argument without `1 < n`, for the unit and for equals:
+`proposition_5'`, `proposition_7'`, `proposition_9'`; `proposition_12_equal` is 7.12 of
+equal numbers (7.15, 7.20). `measures_of_primeTo` (Prop24) is the argument of 7.24 and
+7.30, `leastMeasured_of_least` (Prop34) that of both cases of 7.34. Where one of Euclid's
+cases is contained in the other (7.2, 7.3, 7.4, 7.36), the proof is the general case and
+the doc comment says so. Each file imports only the propositions it cites, so the book
+checks in parallel.
 -/

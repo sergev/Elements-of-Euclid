@@ -1,3 +1,5 @@
+import Elements.Book7.Prop36
+import Elements.Book7.Prop37
 import Elements.Book7.Prop38
 
 namespace Elements.Book7
@@ -19,9 +21,7 @@ theorem proposition_39 {a b c : ℕ} (ha : 1 < a) (hb : 1 < b) (hc : 1 < c) :
     fun h hh ⟨x, hx⟩ ⟨y, hy⟩ ⟨z, hz⟩ => ?_⟩
   -- a number `h` less than `g` with these parts is measured by `a`, `b`, `c`
   -- [Prop. 7.38]: impossible
-  have pos : ∀ {u n}, PartOf u h n → 0 < u := fun {u n} hu =>
-    Nat.pos_of_ne_zero (by rintro rfl; rw [hu.2, Nat.zero_mul] at hh; omega)
-  exact hleast h hh (proposition_38 (pos hx) hx) (proposition_38 (pos hy) hy)
-    (proposition_38 (pos hz) hz)
+  exact hleast h hh (proposition_38 (pos_of_mul_left hh hx.2) hx)
+    (proposition_38 (pos_of_mul_left hh hy.2) hy) (proposition_38 (pos_of_mul_left hh hz.2) hz)
 
 end Elements.Book7
