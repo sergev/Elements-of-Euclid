@@ -9,6 +9,15 @@ namespace Elements.Book11
 
 open Elements.Book5 Elements.Book6
 
+/-- Lines in parallel planes do not meet. -/
+theorem apart_of_parallel {π σ : Space.Plane} {L M : Space.Line} (h : ParallelPlanes π σ)
+    (hL : L.inPlane π) (hM : M.inPlane σ) : Apart L M := fun p h₁ h₂ =>
+  h p (Space.on_plane_of_in_plane p L π ⟨h₁, hL⟩) (Space.on_plane_of_in_plane p M σ ⟨h₂, hM⟩)
+
+/-- Parallel planes, the other way. -/
+theorem ParallelPlanes.symm {π σ : Space.Plane} (h : ParallelPlanes π σ) :
+    ParallelPlanes σ π := fun p h₁ h₂ => h p h₂ h₁
+
 /-- The parallelepiped turned over onto its face `abfe`. -/
 theorem Parallelepiped.turn₁ {a b c d e f g h : Space.Point}
     {π₁ π₂ σ₁ σ₂ τ₁ τ₂ : Space.Plane}
@@ -95,6 +104,32 @@ theorem Parallelepiped.base_lines {a b c d e f g h : Space.Point}
     ∃ AB DC AD BC : Space.Line, PgramIn a b c d AB DC AD BC π₁ :=
   let ⟨AB, DC, AD, BC, G, _⟩ := P.base_sides
   ⟨AB, DC, AD, BC, G⟩
+
+/-- The edges of a parallelepiped: the common sections of its planes [Prop. 11.16]. -/
+theorem Parallelepiped.edges {a b c d e f g h : Space.Point}
+    {π₁ π₂ σ₁ σ₂ τ₁ τ₂ : Space.Plane}
+    (P : Parallelepiped a b c d e f g h π₁ π₂ σ₁ σ₂ τ₁ τ₂) :
+    ∃ AB DC EF HG AD BC EH FG AE BF CG DH : Space.Line,
+      Edges a b c d e f g h AB DC EF HG AD BC EH FG AE BF CG DH π₁ π₂ σ₁ σ₂ τ₁ τ₂ := by
+  obtain ⟨AB, DC, AD, BC, ⟨aAB, bAB, dDC, cDC, aAD, dAD, bBC, cBC, -, -, ABπ₁, DCπ₁, ADπ₁, BCπ₁,
+    -, -⟩, ABσ₁, DCσ₂, ADτ₁, BCτ₂⟩ := P.base_sides
+  obtain ⟨EF, HG, EH, FG, ⟨eEF, fEF, hHG, gHG, eEH, hEH, fFG, gFG, -, -, EFπ₂, HGπ₂, EHπ₂, FGπ₂,
+    -, -⟩, EFσ₁, HGσ₂, EHτ₁, FGτ₂⟩ := P.flip.base_sides
+  obtain ⟨-, -, AE, BF, ⟨-, -, -, -, aAE, eAE, bBF, fBF, -, -, -, -, AEσ₁, BFσ₁, -, -⟩, -, -,
+    AEτ₁, BFτ₂⟩ := P.turn₁.base_sides
+  obtain ⟨-, -, DH, CG, ⟨-, -, -, -, dDH, hDH, cCG, gCG, -, -, -, -, DHσ₂, CGσ₂, -, -⟩, -, -,
+    DHτ₁, CGτ₂⟩ := P.turn₁.flip.base_sides
+  obtain ⟨hπ, hσ, hτ, a₁, b₁, c₁, d₁, e₂, f₂, g₂, h₂, aσ, bσ, fσ, eσ, dσ, cσ, gσ, hσ',
+    aτ, dτ, hτ', eτ, bτ, cτ, gτ, fτ⟩ := P
+  exact ⟨AB, DC, EF, HG, AD, BC, EH, FG, AE, BF, CG, DH,
+    aAB, bAB, dDC, cDC, eEF, fEF, hHG, gHG, aAD, dAD, bBC, cBC, eEH, hEH, fFG, gFG, aAE,
+    eAE, bBF, fBF, cCG, gCG, dDH, hDH, ABπ₁, ABσ₁, DCπ₁, DCσ₂, EFπ₂, EFσ₁, HGπ₂, HGσ₂, ADπ₁,
+    ADτ₁, BCπ₁, BCτ₂, EHπ₂, EHτ₁, FGπ₂, FGτ₂, AEσ₁, AEτ₁, BFσ₁, BFτ₂, CGσ₂, CGτ₂, DHσ₂,
+    DHτ₁, hπ a a₁, hσ a aσ, hτ a aτ, hπ b b₁, hσ b bσ, fun h' => hτ b h' bτ, hπ c c₁,
+    fun h' => hσ c h' cσ, fun h' => hτ c h' cτ, hπ d d₁, fun h' => hσ d h' dσ, hτ d dτ,
+    fun h' => hπ e h' e₂, hσ e eσ, hτ e eτ, fun h' => hπ f h' f₂, hσ f fσ,
+    fun h' => hτ f h' fτ, fun h' => hπ g h' g₂, fun h' => hσ g h' gσ, fun h' => hτ g h' gτ,
+    fun h' => hπ h h' h₂, fun h' => hσ h h' hσ', hτ h hτ'⟩
 
 /-- The face `abcd` has its opposite sides equal [Props. 11.16, 1.34]. -/
 theorem Parallelepiped.face {a b c d e f g h : Space.Point}

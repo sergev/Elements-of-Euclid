@@ -368,49 +368,21 @@ theorem shear : ∀ (a b c d e f g h e' f' g' h' : Space.Point)
   obtain ⟨l₁₂, l₁₃⟩ := Q.flip.face
   obtain ⟨⟨ψ₁, aψ, f'ψ, g'ψ, dψ⟩, -, -⟩ := Q.turn₁.diag
   obtain ⟨⟨ψ₃, aψ₃, fψ₃, gψ₃, dψ₃⟩, -, -⟩ := P.turn₁.diag
+  obtain ⟨AB, DC, EF, HG, AD, BC, EH, FG, AE, BF, CG, DH, E⟩ := P.edges
+  obtain ⟨AB₂, DC₂, EF₂, HG₂, AD₂, BC₂, EH', FG', AE', BF', CG', DH', E'⟩ := Q.edges
   obtain ⟨k₁, hk₁, hk₁'⟩ := P.centre
   obtain ⟨k₄, hk₄, hk₄'⟩ := Q.turn₂.turn₁.flip.centre
   obtain ⟨hπ, hσ, hτ, a₁, b₁, c₁, d₁, e₂, f₂, g₂, h₂, aσ, bσ, fσ, eσ, dσ, cσ, gσ, hσ₂,
     aτ, dτ, hτ₁, eτ, bτ, cτ, gτ, fτ⟩ := P
   obtain ⟨-, -, hτ', -, -, -, -, e₂', f₂', g₂', h₂', -, -, fσ', eσ', -, -, gσ', hσ₂',
     aτ₃, dτ₃, hτ₃, eτ₃, bτ₄, cτ₄, gτ₄, fτ₄⟩ := Q
-  have := hπ a a₁
-  have := hπ b b₁
-  have := hπ c c₁
-  have := hπ d d₁
-  have := hσ a aσ
-  have := hσ b bσ
-  have := hσ e eσ
-  have := hσ f fσ
-  have := hσ e' eσ'
-  have := hσ f' fσ'
-  have := hτ a aτ
-  have := hτ d dτ
-  have := hτ e eτ
-  have := hτ h hτ₁
-  have := hτ' a aτ₃
-  have := hτ' d dτ₃
-  have := hτ' e' eτ₃
-  have := hτ' h' hτ₃
-  -- the straight lines
-  obtain ⟨AB, aAB, bAB⟩ := Space.line_from_points a b (by euclid_finish)
-  obtain ⟨DC, dDC, cDC⟩ := Space.line_from_points d c (by euclid_finish)
-  obtain ⟨EF, eEF, fEF⟩ := Space.line_from_points e f (by euclid_finish)
-  obtain ⟨HG, hHG, gHG⟩ := Space.line_from_points h g (by euclid_finish)
-  obtain ⟨AD, aAD, dAD⟩ := Space.line_from_points a d (by euclid_finish)
-  obtain ⟨BC, bBC, cBC⟩ := Space.line_from_points b c (by euclid_finish)
-  obtain ⟨EH, eEH, hEH⟩ := Space.line_from_points e h (by euclid_finish)
-  obtain ⟨FG, fFG, gFG⟩ := Space.line_from_points f g (by euclid_finish)
-  obtain ⟨EH', eEH', hEH'⟩ := Space.line_from_points e' h' (by euclid_finish)
-  obtain ⟨FG', fFG', gFG'⟩ := Space.line_from_points f' g' (by euclid_finish)
-  have e'EF := on_line_of_planes e' a EF σ₁ π₂ ⟨by euclid_finish, by euclid_finish, aσ,
-    by assumption, eσ', e₂'⟩
-  have f'EF := on_line_of_planes f' a EF σ₁ π₂ ⟨by euclid_finish, by euclid_finish, aσ,
-    by assumption, fσ', f₂'⟩
-  have h'HG := on_line_of_planes h' d HG σ₂ π₂ ⟨by euclid_finish, by euclid_finish, dσ,
-    by assumption, hσ₂', h₂'⟩
-  have g'HG := on_line_of_planes g' d HG σ₂ π₂ ⟨by euclid_finish, by euclid_finish, dσ,
-    by assumption, gσ', g₂'⟩
+  obtain ⟨hHG, gHG, hEH, eEH, gFG', fFG', fFG, gFG⟩ : h.onLine HG ∧ g.onLine HG ∧
+      h.onLine EH ∧ e.onLine EH ∧ g'.onLine FG' ∧ f'.onLine FG' ∧ f.onLine FG ∧
+      g.onLine FG := by euclid_finish
+  have e'EF := on_line_of_planes e' a EF σ₁ π₂ (by euclid_finish)
+  have f'EF := on_line_of_planes f' a EF σ₁ π₂ (by euclid_finish)
+  have h'HG := on_line_of_planes h' d HG σ₂ π₂ (by euclid_finish)
+  have g'HG := on_line_of_planes g' d HG σ₂ π₂ (by euclid_finish)
   have hee' : e ≠ e' := by euclid_finish
   have hff' : f ≠ f' := by euclid_finish
   -- `e` is off `τ₃`, `f` off `τ₄`: else `ef` would be in them
@@ -418,15 +390,15 @@ theorem shear : ∀ (a b c d e f g h e' f' g' h' : Space.Point)
   have hfτ₄ : ¬ f.onPlane τ₄ := fun h' => hτ' e' eτ₃ (by euclid_finish)
   -- `F'G'` misses `τ₂` and `τ₃`, `EH` misses `τ₂` and `τ₃`
   have nF'G'τ₂ : ∀ z : Space.Point, z.onLine FG' → ¬ z.onPlane τ₂ := fun z hz hzτ =>
-    hπ z (on_line_of_planes z f BC τ₂ τ₄ ⟨by euclid_finish, by euclid_finish, fτ, hfτ₄,
-      hzτ, by euclid_finish⟩ |> fun h' => by euclid_finish) (by euclid_finish)
+    hπ z (on_line_of_planes z f BC τ₂ τ₄ (by euclid_finish) |> fun h' => by euclid_finish)
+      (by euclid_finish)
   have nF'G'τ₃ : ∀ z : Space.Point, z.onLine FG' → ¬ z.onPlane τ₃ := fun z hz hzτ =>
     hτ' z hzτ (by euclid_finish)
   have nEHτ₂ : ∀ z : Space.Point, z.onLine EH → ¬ z.onPlane τ₂ := fun z hz hzτ =>
     hτ z (by euclid_finish) hzτ
   have nEHτ₃ : ∀ z : Space.Point, z.onLine EH → ¬ z.onPlane τ₃ := fun z hz hzτ =>
-    hπ z (on_line_of_planes z e AD τ₁ τ₃ ⟨by euclid_finish, by euclid_finish, eτ, heτ₃,
-      by euclid_finish, hzτ⟩ |> fun h' => by euclid_finish) (by euclid_finish)
+    hπ z (on_line_of_planes z e AD τ₁ τ₃ (by euclid_finish) |> fun h' => by euclid_finish)
+      (by euclid_finish)
   -- `h'`, `g` between `h`, `g'`, as `e'`, `f` between `e`, `f'`
   have hb₂ := between_of_cross h g' h' HG τ₃ ⟨hHG, g'HG, h'HG, hτ₃, nEHτ₃ h hEH,
     nF'G'τ₃ g' gFG', opposite_of_lines h g' e f' e' EH FG' τ₃ ⟨hEH, eEH, gFG', fFG',
@@ -436,90 +408,48 @@ theorem shear : ∀ (a b c d e f g h e' f' g' h' : Space.Point)
       nEHτ₂, nF'G'τ₂, fτ, hb₃⟩⟩
   have rv : ∀ {x y z : Space.Point}, Space.between x y z → Space.between z y x :=
     fun h => (Space.between_symm _ _ _ h).1
-  obtain ⟨AE, aAE, eAE⟩ := Space.line_from_points a e (by euclid_finish)
-  obtain ⟨DH, dDH, hDH⟩ := Space.line_from_points d h (by euclid_finish)
-  obtain ⟨BF, bBF, fBF⟩ := Space.line_from_points b f (by euclid_finish)
-  obtain ⟨CG, cCG, gCG⟩ := Space.line_from_points c g (by euclid_finish)
   obtain ⟨AF', aAF', fAF'⟩ := Space.line_from_points a f' (by euclid_finish)
   obtain ⟨DG', dDG', gDG'⟩ := Space.line_from_points d g' (by euclid_finish)
-  obtain ⟨BF', bBF', fBF'⟩ := Space.line_from_points b f' (by euclid_finish)
-  obtain ⟨CG', cCG', gCG'⟩ := Space.line_from_points c g' (by euclid_finish)
   obtain ⟨AF, aAF, fAF⟩ := Space.line_from_points a f (by euclid_finish)
   obtain ⟨DG, dDG, gDG⟩ := Space.line_from_points d g (by euclid_finish)
-  have nσ : ∀ (L M : Space.Line), L.inPlane σ₁ → M.inPlane σ₂ →
-      ∀ p : Space.Point, p.onLine L → ¬ p.onLine M := fun L M hL hM p h₁ h₂ =>
-    hσ p (by euclid_finish) (by euclid_finish)
-  have nπ : ∀ (L M : Space.Line), L.inPlane π₁ → M.inPlane π₂ →
-      ∀ p : Space.Point, p.onLine L → ¬ p.onLine M := fun L M hL hM p h₁ h₂ =>
-    hπ p (by euclid_finish) (by euclid_finish)
-  have nτ : ∀ (L M : Space.Line), L.inPlane τ₁ → M.inPlane τ₂ →
-      ∀ p : Space.Point, p.onLine L → ¬ p.onLine M := fun L M hL hM p h₁ h₂ =>
-    hτ p (by euclid_finish) (by euclid_finish)
+  -- straight lines in parallel planes do not meet
+  have n₁ : Apart AB EF := apart_of_parallel hπ (by euclid_finish) (by euclid_finish)
+  have n₂ : Apart DC HG := apart_of_parallel hπ (by euclid_finish) (by euclid_finish)
+  have n₃ : Apart AD FG := apart_of_parallel hπ (by euclid_finish) (by euclid_finish)
+  have n₄ : Apart AE BF := apart_of_parallel hτ (by euclid_finish) (by euclid_finish)
+  have n₅ : Apart DH CG := apart_of_parallel hτ (by euclid_finish) (by euclid_finish)
+  have n₆ : Apart AF DG := apart_of_parallel hσ (by euclid_finish) (by euclid_finish)
+  have n₇ : Apart AF' DG' := apart_of_parallel hσ (by euclid_finish) (by euclid_finish)
+  have n₈ : Apart BF CG := apart_of_parallel hσ (by euclid_finish) (by euclid_finish)
+  have n₉ : Apart EF HG := apart_of_parallel hσ (by euclid_finish) (by euclid_finish)
+  have n₇' : Apart DG' AF' := fun p h₁ h₂ => n₇ p h₂ h₁
+  have n₈' : Apart CG BF := fun p h₁ h₂ => n₈ p h₂ h₁
+  have n₉' : Apart HG EF := fun p h₁ h₂ => n₉ p h₂ h₁
   -- `o`, where the diagonals of `abf'f` cut, and `o'`, of `dcg'g`
-  obtain ⟨o, ho₁, ho₂⟩ := cross_space a f' e f b f AB EF BF AE σ₁ ⟨by euclid_finish,
-    by euclid_finish, by euclid_finish, by euclid_finish, aAB, bAB, bBF, f'EF, fEF, fBF,
-    nπ AB EF (by euclid_finish) (by euclid_finish), aAE, eAE,
-    nτ AE BF (by euclid_finish) (by euclid_finish), fBF, hb₃⟩
-  obtain ⟨o', ho₁', ho₂'⟩ := cross_space d g' h g c g DC HG CG DH σ₂ ⟨by euclid_finish,
-    by euclid_finish, by euclid_finish, by euclid_finish, dDC, cDC, cCG, g'HG, gHG, gCG,
-    nπ DC HG (by euclid_finish) (by euclid_finish), dDH, hDH,
-    nτ DH CG (by euclid_finish) (by euclid_finish), gCG, hb₄⟩
+  obtain ⟨o, ho₁, ho₂⟩ := cross_space a f' e f b f AB EF BF AE σ₁ (by euclid_finish)
+  obtain ⟨o', ho₁', ho₂'⟩ := cross_space d g' h g c g DC HG CG DH σ₂ (by euclid_finish)
   have oo' : o ≠ o' := fun h' => hσ o (by euclid_finish) (h' ▸ by euclid_finish)
   obtain ⟨OO, oOO, o'OO⟩ := Space.line_from_points o o' oo'
   have hOOτ : OO.inPlane τ₂ := by euclid_finish
   have hOOψ : OO.inPlane ψ₁ := by euclid_finish
-  have nF'G'OO : ∀ p : Space.Point, p.onLine FG' → ¬ p.onLine OO := fun p h₁ h₂ =>
-    nF'G'τ₂ p h₁ (by euclid_finish)
-  have nF'G'FG : ∀ p : Space.Point, p.onLine FG' → ¬ p.onLine FG := fun p h₁ h₂ =>
-    nF'G'τ₂ p h₁ (by euclid_finish)
-  have nFGOO : ∀ p : Space.Point, p.onLine FG → ¬ p.onLine OO := fun p h₁ h₂ =>
-    nF'G'FG p (on_line_of_planes p a FG' ψ₁ π₂ ⟨by euclid_finish, by euclid_finish, aψ,
-      by assumption, by euclid_finish, by euclid_finish⟩) h₁
+  have nF'G'OO : Apart FG' OO := fun p h₁ h₂ => nF'G'τ₂ p h₁ (by euclid_finish)
+  have nF'G'FG : Apart FG' FG := fun p h₁ h₂ => nF'G'τ₂ p h₁ (by euclid_finish)
+  have nFGF'G' : Apart FG FG' := fun p h₁ h₂ => nF'G'FG p h₂ h₁
+  have nFGOO : Apart FG OO := fun p h₁ h₂ =>
+    nF'G'FG p (on_line_of_planes p a FG' ψ₁ π₂ (by euclid_finish)) h₁
+  have nOOFG : Apart OO FG := fun p h₁ h₂ => nFGOO p h₂ h₁
+  have nF'G'EH' : Apart FG' EH' := fun p h₁ h₂ => hτ' p (by euclid_finish) (by euclid_finish)
   -- where `o o'` cuts the diagonals `ag'`, `bg` of the faces through `af'`, `bf`
-  obtain ⟨z₁, hz₁, hz₁'⟩ := cross_space g' a f' o o' o DG' AF' OO FG' ψ₁
-    ⟨by euclid_finish,
-    by euclid_finish, hOOψ, by euclid_finish, gDG', by euclid_finish, o'OO, aAF',
-    by euclid_finish, oOO,
-    fun p h₁ h₂ => nσ AF' DG' (by euclid_finish) (by euclid_finish) p h₂ h₁,
-    gFG', fFG', nF'G'OO, oOO, rv ho₁⟩
-  obtain ⟨z₂, hz₂, hz₂'⟩ := cross_space g b f o o' o CG BF OO FG τ₂ ⟨by euclid_finish,
-    by euclid_finish, hOOτ, by euclid_finish, gCG, by euclid_finish, o'OO, bBF,
-    by euclid_finish, oOO,
-    fun p h₁ h₂ => nσ BF CG (by euclid_finish) (by euclid_finish) p h₂ h₁,
-    gFG, fFG, nFGOO, oOO, rv ho₂⟩
+  obtain ⟨z₁, hz₁, hz₁'⟩ := cross_space g' a f' o o' o DG' AF' OO FG' ψ₁ (by euclid_finish)
+  obtain ⟨z₂, hz₂, hz₂'⟩ := cross_space g b f o o' o CG BF OO FG τ₂ (by euclid_finish)
   -- on the top face, where `eg'` cuts `e'h'` and `fg`
-  have nF'G'EH' : ∀ p : Space.Point, p.onLine FG' → ¬ p.onLine EH' := fun p h₁ h₂ =>
-    hτ' p (by euclid_finish) (by euclid_finish)
-  have nHGEF : ∀ p : Space.Point, p.onLine HG → ¬ p.onLine EF := fun p h₁ h₂ =>
-    nσ EF HG (by euclid_finish) (by euclid_finish) p h₂ h₁
-  obtain ⟨zi, hzi, hzi'⟩ := cross_space g' e f' e' h' e' HG EF EH' FG' π₂
-    ⟨by euclid_finish,
-    by euclid_finish, by euclid_finish, by euclid_finish, g'HG, h'HG, hEH', eEF, e'EF,
-    eEH', nHGEF, gFG', fFG', nF'G'EH', eEH', rv hb₁⟩
-  obtain ⟨zii, hzii, hzii'⟩ := cross_space g' e f' f g f HG EF FG FG' π₂
-    ⟨by euclid_finish,
-    by euclid_finish, by euclid_finish, by euclid_finish, g'HG, gHG, gFG, eEF, fEF, fFG,
-    nHGEF, gFG', fFG', nF'G'FG, fFG, rv hb₃⟩
+  obtain ⟨zi, hzi, hzi'⟩ := cross_space g' e f' e' h' e' HG EF EH' FG' π₂ (by euclid_finish)
+  obtain ⟨zii, hzii, hzii'⟩ := cross_space g' e f' f g f HG EF FG FG' π₂ (by euclid_finish)
   -- the centres of the parallelograms
-  obtain ⟨k₂, hk₂, hk₂'⟩ := pgram_space a f d g AF DG AD FG ψ₃ ⟨by euclid_finish,
-    by euclid_finish, by euclid_finish, by euclid_finish, aAF, fAF, dDG, gDG, aAD, dAD,
-    fFG, gFG, by euclid_finish, nσ AF DG (by euclid_finish) (by euclid_finish),
-    nπ AD FG (by euclid_finish) (by euclid_finish)⟩
-  obtain ⟨k₃, hk₃, hk₃'⟩ := pgram_space f f' g g' EF HG FG FG' π₂ ⟨by euclid_finish,
-    by euclid_finish, by euclid_finish, by euclid_finish, fEF, f'EF, gHG, g'HG, fFG, gFG,
-    fFG', gFG', hff', nσ EF HG (by euclid_finish) (by euclid_finish),
-    fun p h₁ h₂ => nF'G'FG p h₂ h₁⟩
-  obtain ⟨k₅, hk₅, hk₅'⟩ := pgram_space f' o g' o' AF' DG' FG' OO ψ₁ ⟨by euclid_finish,
-    by euclid_finish, by euclid_finish, hOOψ, fAF', by euclid_finish, gDG', by
-      euclid_finish,
-    fFG', gFG', oOO, o'OO, by euclid_finish, nσ AF' DG' (by euclid_finish)
-      (by euclid_finish),
-    nF'G'OO⟩
-  obtain ⟨k₆, hk₆, hk₆'⟩ := pgram_space o f o' g BF CG OO FG τ₂ ⟨by euclid_finish,
-    by euclid_finish, hOOτ, by euclid_finish, by euclid_finish, fBF, by
-      euclid_finish, gCG,
-    oOO, o'OO, fFG, gFG, by euclid_finish, nσ BF CG (by euclid_finish) (by euclid_finish),
-    fun p h₁ h₂ => nFGOO p h₂ h₁⟩
+  obtain ⟨k₂, hk₂, hk₂'⟩ := pgram_space a f d g AF DG AD FG ψ₃ (by euclid_finish)
+  obtain ⟨k₃, hk₃, hk₃'⟩ := pgram_space f f' g g' EF HG FG FG' π₂ (by euclid_finish)
+  obtain ⟨k₅, hk₅, hk₅'⟩ := pgram_space f' o g' o' AF' DG' FG' OO ψ₁ (by euclid_finish)
+  obtain ⟨k₆, hk₆, hk₆'⟩ := pgram_space o f o' g BF CG OO FG τ₂ (by euclid_finish)
   -- the prisms `aee'`-`dhh'`, `bff'`-`cgg'` are equal (Def. 11.10): their edges, from the
   -- faces, and on the top face `ee'`, `ff'`, `hh'`, `gg'` and `eh'`, `fg'` [Props. 1.29,
   -- 1.4]
@@ -535,10 +465,8 @@ theorem shear : ∀ (a b c d e f g h e' f' g' h' : Space.Point)
   obtain ⟨HG₀, oHG⟩ := Space.pull_line HG π₂ (by euclid_finish)
   obtain ⟨EH₀, oEH⟩ := Space.pull_line EH' π₂ (by euclid_finish)
   obtain ⟨FG₀, oFG⟩ := Space.pull_line FG' π₂ (by euclid_finish)
-  have := pull_parallel EF HG EF₀ HG₀ π₂ ⟨oEF, oHG,
-    fun p h₁ h₂ => nσ EF HG (by euclid_finish) (by euclid_finish) p h₁ h₂⟩
-  have := pull_parallel EH' FG' EH₀ FG₀ π₂ ⟨oEH, oFG,
-    fun p h₁ h₂ => nF'G'EH' p h₂ h₁⟩
+  have := pull_parallel EF HG EF₀ HG₀ π₂ ⟨oEF, oHG, n₉⟩
+  have := pull_parallel EH' FG' EH₀ FG₀ π₂ ⟨oEH, oFG, fun p h₁ h₂ => nF'G'EH' p h₂ h₁⟩
   have := Space.over_between' π₂ e₀ e₁ f₁ e e' f' ⟨oe, oe', of', hb₁⟩
   have := Space.over_between' π₂ e₀ f₀ f₁ e f f' ⟨oe, of, of', hb₃⟩
   have := Space.over_between' π₂ h₀ h₁ g₁ h h' g' ⟨oh, oh', og', hb₂⟩

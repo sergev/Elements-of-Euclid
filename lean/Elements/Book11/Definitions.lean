@@ -90,6 +90,27 @@ base `abcd` on `π₁`, and `e`, `f`, `g`, `h` over `a`, `b`, `c`, `d` on `π₂
   a.onPlane τ₁ ∧ d.onPlane τ₁ ∧ h.onPlane τ₁ ∧ e.onPlane τ₁ ∧
   b.onPlane τ₂ ∧ c.onPlane τ₂ ∧ g.onPlane τ₂ ∧ f.onPlane τ₂
 
+/-- The twelve edges of the parallelepiped `abcd`-`efgh`: each on its straight line, each
+line in the planes of its two faces, and each vertex off the planes opposite. Taken from
+`Parallelepiped.edges`, it is the figure saturation works in. -/
+@[simp] abbrev Edges (a b c d e f g h : Space.Point)
+    (AB DC EF HG AD BC EH FG AE BF CG DH : Space.Line)
+    (π₁ π₂ σ₁ σ₂ τ₁ τ₂ : Space.Plane) : Prop :=
+  a.onLine AB ∧ b.onLine AB ∧ d.onLine DC ∧ c.onLine DC ∧ e.onLine EF ∧ f.onLine EF ∧
+  h.onLine HG ∧ g.onLine HG ∧ a.onLine AD ∧ d.onLine AD ∧ b.onLine BC ∧ c.onLine BC ∧
+  e.onLine EH ∧ h.onLine EH ∧ f.onLine FG ∧ g.onLine FG ∧ a.onLine AE ∧ e.onLine AE ∧
+  b.onLine BF ∧ f.onLine BF ∧ c.onLine CG ∧ g.onLine CG ∧ d.onLine DH ∧ h.onLine DH ∧
+  AB.inPlane π₁ ∧ AB.inPlane σ₁ ∧ DC.inPlane π₁ ∧ DC.inPlane σ₂ ∧ EF.inPlane π₂ ∧
+  EF.inPlane σ₁ ∧ HG.inPlane π₂ ∧ HG.inPlane σ₂ ∧ AD.inPlane π₁ ∧ AD.inPlane τ₁ ∧
+  BC.inPlane π₁ ∧ BC.inPlane τ₂ ∧ EH.inPlane π₂ ∧ EH.inPlane τ₁ ∧ FG.inPlane π₂ ∧
+  FG.inPlane τ₂ ∧ AE.inPlane σ₁ ∧ AE.inPlane τ₁ ∧ BF.inPlane σ₁ ∧ BF.inPlane τ₂ ∧
+  CG.inPlane σ₂ ∧ CG.inPlane τ₂ ∧ DH.inPlane σ₂ ∧ DH.inPlane τ₁ ∧ ¬ a.onPlane π₂ ∧
+  ¬ a.onPlane σ₂ ∧ ¬ a.onPlane τ₂ ∧ ¬ b.onPlane π₂ ∧ ¬ b.onPlane σ₂ ∧ ¬ b.onPlane τ₁ ∧
+  ¬ c.onPlane π₂ ∧ ¬ c.onPlane σ₁ ∧ ¬ c.onPlane τ₁ ∧ ¬ d.onPlane π₂ ∧ ¬ d.onPlane σ₁ ∧
+  ¬ d.onPlane τ₂ ∧ ¬ e.onPlane π₁ ∧ ¬ e.onPlane σ₂ ∧ ¬ e.onPlane τ₂ ∧ ¬ f.onPlane π₁ ∧
+  ¬ f.onPlane σ₂ ∧ ¬ f.onPlane τ₁ ∧ ¬ g.onPlane π₁ ∧ ¬ g.onPlane σ₁ ∧ ¬ g.onPlane τ₁ ∧
+  ¬ h.onPlane π₁ ∧ ¬ h.onPlane σ₁ ∧ ¬ h.onPlane τ₂
+
 /-- The parallelogram `abcd` of space, as a figure: an area, the triangles `abc`, `acd`.
 -/
 structure Pgram where

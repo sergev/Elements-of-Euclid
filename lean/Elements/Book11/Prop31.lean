@@ -61,62 +61,34 @@ theorem Parallelepiped.size_mirror {a b c d e f g h : Space.Point}
   obtain ⟨k₂, hk₂, hk₂'⟩ := P.turn₂.turn₁.centre
   obtain ⟨k₃, hk₃, hk₃'⟩ := P.turn₂.turn₁.flip.centre
   obtain ⟨k₄, hk₄, hk₄'⟩ := P.flip.centre
-  obtain ⟨hπ, hσ, hτ, a₁, b₁, c₁, d₁, e₂, f₂, g₂, h₂, aσ, bσ, fσ, eσ, dσ, cσ, gσ, hσ₂,
-    aτ, dτ, hτ₁, eτ, bτ, cτ, gτ, fτ⟩ := P
-  have := hπ a a₁
-  have := hπ b b₁
-  have := hπ c c₁
-  have := hπ d d₁
-  have := hσ e eσ
-  have := hσ f fσ
-  obtain ⟨EH, eEH, hEH⟩ := Space.line_from_points e h (by euclid_finish)
-  obtain ⟨FG, fFG, gFG⟩ := Space.line_from_points f g (by euclid_finish)
+  obtain ⟨AB, DC, EF, HG, AD, BC, EH, FG, AE, BF, CG, DH, E⟩ := P.edges
+  obtain ⟨hπ, hσ, hτ, -⟩ := P
   obtain ⟨AF, aAF, fAF⟩ := Space.line_from_points a f (by euclid_finish)
   obtain ⟨DG, dDG, gDG⟩ := Space.line_from_points d g (by euclid_finish)
   obtain ⟨BE, bBE, eBE⟩ := Space.line_from_points b e (by euclid_finish)
   obtain ⟨CH, cCH, hCH⟩ := Space.line_from_points c h (by euclid_finish)
-  have nσ : ∀ (L M : Space.Line), L.inPlane σ₁ → M.inPlane σ₂ →
-      ∀ p : Space.Point, p.onLine L → ¬ p.onLine M := fun L M hL hM p h₁ h₂ =>
-    hσ p (by euclid_finish) (by euclid_finish)
-  have nτ : ∀ (L M : Space.Line), L.inPlane τ₁ → M.inPlane τ₂ →
-      ∀ p : Space.Point, p.onLine L → ¬ p.onLine M := fun L M hL hM p h₁ h₂ =>
-    hτ p (by euclid_finish) (by euclid_finish)
+  have nAF : Apart AF DG := apart_of_parallel hσ (by euclid_finish) (by euclid_finish)
+  have nBE : Apart BE CH := apart_of_parallel hσ (by euclid_finish) (by euclid_finish)
+  have nDG : Apart DG AF := fun p h₁ h₂ => nAF p h₂ h₁
+  have nCH : Apart CH BE := fun p h₁ h₂ => nBE p h₂ h₁
   have oo' : o ≠ o' := fun h' => hσ o (by euclid_finish) (h' ▸ by euclid_finish)
   obtain ⟨OO, oOO, o'OO⟩ := Space.line_from_points o o' oo'
   have hOO₃ : OO.inPlane ψ₃ := by euclid_finish
   have hOO₄ : OO.inPlane ψ₄ := by euclid_finish
   -- `oo'` does not meet `fg`, `eh`: the common sections of the planes through the
   -- diagonals with the plane `efgh`
-  have nFG : ∀ p : Space.Point, p.onLine FG → ¬ p.onLine OO := fun p h₁ h₂ =>
-    nτ EH FG (by euclid_finish) (by euclid_finish) p (on_line_of_planes p b EH ψ₄ π₂
-      ⟨by euclid_finish, by euclid_finish, bψ, by assumption, by euclid_finish,
-        by euclid_finish⟩) h₁
-  have nEH : ∀ p : Space.Point, p.onLine EH → ¬ p.onLine OO := fun p h₁ h₂ =>
-    nτ EH FG (by euclid_finish) (by euclid_finish) p h₁ (on_line_of_planes p a FG ψ₃ π₂
-      ⟨by euclid_finish, by euclid_finish, aψ, by assumption, by euclid_finish,
-        by euclid_finish⟩)
+  have nτ : Apart EH FG := apart_of_parallel hτ (by euclid_finish) (by euclid_finish)
+  have nFG : Apart FG OO := fun p h₁ h₂ =>
+    nτ p (on_line_of_planes p b EH ψ₄ π₂ (by euclid_finish)) h₁
+  have nEH : Apart EH OO := fun p h₁ h₂ =>
+    nτ p h₁ (on_line_of_planes p a FG ψ₃ π₂ (by euclid_finish))
+  have nOO : Apart OO EH := fun p h₁ h₂ => nEH p h₂ h₁
   have rv : ∀ {x y z : Space.Point}, Space.between x y z → Space.between z y x :=
     fun h => (Space.between_symm _ _ _ h).1
-  obtain ⟨z₁, hz₁, hz₁'⟩ := cross_space g a f o o' o DG AF OO FG ψ₃ ⟨by euclid_finish,
-    by euclid_finish, hOO₃, by euclid_finish, gDG, by euclid_finish, o'OO, aAF,
-    by euclid_finish, oOO,
-    fun p h₁ h₂ => nσ AF DG (by euclid_finish) (by euclid_finish) p h₂ h₁,
-    gFG, fFG, nFG, oOO, rv ho₁⟩
-  obtain ⟨z₂, hz₂, hz₂'⟩ := cross_space h b e o o' o CH BE OO EH ψ₄ ⟨by euclid_finish,
-    by euclid_finish, hOO₄, by euclid_finish, hCH, by euclid_finish, o'OO, bBE,
-    by euclid_finish, oOO,
-    fun p h₁ h₂ => nσ BE CH (by euclid_finish) (by euclid_finish) p h₂ h₁,
-    hEH, eEH, nEH, oOO, rv ho₂⟩
-  obtain ⟨k₅, hk₅, hk₅'⟩ := pgram_space f o g o' AF DG FG OO ψ₃ ⟨by euclid_finish,
-    by euclid_finish, by euclid_finish, hOO₃, fAF, by euclid_finish, gDG, by
-      euclid_finish,
-    fFG, gFG, oOO, o'OO, by euclid_finish,
-    nσ AF DG (by euclid_finish) (by euclid_finish), nFG⟩
-  obtain ⟨k₆, hk₆, hk₆'⟩ := pgram_space o e o' h BE CH OO EH ψ₄ ⟨by euclid_finish,
-    by euclid_finish, hOO₄, by euclid_finish, by euclid_finish, eBE, by
-      euclid_finish, hCH,
-    oOO, o'OO, eEH, hEH, by euclid_finish,
-    nσ BE CH (by euclid_finish) (by euclid_finish), fun p h₁ h₂ => nEH p h₂ h₁⟩
+  obtain ⟨z₁, hz₁, hz₁'⟩ := cross_space g a f o o' o DG AF OO FG ψ₃ (by euclid_finish)
+  obtain ⟨z₂, hz₂, hz₂'⟩ := cross_space h b e o o' o CH BE OO EH ψ₄ (by euclid_finish)
+  obtain ⟨k₅, hk₅, hk₅'⟩ := pgram_space f o g o' AF DG FG OO ψ₃ (by euclid_finish)
+  obtain ⟨k₆, hk₆, hk₆'⟩ := pgram_space o e o' h BE CH OO EH ψ₄ (by euclid_finish)
   exact mirror_volume a b c d e f g h o o' z₁ z₂ k₁ k₂ k₃ k₄ k₅ k₆ ⟨ho₁, ho₂, ho₁', ho₂',
     rv hz₁, rv hz₁', rv hz₂, rv hz₂', hk₁, hk₁', hk₂, rv hk₂', hk₃, rv hk₃', hk₄,
       hk₄', hk₅, hk₅',
@@ -349,40 +321,29 @@ theorem right_congr : ∀ (a b c d e f g h a' b' c' d' e' f' g' h' : Space.Point
   obtain ⟨v₉, v₁₀⟩ := Q.flip.face
   obtain ⟨-, v₁₁, -⟩ := Q.diag
   obtain ⟨-, -, k₁'⟩ := Q.base_angles
-  obtain ⟨hπ, hσ, hτ, a₁, b₁, c₁, d₁, -, -, -, -, aσ, bσ, -, -, dσ, cσ, -,
-    -, aτ, dτ, -, -,
-    bτ, cτ, -, -⟩ := P
-  obtain ⟨hπ', hσ', hτ', a₁', b₁', c₁', d₁', -, -, -, -, aσ', bσ', -, -, dσ', cσ', -, -,
-    aτ', dτ', -, -, bτ', cτ', -, -⟩ := Q
-  have := hσ a aσ
-  have := hσ b bσ
-  have := hτ a aτ
-  have := hτ d dτ
-  have := hσ' a' aσ'
-  have := hσ' b' bσ'
-  have := hτ' a' aτ'
-  have := hτ' d' dτ'
-  have := Rb.2.1
-  have := Rc.2.1
-  have := Rd.2.1
-  have := Rb'.2.1
-  have := Rc'.2.1
-  have := Rd'.2.1
-  obtain ⟨AB, aAB, bAB⟩ := Space.line_from_points a b (by euclid_finish)
-  obtain ⟨BC, bBC, cBC⟩ := Space.line_from_points b c (by euclid_finish)
-  obtain ⟨CD, cCD, dCD⟩ := Space.line_from_points c d (by euclid_finish)
-  obtain ⟨AB', aAB', bAB'⟩ := Space.line_from_points a' b' (by euclid_finish)
-  obtain ⟨BC', bBC', cBC'⟩ := Space.line_from_points b' c' (by euclid_finish)
-  obtain ⟨CD', cCD', dCD'⟩ := Space.line_from_points c' d' (by euclid_finish)
-  obtain ⟨DA, dDA, aDA⟩ := Space.line_from_points d a (by euclid_finish)
-  obtain ⟨DA', dDA', aDA'⟩ := Space.line_from_points d' a' (by euclid_finish)
-  have r := fun (x y z : Space.Point) (π : Space.Plane) (R : RightToPlane x y π)
-    (hz : z.onPlane π) (hzy : z ≠ y) => R.2.2 z hz hzy
+  obtain ⟨AB, DC, AD, BC, aAB, bAB, dDC, cDC, aAD, dAD, bBC, cBC, nab, nad, -, -, -, -, n₁,
+    n₂⟩ := P.base_lines
+  obtain ⟨AB', DC', AD', BC', aAB', bAB', dDC', cDC', aAD', dAD', bBC', cBC', nab', nad', -,
+    -, -, -, n₁', n₂'⟩ := Q.base_lines
+  obtain ⟨-, -, -, a₁, b₁, c₁, d₁, -⟩ := P
+  obtain ⟨-, -, -, a₁', b₁', c₁', d₁', -⟩ := Q
+  have hac : a ≠ c := fun h => n₁ a aAB (h ▸ cDC)
+  have hbc : b ≠ c := fun h => n₁ b bAB (h ▸ cDC)
+  have hdc : d ≠ c := fun h => n₂ d dAD (h ▸ cBC)
+  have hac' : a' ≠ c' := fun h => n₁' a' aAB' (h ▸ cDC')
+  have hbc' : b' ≠ c' := fun h => n₁' b' bAB' (h ▸ cDC')
+  have hdc' : d' ≠ c' := fun h => n₂' d' dAD' (h ▸ cBC')
+  have S := Space.dist_symm
+  have dba := (S b a).trans (hab.trans (S a' b'))
+  have dad := (S d a).trans (had.trans (S a' d'))
+  have dbc := u₂.symm.trans (had.trans v₂)
+  have ddc := u₁.symm.trans (hab.trans v₁)
+  have dcb := (S c b).trans (dbc.trans (S b' c'))
+  have dcd := (S c d).trans (ddc.trans (S d' c'))
   -- the diagonal `ac` [Prop. 1.4]
-  have dac := sas_dist b a c b' a' c' AB AB'
-    ⟨bAB, aAB, by euclid_finish, by euclid_finish,
-    bAB', aAB', by euclid_finish, by euclid_finish, by euclid_finish, by euclid_finish,
-    by linarith⟩
+  have dac := sas_dist b a c b' a' c' AB AB' ⟨bAB, aAB, nab.symm, fun h => n₁ c h cDC,
+    bAB', aAB', nab'.symm, fun h => n₁' c' h cDC', dba, dbc, by linarith⟩
+  have dca := (S c a).trans (dac.trans (S a' c'))
   -- the edges across the faces at right angles to the base [Prop. 1.4]
   have rt : ∀ (x y z x' y' z' : Space.Point), x.onPlane π₁ → y.onPlane π₁ → y ≠ x →
       RightToPlane z x π₁ → x'.onPlane π₁' → y'.onPlane π₁' → y' ≠ x' →
@@ -398,40 +359,31 @@ theorem right_congr : ∀ (a b c d e f g h a' b' c' d' e' f' g' h' : Space.Point
     have := Space.angle_symm z x y ⟨hzx, hyx⟩
     have := Space.angle_symm z' x' y' ⟨hzx', hyx'⟩
     exact sas_dist x y z x' y' z' XY XY'
-      ⟨xXY, yXY, hyx.symm, fun h => R.2.1 (by euclid_finish),
-      xXY', yXY', hyx'.symm, fun h => R'.2.1 (by euclid_finish), h₁, h₂, by linarith⟩
-  have dba : Space.dist b a = Space.dist b' a' := by euclid_finish
-  have dad : Space.dist d a = Space.dist d' a' := by euclid_finish
-  have dca : Space.dist c a = Space.dist c' a' := by euclid_finish
+      ⟨xXY, yXY, hyx.symm, fun h => R.2.1 (Space.on_plane_of_in_plane z XY π₁
+        ⟨h, Space.line_in_plane x y XY π₁ ⟨hyx.symm, xXY, yXY, hx, hy⟩⟩),
+      xXY', yXY', hyx'.symm, fun h => R'.2.1 (Space.on_plane_of_in_plane z' XY' π₁'
+        ⟨h, Space.line_in_plane x' y' XY' π₁' ⟨hyx'.symm, xXY', yXY', hx', hy'⟩⟩),
+      h₁, h₂, by linarith⟩
   have dbf : Space.dist b f = Space.dist b' f' := by linarith
   have dcg : Space.dist c g = Space.dist c' g' := by linarith
   have ddh : Space.dist d h = Space.dist d' h' := by linarith
-  have dcb : Space.dist c b = Space.dist c' b' := by euclid_finish
-  have dcd : Space.dist c d = Space.dist c' d' := by euclid_finish
-  have daf := rt b a f b' a' f' b₁ a₁ (by euclid_finish) Rb b₁' a₁' (by euclid_finish) Rb'
-    dba dbf
-  have dag := rt c a g c' a' g' c₁ a₁ (by euclid_finish) Rc c₁' a₁' (by euclid_finish) Rc'
-    dca dcg
-  have dbg := rt c b g c' b' g' c₁ b₁ (by euclid_finish) Rc c₁' b₁' (by euclid_finish) Rc'
-    dcb dcg
-  have ddg := rt c d g c' d' g' c₁ d₁ (by euclid_finish) Rc c₁' d₁' (by euclid_finish) Rc'
-    dcd dcg
-  have dah := rt d a h d' a' h' d₁ a₁ (by euclid_finish) Rd d₁' a₁' (by euclid_finish) Rd'
-    dad ddh
+  have daf := rt b a f b' a' f' b₁ a₁ nab Rb b₁' a₁' nab' Rb' dba dbf
+  have dag := rt c a g c' a' g' c₁ a₁ hac Rc c₁' a₁' hac' Rc' dca dcg
+  have dbg := rt c b g c' b' g' c₁ b₁ hbc Rc c₁' b₁' hbc' Rc' dcb dcg
+  have ddg := rt c d g c' d' g' c₁ d₁ hdc Rc c₁' d₁' hdc' Rc' dcd dcg
+  have dah := rt d a h d' a' h' d₁ a₁ nad Rd d₁' a₁' nad' Rd' dad ddh
   have dfg : Space.dist f g = Space.dist f' g' := by linarith
   have def' : Space.dist e f = Space.dist e' f' := by linarith
   have deg : Space.dist e g = Space.dist e' g' := by linarith
   have dhg : Space.dist h g = Space.dist h' g' := by linarith
   have deh : Space.dist e h = Space.dist e' h' := by linarith
-  have ddc : Space.dist d c = Space.dist d' c' := by linarith
-  have dbc : Space.dist b c = Space.dist b' c' := by linarith
   have vc := Space.volume_congr
-  have w₁ := vc a b c g a' b' c' g' ⟨hab, by linarith, dag, dbc, dbg, dcg⟩
+  have w₁ := vc a b c g a' b' c' g' ⟨hab, dac, dag, dbc, dbg, dcg⟩
   have w₂ := vc a b f g a' b' f' g' ⟨hab, daf, dag, dbf, dbg, dfg⟩
   have w₃ := vc a e f g a' e' f' g' ⟨hae, daf, dag, def', deg, dfg⟩
-  have w₄ := vc a d c g a' d' c' g' ⟨had, by linarith, dag, ddc, ddg, dcg⟩
-  have w₅ := vc a d h g a' d' h' g' ⟨had, by linarith, dag, ddh, ddg, dhg⟩
-  have w₆ := vc a e h g a' e' h' g' ⟨hae, by linarith, dag, deh, deg, dhg⟩
+  have w₄ := vc a d c g a' d' c' g' ⟨had, dac, dag, ddc, ddg, dcg⟩
+  have w₅ := vc a d h g a' d' h' g' ⟨had, dah, dag, ddh, ddg, dhg⟩
+  have w₆ := vc a e h g a' e' h' g' ⟨hae, dah, dag, deh, deg, dhg⟩
   simp only [size_solid, size_prism]
   linarith
 
@@ -446,35 +398,21 @@ theorem base_congr : ∀ (a b c d e f g h a' b' c' d' e' f' g' h' : Space.Point)
     size (pgram a b c d) = size (pgram a' b' c' d') := by
   rintro a b c d e f g h a' b' c' d' e' f' g' h' π₁ π₂ σ₁ σ₂ τ₁ τ₂ π₁' π₂' σ₁' σ₂' τ₁' τ₂'
     ⟨P, Q, hab, had, hang⟩
-  obtain ⟨u₁, u₂⟩ := P.face
-  obtain ⟨-, k₂, k₁⟩ := P.base_angles
-  obtain ⟨v₁, v₂⟩ := Q.face
-  obtain ⟨-, k₂', k₁'⟩ := Q.base_angles
-  obtain ⟨hπ, hσ, hτ, a₁, b₁, c₁, d₁, -, -, -, -, aσ, bσ, -, -, dσ, cσ, -,
-    -, aτ, dτ, -, -,
-    bτ, cτ, -, -⟩ := P
-  obtain ⟨hπ', hσ', hτ', a₁', b₁', c₁', d₁', -, -, -, -, aσ', bσ', -, -, dσ', cσ', -, -,
-    aτ', dτ', -, -, bτ', cτ', -, -⟩ := Q
-  have := hσ a aσ
-  have := hσ b bσ
-  have := hτ a aτ
-  have := hτ d dτ
-  have := hσ' a' aσ'
-  have := hσ' b' bσ'
-  have := hτ' a' aτ'
-  have := hτ' d' dτ'
-  obtain ⟨AB, aAB, bAB⟩ := Space.line_from_points a b (by euclid_finish)
-  obtain ⟨DC, dDC, cDC⟩ := Space.line_from_points d c (by euclid_finish)
-  obtain ⟨AB', aAB', bAB'⟩ := Space.line_from_points a' b' (by euclid_finish)
-  obtain ⟨DC', dDC', cDC'⟩ := Space.line_from_points d' c' (by euclid_finish)
-  have t₁ := sas_area b a c b' a' c' AB AB' ⟨bAB, aAB, by euclid_finish, by euclid_finish,
-    bAB', aAB', by euclid_finish, by euclid_finish, by euclid_finish, by euclid_finish,
-    by linarith⟩
-  have t₂ := sas_area d c a d' c' a' DC DC' ⟨dDC, cDC, by euclid_finish, by euclid_finish,
-    dDC', cDC', by euclid_finish, by euclid_finish, by euclid_finish, by euclid_finish,
-    by euclid_finish⟩
-  simp only [size_pgram]
-  euclid_finish
+  obtain ⟨-, u₂⟩ := P.face
+  obtain ⟨-, -, k₁⟩ := P.base_angles
+  obtain ⟨-, v₂⟩ := Q.face
+  obtain ⟨-, -, k₁'⟩ := Q.base_angles
+  obtain ⟨AB, DC, AD, BC, aAB, bAB, -, cDC, -, -, -, -, nab, -, -, -, -, -, n₁, -⟩ :=
+    P.base_lines
+  obtain ⟨AB', DC', AD', BC', aAB', bAB', -, cDC', -, -, -, -, nab', -, -, -, -, -, n₁',
+    -⟩ := Q.base_lines
+  have S := Space.dist_symm
+  have t := sas_area b a c b' a' c' AB AB' ⟨bAB, aAB, nab.symm, fun h => n₁ c h cDC,
+    bAB', aAB', nab'.symm, fun h => n₁' c' h cDC', (S b a).trans (hab.trans (S a' b')),
+    u₂.symm.trans (had.trans v₂), by linarith⟩
+  rw [size_pgram, size_pgram, P.base_half, Q.base_half]
+  linarith [Space.area_symm_2 b a c, Space.area_symm_1 a b c, Space.area_symm_2 b' a' c',
+    Space.area_symm_1 a' b' c']
 
 /-- A parallelepiped turned onto its face `abfe` is the same solid. -/
 theorem size_solid_turn₁ (a b c d e f g h : Space.Point) :
@@ -654,31 +592,13 @@ theorem proposition_31_right : ∀ (a b c d e f g h p q r s p' q' r' s' : Space.
     fun x h₁ h₂ => hμ x (by euclid_finish) (by euclid_finish)⟩
   have := pull_parallel PS QR PS₀ QR₀ ρ₁ ⟨oPS, oQR,
     fun x h₁ h₂ => hν x (by euclid_finish) (by euclid_finish)⟩
-  have ol := fun (π : Space.Plane) (x : Space.Point) (x₀ : Point) (L : Space.Line)
-    (L₀ : Line) (hx : π.over x₀ x) (hL : π.overLine L₀ L) (h : x.onLine L) =>
-    Space.over_on_line' π x₀ L₀ x L ⟨hx, hL, h⟩
-  have nl := fun (π : Space.Plane) (x : Space.Point) (x₀ : Point) (L : Space.Line)
-    (L₀ : Line) (hx : π.over x₀ x) (hL : π.overLine L₀ L) (h : ¬ x.onLine L) =>
-    fun h₀ : x₀.onLine L₀ => h (Space.over_on_line π x₀ L₀ x L ⟨hx, hL, h₀⟩)
-  have ne := fun (π : Space.Plane) (x y : Space.Point) (x₀ y₀ : Point) (hx : π.over x₀ x)
-    (hy : π.over y₀ y) (h : x ≠ y) =>
-    fun h₀ : x₀ = y₀ => h (Space.over_unique π x₀ x y ⟨hx, h₀ ▸ hy⟩)
   have hdAB : ¬ d.onLine AB := fun h => hσ d (by euclid_finish) dσ
   have hrPQ : ¬ r.onLine PQ := fun h => hμ r (by euclid_finish) rμ
   obtain ⟨t₀, u₀, w₀, y₀, x₀, z₀, UW₀, K₀, QU₀, TW₀, ht₁, ht₂, ht₃, hu₁, hu₂,
     hu₃, hu₄, hu₅,
     hu₆, hw₁, hw₂, hw₃, hp₁, hp₂, hy₁, hy₂, hy₃, hk₁, hk₂, hk₃, hx₁, hz₁, hk₄, hk₅, hp₃,
     hb₁, hb₂, h35, hn₁, hn₂, hn₃, hn₄⟩ := fig31 p₀ q₀ r₀ s₀ a₀ b₀ d₀ PQ₀ SR₀
-      PS₀ QR₀ AB₀ AD₀
-    ⟨ol _ _ _ _ _ op oPQ pPQ, ol _ _ _ _ _ oq oPQ qPQ, ol _ _ _ _ _ os oSR sSR,
-      ol _ _ _ _ _ or oSR rSR, ol _ _ _ _ _ op oPS pPS, ol _ _ _ _ _ os oPS sPS,
-      ol _ _ _ _ _ oq oQR qQR, ol _ _ _ _ _ or oQR rQR, ne _ _ _ _ _ op oq
-        (by euclid_finish),
-      ne _ _ _ _ _ oq or (by euclid_finish), nl _ _ _ _ _ or oPQ hrPQ, ‹_›, ‹_›,
-      ⟨⟨ol _ _ _ _ _ ob oAB bAB, ol _ _ _ _ _ oa oAB aAB, ne _ _ _ _ _ ob oa
-        (by euclid_finish)⟩,
-        ⟨ol _ _ _ _ _ oa oAD aAD, ol _ _ _ _ _ od oAD dAD,
-          ne _ _ _ _ _ oa od (by euclid_finish)⟩⟩, nl _ _ _ _ _ od oAB hdAB⟩
+      PS₀ QR₀ AB₀ AD₀ (by euclid_finish)
   -- the figure in the plane of `pqrs`
   obtain ⟨T, oT⟩ := Space.push_point t₀ ρ₁
   obtain ⟨U, oU⟩ := Space.push_point u₀ ρ₁
@@ -690,36 +610,17 @@ theorem proposition_31_right : ∀ (a b c d e f g h p q r s p' q' r' s' : Space.
   obtain ⟨K, oK⟩ := Space.push_line K₀ ρ₁
   obtain ⟨QU, oQU⟩ := Space.push_line QU₀ ρ₁
   obtain ⟨TW, oTW⟩ := Space.push_line TW₀ ρ₁
-  have il := fun (x : Space.Point) (x₀ : Point) (L : Space.Line) (L₀ : Line)
-    (hx : ρ₁.over x₀ x) (hL : ρ₁.overLine L₀ L) (h : x₀.onLine L₀) =>
-    Space.over_on_line ρ₁ x₀ L₀ x L ⟨hx, hL, h⟩
-  have ib := fun (x y z : Space.Point) (x₀ y₀ z₀ : Point) (hx : ρ₁.over x₀ x)
-    (hy : ρ₁.over y₀ y) (hz : ρ₁.over z₀ z) (h : between x₀ y₀ z₀) =>
-    Space.over_between ρ₁ x₀ y₀ z₀ x y z ⟨hx, hy, hz, h⟩
   have np := fun (L M : Space.Line) (L₀ M₀ : Line) (x : Point) (hL : ρ₁.overLine L₀ L)
     (hM : ρ₁.overLine M₀ M) (hx : x.onLine L₀) (hx' : ¬ x.onLine M₀)
     (h : ¬ L₀.intersectsLine M₀) =>
     push_parallel L M L₀ M₀ ρ₁ ⟨hL, hM, fun e => hx' (by
       have := Space.over_line_inj ρ₁ L₀ M₀ L ⟨hL, e ▸ hM⟩
       exact this ▸ hx), h⟩
-  have TPQ := il _ _ _ _ oT oPQ ht₁
-  have qQU := il _ _ _ _ oq oQU hu₁
-  have UQU := il _ _ _ _ oU oQU hu₂
-  have UUW := il _ _ _ _ oU oUW hu₆
-  have WUW := il _ _ _ _ oW oUW hw₁
-  have TTW := il _ _ _ _ oT oTW hw₂
-  have WTW := il _ _ _ _ oW oTW hw₃
-  have YQR := il _ _ _ _ oY oQR hy₁
-  have YUW := il _ _ _ _ oY oUW hy₂
-  have TK := il _ _ _ _ oT oK hk₁
-  have XK := il _ _ _ _ oX oK hk₂
-  have ZK := il _ _ _ _ oZ oK hk₃
-  have XSR := il _ _ _ _ oX oSR hx₁
-  have ZUW := il _ _ _ _ oZ oUW hz₁
-  have bpqT := ib _ _ _ _ _ _ op oq oT ht₂
-  have bYqr := ib _ _ _ _ _ _ oY oq or hy₃
-  have bsrX := ib _ _ _ _ _ _ os or oX hb₁
-  have bZTX := ib _ _ _ _ _ _ oZ oT oX hb₂
+  obtain ⟨TPQ, qQU, UQU, UUW, WUW, TTW, WTW, YQR, YUW, TK, XK, ZK, XSR, ZUW, bpqT, bYqr,
+      bsrX, bZTX⟩ : T.onLine PQ ∧ q.onLine QU ∧ U.onLine QU ∧ U.onLine UW ∧ W.onLine UW ∧
+      T.onLine TW ∧ W.onLine TW ∧ Y.onLine QR ∧ Y.onLine UW ∧ T.onLine K ∧ X.onLine K ∧
+      Z.onLine K ∧ X.onLine SR ∧ Z.onLine UW ∧ Space.between p q T ∧ Space.between Y q r ∧
+      Space.between s r X ∧ Space.between Z T X := by euclid_finish
   have nPQUW := fun x h₁ h₂ => np _ _ _ _ u₀ oUW oPQ hu₆ hu₅ (fun h => hp₁
     (intersection_symm _ _ h)) x h₂ h₁
   have nQUTW := fun x h₁ h₂ => np _ _ _ _ t₀ oTW oQU hw₂ hn₁ (fun h => hp₂
@@ -737,17 +638,15 @@ theorem proposition_31_right : ∀ (a b c d e f g h p q r s p' q' r' s' : Space.
     rw [Space.over_angle ρ₁ t₀ q₀ u₀ T q U ⟨oT, oq, oU⟩,
       Space.over_angle π₁ b₀ a₀ d₀ b a d ⟨ob, oa, od⟩]
     exact hu₄
-  have on₁ := fun (x : Space.Point) (x₀ : Point) (h : ρ₁.over x₀ x) =>
-    Space.over_on_plane ρ₁ x₀ x h
   have inρ := fun (L : Space.Line) (L₀ : Line) (h : ρ₁.overLine L₀ L) =>
     Space.over_line_in_plane ρ₁ L₀ L h
   -- the straight lines standing up at right angles at `t`, `u`, `w`, `y`, `x`, `z`
-  obtain ⟨T', T₂, RT⟩ := top_exists T p' ρ₁ ρ₂ ⟨on₁ _ _ oT, p₂, hρ⟩
-  obtain ⟨U', U₂, RU⟩ := top_exists U p' ρ₁ ρ₂ ⟨on₁ _ _ oU, p₂, hρ⟩
-  obtain ⟨W', W₂, RW⟩ := top_exists W p' ρ₁ ρ₂ ⟨on₁ _ _ oW, p₂, hρ⟩
-  obtain ⟨Y', Y₂, RY⟩ := top_exists Y p' ρ₁ ρ₂ ⟨on₁ _ _ oY, p₂, hρ⟩
-  obtain ⟨X', X₂, RX⟩ := top_exists X p' ρ₁ ρ₂ ⟨on₁ _ _ oX, p₂, hρ⟩
-  obtain ⟨Z', Z₂, RZ⟩ := top_exists Z p' ρ₁ ρ₂ ⟨on₁ _ _ oZ, p₂, hρ⟩
+  obtain ⟨T', T₂, RT⟩ := top_exists T p' ρ₁ ρ₂ (by euclid_finish)
+  obtain ⟨U', U₂, RU⟩ := top_exists U p' ρ₁ ρ₂ (by euclid_finish)
+  obtain ⟨W', W₂, RW⟩ := top_exists W p' ρ₁ ρ₂ (by euclid_finish)
+  obtain ⟨Y', Y₂, RY⟩ := top_exists Y p' ρ₁ ρ₂ (by euclid_finish)
+  obtain ⟨X', X₂, RX⟩ := top_exists X p' ρ₁ ρ₂ (by euclid_finish)
+  obtain ⟨Z', Z₂, RZ⟩ := top_exists Z p' ρ₁ ρ₂ (by euclid_finish)
   -- the planes through `uw`, `qu`, `tw`, `K` and the straight lines standing up
   obtain ⟨μ, UWμ, U'μ⟩ := Space.plane_from_line UW U'
   obtain ⟨ν, QUν, q'ν₀⟩ := Space.plane_from_line QU q'
@@ -757,17 +656,10 @@ theorem proposition_31_right : ∀ (a b c d e f g h p q r s p' q' r' s' : Space.
   have hQRν₂ : QR.inPlane ν₂ := by euclid_finish
   have hSRμ₂ : SR.inPlane μ₂ := by euclid_finish
   have hPSν₁ : PS.inPlane ν₁ := by euclid_finish
-  have T'μ₁ := top_in_plane q T q' T' PQ ρ₁ ρ₂ μ₁
-    ⟨hρ, inρ _ _ oPQ, qPQ, TPQ, q₂, T₂, Rq, RT,
-    hPQμ₁, q'μ⟩
-  have Y'ν₂ := top_in_plane q Y q' Y' QR ρ₁ ρ₂ ν₂
-    ⟨hρ, inρ _ _ oQR, qQR, YQR, q₂, Y₂, Rq, RY,
-    hQRν₂, q'ν⟩
-  have Y'μ := top_in_plane U Y U' Y' UW ρ₁ ρ₂ μ
-    ⟨hρ, inρ _ _ oUW, UUW, YUW, U₂, Y₂, RU, RY,
-    UWμ, U'μ⟩
-  have Z'κ := top_in_plane T Z T' Z' K ρ₁ ρ₂ κ ⟨hρ, inρ _ _ oK, TK, ZK, T₂, Z₂, RT, RZ,
-    Kκ, T'κ⟩
+  have T'μ₁ := top_in_plane q T q' T' PQ ρ₁ ρ₂ μ₁ (by euclid_finish)
+  have Y'ν₂ := top_in_plane q Y q' Y' QR ρ₁ ρ₂ ν₂ (by euclid_finish)
+  have Y'μ := top_in_plane U Y U' Y' UW ρ₁ ρ₂ μ (by euclid_finish)
+  have Z'κ := top_in_plane T Z T' Z' K ρ₁ ρ₂ κ (by euclid_finish)
   have onp := fun (x : Space.Point) (L : Space.Line) (π : Space.Plane) (hx : x.onLine L)
     (hL : L.inPlane π) => Space.on_plane_of_in_plane x L π ⟨hx, hL⟩
   have nPQSR : ∀ x : Space.Point, x.onLine PQ → ¬ x.onLine SR := fun x h₁ h₂ =>
@@ -778,55 +670,34 @@ theorem proposition_31_right : ∀ (a b c d e f g h p q r s p' q' r' s' : Space.
   have hpT : p ≠ T := (Space.between_symm _ _ _ bpqT).2.2.1
   have hYq : Y ≠ q := (Space.between_symm _ _ _ bYqr).2.1
   have hYr : Y ≠ r := (Space.between_symm _ _ _ bYqr).2.2.1
-  have hUPQ : ¬ U.onLine PQ := fun h => hu₅ (ol _ _ _ _ _ oU oPQ h)
+  have hUPQ : ¬ U.onLine PQ := fun h => hu₅ (Space.over_on_line' ρ₁ u₀ PQ₀ U PQ ⟨oU, oPQ, h⟩)
   have hqU : q ≠ U := fun h => hUPQ (h ▸ qPQ)
   have hps : p ≠ s := fun h => hμ p pμ (h ▸ sμ)
   have hYZ : Y ≠ Z := fun h => nQRK Y YQR (h ▸ ZK)
   -- the solids
-  have XU := right_solid q T W U q' T' W' U' PQ UW QU TW ρ₁ ρ₂ μ₁ μ ν ν' ⟨hρ, qPQ, TPQ,
-    UUW, WUW, qQU, UQU, TTW, WTW, inρ _ _ oPQ, inρ _ _ oUW, inρ _ _ oQU, inρ _ _ oTW, hqT,
-    hqU, nPQUW, nQUTW, q₂, T₂, W₂, U₂, Rq, RT, RW, RU, qμ, onp _ _ _ TPQ hPQμ₁, q'μ,
-    onp _ _ _ UUW UWμ, onp _ _ _ WUW UWμ, U'μ, onp _ _ _ qQU QUν, onp _ _ _ UQU QUν, q'ν₀,
-    onp _ _ _ TTW TWν, onp _ _ _ WTW TWν, T'ν⟩
-  have XY := right_solid q T Z Y q' T' Z' Y' PQ UW QR K ρ₁ ρ₂ μ₁ μ ν₂ κ ⟨hρ, qPQ, TPQ,
-    YUW, ZUW, qQR, YQR, TK, ZK, inρ _ _ oPQ, inρ _ _ oUW, inρ _ _ oQR, inρ _ _ oK, hqT,
-    hYq.symm, nPQUW, nQRK, q₂, T₂, Z₂, Y₂, Rq, RT, RZ, RY, qμ, onp _ _ _ TPQ hPQμ₁, q'μ,
-    onp _ _ _ YUW UWμ, onp _ _ _ ZUW UWμ, Y'μ, qν, onp _ _ _ YQR hQRν₂, q'ν,
-    onp _ _ _ TK Kκ, onp _ _ _ ZK Kκ, T'κ⟩
-  have RI := right_solid q T X r q' T' X' r' PQ SR QR K ρ₁ ρ₂ μ₁ μ₂ ν₂ κ ⟨hρ, qPQ, TPQ,
-    rSR, XSR, qQR, rQR, TK, XK, inρ _ _ oPQ, inρ _ _ oSR, inρ _ _ oQR, inρ _ _ oK, hqT,
-    by euclid_finish, nPQSR, nQRK, q₂, T₂, X₂, r₂, Rq, RT, RX, Rr, qμ,
-    onp _ _ _ TPQ hPQμ₁, q'μ, rμ, onp _ _ _ XSR hSRμ₂, r'μ, qν, rν, q'ν, onp _ _ _ TK Kκ,
-    onp _ _ _ XK Kκ, T'κ⟩
-  have CI := right_solid p T X s p' T' X' s' PQ SR PS K ρ₁ ρ₂ μ₁ μ₂ ν₁ κ ⟨hρ, pPQ, TPQ,
-    sSR, XSR, pPS, sPS, TK, XK, inρ _ _ oPQ, inρ _ _ oSR, inρ _ _ oPS, inρ _ _ oK, hpT,
-    hps, nPQSR, nPSK, p₂, T₂, X₂, s₂, Rp, RT, RX, Rs, pμ, onp _ _ _ TPQ hPQμ₁, p'μ, sμ,
-    onp _ _ _ XSR hSRμ₂, s'μ, pν, sν, p'ν, onp _ _ _ TK Kκ, onp _ _ _ XK Kκ, T'κ⟩
-  have YI := right_solid Y r X Z Y' r' X' Z' QR K UW SR ρ₁ ρ₂ ν₂ κ μ μ₂ ⟨hρ, YQR, rQR,
-    ZK, XK, YUW, ZUW, rSR, XSR, inρ _ _ oQR, inρ _ _ oK, inρ _ _ oUW, inρ _ _ oSR, hYr,
-    hYZ, nQRK, fun x h₁ h₂ => nUWSR x h₁ h₂, Y₂, r₂, X₂, Z₂, RY, Rr, RX, RZ,
-    onp _ _ _ YQR hQRν₂, rν, Y'ν₂, onp _ _ _ ZK Kκ, onp _ _ _ XK Kκ, Z'κ,
-    onp _ _ _ YUW UWμ, onp _ _ _ ZUW UWμ, Y'μ, rμ, onp _ _ _ XSR hSRμ₂, r'μ⟩
+  have XU := right_solid q T W U q' T' W' U' PQ UW QU TW ρ₁ ρ₂ μ₁ μ ν ν'
+    (by euclid_finish)
+  have XY := right_solid q T Z Y q' T' Z' Y' PQ UW QR K ρ₁ ρ₂ μ₁ μ ν₂ κ
+    (by euclid_finish)
+  have RI := right_solid q T X r q' T' X' r' PQ SR QR K ρ₁ ρ₂ μ₁ μ₂ ν₂ κ
+    (by euclid_finish)
+  have CI := right_solid p T X s p' T' X' s' PQ SR PS K ρ₁ ρ₂ μ₁ μ₂ ν₁ κ
+    (by euclid_finish)
+  have YI := right_solid Y r X Z Y' r' X' Z' QR K UW SR ρ₁ ρ₂ ν₂ κ μ μ₂
+    (by euclid_finish)
   -- the solid on `pqrs` and that on `qtxr`, cut from one solid, are as their bases
   -- [Prop. 11.25]
-  have bt := fun (x y z x' y' z' : Space.Point) (L : Space.Line) (hx : x.onLine L)
-    (hy : y.onLine L) (hz : z.onLine L) (hL : L.inPlane ρ₁) (hb : Space.between x y z)
-    (h₁ : x'.onPlane ρ₂) (h₂ : y'.onPlane ρ₂) (h₃ : z'.onPlane ρ₂)
-      (R₁ : RightToPlane x' x ρ₁)
-    (R₂ : RightToPlane y' y ρ₁) (R₃ : RightToPlane z' z ρ₁) =>
-    between_tops x y z x' y' z' L ρ₁ ρ₂ ⟨hρ, hx, hy, hz, hL, hb, h₁, h₂, h₃, R₁, R₂, R₃⟩
   have h₁ := proposition_25 p T X s p' T' X' s' q r r' q' ρ₁ ρ₂ μ₁ μ₂ ν₁ κ ν₂ ⟨CI,
     fun x h₁ h₂ => hν x h₂ h₁, RI.2.2.1, qν, rν, r'ν, q'ν, bpqT, bsrX,
-    bt s r X s' r' X' SR sSR rSR XSR (inρ _ _ oSR) bsrX s₂ r₂ X₂ Rs Rr RX,
-    bt p q T p' q' T' PQ pPQ qPQ TPQ (inρ _ _ oPQ) bpqT p₂ q₂ T₂ Rp Rq RT⟩
+    between_tops s r X s' r' X' SR ρ₁ ρ₂ (by euclid_finish),
+    between_tops p q T p' q' T' PQ ρ₁ ρ₂ (by euclid_finish)⟩
   -- and so the solid on `yqtz` and that on `qtxr`
   have h₂ := proposition_25 Y r X Z Y' r' X' Z' q T T' q' ρ₁ ρ₂ ν₂ κ μ μ₂ μ₁
     ⟨YI, XY.2.1, hμ,
     qμ, onp _ _ _ TPQ hPQμ₁, T'μ₁, q'μ, bYqr,
-      (Space.between_symm _ _ _ bZTX).1 |> fun h =>
-      (Space.between_symm _ _ _ h).1,
-    bt Z T X Z' T' X' K ZK TK XK (inρ _ _ oK) bZTX Z₂ T₂ X₂ RZ RT RX,
-    bt Y q r Y' q' r' QR YQR qQR rQR (inρ _ _ oQR) bYqr Y₂ q₂ r₂ RY Rq Rr⟩
+      bZTX,
+    between_tops Z T X Z' T' X' K ρ₁ ρ₂ (by euclid_finish),
+    between_tops Y q r Y' q' r' QR ρ₁ ρ₂ (by euclid_finish)⟩
   -- the solid on `qtzy` is equal to that on `qtwu` [Prop. 11.29], which is `abcd`-`efgh`
   -- (Def. 11.10)
   have h₃ := proposition_29 q T T' q' U W W' U' Y Z Z' Y' μ₁ μ ρ₁ ρ₂ ν ν' ν₂ κ

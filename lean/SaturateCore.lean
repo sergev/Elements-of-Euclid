@@ -116,6 +116,20 @@ def findDefEq (facts : Array Fact) (e : Expr) : MetaM (Option Expr) := do
     if ← withReducible (isDefEq e f.type) then return some f.proof
   return none
 
+/-- A fact stating the `∀` literal `e` (as "these lines do not meet"), up to reducible
+unfolding: the engine does not look into such facts, but a hypothesis may state one. -/
+def findForall (facts : Array Fact) (e : Expr) : MetaM (Option Expr) := do
+  unless (← whnfR e).isForall do return none
+  for f in facts do
+    if (← whnfR f.type).isForall then
+      if ← withReducible (isDefEq e f.type) then return some f.proof
+  return none
+
+/-- `findDefEq`, or `findForall`. -/
+def findFact (facts : Array Fact) (e : Expr) : MetaM (Option Expr) := do
+  if let some p ← findDefEq facts e then return some p
+  findForall facts e
+
 /-- `¬(p ∧ q)` (up to reducible unfolding, as `¬x.outsideCircle α`) as `(p, q)`. -/
 def notAnd? (e : Expr) : MetaM (Option (Expr × Expr)) := do
   let some x := e.not? | return none
@@ -1693,6 +1707,7 @@ def worthTrying (facts : Array Fact) (goal : Expr) : MetaM Bool := do
   let heads ← conclusionHeads
   for l in ← (← literals goal).flatMapM disjuncts do
     if (← find facts l).isSome || (← isArith l) || l.isConstOf ``False then continue
+    if (← findForall facts l).isSome then continue
     match head l with
     | some h => unless heads.contains h do return false
     | none => return false
@@ -1802,7 +1817,7 @@ partial def attempt (g : MVarId) (phase : IO.Ref MessageData) (last : IO.Ref Exp
       g.assign (← mkAppOptM ``False.elim #[goal, contra f.type f.proof q])
       return true
   -- every literal already in the diagrammatic closure: no need of the metric
-  if let some pf ← prove (fun l => findDefEq diag l) goal then
+  if let some pf ← prove (fun l => findFact diag l) goal then
     g.assign pf
     return true
   let mut facts ← saturate objs diag goal (closed := true) (metric := true)
@@ -1819,7 +1834,7 @@ partial def attempt (g : MVarId) (phase : IO.Ref MessageData) (last : IO.Ref Exp
     ctx.substs.set 0
     ctx.refutes.set 0
     phase.set m!"proving {l} from {facts.size} facts"
-    if let some p ← findDefEq facts l then return some p
+    if let some p ← findFact facts l then return some p
     -- settle the incidences of the literal's points and lines first; the
     -- results join the cached closure
     let new ← settle ctx l
