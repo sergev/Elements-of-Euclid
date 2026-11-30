@@ -9,6 +9,22 @@ import Elements.Book4.Lemmas
 
 namespace Elements.Book4
 
+/-- Rays `AB`, `AC` on one side of `GH`, the angles `GAB`, `HAC` together less than two
+right angles: `B` is within the angle `GAC` [Prop. 1.13]. -/
+theorem proposition_2_within : ∀ (a b c g h : Point) (GH CA AB : Line),
+  between g a h ∧ g.onLine GH ∧ h.onLine GH ∧ distinctPointsOnLine a c CA ∧
+  distinctPointsOnLine a b AB ∧ b.sameSide c GH ∧ ∠ g:a:b + ∠ h:a:c < ∟ + ∟ →
+  b.sameSide g CA :=
+by
+  euclid_intros
+  euclid_apply (Elements.Book1.proposition_13 c a h g CA GH)
+  by_contra
+  by_cases (b.onLine CA)
+  · euclid_apply (equal_angles a b c g g CA GH)
+    euclid_finish
+  · euclid_apply (sum_angles_onlyif a g b c GH AB)
+    euclid_finish
+
 /-- To inscribe in a circle `α`, with center `o`, a triangle equiangular with a given
 triangle `DEF`. -/
 theorem proposition_2 : ∀ (d e f o : Point) (DE EF FD : Line) (α : Circle),
@@ -40,14 +56,7 @@ by
   -- to DFE and DEF, are less than two right angles [Props. 1.13, 1.32].
   euclid_apply (extend_point EF e f) as x
   euclid_apply (Elements.Book1.proposition_32 d e f x DE EF FD)
-  euclid_apply (Elements.Book1.proposition_13 c a h g CA GH)
-  have : b.sameSide g CA := by
-    by_contra
-    by_cases (b.onLine CA)
-    · euclid_apply (equal_angles a b c g g CA GH)
-      euclid_finish
-    · euclid_apply (sum_angles_onlyif a g b c GH AB)
-      euclid_finish
+  euclid_apply (proposition_2_within a b c g h GH CA AB)
   -- AH touches the circle, and AC is drawn across from A: HAC is equal to the angle ABC
   -- in the alternate segment [Prop. 3.32]; and so GAB is equal to ACB
   euclid_apply (points_on_both_sides a c h CA α) as (x₁, y₁)

@@ -45,6 +45,44 @@ by
   euclid_apply (quadrilateral_of_circle f a c e FA AC CE EF CF α)
   euclid_finish
 
+/--
+Straight lines `AD`, `BE`, `CF` through `G`, with `EGD`, `DGC`, on either side of `GD`,
+each a third of two right angles: `CG` standing on `EB` makes `EGC`, `CGB` equal to two
+right angles [Prop. 1.13], so `CGB` is a third of two right angles; and the vertical
+angles `BGA`, `AGF`, `FGE` are equal to `EGD`, `DGC`, `CGB` [Prop. 1.15].
+-/
+theorem proposition_15_angles : ∀ (a b c d e f g : Point) (AD BE CF : Line),
+  distinctPointsOnLine a d AD ∧ distinctPointsOnLine b e BE ∧
+  distinctPointsOnLine c f CF ∧ between a g d ∧ between b g e ∧ between c g f ∧
+  e.opposingSides c AD ∧ BE ≠ CF ∧ ∠ e:g:d + ∠ e:g:d + ∠ e:g:d = ∟ + ∟ ∧
+  ∠ d:g:c + ∠ d:g:c + ∠ d:g:c = ∟ + ∟ →
+  d.sameSide c BE ∧ d.sameSide e CF ∧ ∠ a:g:b = ∠ d:g:e ∧ ∠ b:g:c = ∠ d:g:e ∧
+  ∠ c:g:d = ∠ d:g:e ∧ ∠ e:g:f = ∠ d:g:e ∧ ∠ f:g:a = ∠ d:g:e :=
+by
+  euclid_intros
+  -- Missed by Euclid: D is within the angle EGC; else A would be, and EGC, made of the
+  -- remainders of EGD and DGC, would be greater than two right angles [Prop. 1.13].
+  have : d.sameSide c BE ∧ d.sameSide e CF := by
+    by_cases (d.sameSide c BE)
+    · euclid_apply (triple_incidence_2 BE AD CF g e d c)
+      euclid_finish
+    · exfalso
+      euclid_apply (Elements.Book1.proposition_13 e g d a BE AD)
+      euclid_apply (Elements.Book1.proposition_13 c g d a CF AD)
+      euclid_apply (triple_incidence_2 CF AD BE g c a e)
+      euclid_apply (sum_angles_onlyif g e c a BE CF)
+      have := (angle_range (Angle.ofPoints e g c)).2
+      euclid_finish
+  -- CG standing on EB makes EGC, CGB equal to two right angles [Prop. 1.13]: CGB is a
+  -- third of two right angles; and the vertical angles BGA, AGF, FGE are equal to EGD,
+  -- DGC, CGB [Prop. 1.15]
+  euclid_apply (sum_angles_onlyif g e c d BE CF)
+  euclid_apply (Elements.Book1.proposition_13 c g e b CF BE)
+  euclid_apply (Elements.Book1.proposition_15 b e a d g BE AD)
+  euclid_apply (Elements.Book1.proposition_15 a d c f g AD CF)
+  euclid_apply (Elements.Book1.proposition_15 c f b e g CF BE)
+  euclid_finish
+
 /-- To inscribe an equilateral and equiangular hexagon `ABCDEF` in a given circle `α`,
 with center `g`; its side is equal to the radius. -/
 theorem proposition_15' : ∀ (g : Point) (α : Circle),
@@ -77,25 +115,9 @@ by
   euclid_apply (Elements.Book1.proposition_5' d c g CD CF AD)
   euclid_apply (Elements.Book1.proposition_32 e d g a DE AD BE)
   euclid_apply (Elements.Book1.proposition_32 c d g a CD AD CF)
-  -- Missed by Euclid: D is within the angle EGC; else A would be, and EGC, made of the
-  -- remainders of EGD and DGC, would be greater than two right angles [Prop. 1.13].
-  have : d.sameSide c BE ∧ d.sameSide e CF := by
-    by_cases (d.sameSide c BE)
-    · euclid_apply (triple_incidence_2 BE AD CF g e d c)
-      euclid_finish
-    · exfalso
-      euclid_apply (Elements.Book1.proposition_13 e g d a BE AD)
-      euclid_apply (Elements.Book1.proposition_13 c g d a CF AD)
-      have := (angle_range (Angle.ofPoints e g c)).2
-      euclid_finish
-  -- CG standing on EB makes EGC, CGB equal to two right angles [Prop. 1.13]: CGB is a
-  -- third of two right angles; and the vertical angles BGA, AGF, FGE are equal to EGD,
-  -- DGC, CGB [Prop. 1.15]
-  euclid_apply (sum_angles_onlyif g e c d BE CF)
-  euclid_apply (Elements.Book1.proposition_13 c g e b CF BE)
-  euclid_apply (Elements.Book1.proposition_15 b e a d g BE AD)
-  euclid_apply (Elements.Book1.proposition_15 a d c f g AD CF)
-  euclid_apply (Elements.Book1.proposition_15 c f b e g CF BE)
+  -- CGB is a third of two right angles too [Prop. 1.13], and the vertical angles BGA,
+  -- AGF, FGE are equal to EGD, DGC, CGB [Prop. 1.15]
+  euclid_apply (proposition_15_angles a b c d e f g AD BE CF)
   -- the six angles at G being equal, so are the circumferences on them [Prop. 3.26],
   -- and the straight lines under these [Prop. 3.29]
   euclid_apply (line_from_points a b) as AB
