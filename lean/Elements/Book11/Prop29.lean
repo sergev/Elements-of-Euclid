@@ -242,6 +242,21 @@ theorem pgram_space : ∀ (q r q' r' : Space.Point) (L M Q R : Space.Line)
   exact ⟨k, Space.over_between ψ _ _ _ _ _ _ ⟨oq, ok, or', h₁⟩,
     Space.over_between ψ _ _ _ _ _ _ ⟨or, ok, oq', h₂⟩⟩
 
+/-- The diagonals of a parallelogram cut one another. -/
+theorem PgramIn.centre {a b c d : Space.Point} {AB DC AD BC : Space.Line}
+    {π : Space.Plane} (G : PgramIn a b c d AB DC AD BC π) :
+    ∃ k : Space.Point, Space.between a k c ∧ Space.between b k d :=
+  let ⟨ha, hb, hd, hc, ha', hd', hb', hc', hab, _, hAB, hDC, hAD, hBC, h₁, h₂⟩ := G
+  pgram_space a b d c AB DC AD BC π ⟨hAB, hDC, hAD, hBC, ha, hb, hd, hc, ha', hd', hb',
+    hc', hab, h₁, h₂⟩
+
+/-- The diagonals of the face `abcd` cut one another. -/
+theorem Parallelepiped.centre {a b c d e f g h : Space.Point}
+    {π₁ π₂ σ₁ σ₂ τ₁ τ₂ : Space.Plane}
+    (P : Parallelepiped a b c d e f g h π₁ π₂ σ₁ σ₂ τ₁ τ₂) :
+    ∃ k : Space.Point, Space.between a k c ∧ Space.between b k d :=
+  let ⟨_, _, _, _, G⟩ := P.base_lines
+  G.centre
 
 set_option systemE.saturateBudget 100000 in
 set_option maxHeartbeats 4000000 in
@@ -367,6 +382,8 @@ theorem shear : ∀ (a b c d e f g h e' f' g' h' : Space.Point)
   obtain ⟨l₁₂, l₁₃⟩ := Q.flip.face
   obtain ⟨⟨ψ₁, aψ, f'ψ, g'ψ, dψ⟩, -, -⟩ := Q.turn₁.diag
   obtain ⟨⟨ψ₃, aψ₃, fψ₃, gψ₃, dψ₃⟩, -, -⟩ := P.turn₁.diag
+  obtain ⟨k₁, hk₁, hk₁'⟩ := P.centre
+  obtain ⟨k₄, hk₄, hk₄'⟩ := Q.turn₂.turn₁.flip.centre
   obtain ⟨hπ, hσ, hτ, a₁, b₁, c₁, d₁, e₂, f₂, g₂, h₂, aσ, bσ, fσ, eσ, dσ, cσ, gσ, hσ₂,
     aτ, dτ, hτ₁, eτ, bτ, cτ, gτ, fτ⟩ := P
   obtain ⟨-, -, hτ', -, -, -, -, e₂', f₂', g₂', h₂', -, -, fσ', eσ', -, -, gσ', hσ₂',
@@ -498,10 +515,6 @@ theorem shear : ∀ (a b c d e f g h e' f' g' h' : Space.Point)
     by euclid_finish, by euclid_finish, by euclid_finish, g'HG, gHG, gFG, eEF, fEF, fFG,
     nHGEF, gFG', fFG', nF'G'FG, fFG, rv hb₃⟩
   -- the centres of the parallelograms
-  obtain ⟨k₁, hk₁, hk₁'⟩ := pgram_space a b d c AB DC AD BC π₁ ⟨by euclid_finish,
-    by euclid_finish, by euclid_finish, by euclid_finish, aAB, bAB, dDC, cDC, aAD, dAD,
-    bBC, cBC, by euclid_finish, nσ AB DC (by euclid_finish) (by euclid_finish),
-    nτ AD BC (by euclid_finish) (by euclid_finish)⟩
   obtain ⟨k₂, hk₂, hk₂'⟩ := pgram_space a f d g AF DG AD FG ψ₃ ⟨by euclid_finish,
     by euclid_finish, by euclid_finish, by euclid_finish, aAF, fAF, dDG, gDG, aAD, dAD,
     fFG, gFG, by euclid_finish, nσ AF DG (by euclid_finish) (by euclid_finish),
@@ -510,11 +523,6 @@ theorem shear : ∀ (a b c d e f g h e' f' g' h' : Space.Point)
     by euclid_finish, by euclid_finish, by euclid_finish, fEF, f'EF, gHG, g'HG, fFG, gFG,
     fFG', gFG', hff', nσ EF HG (by euclid_finish) (by euclid_finish),
     fun p h₁ h₂ => nF'G'FG p h₂ h₁⟩
-  obtain ⟨k₄, hk₄, hk₄'⟩ := pgram_space b f' c g' BF' CG' BC FG' τ₄ ⟨by euclid_finish,
-    by euclid_finish, by euclid_finish, by euclid_finish, bBF', fBF', cCG',
-      gCG', bBC, cBC,
-    fFG', gFG', by euclid_finish, nσ BF' CG' (by euclid_finish) (by euclid_finish),
-    nπ BC FG' (by euclid_finish) (by euclid_finish)⟩
   obtain ⟨k₅, hk₅, hk₅'⟩ := pgram_space f' o g' o' AF' DG' FG' OO ψ₁ ⟨by euclid_finish,
     by euclid_finish, by euclid_finish, hOOψ, fAF', by euclid_finish, gDG', by
       euclid_finish,
@@ -583,7 +591,7 @@ theorem shear : ∀ (a b c d e f g h e' f' g' h' : Space.Point)
     linarith
   exact shear_volume a b c d e f g h e' f' g' h' o o' z₁ z₂ zi zii k₁ k₂ k₃ k₄ k₅ k₆
     ⟨hb₁, hb₂, rv hzi, rv hzi', hb₃, hb₄, rv hzii, rv hzii', ho₁, ho₂, ho₁', ho₂', rv hz₁,
-      rv hz₁', rv hz₂, rv hz₂', hk₁, hk₁', hk₂, hk₂', hk₃, hk₃', hk₄, hk₄',
+      rv hz₁', rv hz₂, rv hz₂', hk₁, hk₁', hk₂, hk₂', hk₃, hk₃', hk₄, rv hk₄',
         hk₅, hk₅', hk₆,
       hk₆', hc⟩
 

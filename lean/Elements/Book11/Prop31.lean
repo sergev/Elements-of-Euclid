@@ -56,32 +56,23 @@ theorem Parallelepiped.size_mirror {a b c d e f g h : Space.Point}
     size (solid a b c d e f g h) = size (solid b a d c f e h g) := by
   obtain ⟨⟨ψ₃, aψ, fψ, gψ, dψ⟩, -, -⟩ := P.turn₁.diag
   obtain ⟨⟨ψ₄, bψ, eψ, hψ, cψ⟩, -, -⟩ := P.mirror.turn₁.diag
+  -- the centres of the faces
+  obtain ⟨o, ho₁, ho₂⟩ := P.turn₁.centre
+  obtain ⟨o', ho₁', ho₂'⟩ := P.turn₁.flip.centre
+  obtain ⟨k₁, hk₁, hk₁'⟩ := P.centre
+  obtain ⟨k₂, hk₂, hk₂'⟩ := P.turn₂.turn₁.centre
+  obtain ⟨k₃, hk₃, hk₃'⟩ := P.turn₂.turn₁.flip.centre
+  obtain ⟨k₄, hk₄, hk₄'⟩ := P.flip.centre
   obtain ⟨hπ, hσ, hτ, a₁, b₁, c₁, d₁, e₂, f₂, g₂, h₂, aσ, bσ, fσ, eσ, dσ, cσ, gσ, hσ₂,
     aτ, dτ, hτ₁, eτ, bτ, cτ, gτ, fτ⟩ := P
   have := hπ a a₁
   have := hπ b b₁
   have := hπ c c₁
   have := hπ d d₁
-  have := hσ a aσ
-  have := hσ b bσ
   have := hσ e eσ
   have := hσ f fσ
-  have := hτ a aτ
-  have := hτ d dτ
-  have := hτ e eτ
-  have := hτ h hτ₁
-  obtain ⟨AB, aAB, bAB⟩ := Space.line_from_points a b (by euclid_finish)
-  obtain ⟨DC, dDC, cDC⟩ := Space.line_from_points d c (by euclid_finish)
-  obtain ⟨EF, eEF, fEF⟩ := Space.line_from_points e f (by euclid_finish)
-  obtain ⟨HG, hHG, gHG⟩ := Space.line_from_points h g (by euclid_finish)
-  obtain ⟨AD, aAD, dAD⟩ := Space.line_from_points a d (by euclid_finish)
-  obtain ⟨BC, bBC, cBC⟩ := Space.line_from_points b c (by euclid_finish)
   obtain ⟨EH, eEH, hEH⟩ := Space.line_from_points e h (by euclid_finish)
   obtain ⟨FG, fFG, gFG⟩ := Space.line_from_points f g (by euclid_finish)
-  obtain ⟨AE, aAE, eAE⟩ := Space.line_from_points a e (by euclid_finish)
-  obtain ⟨BF, bBF, fBF⟩ := Space.line_from_points b f (by euclid_finish)
-  obtain ⟨DH, dDH, hDH⟩ := Space.line_from_points d h (by euclid_finish)
-  obtain ⟨CG, cCG, gCG⟩ := Space.line_from_points c g (by euclid_finish)
   obtain ⟨AF, aAF, fAF⟩ := Space.line_from_points a f (by euclid_finish)
   obtain ⟨DG, dDG, gDG⟩ := Space.line_from_points d g (by euclid_finish)
   obtain ⟨BE, bBE, eBE⟩ := Space.line_from_points b e (by euclid_finish)
@@ -89,23 +80,9 @@ theorem Parallelepiped.size_mirror {a b c d e f g h : Space.Point}
   have nσ : ∀ (L M : Space.Line), L.inPlane σ₁ → M.inPlane σ₂ →
       ∀ p : Space.Point, p.onLine L → ¬ p.onLine M := fun L M hL hM p h₁ h₂ =>
     hσ p (by euclid_finish) (by euclid_finish)
-  have nπ : ∀ (L M : Space.Line), L.inPlane π₁ → M.inPlane π₂ →
-      ∀ p : Space.Point, p.onLine L → ¬ p.onLine M := fun L M hL hM p h₁ h₂ =>
-    hπ p (by euclid_finish) (by euclid_finish)
   have nτ : ∀ (L M : Space.Line), L.inPlane τ₁ → M.inPlane τ₂ →
       ∀ p : Space.Point, p.onLine L → ¬ p.onLine M := fun L M hL hM p h₁ h₂ =>
     hτ p (by euclid_finish) (by euclid_finish)
-  -- the centres of `abfe`, `dcgh`
-  obtain ⟨o, ho₁, ho₂⟩ := pgram_space a b e f AB EF AE BF σ₁ ⟨by euclid_finish,
-    by euclid_finish, by euclid_finish, by euclid_finish, aAB, bAB, eEF, fEF,
-      aAE, eAE, bBF,
-    fBF, by euclid_finish, nπ AB EF (by euclid_finish) (by euclid_finish),
-    nτ AE BF (by euclid_finish) (by euclid_finish)⟩
-  obtain ⟨o', ho₁', ho₂'⟩ := pgram_space d c h g DC HG DH CG σ₂ ⟨by euclid_finish,
-    by euclid_finish, by euclid_finish, by euclid_finish, dDC, cDC, hHG, gHG,
-      dDH, hDH, cCG,
-    gCG, by euclid_finish, nπ DC HG (by euclid_finish) (by euclid_finish),
-    nτ DH CG (by euclid_finish) (by euclid_finish)⟩
   have oo' : o ≠ o' := fun h' => hσ o (by euclid_finish) (h' ▸ by euclid_finish)
   obtain ⟨OO, oOO, o'OO⟩ := Space.line_from_points o o' oo'
   have hOO₃ : OO.inPlane ψ₃ := by euclid_finish
@@ -132,22 +109,6 @@ theorem Parallelepiped.size_mirror {a b c d e f g h : Space.Point}
     by euclid_finish, oOO,
     fun p h₁ h₂ => nσ BE CH (by euclid_finish) (by euclid_finish) p h₂ h₁,
     hEH, eEH, nEH, oOO, rv ho₂⟩
-  obtain ⟨k₁, hk₁, hk₁'⟩ := pgram_space a b d c AB DC AD BC π₁ ⟨by euclid_finish,
-    by euclid_finish, by euclid_finish, by euclid_finish, aAB, bAB, dDC, cDC, aAD, dAD,
-    bBC, cBC, by euclid_finish, nσ AB DC (by euclid_finish) (by euclid_finish),
-    nτ AD BC (by euclid_finish) (by euclid_finish)⟩
-  obtain ⟨k₂, hk₂, hk₂'⟩ := pgram_space a e d h AE DH AD EH τ₁ ⟨by euclid_finish,
-    by euclid_finish, by euclid_finish, by euclid_finish, aAE, eAE, dDH, hDH, aAD, dAD,
-    eEH, hEH, by euclid_finish, nσ AE DH (by euclid_finish) (by euclid_finish),
-    nπ AD EH (by euclid_finish) (by euclid_finish)⟩
-  obtain ⟨k₃, hk₃, hk₃'⟩ := pgram_space b f c g BF CG BC FG τ₂ ⟨by euclid_finish,
-    by euclid_finish, by euclid_finish, by euclid_finish, bBF, fBF, cCG, gCG, bBC, cBC,
-    fFG, gFG, by euclid_finish, nσ BF CG (by euclid_finish) (by euclid_finish),
-    nπ BC FG (by euclid_finish) (by euclid_finish)⟩
-  obtain ⟨k₄, hk₄, hk₄'⟩ := pgram_space e f h g EF HG EH FG π₂ ⟨by euclid_finish,
-    by euclid_finish, by euclid_finish, by euclid_finish, eEF, fEF, hHG, gHG, eEH, hEH,
-    fFG, gFG, by euclid_finish, nσ EF HG (by euclid_finish) (by euclid_finish),
-    nτ EH FG (by euclid_finish) (by euclid_finish)⟩
   obtain ⟨k₅, hk₅, hk₅'⟩ := pgram_space f o g o' AF DG FG OO ψ₃ ⟨by euclid_finish,
     by euclid_finish, by euclid_finish, hOO₃, fAF, by euclid_finish, gDG, by
       euclid_finish,
@@ -159,7 +120,7 @@ theorem Parallelepiped.size_mirror {a b c d e f g h : Space.Point}
     oOO, o'OO, eEH, hEH, by euclid_finish,
     nσ BE CH (by euclid_finish) (by euclid_finish), fun p h₁ h₂ => nEH p h₂ h₁⟩
   exact mirror_volume a b c d e f g h o o' z₁ z₂ k₁ k₂ k₃ k₄ k₅ k₆ ⟨ho₁, ho₂, ho₁', ho₂',
-    rv hz₁, rv hz₁', rv hz₂, rv hz₂', hk₁, hk₁', hk₂, hk₂', hk₃, hk₃', hk₄,
+    rv hz₁, rv hz₁', rv hz₂, rv hz₂', hk₁, hk₁', hk₂, rv hk₂', hk₃, rv hk₃', hk₄,
       hk₄', hk₅, hk₅',
     hk₆, hk₆'⟩
 
@@ -901,13 +862,13 @@ theorem proposition_31_right : ∀ (a b c d e f g h p q r s p' q' r' s' : Space.
     π₂ σ₁ σ₂ τ₁ τ₂
     ⟨XU, P, RT, RW, RU, Rf, Rg, Rh, dqT, dqU, by
       have := Space.angle_symm U q T ⟨hqU.symm, hqT.symm⟩
-      have := Space.angle_symm d a b ⟨by euclid_finish, by euclid_finish⟩
+      have := Space.angle_symm d a b ⟨P.turn₂.ne_ab.symm, P.ne_ab.symm⟩
       linarith, by linarith⟩
   have h₅ := base_congr q T W U q' T' W' U' a b c d e f g h ρ₁ ρ₂ μ₁ μ ν ν' π₁
     π₂ σ₁ σ₂ τ₁ τ₂
     ⟨XU, P, dqT, dqU, by
       have := Space.angle_symm U q T ⟨hqU.symm, hqT.symm⟩
-      have := Space.angle_symm d a b ⟨by euclid_finish, by euclid_finish⟩
+      have := Space.angle_symm d a b ⟨P.turn₂.ne_ab.symm, P.ne_ab.symm⟩
       linarith⟩
   -- the parallelograms on `qt` between the same parallels [Prop. 1.35]
   have h₆ : size (pgram Y q T Z) = size (pgram q T W U) := by
@@ -919,7 +880,7 @@ theorem proposition_31_right : ∀ (a b c d e f g h p q r s p' q' r' s' : Space.
     euclid_finish
   have h₇ : size (pgram q r X T) = size (pgram q T X r) := by
     simp only [size_pgram]
-    euclid_finish
+    linarith [Space.area_symm_2 q T X, Space.area_symm_2 q X r]
   -- the same ratio to the same solid [Props. 5.7, 5.11]: equal [Prop. 5.9]
   have h₈ := XY.turn₂.size_mirror
   have h₉ := size_solid_turn₂ q T Z Y q' T' Z' Y'
