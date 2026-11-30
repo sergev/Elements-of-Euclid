@@ -50,21 +50,8 @@ theorem proposition_8_one : ∀ (a b c d e h : Point) (AB BC CD DE EA : Line),
     have q₂ : |(a─b)| = |(e─h)| := by euclid_finish
     have q₃ : |(b─h)| = |(h─b)| := segment_symmetric b h
     rw [← q₃, h₁, q₁, q₂]
-  have heb : e ≠ b := by euclid_finish
-  have heh : e ≠ h := by euclid_finish
-  have hhb : h ≠ b := by euclid_finish
-  refine ⟨⟨by euclid_finish, proposition_17' e b e h h b ⟨heb, heh, hhb, h₂⟩⟩, ?_,
-    by euclid_finish⟩
-  -- `be` is greater than `eh`, so `eh` than `hb` [Prop. 5.14]
-  have : |(e─h)| + |(h─b)| = |(e─b)| := between_if e h b (by euclid_finish)
-  have : 0 < |(h─b)| := by euclid_finish
-  have : 0 < |(e─h)| := by euclid_finish
-  by_contra hn
-  have t₁ : |(e─h)| * |(e─h)| ≤ |(e─h)| * |(h─b)| :=
-    mul_le_mul_of_nonneg_left (not_lt.mp hn) (by euclid_finish)
-  have t₂ : |(e─h)| * |(h─b)| < |(e─b)| * |(h─b)| :=
-    mul_lt_mul_of_pos_right (by linarith) ‹_›
-  linarith
+  obtain ⟨m, l⟩ := emr_of_mul e b h ⟨by euclid_finish, h₂⟩
+  exact ⟨m, l, by euclid_finish⟩
 
 /-- If straight lines `ac`, `be` subtend consecutive angles, at `b` and `a`, of an
 equilateral and equiangular pentagon, they cut one another at `h` in extreme and mean

@@ -50,19 +50,6 @@ theorem proposition_9 : ∀ (b c d g : Point) (BC : Line) (α : Circle),
     have q₂ : |(g─b)| = |(d─c)| := by euclid_finish
     have q₃ : |(b─c)| = |(c─b)| := segment_symmetric b c
     rw [← q₃, h₁, q₁, q₂]
-  have hdb : d ≠ b := by euclid_finish
-  have hdc : d ≠ c := by euclid_finish
-  have hcb : c ≠ b := by euclid_finish
-  refine ⟨⟨by euclid_finish, proposition_17' d b d c c b ⟨hdb, hdc, hcb, h₂⟩⟩, ?_⟩
-  -- `bd` is greater than `dc`, so `dc` than `cb` [Prop. 5.14]
-  have : |(d─c)| + |(c─b)| = |(d─b)| := between_if d c b (by euclid_finish)
-  have : 0 < |(c─b)| := by euclid_finish
-  have : 0 < |(d─c)| := by euclid_finish
-  by_contra hn
-  have t₄ : |(d─c)| * |(d─c)| ≤ |(d─c)| * |(c─b)| :=
-    mul_le_mul_of_nonneg_left (not_lt.mp hn) (by euclid_finish)
-  have t₅ : |(d─c)| * |(c─b)| < |(d─b)| * |(c─b)| :=
-    mul_lt_mul_of_pos_right (by linarith) ‹_›
-  linarith
+  exact emr_of_mul d b c ⟨by euclid_finish, h₂⟩
 
 end Elements.Book13

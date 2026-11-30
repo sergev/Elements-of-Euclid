@@ -59,17 +59,6 @@ theorem proposition_2 : ∀ (a b c d : Point),
   -- the remainder `HF` is equal to `BG`, the rectangle on `cd`, `db`
   have s₅ : |(c─d)| * |(b─d)| = |(c─b)| * |(c─b)| := by linarith
   -- as `dc` is to `cb`, so `cb` to `bd` [Prop. 6.17]
-  have hcd : c ≠ d := by euclid_finish
-  have hcb : c ≠ b := by euclid_finish
-  have hbd : b ≠ d := by euclid_finish
-  refine ⟨⟨hcbd, proposition_17' c d c b b d ⟨hcd, hcb, hbd, s₅⟩⟩, ?_⟩
-  -- `dc` is greater than `cb`, so `cb` than `bd` [Prop. 5.14]
-  have : 0 < |(b─d)| := by euclid_finish
-  have : |(c─b)| < |(c─d)| := by linarith
-  by_contra hn
-  have h₁ : |(c─b)| * |(c─b)| ≤ |(c─b)| * |(b─d)| :=
-    mul_le_mul_of_nonneg_left (not_lt.mp hn) (by euclid_finish)
-  have h₂ : |(c─b)| * |(b─d)| < |(c─d)| * |(b─d)| := mul_lt_mul_of_pos_right ‹_› ‹_›
-  linarith
+  exact emr_of_mul c d b ⟨hcbd, s₅⟩
 
 end Elements.Book13

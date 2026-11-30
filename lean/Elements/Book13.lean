@@ -50,10 +50,7 @@ The bridge to Book 10, in `Elements/Book13/Lemmas.lean`:
 - `CutExtremeMean l x` (`Definitions.lean`): Def. 6.3 for lengths, `∃ y, x + y = l ∧
   rect l y = sq x`, `x` the greater piece;
 - `cut_of_extremeMeanRatio`: from `extremeMeanRatio a b c` to `CutExtremeMean
-  (Length.of a b _) (Length.of a c _)`, by 6.17 and `Length.of_add`;
-- `sq_of`, `rect_of`: `sq`/`rect` of `Length.of` are the products of the figure (`rfl`),
-  and `Area.mult_val`: a real `5 * A` is `(5 : ℕ+) • A`, so 13.1's "five times" is
-  10.6's "as a number to a number".
+  (Length.of a b _) (Length.of a c _)`, by 6.17 and `Length.of_add`.
 13.6, 13.11, 13.16, 13.17 and 13.18 cross by it; 13.17's corollary states the cut of the
 cube's side with `CutExtremeMean`.
 

@@ -22,20 +22,6 @@ theorem cut_of_extremeMeanRatio : ∀ (a b c : Point) (hab : a ≠ b) (hac : a �
   exact ⟨Length.of c b hcb, Length.of_add hb hac hcb hab,
     Subtype.ext (Elements.Book6.proposition_17 a b a c c b hp)⟩
 
-/-- The square on `Length.of a b` is the product of the figure. -/
-theorem sq_of (a b : Point) (h : a ≠ b) :
-    (sq (Length.of a b h)).val = |(a─b)| * |(a─b)| :=
-  rfl
-
-/-- The rectangle on `Length.of a b`, `Length.of c d` is the product of the figure. -/
-theorem rect_of (a b c d : Point) (h : a ≠ b) (h' : c ≠ d) :
-    (rect (Length.of a b h) (Length.of c d h')).val = |(a─b)| * |(c─d)| :=
-  rfl
-
-/-- A multiple of an area, `n • A`, is the real `n * A`. -/
-theorem Area.mult_val (n : ℕ+) (A : Area) : (n • A).val = n * A.val :=
-  Positive.mult_val n A
-
 /-! Angles and circumferences -/
 
 /-- Angles as a model of magnitudes, as Book 10's lengths: positive reals. -/
@@ -67,6 +53,23 @@ theorem angle_eq_mul_of_arc {p q : Angle} {r s : Arc} (h : p ∶ q ∷ r ∶ s) 
   linear_combination h₁
 
 /-! Figures -/
+
+/-- A straight line `ab` cut at `c`, the rectangle on `ab`, `cb` equal to the square on
+`ac`: it is cut in extreme and mean ratio [Prop. 6.17], and `ac` is the greater piece
+[Prop. 5.14]. -/
+theorem emr_of_mul : ∀ (a b c : Point),
+    between a c b ∧ |(a─b)| * |(c─b)| = |(a─c)| * |(a─c)| →
+    extremeMeanRatio a b c ∧ |(c─b)| < |(a─c)| := by
+  rintro a b c ⟨hb, h⟩
+  obtain ⟨hab, hac, hcb⟩ : a ≠ b ∧ a ≠ c ∧ c ≠ b := by euclid_finish
+  have s := between_if a c b hb
+  have p₁ := length_pos_of_ne a c hac
+  have p₂ := length_pos_of_ne c b hcb
+  refine ⟨⟨hb, proposition_17' a b a c c b ⟨hab, hac, hcb, h⟩⟩, ?_⟩
+  by_contra hn
+  have h₁ := mul_le_mul_of_nonneg_left (not_lt.mp hn) p₁.le
+  have h₂ := mul_lt_mul_of_pos_right (by linarith : |(a─c)| < |(a─b)|) p₂
+  linarith
 
 open Elements.Book1 in
 /-- The figure of Prop. 2.2: the square `deab` on `ab`, cut by the parallel `cf` through

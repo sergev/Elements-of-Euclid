@@ -38,20 +38,7 @@ theorem proposition_5 : ∀ (a b c d : Point),
       linear_combination -h17 - |(c─b)| * q₂
     rw [← hDK, ← hAE]; exact this
   -- as `db` to `ba`, so `ba` to `ad` [Prop. 6.17]
-  have hbd : b ≠ d := by euclid_finish
-  have hba : b ≠ a := by euclid_finish
-  have had : a ≠ d := by euclid_finish
-  have q₆ : |(b─a)| = |(a─b)| := segment_symmetric b a
-  refine ⟨⟨by euclid_finish, proposition_17' b d b a a d ⟨hbd, hba, had, ?_⟩⟩, ?_⟩
-  · rw [q₆, ← q₃]; exact s₃
-  -- `db` is greater than `ba`, so `ba` than `ad` [Prop. 5.14]
-  have : 0 < |(a─d)| := by euclid_finish
-  have : |(a─b)| < |(b─d)| := by linarith
-  by_contra hn
-  have t₁ : |(a─b)| * |(a─b)| ≤ |(a─b)| * |(a─d)| :=
-    mul_le_mul_of_nonneg_left (q₆ ▸ not_lt.mp hn) (by euclid_finish)
-  have t₂ : |(a─b)| * |(a─d)| < |(b─d)| * |(a─d)| := mul_lt_mul_of_pos_right ‹_› ‹_›
-  rw [q₃] at s₃
-  linarith
+  exact emr_of_mul b d a ⟨by euclid_finish, by
+    rw [segment_symmetric b a, ← q₃]; exact s₃⟩
 
 end Elements.Book13
