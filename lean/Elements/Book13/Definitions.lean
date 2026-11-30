@@ -35,6 +35,11 @@ def TriFace (v : ℕ → Space.Point) (s : ℝ) : ℕ × ℕ × ℕ → Prop
     (∃ π : Space.Plane, (v a).onPlane π ∧ (v b).onPlane π ∧ (v c).onPlane π) ∧
     Space.dist (v a) (v b) = s ∧ Space.dist (v b) (v c) = s ∧ Space.dist (v c) (v a) = s
 
+/-- Three points with the sides `s` are a face: they are in a plane [Prop. 11.2]. -/
+theorem TriFace.of {v : ℕ → Space.Point} {s : ℝ} {a b c : ℕ} (h₁ : Space.dist (v a) (v b) = s)
+    (h₂ : Space.dist (v b) (v c) = s) (h₃ : Space.dist (v c) (v a) = s) : TriFace v s (a, b, c) :=
+  ⟨Space.plane_from_points _ _ _, h₁, h₂, h₃⟩
+
 /-- A square face `abcd` of `v` (Def. 1.22): in a plane, equilateral with side `s`, and
 right-angled. -/
 def SquareFace (v : ℕ → Space.Point) (s : ℝ) : ℕ × ℕ × ℕ × ℕ → Prop

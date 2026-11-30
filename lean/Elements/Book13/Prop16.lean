@@ -19,7 +19,6 @@ theorem bisector_side : ∀ (a b c g h : Point) (AB BC GH : Line),
   euclid_intros
   by_contra hn
   -- `gh` cuts `bc` at `x`, `b` excepted
-  have hbGH : ¬ b.onLine GH := by euclid_finish
   have : ∃ x, x.onLine GH ∧ x.onLine BC ∧ (between b x c ∨ x = c) := by
     by_cases hc : c.onLine GH
     · exact ⟨c, hc, by euclid_finish, Or.inr rfl⟩
@@ -29,7 +28,6 @@ theorem bisector_side : ∀ (a b c g h : Point) (AB BC GH : Line),
   obtain ⟨x, xGH, xBC, hx⟩ := this
   euclid_apply line_from_points a x as AX
   euclid_apply line_from_points h x as HX
-  have hxh : x ≠ h := by euclid_finish
   -- `xa` is equal to `xb` [Prop. 1.4]
   euclid_apply right_angle_on_lines a h g a x AB GH
   euclid_apply right_angle_on_lines a h g b x AB GH
@@ -39,7 +37,6 @@ theorem bisector_side : ∀ (a b c g h : Point) (AB BC GH : Line),
   have r₂ : ∠ a:b:x = ∠ a:b:c := by euclid_finish
   euclid_apply Elements.Book1.proposition_17 x a b AX AB BC
   have : ∠ x:a:b = ∠ a:b:x := by euclid_finish
-  have : ∠ a:b:x = ∠ x:b:a := by euclid_finish
   linarith
 
 /-- The middles `m₁`, `m₂` of equal circumferences `ab`, `bc` about `g`, found by the
@@ -397,33 +394,31 @@ theorem icosa_figure : ∀ (a b : Space.Point), a ≠ b →
   let v : ℕ → Space.Point := fun n => match n with
     | 0 => Z | 1 => Q₁ | 2 => Q₂ | 3 => Q₃ | 4 => Q₄ | 5 => Q₅
     | 6 => N₁ | 7 => N₂ | 8 => N₃ | 9 => N₄ | 10 => N₅ | _ => X
-  have pl : ∀ x y z : Space.Point, ∃ σ : Space.Plane, x.onPlane σ ∧ y.onPlane σ ∧
-      z.onPlane σ := Space.plane_from_points
   have hIco : Icosahedron v sp := by
     refine ⟨hs₀, fun F hF => ?_⟩
     simp only [icosahedronFaces, List.mem_cons, List.not_mem_nil, or_false] at hF
     rcases hF with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
       rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    · exact ⟨pl _ _ _, A₁, L₁₂, dist_rev A₂⟩
-    · exact ⟨pl _ _ _, A₂, L₂₃, dist_rev A₃⟩
-    · exact ⟨pl _ _ _, A₃, L₃₄, dist_rev A₄⟩
-    · exact ⟨pl _ _ _, A₄, L₄₅, dist_rev A₅⟩
-    · exact ⟨pl _ _ _, A₅, L₅₁, dist_rev A₁⟩
-    · exact ⟨pl _ _ _, dist_rev (sl R₁ pN₁ n₁₁ q₁), sl R₂ pN₁ n₁₂ q₂, dist_rev L₁₂⟩
-    · exact ⟨pl _ _ _, dist_rev (sl R₂ pN₂ n₂₂ q₂), sl R₃ pN₂ n₂₃ q₃, dist_rev L₂₃⟩
-    · exact ⟨pl _ _ _, dist_rev (sl R₃ pN₃ n₃₃ q₃), sl R₄ pN₃ n₃₄ q₄, dist_rev L₃₄⟩
-    · exact ⟨pl _ _ _, dist_rev (sl R₄ pN₄ n₄₄ q₄), sl R₅ pN₄ n₄₅ q₅, dist_rev L₄₅⟩
-    · exact ⟨pl _ _ _, dist_rev (sl R₅ pN₅ n₅₅ q₅), sl R₁ pN₅ n₅₁ q₁, dist_rev L₅₁⟩
-    · exact ⟨pl _ _ _, dist_rev (sl R₁ pN₁ n₁₁ q₁), dist_rev dN₅₁, sl R₁ pN₅ n₅₁ q₁⟩
-    · exact ⟨pl _ _ _, sl R₂ pN₁ n₁₂ q₂, dist_rev (sl R₂ pN₂ n₂₂ q₂), dist_rev dN₁₂⟩
-    · exact ⟨pl _ _ _, sl R₃ pN₂ n₂₃ q₃, dist_rev (sl R₃ pN₃ n₃₃ q₃), dist_rev dN₂₃⟩
-    · exact ⟨pl _ _ _, sl R₄ pN₃ n₃₄ q₄, dist_rev (sl R₄ pN₄ n₄₄ q₄), dist_rev dN₃₄⟩
-    · exact ⟨pl _ _ _, sl R₅ pN₄ n₄₅ q₅, dist_rev (sl R₅ pN₅ n₅₅ q₅), dist_rev dN₄₅⟩
-    · exact ⟨pl _ _ _, dist_rev (xn pN₁ rN₁), dN₁₂, xn pN₂ rN₂⟩
-    · exact ⟨pl _ _ _, dist_rev (xn pN₂ rN₂), dN₂₃, xn pN₃ rN₃⟩
-    · exact ⟨pl _ _ _, dist_rev (xn pN₃ rN₃), dN₃₄, xn pN₄ rN₄⟩
-    · exact ⟨pl _ _ _, dist_rev (xn pN₄ rN₄), dN₄₅, xn pN₅ rN₅⟩
-    · exact ⟨pl _ _ _, dist_rev (xn pN₅ rN₅), dN₅₁, xn pN₁ rN₁⟩
+    · exact .of A₁ L₁₂ (dist_rev A₂)
+    · exact .of A₂ L₂₃ (dist_rev A₃)
+    · exact .of A₃ L₃₄ (dist_rev A₄)
+    · exact .of A₄ L₄₅ (dist_rev A₅)
+    · exact .of A₅ L₅₁ (dist_rev A₁)
+    · exact .of (dist_rev (sl R₁ pN₁ n₁₁ q₁)) (sl R₂ pN₁ n₁₂ q₂) (dist_rev L₁₂)
+    · exact .of (dist_rev (sl R₂ pN₂ n₂₂ q₂)) (sl R₃ pN₂ n₂₃ q₃) (dist_rev L₂₃)
+    · exact .of (dist_rev (sl R₃ pN₃ n₃₃ q₃)) (sl R₄ pN₃ n₃₄ q₄) (dist_rev L₃₄)
+    · exact .of (dist_rev (sl R₄ pN₄ n₄₄ q₄)) (sl R₅ pN₄ n₄₅ q₅) (dist_rev L₄₅)
+    · exact .of (dist_rev (sl R₅ pN₅ n₅₅ q₅)) (sl R₁ pN₅ n₅₁ q₁) (dist_rev L₅₁)
+    · exact .of (dist_rev (sl R₁ pN₁ n₁₁ q₁)) (dist_rev dN₅₁) (sl R₁ pN₅ n₅₁ q₁)
+    · exact .of (sl R₂ pN₁ n₁₂ q₂) (dist_rev (sl R₂ pN₂ n₂₂ q₂)) (dist_rev dN₁₂)
+    · exact .of (sl R₃ pN₂ n₂₃ q₃) (dist_rev (sl R₃ pN₃ n₃₃ q₃)) (dist_rev dN₂₃)
+    · exact .of (sl R₄ pN₃ n₃₄ q₄) (dist_rev (sl R₄ pN₄ n₄₄ q₄)) (dist_rev dN₃₄)
+    · exact .of (sl R₅ pN₄ n₄₅ q₅) (dist_rev (sl R₅ pN₅ n₅₅ q₅)) (dist_rev dN₄₅)
+    · exact .of (dist_rev (xn pN₁ rN₁)) dN₁₂ (xn pN₂ rN₂)
+    · exact .of (dist_rev (xn pN₂ rN₂)) dN₂₃ (xn pN₃ rN₃)
+    · exact .of (dist_rev (xn pN₃ rN₃)) dN₃₄ (xn pN₄ rN₄)
+    · exact .of (dist_rev (xn pN₄ rN₄)) dN₄₅ (xn pN₅ rN₅)
+    · exact .of (dist_rev (xn pN₅ rN₅)) dN₅₁ (xn pN₁ rN₁)
   -- every corner is at `t / 2 + d` from `o`: the square on it is those on the radius and
   -- its half, by 13.9's ratio [Props. 13.3, 1.47]
   set r := t / 2 + dd with hrr

@@ -249,7 +249,6 @@ theorem on_semicircle : ∀ (k p g m : Point) (KG : Line),
     linarith
   · euclid_finish
   · exfalso
-    have : between m q p := by euclid_finish
     euclid_apply Elements.Book1.proposition_21 p k g q KP KG PG KQ QG
     linarith
 

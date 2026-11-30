@@ -13,7 +13,6 @@ theorem proposition_2_lemma : ∀ (a b c : Point),
   rintro a b c ⟨hb, h5⟩
   have h₄ := Elements.Book2.proposition_4 a b c hb
   have : 0 < |(a─c)| := by euclid_finish
-  have : 0 < |(c─b)| := by euclid_finish
   by_contra hn
   nlinarith
 

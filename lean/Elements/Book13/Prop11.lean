@@ -24,9 +24,6 @@ theorem diagonal_foot : ∀ (a b c d e f : Point) (AB BC CD DE EA : Line),
   euclid_apply line_from_points f e as FE
   euclid_apply line_from_points a c as AC
   -- `fb` bisects the angle at `b`, `fa` that at `a` [Prop. 1.8]
-  have : ¬ f.onLine AB := by euclid_finish
-  have : f ≠ b := by euclid_finish
-  have : ¬ a.onLine FB := by euclid_finish
   euclid_apply Elements.Book1.proposition_8 b a f b c f AB FA FB BC FC FB
   euclid_apply Elements.Book1.proposition_8 a b f a e f AB FB FA EA FE FA
   euclid_apply sum_angles_onlyif a e b f EA AB
@@ -35,10 +32,8 @@ theorem diagonal_foot : ∀ (a b c d e f : Point) (AB BC CD DE EA : Line),
   euclid_apply extend_point AB b a as x
   euclid_apply Elements.Book1.proposition_32 c b a x BC AB AC
   have t₁ : ∠ f:a:b = ∠ e:a:f := by euclid_finish
-  have t₂ : ∠ e:a:b = ∠ e:a:f + ∠ f:a:b := by euclid_finish
   have t₃ : ∠ c:b:a = ∠ a:b:c := by euclid_finish
   have t₄ : ∠ a:c:b = ∠ b:a:c := by euclid_finish
-  have t₅ : ∠ c:b:a + ∠ b:a:c + ∠ a:c:b = ∟ + ∟ := by euclid_finish
   have h₁ : 5 * ∠ f:a:b = 3 * ∟ := by linarith
   have h₂ : 5 * ∠ b:a:c = 2 * ∟ := by linarith
   have hR : (0 : ℝ) < ∟ := by euclid_finish
@@ -49,7 +44,6 @@ theorem diagonal_foot : ∀ (a b c d e f : Point) (AB BC CD DE EA : Line),
   -- `m` falls between `b` and `f`: else `f` would be within the angle `bac`, and `baf`
   -- less than `bac`
   have hm : between b m f := by
-    have : b ≠ m := by euclid_finish
     have : m ≠ f := by
       intro hmf
       subst hmf
@@ -61,7 +55,7 @@ theorem diagonal_foot : ∀ (a b c d e f : Point) (AB BC CD DE EA : Line),
       euclid_finish
     · exfalso
       euclid_apply sum_angles_onlyif a b c f AB AC
-      have : ∠ b:a:c = ∠ f:a:b + ∠ f:a:c := by euclid_finish
+      have : 0 ≤ ∠ f:a:c := by euclid_finish
       linarith
   -- `ba`, `bm` equal to `bc`, `bm`, the angles at `b` equal: `am` is equal to `mc`, and
   -- the angles at `m` right [Props. 1.4, 1.13]

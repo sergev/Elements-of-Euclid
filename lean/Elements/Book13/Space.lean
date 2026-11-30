@@ -16,7 +16,6 @@ theorem right_off_line : ∀ (a p b : Space.Point) (L : Space.Line),
   euclid_apply Space.pull_point p π as p'
   euclid_apply Space.pull_point b π as b'
   euclid_apply Space.pull_line L π as L'
-  have h₁ : ∠ a':p':b' = ∟ := by euclid_finish
   have := off_line_of_right a' p' b' L' (by euclid_finish)
   euclid_finish
 

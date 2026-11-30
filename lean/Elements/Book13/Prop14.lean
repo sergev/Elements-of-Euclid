@@ -110,28 +110,24 @@ theorem proposition_14 : ∀ (a b : Space.Point), a ≠ b →
   have tm : Space.dist c m = t := hm
   let v : ℕ → Space.Point := fun n => match n with
     | 0 => a | 1 => f | 2 => b | 3 => h | 4 => l | _ => m
-  have pl : ∀ x y z : Space.Point, ∃ σ : Space.Plane, x.onPlane σ ∧ y.onPlane σ ∧
-      z.onPlane σ := Space.plane_from_points
   refine ⟨v, s, c, t, ⟨pos_of_sq hs₀ hss (by linarith [mul_pos tpos tpos]), fun F hF => ?_⟩,
     fun i hi => ?_, ?_, ?_⟩
   · simp only [octahedronFaces, List.mem_cons, List.not_mem_nil, or_false] at hF
     rcases hF with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    · exact ⟨pl _ _ _, rfl, side ncf hlc (rl' hf ncf) tf tl,
-        side hlc nca (rl ha nca) tl ta⟩
-    · exact ⟨pl _ _ _, side ncf ncb r₂ tf ht.symm, side ncb hlc (rl' hb ncb) ht.symm tl,
-        side hlc ncf (rl hf ncf) tl tf⟩
-    · exact ⟨pl _ _ _, side ncb nch r₃ ht.symm th, side nch hlc (rl' hh nch) th tl,
-        side hlc ncb (rl hb ncb) tl ht.symm⟩
-    · exact ⟨pl _ _ _, side nch nca r₄ th ta, side nca hlc (rl' ha nca) ta tl,
-        side hlc nch (rl hh nch) tl th⟩
-    · exact ⟨pl _ _ _, rfl, side ncf hmc (rm' hf ncf) tf tm,
-        side hmc nca (rm ha nca) tm ta⟩
-    · exact ⟨pl _ _ _, side ncf ncb r₂ tf ht.symm, side ncb hmc (rm' hb ncb) ht.symm tm,
-        side hmc ncf (rm hf ncf) tm tf⟩
-    · exact ⟨pl _ _ _, side ncb nch r₃ ht.symm th, side nch hmc (rm' hh nch) th tm,
-        side hmc ncb (rm hb ncb) tm ht.symm⟩
-    · exact ⟨pl _ _ _, side nch nca r₄ th ta, side nca hmc (rm' ha nca) ta tm,
-        side hmc nch (rm hh nch) tm th⟩
+    · exact .of rfl (side ncf hlc (rl' hf ncf) tf tl) (side hlc nca (rl ha nca) tl ta)
+    · exact .of (side ncf ncb r₂ tf ht.symm) (side ncb hlc (rl' hb ncb) ht.symm tl)
+        (side hlc ncf (rl hf ncf) tl tf)
+    · exact .of (side ncb nch r₃ ht.symm th) (side nch hlc (rl' hh nch) th tl)
+        (side hlc ncb (rl hb ncb) tl ht.symm)
+    · exact .of (side nch nca r₄ th ta) (side nca hlc (rl' ha nca) ta tl)
+        (side hlc nch (rl hh nch) tl th)
+    · exact .of rfl (side ncf hmc (rm' hf ncf) tf tm) (side hmc nca (rm ha nca) tm ta)
+    · exact .of (side ncf ncb r₂ tf ht.symm) (side ncb hmc (rm' hb ncb) ht.symm tm)
+        (side hmc ncf (rm hf ncf) tm tf)
+    · exact .of (side ncb nch r₃ ht.symm th) (side nch hmc (rm' hh nch) th tm)
+        (side hmc ncb (rm hb ncb) tm ht.symm)
+    · exact .of (side nch nca r₄ th ta) (side nca hmc (rm' ha nca) ta tm)
+        (side hmc nch (rm hh nch) tm th)
   · exact (((((Enclosed.zero.succ ta).succ tf).succ ht.symm).succ th).succ tl).succ tm i hi
   · -- `ab` is double `cb`
     rw [oa.dist ob, ← between_if a' c' b' w₁, w₂, ht, tb]

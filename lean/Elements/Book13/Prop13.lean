@@ -132,8 +132,6 @@ theorem proposition_13 : ∀ (a b : Space.Point), a ≠ b →
     rw [Space.dist_symm o c, hd, (by linarith : Space.dist c o = |(c'─b')| / 2)] at this
     exact sq_inj (Space.dist_nonneg o q) (by linarith) (by linarith)
   let v : ℕ → Space.Point := fun n => match n with | 0 => e | 1 => f | 2 => g | _ => k
-  have pl : ∀ x y z : Space.Point, ∃ σ : Space.Plane, x.onPlane σ ∧ y.onPlane σ ∧
-      z.onPlane σ := Space.plane_from_points
   have hkv : ∀ {q}, Space.dist k q = sd → Space.dist q k = sd := fun h => by
     rw [Space.dist_symm]; exact h
   refine ⟨v, sd, o, 3 / 2 * |(c'─b')|,
@@ -141,10 +139,10 @@ theorem proposition_13 : ∀ (a b : Space.Point), a ≠ b →
     ?_⟩
   · simp only [pyramidFaces, List.mem_cons, List.not_mem_nil, or_false] at hF
     rcases hF with rfl | rfl | rfl | rfl
-    · exact ⟨pl _ _ _, rfl, fg, ge⟩
-    · exact ⟨pl _ _ _, rfl, hkv (toK hf nfc df), toK he nec de⟩
-    · exact ⟨pl _ _ _, fg, hkv (toK hg ngc dg), toK hf nfc df⟩
-    · exact ⟨pl _ _ _, ge, hkv (toK he nec de), toK hg ngc dg⟩
+    · exact .of rfl fg ge
+    · exact .of rfl (hkv (toK hf nfc df)) (toK he nec de)
+    · exact .of fg (hkv (toK hg ngc dg)) (toK hf nfc df)
+    · exact .of ge (hkv (toK he nec de)) (toK hg ngc dg)
   · exact (((Enclosed.zero.succ (toO he nec de)).succ (toO hf nfc df)).succ
       (toO hg ngc dg)).succ dok i hi
   · rw [oa.dist ob]

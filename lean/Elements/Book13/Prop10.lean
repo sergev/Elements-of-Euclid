@@ -65,7 +65,6 @@ theorem proposition_10 : ∀ (a b c d e f p q : Point) (AB BC CD DE EA PQ : Line
   euclid_apply proposition_32 b a f g AB FA FB
   -- `fm` cuts `ab` at `n`
   euclid_apply intersection_lines FL AB as n
-  have hn : between f n l := by euclid_finish
   have hn' : between a n b := by euclid_finish
   -- `abf` is equiangular to `bfn` [Prop. 1.32]: as `ab` to `bf`, so `fb` to `bn`
   -- [Prop. 6.4], and the rectangle on `ab`, `bn` is the square on `bf` [Prop. 6.17]
