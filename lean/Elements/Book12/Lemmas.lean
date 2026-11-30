@@ -115,6 +115,40 @@ theorem halfSpace_congr {δ : Space.Plane} {x y : Space.Point} (h : x.sameSide y
     · exact Or.inl h'
     · exact Or.inr (Space.same_side_trans p y x δ ⟨h', Space.same_side_symm x y δ h⟩)
 
+/-- A point at an end of the straight line `ab`, or between, placed on a plane. -/
+theorem over_seg {π : Space.Plane} {a' b' z' : Point} {a b z : Space.Point}
+    (oa : π.over a' a) (ob : π.over b' b) (oz : π.over z' z) :
+    (z' = a' ∨ z' = b' ∨ between a' z' b') ↔ (z = a ∨ z = b ∨ Space.between a z b) := by
+  constructor
+  · rintro (e | e | h)
+    · exact Or.inl (Space.over_unique π z' z a ⟨oz, e ▸ oa⟩)
+    · exact Or.inr (Or.inl (Space.over_unique π z' z b ⟨oz, e ▸ ob⟩))
+    · exact Or.inr (Or.inr (Space.over_between π a' z' b' a z b ⟨oa, oz, ob, h⟩))
+  · rintro (e | e | h)
+    · exact Or.inl (Space.over_inj π z' a' a ⟨e ▸ oz, oa⟩)
+    · exact Or.inr (Or.inl (Space.over_inj π z' b' b ⟨e ▸ oz, ob⟩))
+    · exact Or.inr (Or.inr (Space.over_between' π a' z' b' a z b ⟨oa, oz, ob, h⟩))
+
+/-- A point on the ray from `b` through `e`, placed on a plane. -/
+theorem over_ray {π : Space.Plane} {b' d' e' : Point} {b d e : Space.Point}
+    (ob : π.over b' b) (od : π.over d' d) (oe : π.over e' e) :
+    (d' = e' ∨ between b' e' d' ∨ between b' d' e') ↔
+      (d = e ∨ Space.between b e d ∨ Space.between b d e) := by
+  constructor
+  · rintro (h | h | h)
+    · exact Or.inl (Space.over_unique π d' d e ⟨od, h ▸ oe⟩)
+    · exact Or.inr (Or.inl (Space.over_between π b' e' d' b e d ⟨ob, oe, od, h⟩))
+    · exact Or.inr (Or.inr (Space.over_between π b' d' e' b d e ⟨ob, od, oe, h⟩))
+  · rintro (h | h | h)
+    · exact Or.inl (Space.over_inj π d' e' e ⟨h ▸ od, oe⟩)
+    · exact Or.inr (Or.inl (Space.over_between' π b' e' d' b e d ⟨ob, oe, od, h⟩))
+    · exact Or.inr (Or.inr (Space.over_between' π b' d' e' b d e ⟨ob, od, oe, h⟩))
+
+/-- A figure in the half-space of `a` is in that of `b`, on the same side. -/
+theorem halfSpace_of_sub {X : Set Space.Point} {δ : Space.Plane} {a b : Space.Point}
+    (h : X ⊆ halfSpace δ a) (hs : b.sameSide a δ) : X ⊆ halfSpace δ b := by
+  rwa [halfSpace_congr hs]
+
 /-- Points on one side of a plane are together in its half-spaces. -/
 theorem halfSpace_mem {δ : Space.Plane} {p q x : Space.Point} (hs : p.sameSide q δ) :
     p ∈ halfSpace δ x ↔ q ∈ halfSpace δ x := by

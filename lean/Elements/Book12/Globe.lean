@@ -2134,16 +2134,7 @@ theorem ray_inside {σ δab δbc δca : Space.Plane} {o a b c p : Space.Point}
   have hod : o ≠ d := fun e => ho (e ▸ dσ)
   -- in `τ`: `p` within the angle `bod`
   obtain ⟨d₁, od₁⟩ := Space.pull_point d τ dτ
-  have ray : d = d₀ ∨ Space.between b d₀ d ∨ Space.between b d d₀ := by
-    rcases hd₂ with e | h | h
-    · exact Or.inl (Space.over_unique σ d₂ d d₀ ⟨od, e ▸ od₀₂⟩)
-    · exact Or.inr (Or.inl (Space.over_between σ b₂ d₀₂ d₂ b d₀ d ⟨ob₂, od₀₂, od, h⟩))
-    · exact Or.inr (Or.inr (Space.over_between σ b₂ d₂ d₀₂ b d d₀ ⟨ob₂, od, od₀₂, h⟩))
-  have ray₁ : d₁ = d₀₁ ∨ between b₁ d₀₁ d₁ ∨ between b₁ d₁ d₀₁ := by
-    rcases ray with e | h | h
-    · exact Or.inl (Space.over_inj τ d₁ d₀₁ d ⟨od₁, e ▸ od₀⟩)
-    · exact Or.inr (Or.inl (Space.over_between' τ b₁ d₀₁ d₁ b d₀ d ⟨ob, od₀, od₁, h⟩))
-    · exact Or.inr (Or.inr (Space.over_between' τ b₁ d₁ d₀₁ b d d₀ ⟨ob, od₁, od₀, h⟩))
+  have ray₁ := (over_ray ob od₁ od₀).mpr ((over_ray ob₂ od od₀₂).mp hd₂)
   have d₀OB : ¬ d₀₁.onLine OB₁ := by euclid_finish
   have hd₁b : d₁ ≠ b₁ := fun e => hdb (Space.over_unique τ d₁ d b ⟨od₁, e ▸ ob⟩)
   have v₁ : p₁.sameSide d₁ OB₁ := by
@@ -3308,9 +3299,7 @@ theorem column_cells (c : ℕ) {τ₁ τ₂ : Space.Plane} (oτ₁ : o.onPlane �
       · obtain ⟨-, -, -, -, sC, -⟩ := col E T RP hP (c + 1) 1 le_rfl (by omega)
         refine ⟨π, RP.1, by rw [hm0]; exact Space.over_on_plane π _ _ (E.oK c),
           by rw [hm0]; exact Space.over_on_plane π _ _ (E.oK (c + 1)),
-          (Space.same_side_not_on _ _ π sC).1, fun p hp => ?_⟩
-        have := Wπ hp.1.1
-        rwa [halfSpace_congr (Space.same_side_symm _ _ π sC)] at this
+          (Space.same_side_not_on _ _ π sC).1, fun p hp => halfSpace_of_sub Wπ sC hp.1.1⟩
       · have hC := (LP q hq₀ (by omega)).2.2.2 (c + 1) (Or.inr rfl) (q + 1) hq.le
         have Cn := hC.2.2 (by omega)
         refine ⟨Lf q, hLo q, hLa q, hLb q, Cn, fun p hp => ?_⟩
@@ -3318,8 +3307,7 @@ theorem column_cells (c : ℕ) {τ₁ τ₂ : Space.Plane} (oτ₁ : o.onPlane �
           have := cutPre_sub (δ := fun l => Lf (l + 1)) (b := fun _ => P) (l := q - 1)
             (by omega) hp.1.2
           rwa [show q - 1 + 1 = q by omega] at this
-        rwa [halfSpace_congr (Space.same_side_symm _ _ _ (strictS (hC.1 (by omega))
-            Cn))] at h₁
+        exact halfSpace_of_sub (fun _ h => h) (strictS (hC.1 (by omega)) Cn) h₁
     have aτ₂ := (Space.same_side_not_on _ _ τ₂ (side₂ q (by omega))).1
     have cτ₁ := (Space.same_side_not_on _ _ τ₁ (side₁ (q + 1) hq)).1
     have hA := (LP (q + 1) (by omega) hq).2.2.2 c (Or.inl rfl) q (by omega)
@@ -3343,13 +3331,9 @@ theorem column_cells (c : ℕ) {τ₁ τ₂ : Space.Plane} (oτ₁ : o.onPlane �
         omega))
       (memY (c + 1) (Or.inr rfl) (q + 1) (by omega) le_rfl)
       (memY c (Or.inl rfl) (q + 1) (by omega) le_rfl)
-      (fun p hp => ⟨⟨⟨Yβ hp, by
-          have := W₂ hp.1.1
-          rwa [halfSpace_congr (Space.same_side_symm _ _ _ (side₂ q (by omega)))] at
-              this⟩,
-        by have := hp.2; rwa [← halfSpace_congr sA] at this⟩, by
-          have := W₁ hp.1.1
-          rwa [halfSpace_congr (Space.same_side_symm _ _ _ (side₁ (q + 1) hq))] at this⟩)
+      (fun p hp => ⟨⟨⟨Yβ hp, halfSpace_of_sub W₂ (side₂ q (by omega)) hp.1.1⟩,
+        by have := hp.2; rwa [← halfSpace_congr sA] at this⟩,
+        halfSpace_of_sub W₁ (side₁ (q + 1) hq) hp.1.1⟩)
   have top : volumeOf (sphere o s ∩ Yt) ≤ Space.volume (M c (n - 1)) (M (c + 1) (n - 1))
       P o ∧
       Space.volume (M c (n - 1)) (M (c + 1) (n - 1)) P o < volumeOf (sphere o R ∩ Yt) :=
@@ -3372,34 +3356,27 @@ theorem column_cells (c : ℕ) {τ₁ τ₂ : Space.Plane} (oτ₁ : o.onPlane �
       intro j' hj' i hi₁ hi₂
       refine ⟨Wv j' hj' i hi₂, mem_cutPre (fun l hl => ?_)⟩
       exact ((LP (l + 1) (by omega) (by omega)).2.2.2 j' hj' i hi₂).1 (by omega)
+    have r₁ := rad c (n - 1) (by omega)
+    have r₂ := rad (c + 1) (n - 1) (by omega)
+    have r₃ : Space.dist o P = R := by rw [← hmn c]; exact rad c n le_rfl
+    have Yo : o ∈ Yt := ⟨Wo, mem_cutPre (fun l _ => Or.inl (hLo (l + 1)))⟩
+    have y₁ := memYt c (Or.inl rfl) (n - 1) le_rfl (by omega)
+    have y₂ := memYt (c + 1) (Or.inr rfl) (n - 1) le_rfl (by omega)
+    have y₃ := hmn c ▸ memYt c (Or.inl rfl) n (by omega) le_rfl
     refine ⟨?_, cell_strict oa ob op Tr ho (hLo (n - 1)) (hLa (n - 1)) (hLb (n - 1))
-      (rad c (n - 1) (by omega)) (rad (c + 1) (n - 1) (by omega))
-      (by rw [← hmn c]; exact rad c n le_rfl) Yt (hW.inter (sconvex_cutPre _ _ _))
-      (hWc.inter (scone_cutPre (fun l => hLo (l + 1)) _ _))
-      ⟨Wo, mem_cutPre (fun l _ => Or.inl (hLo (l + 1)))⟩
-      (memYt c (Or.inl rfl) (n - 1) le_rfl (by omega))
-      (memYt (c + 1) (Or.inr rfl) (n - 1) le_rfl (by omega))
-      (hmn c ▸ memYt c (Or.inl rfl) n (by omega) le_rfl)⟩
+      r₁ r₂ r₃ Yt (hW.inter (sconvex_cutPre _ _ _))
+      (hWc.inter (scone_cutPre (fun l => hLo (l + 1)) _ _)) Yo y₁ y₂ y₃⟩
     exact (cell_compare oa ob op Tr ho (hLo (n - 1)) (hLa (n - 1)) (hLb (n - 1)) PL
       oτ₂ (all₂ (n - 1) (by omega)) Pτ₂ (Space.same_side_not_on _ _ τ₂ (side₂ (n - 1)
         (by omega))).1 oτ₁ Pτ₁ (all₁ (n - 1) (by omega))
       (Space.same_side_not_on _ _ τ₁ (side₁ (n - 1) (by omega))).1
-      (rad c (n - 1) (by omega)) (rad (c + 1) (n - 1) (by omega))
-      (by rw [← hmn c]; exact rad c n le_rfl) (clear σf bound) Yt
-      (hW.inter (sconvex_cutPre _ _ _)) ⟨Wo, mem_cutPre (fun l _ => Or.inl (hLo (l + 1)))⟩
-      (memYt c (Or.inl rfl) (n - 1) le_rfl (by omega))
-      (memYt (c + 1) (Or.inr rfl) (n - 1) le_rfl (by omega))
-      (hmn c ▸ memYt c (Or.inl rfl) n (by omega) le_rfl)
+      r₁ r₂ r₃ (clear σf bound) Yt (hW.inter (sconvex_cutPre _ _ _)) Yo y₁ y₂ y₃
       (fun p hp => ⟨⟨by
           have := cutPre_sub (δ := fun l => Lf (l + 1)) (b := fun _ => P) (l := n - 2)
             (by omega) hp.2
-          rwa [show n - 2 + 1 = n - 1 by omega] at this, by
-          have := W₂ hp.1
-          rwa [halfSpace_congr (Space.same_side_symm _ _ _ (side₂ (n - 1) (by omega)))]
-            at this⟩, by
-          have := W₁ hp.1
-          rwa [halfSpace_congr (Space.same_side_symm _ _ _ (side₁ (n - 1) (by omega)))]
-            at this⟩)).1
+          rwa [show n - 2 + 1 = n - 1 by omega] at this,
+        halfSpace_of_sub W₂ (side₂ (n - 1) (by omega)) hp.1⟩,
+        halfSpace_of_sub W₁ (side₁ (n - 1) (by omega)) hp.1⟩)).1
   have dec : ∀ X : Set Space.Point, SBounded X → volumeOf (X ∩ W) =
       sumTo (fun l => volumeOf (X ∩ (Y l ∩ halfSpace (Df l) (M (c + 1) l))) +
         volumeOf (X ∩ (Y l ∩ halfSpace (Df l) (M c (l + 1))))) (n - 1) +

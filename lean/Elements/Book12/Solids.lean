@@ -1157,11 +1157,7 @@ theorem Upright.wall_mem (U : Upright π s h a' b' c' AB BC CA a b c d e f)
     y ∈ placed σ (quadrangle a₂ b₂ e₂ d₂ AB₂ BE₂ ED₂ DA₂) := by
   have aπ := U.Rd.1
   have bπ := U.Re.1
-  have hz : z = a ∨ z = b ∨ Space.between a z b := by
-    rcases hz' with e | e | hb
-    · exact Or.inl (Space.over_unique π z' z a ⟨oz, e ▸ U.oa⟩)
-    · exact Or.inr (Or.inl (Space.over_unique π z' z b ⟨oz, e ▸ U.ob⟩))
-    · exact Or.inr (Or.inr (Space.over_between π a' z' b' a z b ⟨U.oa, oz, U.ob, hb⟩))
+  have hz := (over_seg U.oa U.ob oz).mp hz'
   have zL : z.onLine L := by
     rcases hz with e | e | hb
     · rw [e]; exact W.aL
@@ -1176,10 +1172,7 @@ theorem Upright.wall_mem (U : Upright π s h a' b' c' AB BC CA a b c d e f)
   obtain ⟨y₂, oy₂⟩ := Space.pull_point y σ yσ
   refine ⟨y₂, Elements.Book12.wall_mem a₂ b₂ d₂ e₂ z₂ y₂ AB₂ BE₂ ED₂ DA₂
     ⟨U.rect W, ?_, ?_⟩, oy₂⟩
-  · rcases hz with e | e | hb
-    · exact Or.inl (Space.over_inj σ z₂ a₂ a ⟨e ▸ oz₂, W.oa⟩)
-    · exact Or.inr (Or.inl (Space.over_inj σ z₂ b₂ b ⟨e ▸ oz₂, W.ob⟩))
-    · exact Or.inr (Or.inr (Space.over_between' σ a₂ z₂ b₂ a z b ⟨W.oa, oz₂, W.ob, hb⟩))
+  · exact (over_seg W.oa W.ob oz₂).mpr hz
   · rcases hy with e | ⟨Ry, sy, hy⟩
     · exact Or.inl (Space.over_inj σ y₂ z₂ z ⟨e ▸ oy₂, oz₂⟩)
     · refine Or.inr ⟨fun hne => ?_, fun hne => ?_, ?_, ?_⟩
@@ -1441,11 +1434,7 @@ theorem Upright.wall_in (U : Upright π s h a' b' c' AB BC CA a b c d e f)
     ⟨U.rect W, hy₂⟩
   obtain ⟨z, oz₂⟩ := Space.push_point z₂ σ
   have zσ := Space.over_on_plane σ z₂ z oz₂
-  have hzs : z = a ∨ z = b ∨ Space.between a z b := by
-    rcases hz with e | e | hb
-    · exact Or.inl (Space.over_unique σ z₂ z a ⟨oz₂, e ▸ W.oa⟩)
-    · exact Or.inr (Or.inl (Space.over_unique σ z₂ z b ⟨oz₂, e ▸ W.ob⟩))
-    · exact Or.inr (Or.inr (Space.over_between σ a₂ z₂ b₂ a z b ⟨W.oa, oz₂, W.ob, hb⟩))
+  have hzs := (over_seg W.oa W.ob oz₂).mp hz
   have zπ : z.onPlane π := by
     rcases hzs with e | e | hb
     · rw [e]; exact aπ
