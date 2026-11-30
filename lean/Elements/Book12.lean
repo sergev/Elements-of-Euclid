@@ -20,6 +20,8 @@ import Elements.Book12.Prop13
 import Elements.Book12.Prop14
 import Elements.Book12.Prop15
 import Elements.Book12.Prop16
+import Elements.Book12.Above
+import Elements.Book12.Section
 import Elements.Book12.Globe
 import Elements.Book12.Polyhedron
 import Elements.Book12.Prop17

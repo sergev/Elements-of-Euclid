@@ -62,16 +62,18 @@ theorem foot_farther : ∀ (o y x m d a g : Point) (OY OD : Line),
     ⟨by euclid_finish, by euclid_finish⟩
   have e₁ : |(o─y)| = |(o─m)| + |(m─y)| := by euclid_finish
   have e₂ : |(o─d)| = |(o─g)| + |(g─d)| := by euclid_finish
-  have s₁ : |(m─x)| = |(x─m)| := by euclid_finish
-  have s₂ : |(g─a)| = |(a─g)| := by euclid_finish
-  have s₃ : |(y─m)| = |(m─y)| := by euclid_finish
-  have s₄ : |(d─g)| = |(g─d)| := by euclid_finish
-  have s₅ : |(o─x)| = |(x─o)| := by euclid_finish
+  have s₃ : |(y─m)| = |(o─y)| - |(o─m)| := by euclid_finish
+  have s₄ : |(d─g)| = |(o─y)| - |(o─g)| := by euclid_finish
   have n₁ : 0 ≤ |(y─x)| := by euclid_finish
   have n₂ : 0 < |(o─y)| := by euclid_finish
-  have n₃ : 0 ≤ |(o─m)| := by euclid_finish
-  have n₄ : 0 ≤ |(o─g)| := by euclid_finish
-  nlinarith
+  -- the squares on `yx`, `da` are double the square on the radius, less twice the
+  -- rectangles of the radius with `om`, `og`
+  rw [← ‹|(o─y)| = |(o─x)|›] at q₁
+  rw [‹|(o─a)| = |(o─y)|›] at q₃
+  rw [s₃] at q₂
+  rw [s₄] at q₄
+  by_contra hge
+  linarith [mul_self_lt_mul_self n₁ c, mul_le_mul_of_nonneg_left (not_lt.mp hge) n₂.le]
 
 /-- The tangent to the lesser circle `β` at `g`, on the radius `od` of the greater `α`,
 meets `α` at `a`: the angle `doa` is acute [Props. 1.11, 1.17]. -/

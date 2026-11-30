@@ -1,5 +1,6 @@
 import Elements.Book11.Prop18
 import Elements.Book12.Prop08
+import Elements.Book12.Above
 import Elements.Book12.Pyramid
 import Elements.Book12.Slice
 
@@ -16,28 +17,6 @@ namespace Elements.Book12
 open Elements.Book5 Elements.Book6 Elements.Book11
 
 /-! Distances -/
-
-/-- Prop. 1.20 for any three points: `ac` is not greater than `ab`, `bc` together. -/
-theorem dist_le : ∀ (a b c : Point), |(a─c)| ≤ |(a─b)| + |(b─c)| := by
-  intro a b c
-  have n₁ := segment_gte_zero (a─b)
-  have n₂ := segment_gte_zero (b─c)
-  by_cases hab : a = b
-  · subst hab; linarith
-  by_cases hbc : b = c
-  · subst hbc; linarith
-  by_cases hac : a = c
-  · subst hac
-    have := zero_segment_onlyif a a rfl
-    linarith
-  obtain ⟨AB, hAB⟩ := line_from_points a b hab
-  by_cases hc : c.onLine AB
-  · rcases between_points a b c AB ⟨hab, hbc, fun h => hac h.symm, hAB.1, hAB.2, hc⟩
-      with h | h | h <;> euclid_finish
-  · obtain ⟨BC, hBC⟩ := line_from_points b c hbc
-    obtain ⟨AC, hAC⟩ := line_from_points a c hac
-    have := Elements.Book1.proposition_20 b a c AB AC BC (by euclid_finish)
-    euclid_finish
 
 /-- The same in space. -/
 theorem sdist_le (a b c : Space.Point) :
@@ -278,34 +257,6 @@ theorem columnOver_cut {π : Space.Plane} {s : Space.Point} {h : ℝ} {R : Set P
 
 /-! The upright plane on a straight line, as System E's plane -/
 
-/-- Straight lines `fc`, `pq` at right angles to a straight line `M` do not meet
-[Prop. 1.28], and `p` is on the side of `q` of `fc`. -/
-theorem perp_parallel : ∀ (c q f p : Point) (M FC PQ : Line),
-    c.onLine M ∧ q.onLine M ∧ c ≠ q ∧ ¬ f.onLine M ∧ ¬ p.onLine M ∧ ∠ f:c:q = ∟ ∧
-    ∠ p:q:c = ∟ ∧
-    distinctPointsOnLine f c FC ∧ distinctPointsOnLine p q PQ →
-    ¬ PQ.intersectsLine FC ∧ p.sameSide q FC := by
-  rintro c q f p M FC PQ ⟨hc, hq, hcq, hf, hp, a₁, a₂, hFC, hPQ⟩
-  have par : ¬ PQ.intersectsLine FC := fun h => parallel_of_right c q f p M FC PQ
-    ⟨⟨hc, hq, hcq⟩, by euclid_finish, by euclid_finish, a₁, a₂⟩ (intersection_symm _ _ h)
-  exact ⟨par, by euclid_finish⟩
-
-/-- Two straight lines at right angles to `M` at one point `z` are one [Prop. 1.11]. -/
-theorem perp_unique : ∀ (z c p w : Point) (M ZP ZW : Line),
-    z.onLine M ∧ c.onLine M ∧ z ≠ c ∧ ¬ p.onLine M ∧ ¬ w.onLine M ∧ ∠ p:z:c = ∟ ∧
-    ∠ w:z:c = ∟ ∧ distinctPointsOnLine p z ZP ∧ distinctPointsOnLine w z ZW →
-    ZP = ZW := by
-  rintro z c p w M ZP ZW ⟨hz, hc, hzc, hp, hw, a₁, a₂, hZP, hZW⟩
-  obtain ⟨f, hf, a₃⟩ := Elements.Book1.proposition_11_end c z M ⟨hc, hz, hzc.symm⟩
-  have hfc : f ≠ c := by euclid_finish
-  obtain ⟨FC, hFC⟩ := line_from_points f c hfc
-  have hFC : distinctPointsOnLine f c FC := ⟨hFC.1, hFC.2, hfc⟩
-  obtain ⟨par₁, -⟩ := perp_parallel c z f p M FC ZP
-    ⟨hc, hz, hzc.symm, hf, hp, a₃, a₁, hFC, hZP⟩
-  obtain ⟨par₂, -⟩ := perp_parallel c z f w M FC ZW
-    ⟨hc, hz, hzc.symm, hf, hw, a₃, a₂, hFC, hZW⟩
-  exact parallel_line_unique z FC ZP ZW (by euclid_finish)
-
 /-- The rectangle `abed` on `ab`: its sides, right angles at `a`, `b`, and `ad`, `be`
 equal on one side of `ab`. -/
 abbrev Rect (a b d e : Point) (AB BE ED DA : Line) : Prop :=
@@ -391,6 +342,7 @@ theorem Upright.rot (U : Upright π s h a' b' c' AB BC CA a b c d e f) :
   have T := U.T
   exact ⟨by euclid_finish, U.ob, U.oc, U.oa, U.Re, U.Rf, U.Rd, U.he, U.hf, U.hd, U.se,
     U.sf, U.sd⟩
+
 /-- The upright plane on `ab` and its rectangle. -/
 theorem Upright.exists_wall (U : Upright π s h a' b' c' AB BC CA a b c d e f) :
     ∃ (σ : Space.Plane) (L : Space.Line) (a₂ b₂ d₂ e₂ : Point) (AB₂ BE₂ ED₂ DA₂ : Line),

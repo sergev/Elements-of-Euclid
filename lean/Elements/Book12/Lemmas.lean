@@ -123,20 +123,6 @@ theorem halfSpace_congr {δ : Space.Plane} {x y : Space.Point} (h : x.sameSide y
     · exact Or.inl h'
     · exact Or.inr (Space.same_side_trans p y x δ ⟨h', Space.same_side_symm x y δ h⟩)
 
-/-- A point at an end of the straight line `ab`, or between, placed on a plane. -/
-theorem over_seg {π : Space.Plane} {a' b' z' : Point} {a b z : Space.Point}
-    (oa : π.over a' a) (ob : π.over b' b) (oz : π.over z' z) :
-    (z' = a' ∨ z' = b' ∨ between a' z' b') ↔ (z = a ∨ z = b ∨ Space.between a z b) := by
-  constructor
-  · rintro (e | e | h)
-    · exact Or.inl (Space.over_unique π z' z a ⟨oz, e ▸ oa⟩)
-    · exact Or.inr (Or.inl (Space.over_unique π z' z b ⟨oz, e ▸ ob⟩))
-    · exact Or.inr (Or.inr (oa.push_between oz ob h))
-  · rintro (e | e | h)
-    · exact Or.inl (Space.over_inj π z' a' a ⟨e ▸ oz, oa⟩)
-    · exact Or.inr (Or.inl (Space.over_inj π z' b' b ⟨e ▸ oz, ob⟩))
-    · exact Or.inr (Or.inr (oa.pull_between oz ob h))
-
 /-- A point on the ray from `b` through `e`, placed on a plane. -/
 theorem over_ray {π : Space.Plane} {b' d' e' : Point} {b d e : Space.Point}
     (ob : π.over b' b) (od : π.over d' d) (oe : π.over e' e) :
@@ -299,6 +285,7 @@ theorem segment_apart : ∀ (a b c p : Point) (AB BC CA : Line) (α : Circle),
       euclid_finish
     euclid_apply (circle_points_between x c b α)
     euclid_finish
+
 /-- A quadrilateral is in a convex figure that has its angles. -/
 theorem quadrangle_subset : ∀ (a b c d : Point) (AB BC CD DA : Line) (S : Set Point),
     quadrilateral a b c d AB BC CD DA → Convex S → a ∈ S → b ∈ S → c ∈ S → d ∈ S →
