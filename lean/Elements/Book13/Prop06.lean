@@ -4,7 +4,6 @@ namespace Elements.Book13
 
 open Elements.Book5 Elements.Book6 Elements.Book10
 
-set_option maxHeartbeats 1000000 in
 /-- If a rational straight line `ab` is cut in extreme and mean ratio at `c`, each piece
 is an apotome: the greater `ac`, and the lesser `cb` a first apotome, relative to `ab`.
 The figure is System E's, the lines Book 10's `Length` (`Length.of`). -/

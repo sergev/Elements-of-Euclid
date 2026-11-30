@@ -4,7 +4,6 @@ namespace Elements.Book13
 
 open Elements.Book6
 
-set_option maxHeartbeats 1000000 in
 /-- If `ab` is cut in extreme and mean ratio at `c`, `ac` the greater piece, the squares
 on the whole `ab` and the lesser piece `bc` are together three times the square on `ac`.
 The square `AE` on `ab` with its figure (Prop. 2.4). -/

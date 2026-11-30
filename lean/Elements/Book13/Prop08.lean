@@ -4,8 +4,6 @@ namespace Elements.Book13
 
 open Elements.Book1 Elements.Book6
 
-set_option systemE.saturateBudget 100000 in
-set_option maxHeartbeats 8000000 in
 /-- 13.8 for one of the lines: `be`, subtending the angle at `a`, is cut by `ac` at `h` in
 extreme and mean ratio, and its greater piece `eh` is equal to the side. -/
 theorem proposition_8_one : ∀ (a b c d e h : Point) (AB BC CD DE EA : Line),

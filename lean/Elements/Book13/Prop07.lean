@@ -4,7 +4,6 @@ namespace Elements.Book13
 
 open Elements.Book1
 
-set_option maxHeartbeats 4000000 in
 /-- 13.7 for consecutive angles: if the angles at `a`, `b`, `c` of an equilateral
 pentagon are equal, so is the angle at `e`. -/
 theorem proposition_7_consecutive : ∀ (a b c d e : Point) (AB BC CD DE EA : Line),
@@ -30,7 +29,6 @@ theorem proposition_7_consecutive : ∀ (a b c d e : Point) (AB BC CD DE EA : Li
   euclid_apply equal_angles e b f d d BE DE
   euclid_finish
 
-set_option maxHeartbeats 4000000 in
 /-- 13.7 for angles not consecutive: if the angles at `a`, `c`, `d` of an equilateral
 pentagon are equal, so is the angle at `e`. -/
 theorem proposition_7_apart : ∀ (a b c d e : Point) (AB BC CD DE EA : Line),

@@ -4,8 +4,6 @@ namespace Elements.Book13
 
 open Elements.Book1
 
-set_option systemE.saturateBudget 100000 in
-set_option maxHeartbeats 8000000 in
 /-- If an equilateral triangle is inscribed in a circle, the square on its side is three
 times the square on the radius. Euclid: the circumference `be` is a sixth of the circle,
 so `be` is the hexagon's side, equal to the radius `de` [Prop. 4.15 corr.]; here the

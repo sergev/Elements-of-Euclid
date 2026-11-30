@@ -174,8 +174,6 @@ theorem five_angles {α : Circle} {f : Point} {θ A : ℝ}
       rcases mul_eq_zero.mp this with h | h <;> linarith
     rw [h₁, hk]; ring
 
-set_option systemE.saturateBudget 100000 in
-set_option maxHeartbeats 4000000 in
 /-- The lemma of 13.18: the angle of an equilateral and equiangular pentagon is one and
 a fifth of a right angle. The circle about it, its centre `f` [Prop. 4.14]; `fa`, …, `fe`
 cut the angles in half [Prop. 1.8]; the five angles at `f` are equal [Prop. 1.8] and make

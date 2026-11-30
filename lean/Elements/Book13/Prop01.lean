@@ -4,7 +4,6 @@ namespace Elements.Book13
 
 open Elements.Book6
 
-set_option maxHeartbeats 1000000 in
 /-- If a straight line `ab` is cut in extreme and mean ratio at `c`, and `ad`, half of
 `ab`, is added to the greater piece `ac`, the square on `cd` is five times the square on
 `da`. The squares `AE` on `ab` and `DF` on `dc`, with their figures (Props. 2.2, 2.4);

@@ -4,7 +4,6 @@ namespace Elements.Book13
 
 open Elements.Book6
 
-set_option maxHeartbeats 1000000 in
 /-- If `ab` is cut in extreme and mean ratio at `c`, and the greater piece `ac` is cut in
 half at `d`, the square on `bd` is five times the square on `dc`. The square `AE` on
 `ab`, cut by the parallel through `c` (Prop. 2.2), and the square `DN` on `db` with its

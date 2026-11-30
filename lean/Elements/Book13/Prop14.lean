@@ -4,8 +4,6 @@ namespace Elements.Book13
 
 open Elements.Book1 Elements.Book11 Elements.Book12
 
-set_option systemE.saturateBudget 100000 in
-set_option maxHeartbeats 4000000 in
 /-- The middle `c` of `ab` [Prop. 1.10], and `f`, `h` on the straight line at right angles
 to `ab` at `c` [Prop. 1.11], on either side, each equal to `cb` [Prop. 1.3]: `f` is
 Euclid's `D` on the semicircle on `ab`. -/
@@ -35,7 +33,6 @@ theorem base_eq {c p q : Space.Point} {t s : ℝ} (hp : p ≠ c) (hq : q ≠ c)
   rw [Space.dist_symm p c, h₁, h₂, ← hs] at h
   exact sq_inj (Space.dist_nonneg p q) hs' h
 
-set_option maxHeartbeats 4000000 in
 /-- To construct an octahedron, enclose it in a sphere with the given diameter `ab`, and
 show that the square on the diameter is double the square on the side. Euclid lays out
 the square `efgh` with the side `db`, and `kl`, `km` at right angles to its plane at its

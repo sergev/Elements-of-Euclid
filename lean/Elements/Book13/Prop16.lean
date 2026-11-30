@@ -7,8 +7,6 @@ namespace Elements.Book13
 
 open Elements.Book1 Elements.Book3
 
-set_option systemE.saturateBudget 100000 in
-set_option maxHeartbeats 8000000 in
 /-- The straight line `gh` at right angles to `ab` at its middle `h` does not separate `b`
 from `c`, when the angle `abc`, with `ab` equal to `bc`, is greater than a right angle:
 else it would cut `bc` at `x`, `xa` equal to `xb` [Prop. 1.4], and the triangle `abx`
@@ -44,8 +42,6 @@ theorem bisector_side : ∀ (a b c g h : Point) (AB BC GH : Line),
   have : ∠ a:b:x = ∠ x:b:a := by euclid_finish
   linarith
 
-set_option systemE.saturateBudget 100000 in
-set_option maxHeartbeats 8000000 in
 /-- The middles `m₁`, `m₂` of equal circumferences `ab`, `bc` about `g`, found by the
 perpendiculars `gh₁`, `gh₂` drawn across: the circumference `m₁m₂` is equal to `ab`
 [C.N. 2], and so the chord [Prop. 3.29]. `gb` separates `a` from `c`, and `gh₁` does not
@@ -71,8 +67,6 @@ theorem mid_chord : ∀ (a b c g h₁ h₂ m₁ m₂ : Point) (AB BC GB GM : Lin
   euclid_apply proposition_29 m₁ m₂ a b g g MM AB α α
   euclid_finish
 
-set_option systemE.saturateBudget 100000 in
-set_option maxHeartbeats 8000000 in
 /-- `mid_chord` in a regular pentagon about `g`: the middles of the circumferences `ab`,
 `bc` are a side apart. -/
 theorem mid_chord_step : ∀ (a b c d e g h₁ h₂ m₁ m₂ : Point) (AB BC CD DE EA : Line)
@@ -116,8 +110,6 @@ theorem between_on_ray : ∀ (a m w z : Point) (L : Line),
   euclid_intros
   euclid_finish
 
-set_option systemE.saturateBudget 100000 in
-set_option maxHeartbeats 16000000 in
 /-- The circle `EFGHK` of 13.16, about `g` with the radius `gy`: the equilateral and
 equiangular pentagon `abcde` in it [Prop. 4.11], and the middles `m₁`, …, `m₅` of its
 circumferences [Props. 1.12, 3.26]. The halves `am₁`, `m₁b`, … are the decagon's side,
@@ -271,8 +263,6 @@ theorem edge_apex {π : Space.Plane} {v e z q : Space.Point} {t d s : ℝ}
   rw [Space.dist_symm z v, Space.dist_symm q e, h₁, h₂, h₃] at this
   exact sq_inj (Space.dist_nonneg z q) hs₀ (by linarith)
 
-set_option systemE.saturateBudget 100000 in
-set_option maxHeartbeats 4000000 in
 /-- At `e` of the plane `π`, `eq` at right angles to it on the side of `p`, equal to
 `c₀c₁` [Props. 11.12, 1.3]. -/
 theorem raise : ∀ (e c₀ c₁ p : Space.Point) (π : Space.Plane),
@@ -288,8 +278,6 @@ theorem raise : ∀ (e c₀ c₁ p : Space.Point) (π : Space.Plane),
   exact ⟨q, Rq, Space.same_side_trans q x p π
     ⟨same_side_on_ray q e x L π ⟨he, R.2.1, eL, xL, qL, hqe, hn⟩, hx⟩, hd⟩
 
-set_option systemE.saturateBudget 100000 in
-set_option maxHeartbeats 4000000 in
 /-- On a straight line, `o` on the ray from `b` towards `z`, and `x` on the ray towards
 `y` beyond `b` from `z`: `b` is between `o` and `x`. -/
 theorem between_rays : ∀ (z b y o x : Space.Point) (L : Space.Line),
@@ -320,7 +308,6 @@ theorem radius_eq : ∀ (g x y : Point) (α : Circle),
   euclid_intros
   euclid_finish
 
-set_option maxHeartbeats 16000000 in
 /-- The icosahedron of 13.16 in a sphere with the diameter `ab`, as lengths: `t` the
 radius of the circle `EFGHK` (`ab` cut at `c`, `ac` four times `cb`, `bd` at right angles
 on the semicircle [Props. 6.9, 6.8]), `d` the decagon's side in it, `s` the pentagon's.
@@ -593,7 +580,6 @@ namespace Elements.Book13
 
 open Elements.Book5 Elements.Book10
 
-set_option maxHeartbeats 4000000 in
 /-- To construct an icosahedron, enclose it in a sphere with the given rational diameter
 `ab`, and show that its side is minor (`icosa_figure`). The square on the diameter is five
 times that on the radius of the circle `EFGHK`: the radius is rational [Prop. 10.6, Def.

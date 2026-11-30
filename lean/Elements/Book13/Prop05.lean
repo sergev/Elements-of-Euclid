@@ -4,7 +4,6 @@ namespace Elements.Book13
 
 open Elements.Book6
 
-set_option maxHeartbeats 1000000 in
 /-- If `ab` is cut in extreme and mean ratio at `c`, `ac` the greater piece, and `ad`
 equal to `ac` is added, `db` is cut in extreme and mean ratio at `a`, and `ab` is the
 greater piece. The square `AE` on `ab` with its figure (Prop. 2.4), and `DK`, the

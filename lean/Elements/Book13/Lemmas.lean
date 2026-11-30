@@ -91,7 +91,6 @@ theorem square_cut : ∀ (a b c : Point), between a c b →
   use d, e, f
   euclid_finish
 
-set_option maxHeartbeats 1000000 in
 /-- Prop. 4.14 with the centre placed: the circle `α` about an equilateral and equiangular
 pentagon, its centre `f` within the pentagon, on the side of each side towards the other
 vertices (Prop. 4.13's centre). -/
@@ -120,8 +119,6 @@ theorem pentagon_circle : ∀ (a b c d e : Point) (AB BC CD DE EA : Line),
   euclid_apply (point_on_circle_if f a e α)
   use f, α
 
-set_option systemE.saturateBudget 100000 in
-set_option maxHeartbeats 4000000 in
 /-- The perpendicular `fh` from the centre to the chord `ab`, drawn across to `k` on the
 circle, bisects the chord, the angle `afb` and the circumference `ab` [Props. 1.12, 1.5,
 1.26, 3.26]; and the chords `ak`, `kb` are equal [Prop. 3.29]. -/
@@ -155,8 +152,6 @@ theorem bisect_arc : ∀ (a b f : Point) (AB : Line) (α : Circle),
   use h, k
   euclid_finish
 
-set_option systemE.saturateBudget 100000 in
-set_option maxHeartbeats 4000000 in
 /-- In an equilateral pentagon inscribed in a circle, the angles at `b` and `c` are equal:
 `bac` is equal to `bca` [Prop. 1.5], and to `bdc`, in the same segment [Prop. 3.21], and
 `bdc` to `cbd` [Prop. 1.5]; the triangles `bca`, `cbd` have two angles and the side `bc`
@@ -189,8 +184,6 @@ theorem pentagon_equiangular : ∀ (a b c d e f : Point) (AB BC CD DE EA : Line)
     ⟨by euclid_finish, hf, by euclid_finish, by euclid_finish, h₁⟩
   exact ⟨t₄, t₁, t₂, t₃⟩
 
-set_option systemE.saturateBudget 100000 in
-set_option maxHeartbeats 4000000 in
 /-- The circumferences on the sides of a pentagon inscribed in a circle, away from the
 centre within it, make the whole circle (C.N. 2): the diagonals `ac`, `ad` cut off
 `b` and `e`. -/
@@ -217,8 +210,6 @@ theorem pentagon_arcs : ∀ (a b c d e f : Point) (AB BC CD DE EA : Line) (α : 
     Elements.Book3.arc_symm d e f α, Elements.Book3.arc_symm e a f α]
   linarith
 
-set_option systemE.saturateBudget 100000 in
-set_option maxHeartbeats 4000000 in
 /-- The angles of a pentagon are six right angles: the diagonals `ac`, `ad` divide it into
 three triangles [Prop. 1.32]. -/
 theorem pentagon_angles : ∀ (a b c d e : Point) (AB BC CD DE EA : Line),
@@ -241,8 +232,6 @@ theorem pentagon_angles : ∀ (a b c d e : Point) (AB BC CD DE EA : Line),
 
 /-! Spheres -/
 
-set_option systemE.saturateBudget 100000 in
-set_option maxHeartbeats 8000000 in
 /-- If the angle `kpg` is right, `p` is on the circle on the diameter `kg`: the
 semicircle on `kg` passes through `p`. Else let `mp` meet the circle at `q`; the angle at
 `q` is right [Prop. 3.31], and `p` within the triangle `kqg`, or `q` within `kpg`, would
@@ -271,8 +260,6 @@ theorem on_semicircle : ∀ (k p g m : Point) (KG : Line),
     euclid_apply Elements.Book1.proposition_21 p k g q KP KG PG KQ QG
     linarith
 
-set_option systemE.saturateBudget 100000 in
-set_option maxHeartbeats 8000000 in
 /-- `on_semicircle` in space: if the angle `kpg` is right, `p` is on the sphere about the
 middle `o` of `kg`, in the plane of `k`, `p`, `g`. -/
 theorem on_sphere : ∀ (k p g o : Space.Point) (KG : Space.Line),
@@ -296,8 +283,6 @@ theorem on_sphere : ∀ (k p g o : Space.Point) (KG : Space.Line),
   have e₄ : |(o'─p')| = |(p'─o')| := segment_symmetric o' p'
   linarith
 
-set_option systemE.saturateBudget 100000 in
-set_option maxHeartbeats 8000000 in
 /-- The semicircle on `ab`, and the perpendicular `cd` from `c` on `ab` to it: the angle
 `adb` is right [Prop. 3.31], and `bd`, `ad`, `cd` are mean proportionals [Prop. 6.8],
 as rectangles. -/
@@ -359,8 +344,6 @@ theorem cut_part (n : ℕ+) (hn : 1 < n) : ∀ (a b : Point) (AB : Line),
 
 /-! The cube -/
 
-set_option systemE.saturateBudget 100000 in
-set_option maxHeartbeats 4000000 in
 /-- The face `abcd` of a parallelepiped with equal sides `ab`, `ad` at a right angle is a
 square [Props. 11.24, 1.34, 1.29]. -/
 theorem _root_.Elements.Book11.Parallelepiped.square {a b c d e f g h : Space.Point}
@@ -387,8 +370,6 @@ theorem squareFace_of (v : ℕ → Space.Point) (s : ℝ) (i j k l : ℕ) (π : 
   have := Space.dist_symm (v i) (v l)
   exact ⟨⟨π, hi, hj, hk, hl⟩, h₁, h.1, h.2.1, by linarith, h₃, h.2.2⟩
 
-set_option systemE.saturateBudget 100000 in
-set_option maxHeartbeats 4000000 in
 /-- A cube on `ab` in the plane `π`, its upper face on the side of `p` [Def. 11.25]: the
 square on `ab` [Prop. 1.46], `ae` equal to it at right angles to the plane [Props. 11.12,
 1.3], and the solid on `ab`, `ad`, `ae` completed [Prop. 11.27]; its faces are squares,

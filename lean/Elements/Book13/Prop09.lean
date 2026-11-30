@@ -4,8 +4,6 @@ namespace Elements.Book13
 
 open Elements.Book1 Elements.Book6
 
-set_option systemE.saturateBudget 100000 in
-set_option maxHeartbeats 8000000 in
 /-- If the sides of the hexagon `cd` and of the decagon `bc` inscribed in one circle are
 laid down straight on, the whole `bd` is cut in extreme and mean ratio at `c`, and the
 hexagon's side `dc` is the greater piece. The hexagon's side is the radius

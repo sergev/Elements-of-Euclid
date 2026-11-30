@@ -12,8 +12,6 @@ open Elements.Book11 Elements.Book12
 
 /-! Space lemmas -/
 
-set_option systemE.saturateBudget 100000 in
-set_option maxHeartbeats 4000000 in
 /-- Prop. 1.48 in space: the square on `bc` equal to those on `ba`, `ac`, with `c` off the
 straight line `ab`: the angle `bac` is right. -/
 theorem right_of_sq : ∀ (a b c : Space.Point) (L : Space.Line),
@@ -38,8 +36,6 @@ theorem right_of_sq : ∀ (a b c : Space.Point) (L : Space.Line),
   rw [Space.over_angle π b' a' c' b a c ⟨‹_›, ‹_›, ‹_›⟩]
   exact this
 
-set_option systemE.saturateBudget 100000 in
-set_option maxHeartbeats 4000000 in
 /-- Perpendiculars `fp`, `f'p'` on opposite sides of `ff'`: the square on `pp'` is the
 squares on `ff'` and on `fp`, `f'p'` together [Props. 1.3, 1.33, 1.29, 1.47]. -/
 theorem perp_opp : ∀ (f f' p p' : Point) (L : Line),
@@ -147,8 +143,6 @@ theorem above_opp {π : Space.Plane} {f f' s s' : Space.Point} (Rs : RightToPlan
   rw [Space.dist_symm s f, Space.dist_symm s' f']
   exact this
 
-set_option systemE.saturateBudget 100000 in
-set_option maxHeartbeats 4000000 in
 /-- `x` with `ax`, `xb` together equal to `ab` is between `a` and `b`: off the straight
 line, the two would be greater [Prop. 1.20]. -/
 theorem between_of_sum : ∀ (a x b : Space.Point), a ≠ x ∧ x ≠ b ∧ a ≠ b ∧
@@ -186,8 +180,6 @@ theorem between_of_sum : ∀ (a x b : Space.Point), a ≠ x ∧ x ≠ b ∧ a �
     have := Elements.Book11.proposition_1_20 x a b XA L BX (by euclid_finish)
     linarith
 
-set_option systemE.saturateBudget 100000 in
-set_option maxHeartbeats 4000000 in
 /-- Points `x`, `y` between `a`, `b` at equal distances from `a` are one. -/
 theorem eq_of_between : ∀ (a b x y : Space.Point), Space.between a x b ∧
     Space.between a y b ∧ Space.dist a x = Space.dist a y → x = y := by
@@ -231,8 +223,6 @@ theorem mid_unique {a b x y : Space.Point} {r : ℝ} (hr : 0 < r)
   exact eq_of_between a b x y ⟨between_of_sum a x b ⟨ne h₁, ne h₂, hab, by linarith⟩,
     between_of_sum a y b ⟨ne h₃, ne h₄, hab, by linarith⟩, by rw [h₁, h₃]⟩
 
-set_option systemE.saturateBudget 100000 in
-set_option maxHeartbeats 4000000 in
 /-- Three points each two of whose distances are together greater than the third are a
 triangle. -/
 theorem tri_of_lt : ∀ (a b c : Space.Point), a ≠ b ∧ b ≠ c ∧ c ≠ a ∧
@@ -297,8 +287,6 @@ theorem angle_eq_of_sides {x y z x₀ y₀ z₀ : Space.Point} {s c : ℝ} (hc :
 
 /-! The square face -/
 
-set_option systemE.saturateBudget 100000 in
-set_option maxHeartbeats 4000000 in
 /-- Prop. 1.47 for a right angle `xyz`. -/
 theorem sq_of_right : ∀ (x y z : Point), x ≠ y ∧ z ≠ y ∧ ∠ x:y:z = ∟ →
     |(x─z)| * |(x─z)| = |(x─y)| * |(x─y)| + |(y─z)| * |(y─z)| := by
@@ -318,8 +306,6 @@ theorem sq_on_perp : ∀ (x₀ y w x z : Point) (M L : Line),
   sq_of_right x y z ⟨h.2.2.2.2.2.2.2.1, h.2.2.2.2.2.2.2.2.2.1,
     right_angle_on_lines x₀ y w x z M L h⟩
 
-set_option systemE.saturateBudget 100000 in
-set_option maxHeartbeats 4000000 in
 /-- Perpendiculars `fp`, `f'p'` of equal length on one side of `ff'` make a rectangle:
 `pp'` is `ff'`, and the angles at `p`, `p'` are right [Props. 1.33, 1.47, 1.48]. -/
 theorem rect_side : ∀ (f f' p p' : Point) (L : Line),
@@ -341,8 +327,6 @@ theorem rect_side : ∀ (f f' p p' : Point) (L : Line),
     ⟨by euclid_finish, by rw [h₂]; euclid_finish⟩
   exact ⟨e, r₁, r₂⟩
 
-set_option systemE.saturateBudget 100000 in
-set_option maxHeartbeats 4000000 in
 /-- The square `abcd` with the side `2h`, the middles `n`, `m`, `k` of `da`, `bc`, `dc`,
 the centre `p` the middle of `nm`, and `r`, `s` on `nm` at `g` from `p` towards `n`, `m`
 (Euclid's `R`, `S` on `NO`, his `P`, `H` here `p`, `k`): the lines in it. -/
@@ -461,7 +445,6 @@ theorem square_frame : ∀ (a b c d n m p k r s : Point) (NM AB : Line) (h g : �
   obtain ⟨p₃, -⟩ := perp_parallel n a m b DA NM AB (by euclid_finish)
   exact ⟨a₁, q₄, q₆, t₁, t₂, by euclid_finish, r₅, q₅, t₃, t₄, t₅, q₁₀, a₄, t₈, t₉, t₁₀⟩
 
-set_option maxHeartbeats 4000000 in
 /-- `square_frame` for a square face in space, in its plane `τ`. -/
 theorem ridge_frame : ∀ (a b c d n m p k r s : Space.Point) (τ : Space.Plane) (h g : ℝ),
     a.onPlane τ ∧ b.onPlane τ ∧ c.onPlane τ ∧ d.onPlane τ ∧

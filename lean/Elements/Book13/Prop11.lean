@@ -5,8 +5,6 @@ namespace Elements.Book13
 
 open Elements.Book1 Elements.Book6
 
-set_option systemE.saturateBudget 100000 in
-set_option maxHeartbeats 8000000 in
 /-- In an equilateral and equiangular pentagon with `f` equidistant from `a`, `b`, `c`,
 `e` and within the angles at `a`, `b`, the straight line `bf` cuts the diagonal `ac` at
 right angles at its middle `m`, and `m` falls between `b` and `f`: the angle `baf`, half
@@ -74,8 +72,6 @@ theorem diagonal_foot : ∀ (a b c d e f : Point) (AB BC CD DE EA : Line),
   use m
   euclid_finish
 
-set_option systemE.saturateBudget 100000 in
-set_option maxHeartbeats 8000000 in
 /-- The diagonal `ac` of a regular pentagon is cut in extreme and mean ratio, its greater
 piece the side [Prop. 13.8]; with half of it, `cm`, added, the square on the whole is
 five times the square on `cm` [Prop. 13.1]. -/
@@ -111,8 +107,6 @@ theorem order_on_diameter : ∀ (b m f k k₁ h : Point),
   euclid_intros
   constructor <;> euclid_finish
 
-set_option systemE.saturateBudget 100000 in
-set_option maxHeartbeats 16000000 in
 /-- The figure of 13.11 as lengths: `bf` drawn across to `h`, `fk` a quarter of `fa` on
 `fh`, `bf` cutting `ac` at `m`. The square on `mk` is five times that on `kf`, and the
 square on `ab` is the rectangle on `hb`, `bm`. -/
@@ -220,7 +214,6 @@ theorem proposition_11_figure : ∀ (a b c d e f : Point) (AB BC CD DE EA : Line
   linarith
 
 open Elements.Book5 Elements.Book10 in
-set_option maxHeartbeats 4000000 in
 /-- If an equilateral pentagon is inscribed in a circle with a rational diameter, the side
 of the pentagon is minor. The figure is System E's (`proposition_11_figure`), the lines
 Book 10's: `bk`, `km` are rational and commensurable in square only, `mb` a fourth

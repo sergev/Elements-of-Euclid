@@ -5,8 +5,6 @@ namespace Elements.Book13
 
 open Elements.Book1 Elements.Book11 Elements.Book12
 
-set_option systemE.saturateBudget 100000 in
-set_option maxHeartbeats 4000000 in
 /-- An equilateral triangle inscribed in a circle [Prop. 4.2]: equiangular to the
 equilateral triangle of 1.1, so equilateral [Props. 1.5, 1.6]. -/
 theorem inscribed_equilateral : ∀ (o d : Point) (α : Circle), o.isCentre α ∧
@@ -25,8 +23,6 @@ theorem inscribed_equilateral : ∀ (o d : Point) (α : Circle), o.isCentre α �
   use e, f, g
   euclid_finish
 
-set_option systemE.saturateBudget 100000 in
-set_option maxHeartbeats 4000000 in
 /-- On a straight line of space, of two points on one side of `c`, the nearer is between
 `c` and the farther. -/
 theorem between_of_lt : ∀ (c x y : Space.Point) (L : Space.Line),
@@ -52,7 +48,6 @@ theorem between_of_lt : ∀ (c x y : Space.Point) (L : Space.Line),
     have : |(c'─x')| = |(c'─y')| + |(y'─x')| := by linarith
     linarith
 
-set_option maxHeartbeats 8000000 in
 /-- To construct a pyramid, enclose it in a sphere with the given diameter `ab`, and show
 that the square on the diameter is one and a half times the square on the side. `ab` cut
 at `c`, `ac` double `cb` [Prop. 6.9], the semicircle on `ab`, `cd` at right angles

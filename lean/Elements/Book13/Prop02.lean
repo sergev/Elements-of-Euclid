@@ -17,7 +17,6 @@ theorem proposition_2_lemma : ∀ (a b c : Point),
   by_contra hn
   nlinarith
 
-set_option maxHeartbeats 1000000 in
 /-- If the square on `ab` is five times the square on its piece `ac`, and `cd`, double
 `ac`, is cut in extreme and mean ratio, the greater piece is `cb`, the rest of `ab`. The
 squares `AF` on `ab`, with its figure (Prop. 2.4), and `CG` on `cd`, cut by `BE`

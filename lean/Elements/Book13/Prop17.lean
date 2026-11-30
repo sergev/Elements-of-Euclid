@@ -8,8 +8,6 @@ open Elements.Book1 Elements.Book11 Elements.Book12
 
 /-! The face in its plane: the pentagon about its axis -/
 
-set_option systemE.saturateBudget 100000 in
-set_option maxHeartbeats 4000000 in
 /-- Points of a straight line `M` not meeting `L` are on one side of `L`. -/
 theorem same_side_of_parallel : ∀ (a b : Point) (L M : Line),
     a.onLine M ∧ b.onLine M ∧ ¬ L.intersectsLine M ∧ ¬ a.onLine L ∧ ¬ b.onLine L →
@@ -20,8 +18,6 @@ theorem same_side_of_parallel : ∀ (a b : Point) (L M : Line),
   have := intersection_lines_opposing a b L M ⟨this, ‹_›, ‹_›⟩
   contradiction
 
-set_option systemE.saturateBudget 100000 in
-set_option maxHeartbeats 4000000 in
 /-- The side `UV`: `b`, `c` and `w` on one side. -/
 theorem axis_side_uv : ∀ (u b w c v x h : Point) (UV BC XH : Line),
     u.onLine UV ∧ x.onLine UV ∧ v.onLine UV ∧ b.onLine BC ∧ h.onLine BC ∧ c.onLine BC ∧
@@ -39,8 +35,6 @@ theorem axis_side_uv : ∀ (u b w c v x h : Point) (UV BC XH : Line),
   have := same_side_of_parallel h c UV BC ⟨‹_›, ‹_›, ‹_›, ‹_›, hc⟩
   euclid_finish
 
-set_option systemE.saturateBudget 100000 in
-set_option maxHeartbeats 4000000 in
 /-- The side `UB`: `w`, `c`, `v` on one side. The parallel `uk` to the axis, `k` on
 `BC` [Prop. 1.31]: `hk` is `xu` [Prop. 1.34], less than `hb`, so `k` is between `h`, `b`.
 -/
@@ -88,8 +82,6 @@ theorem axis_side_ub : ∀ (u b w c v x h : Point) (UV BC XH UB : Line),
     · euclid_finish
   euclid_finish
 
-set_option systemE.saturateBudget 100000 in
-set_option maxHeartbeats 4000000 in
 /-- The side `BW`: `c`, `v`, `u` on one side. If `BW` met `UV` at `p`, `p` would be on
 `b`'s side of the axis beyond `b`; the parallel `bk` to the axis,
   `k` on `UV`: `xk` is `hb`
@@ -152,8 +144,6 @@ theorem axis_side_bw : ∀ (u b w c v x h : Point) (UV BC XH BW : Line),
       exact ⟨by assumption, by assumption⟩
   euclid_finish
 
-set_option systemE.saturateBudget 100000 in
-set_option maxHeartbeats 4000000 in
 /-- The face `wcvub` of 13.17 about its axis `xhw` is a pentagon: `uv` parallel to `bc`,
 the axis through their middles `x`, `h`, `xu` less than `hb`, `xv` than `hc`. -/
 theorem pentagon_of_axis : ∀ (u b w c v x h : Point) (WC CV VU UB BW BC XH : Line),
@@ -173,8 +163,6 @@ theorem pentagon_of_axis : ∀ (u b w c v x h : Point) (WC CV VU UB BW BC XH : L
 
 /-! The ridge and the axis -/
 
-set_option systemE.saturateBudget 100000 in
-set_option maxHeartbeats 4000000 in
 /-- Perpendiculars `ru`, `px`, `sv` of equal length on one side of `rs`, `p` between `r`,
 `s`: `x` is between `u`, `v`, `ux` is `rp` and `xv` is `ps` [Props. 1.33, 1.14]. -/
 theorem rect_mid : ∀ (r p s u x v : Point) (L : Line),
@@ -203,8 +191,6 @@ theorem rect_mid : ∀ (r p s u x v : Point) (L : Line),
     by euclid_finish, by euclid_finish, by euclid_finish⟩
   refine ⟨by euclid_finish, by euclid_finish, by euclid_finish⟩
 
-set_option systemE.saturateBudget 100000 in
-set_option maxHeartbeats 4000000 in
 /-- Euclid's 6.32 for the axis: `tw` at right angles to `hq` at `t`, `px` to `hp` at `p`,
 the angle `qhp` right, `tw` to `th` as `hp` to `px` (`th` the lesser piece of `hp`, `tw`,
 `px` the greater): `whx` is one straight line. -/
@@ -240,7 +226,6 @@ theorem ridge_straight : ∀ (h q t w p x : Point) (HQ HP : Line) (g k : ℝ),
     by euclid_finish, by euclid_finish, by euclid_finish, by euclid_finish,
     by euclid_finish, r⟩
 
-set_option maxHeartbeats 4000000 in
 /-- `rect_mid` in space: `u`, `x`, `v` raised to equal heights over `r`, `p`, `s` of `τ`,
 on one side, `p` between `r`, `s` [Props. 11.6, 11.7]. -/
 theorem above_mid {τ : Space.Plane} {r p s u x v : Space.Point} (Ru : RightToPlane u r τ)
@@ -301,7 +286,6 @@ theorem above_mid {τ : Space.Plane} {r p s u x v : Space.Point} (Ru : RightToPl
   exact ⟨Space.over_between ρ u' x' v' u x v ⟨ou, ox, ov, b'⟩,
     by rw [D' ou ox, D' or op]; exact f₁, by rw [D' ox ov, D' op os]; exact f₂⟩
 
-set_option maxHeartbeats 4000000 in
 /-- `ridge_straight` in space, in the plane `σ` through `h`, `p`, `x`: `tw` at right
 angles to the face `π` at `t` on `hq`, `px` to `τ` at `p`, `hq` to `τ` at `h`; `w`, `p` on
 either side of `π`, `t`, `x` of `τ`. -/
@@ -361,7 +345,6 @@ theorem axis_space {π τ σ : Space.Plane} {h q t w p x : Space.Point} {g k : �
       Rx.2.1, s₂⟩⟩
   exact Space.over_between σ w' h' x' w h x ⟨ow, oh, ox, this⟩
 
-set_option maxHeartbeats 4000000 in
 /-- The face `BWCVU` of 13.17 is plane and equiangular. `UV`, `BC` at right angles to the
 plane `σ` of the axis `XHW` at `X`, `H` are parallel [Prop. 11.6], and their plane holds
 the axis, and so `W` [Prop. 11.1]. Its angles at `W`, `V`, `U` are equal, the sides
@@ -483,8 +466,6 @@ theorem dist_of_sq {a b : Space.Point} {t : ℝ} (h : Space.dist a b * Space.dis
     (ht : 0 ≤ t) : Space.dist a b = t := by
   exact sq_inj (Space.dist_nonneg a b) ht h
 
-set_option systemE.saturateBudget 100000 in
-set_option maxHeartbeats 4000000 in
 /-- `r` between `n`, `p`, `s` between `p`, `m`, `p` between `n`, `m`: `p` is between `r`,
 `s`. -/
 theorem between_join : ∀ (n r p s m : Space.Point), Space.between n r p ∧
@@ -503,7 +484,6 @@ theorem between_join : ∀ (n r p s m : Space.Point), Space.between n r p ∧
   have : between r' p' s' := by euclid_finish
   exact Space.over_between π r' p' s' r p s ⟨‹_›, ‹_›, ‹_›, this⟩
 
-set_option maxHeartbeats 16000000 in
 /-- One face of the dodecahedron, Euclid's `BWCVU`: `B`, `C` the corners `v 0`, `v 1`,
 `W` (`v 8`) an end of the ridge over the base `0123`, `U`, `V` (`v 12`, `v 13`) the
 ridge over the side `4510`. `H`, `Q`, `P` the middles of `BC` and the centres of the
@@ -723,7 +703,6 @@ theorem face0 {w : ℕ → Space.Point} {h g : ℝ} (RG : Ridged w h g)
   exact ⟨⟨ρ', p₁, p₂, p₃, p₄, p₅⟩, e₁, e₂, e₃, e₄, e₅, by rw [a₁, θ], θ, by rw [a₂, θ],
     by rw [a₃, θ], by rw [a₄, θ]⟩
 
-set_option maxHeartbeats 4000000 in
 /-- The end `U` (`v 12`) of a ridge is on the cube's sphere. `O'` raised over the centre
 `P` of the face, inside, to half the side is the middle of the diagonal `BF`
 (`v 0`, `v 6`) [Prop. 1.47], so the centre of the sphere [Prop. 11.38]; and the square on
@@ -793,8 +772,6 @@ theorem sphere0 {w : ℕ → Space.Point} {h g : ℝ} (RG : Ridged w h g)
 
 /-! The construction -/
 
-set_option systemE.saturateBudget 100000 in
-set_option maxHeartbeats 4000000 in
 /-- On the ray from `p` towards `n`, at `g` less than `pn`: between `p`, `n`. -/
 theorem lay_short : ∀ (p n r : Point) (L : Line), p.onLine L ∧ n.onLine L ∧ r.onLine L ∧
     r ≠ p ∧ ¬ between r p n ∧ |(p─r)| < |(p─n)| → between p r n := by
@@ -809,8 +786,6 @@ theorem lay_short : ∀ (p n r : Point) (L : Line), p.onLine L ∧ n.onLine L �
     have := length_pos_of_ne n r hrn.symm
     linarith
 
-set_option systemE.saturateBudget 100000 in
-set_option maxHeartbeats 4000000 in
 /-- In the square `abcd` with the side `2h`, the middles `n`, `m` of `da`, `bc` [Prop.
 1.10], the centre `p` the middle of `nm`, and `r`, `s` on `pn`, `pm` at `g` from `p`
 [Prop. 1.3] (Euclid's `R`, `S`, `RP`, `PS` the greater pieces of `NP`, `PO`). -/
@@ -904,7 +879,6 @@ theorem same_side_of_edges {π : Space.Plane} {a b x y : Space.Point} {t : ℝ}
   rw [h, Space.dist_symm x a, Space.dist_symm y b, h₁, h₂] at this
   nlinarith
 
-set_option maxHeartbeats 16000000 in
 /-- The ridge over the base `0123` of a cube with the side `2h`, parallel to `12`: the
 points of `ridge_points` in the base, and `u`, `w` raised over `r`, `s` to the height `g`
 outside the cube [Props. 11.12, 1.3]. -/
@@ -997,7 +971,6 @@ theorem exists_ridge {v : ℕ → Space.Point} {h g : ℝ} (CU : Cube v (h + h))
     by rw [eu, hc], by rw [ew, hc], R5, R6, R7, R4, o₅ u uz, o₆ u uz, o₇ u uz, o₄ u uz,
     o₅ w wz, o₆ w wz, o₇ w wz, o₄ w wz⟩
 
-set_option maxHeartbeats 16000000 in
 /-- The figure of 13.17 on a cube with the side `2h`: a ridge over each face, each built
 over the base of the cube turned (`exists_ridge`). -/
 theorem exists_ridged {v : ℕ → Space.Point} {h g : ℝ} (CU : Cube v (h + h)) (g0 : 0 < g)
@@ -1087,7 +1060,6 @@ theorem enclosed_of {v : ℕ → Space.Point} {h g : ℝ} (RG : Ridged v h g)
   exact sphere0 (RG.turn σ (turns_cube σ hσ) (turns_ridge σ hσ)) hg g0 gh
     (fun j hj => E _ (turns_corners σ hσ j hj)) hr r0
 
-set_option maxHeartbeats 4000000 in
 /-- The dodecahedron in a sphere with the diameter `ab`,
   on the cube of 13.15 with the side
 `c` (`cube_side`, `exists_cube`, `cube_enclosed`), `s` the greater piece of `c` cut in
@@ -1158,7 +1130,6 @@ theorem dodeca_figure : ∀ (a b : Space.Point), a ≠ b →
     linarith
   · rw [hdb₂] at h3; exact h3
 
-set_option maxHeartbeats 4000000 in
 /-- To construct a dodecahedron, enclose it in a sphere with the given diameter, and show
 that its side is the irrational line called apotome. Euclid builds the cube of 13.15 and a
 ridge over each face, its ends at the greater piece of half the side from the centre of

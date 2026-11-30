@@ -4,8 +4,6 @@ namespace Elements.Book13
 
 open Elements.Book11 Elements.Book12
 
-set_option systemE.saturateBudget 100000 in
-set_option maxHeartbeats 4000000 in
 /-- A point `b` at right angles to the straight line `pa` at `p` is off it. -/
 theorem right_off_line : ∀ (a p b : Space.Point) (L : Space.Line),
     p.onLine L ∧ a.onLine L ∧ p ≠ a ∧ b ≠ p ∧ Space.angle a p b = ∟ → ¬ b.onLine L := by
@@ -19,8 +17,6 @@ theorem right_off_line : ∀ (a p b : Space.Point) (L : Space.Line),
   have := off_line_of_right a' p' b' L' (by euclid_finish)
   euclid_finish
 
-set_option systemE.saturateBudget 100000 in
-set_option maxHeartbeats 4000000 in
 /-- At a corner `p` of a face in the plane `σ`, with sides `pa`, `pb` at right angles,
 `qp` at right angles to both is at right angles to the plane [Prop. 11.4], and so to `pr`
 for any `r` of the plane [Def. 11.3]. -/
@@ -38,8 +34,6 @@ theorem right_from_face : ∀ (q p a b r : Space.Point) (σ : Space.Plane),
       hap, hbp, fun h => hbPA (h ▸ bPB), hqp, h₂, h₃⟩
   exact R.2.2 r hr hrp
 
-set_option systemE.saturateBudget 100000 in
-set_option maxHeartbeats 4000000 in
 /-- Prop. 1.47 in space, for a right angle `bac`. -/
 theorem right_sq : ∀ (a b c : Space.Point), b ≠ a ∧ c ≠ a ∧ Space.angle b a c = ∟ →
     Space.dist b c * Space.dist b c =
@@ -83,7 +77,6 @@ theorem on_sphere' : ∀ (k p g o : Space.Point), p ≠ k ∧ p ≠ g ∧ Space.
   have : PK = KG := Space.line_unique p k PK KG ⟨hpk, pPK, kPK, hp, kKG⟩
   exact this ▸ gKG
 
-set_option maxHeartbeats 4000000 in
 /-- The cube is enclosed in the sphere on its diameter `kg`, `k` = `v 4`, `g` = `v 2`:
 the semicircle on `kg` passes through each corner, the angle there being right
 [Props. 11.4, 3.31]; and the square on `kg` is three times the square on the side
@@ -185,7 +178,6 @@ theorem cube_enclosed : ∀ (v : ℕ → Space.Point) (s : ℝ), Cube v s →
     rw [t₁, t₂, d40, d01, d12]
     ring
 
-set_option maxHeartbeats 4000000 in
 /-- The side of the cube in a sphere with the diameter `ab`: `ab` cut at `c`, `ac` double
 `cb` [Prop. 6.9], the semicircle on `ab`, `cd` at right angles: the square on `ab` is
 three times that on `bd` [Prop. 6.8, Def. 5.9]. In the plane `π` of `a`, `b`, `bd` is
@@ -217,7 +209,6 @@ theorem cube_side : ∀ (a b : Space.Point) (π : Space.Plane), a ≠ b ∧ a.on
     push_cast at h3
     nlinarith
 
-set_option maxHeartbeats 4000000 in
 /-- To construct a cube, enclose it in a sphere with the given diameter `ab`, and show
 that the square on the diameter is three times the square on the side. The side is `bd`
 of `cube_side`, the cube that of `exists_cube` (the square `efgh`, `ek`, `fl`, `gm`, `hn`

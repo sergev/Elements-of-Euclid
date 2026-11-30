@@ -4,8 +4,6 @@ namespace Elements.Book13
 
 open Elements.Book1 Elements.Book3 Elements.Book6
 
-set_option systemE.saturateBudget 100000 in
-set_option maxHeartbeats 16000000 in
 /-- If an equilateral pentagon is inscribed in a circle, the square on its side is the
 squares on the sides of the hexagon and the decagon inscribed in the same circle. The
 hexagon's side is the radius `fa` [Prop. 4.15 corr.], `pq` any decagon's side. Euclid
