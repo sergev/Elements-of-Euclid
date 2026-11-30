@@ -338,8 +338,6 @@ theorem square_frame : ∀ (a b c d n m p k r s : Point) (NM AB : Line) (h g : �
   euclid_apply line_from_points b c as BC
   euclid_apply line_from_points c d as CD
   have A' : ∠ b:a:d = ∟ := by euclid_finish
-  have B' : ∠ c:b:a = ∟ := by euclid_finish
-  have C' : ∠ d:c:b = ∟ := by euclid_finish
   have D' : ∠ a:d:c = ∟ := by euclid_finish
   have o₁ := off_line_of_right d a b DA ⟨by euclid_finish, by euclid_finish, nda.symm,
     nab.symm, A⟩

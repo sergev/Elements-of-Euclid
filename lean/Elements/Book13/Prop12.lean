@@ -31,9 +31,6 @@ theorem proposition_12 : ∀ (a b c d : Point) (α : Circle),
   euclid_apply proposition_32 a b c x AB BC AC
   have h₁ : 3 * ∠ b:a:c = 2 * ∟ := by
     have : ∠ a:c:b = ∠ b:a:c := by euclid_finish
-    have : ∠ a:b:c = ∠ b:a:c := by euclid_finish
-    have : ∠ a:b:c + ∠ b:c:a + ∠ c:a:b = ∟ + ∟ := by euclid_finish
-    have : ∠ b:c:a = ∠ a:c:b := by euclid_finish
     have : ∠ c:a:b = ∠ b:a:c := by euclid_finish
     linarith
   have hR : (0 : ℝ) < ∟ := by
@@ -70,7 +67,6 @@ theorem proposition_12 : ∀ (a b c d : Point) (α : Circle),
   have h₂ : 3 * ∠ b:a:e = ∟ := by
     have : ∠ b:a:e = ∠ b:a:d := by euclid_finish
     have : ∠ b:a:d = ∠ d:a:c := by euclid_finish
-    have : ∠ b:a:c = ∠ b:a:d + ∠ d:a:c := by euclid_finish
     linarith
   -- the angle `abe` in the semicircle is right [Prop. 3.31]: `aeb`, and so `dbe`, are two
   -- thirds of a right angle, and so is `bde` [Props. 1.5, 1.32]: `be` is equal to `de`
@@ -83,14 +79,10 @@ theorem proposition_12 : ∀ (a b c d : Point) (α : Circle),
   euclid_apply proposition_32 b e d z BE AE DB
   have h₃ : ∠ d:b:e = ∠ b:d:e := by
     have : ∠ a:e:b = ∠ d:e:b := by euclid_finish
-    have : ∠ d:b:e = ∠ d:e:b := by euclid_finish
-    have : ∠ a:b:e + ∠ b:e:a + ∠ e:a:b = ∟ + ∟ := by euclid_finish
-    have : ∠ b:e:d + ∠ e:d:b + ∠ d:b:e = ∟ + ∟ := by euclid_finish
     have : ∠ e:a:b = ∠ b:a:e := by euclid_finish
     have : ∠ b:e:a = ∠ a:e:b := by euclid_finish
     have : ∠ b:e:d = ∠ d:e:b := by euclid_finish
     have : ∠ e:d:b = ∠ b:d:e := by euclid_finish
-    have : ∠ a:b:e = ∟ := by euclid_finish
     linarith
   euclid_apply proposition_6 e b d BE DB AE
   -- the square on `ae`, four times that on `ed`, is the squares on `ab`, `be`

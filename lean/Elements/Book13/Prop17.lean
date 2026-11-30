@@ -612,16 +612,14 @@ theorem ridge_points : ∀ (a b c d c₀ c₁ : Point) (h g : ℝ),
       |(b─m)| = |(m─c)| ∧ between n p m ∧ |(n─p)| = |(p─m)| ∧ between n r p ∧
       |(r─p)| = g ∧ between p s m ∧ |(p─s)| = g := by
   rintro a b c d c₀ c₁ h g ⟨ab, bc, cd, da, A, B, C, D, g0, gh, e₀⟩
-  have ne : ∀ x y : Point, |(x─y)| = h + h → x ≠ y := fun x y e hxy => by
-    have := zero_segment_onlyif x y hxy
-    linarith
-  have nab := ne a b ab
-  have nbc := ne b c bc
-  have ncd := ne c d cd
-  have nda := ne d a da
-  have n₀ : c₀ ≠ c₁ := fun e => by
-    have := zero_segment_onlyif c₀ c₁ e
-    linarith
+  have ne : ∀ {x y : Point} {l : ℝ}, |(x─y)| = l → 0 < l → x ≠ y := fun e hl hxy => by
+    rw [zero_segment_onlyif _ _ hxy] at e; linarith
+  have h0 : 0 < h + h := by linarith
+  have nab := ne ab h0
+  have nbc := ne bc h0
+  have ncd := ne cd h0
+  have nda := ne da h0
+  have n₀ := ne e₀ g0
   euclid_apply line_from_points a b as AB
   euclid_apply line_from_points d a as DA
   euclid_apply line_from_points b c as BC
@@ -635,32 +633,15 @@ theorem ridge_points : ∀ (a b c d c₀ c₁ : Point) (h g : ℝ),
   obtain ⟨p₁, s₁⟩ := perp_parallel a d b c DA AB CD (by euclid_finish)
   euclid_apply Elements.Book1.proposition_10 d a DA as n
   euclid_apply Elements.Book1.proposition_10 b c BC as m
-  have q₁ : |(n─a)| = h := by
-    have := between_if d n a ‹_›
-    linarith [segment_symmetric d a]
-  have q₂ : |(b─m)| = h := by
-    have := between_if b m c ‹_›
-    linarith
-  obtain ⟨r₁, -, -⟩ := rect_side a b n m AB ⟨by euclid_finish, by euclid_finish,
-    by euclid_finish, by euclid_finish, by rw [segment_symmetric a n, q₁, q₂]⟩
-  have hnm : n ≠ m := fun e => by
-    subst e
-    rw [zero_segment_onlyif n n rfl] at r₁
-    linarith
+  obtain ⟨r₁, -, -⟩ := rect_side a b n m AB (by euclid_finish)
+  have hnm : n ≠ m := by euclid_finish
   euclid_apply line_from_points n m as NM
   euclid_apply Elements.Book1.proposition_10 n m NM as p
-  have q₃ : |(p─n)| = h := by
-    have := between_if n p m ‹_›
-    linarith [segment_symmetric n p]
-  have q₄ : |(p─m)| = h := by
-    have := between_if n p m ‹_›
-    linarith
   euclid_apply Elements.Book6.lay_on_ray p n c₀ c₁ NM as r
   euclid_apply Elements.Book6.lay_on_ray p m c₀ c₁ NM as s
-  have b₁ := lay_short p n r NM ⟨by euclid_finish, by euclid_finish, ‹_›, ‹_›, ‹_›, by linarith⟩
-  have b₂ := lay_short p m s NM ⟨by euclid_finish, by euclid_finish, ‹_›, ‹_›, ‹_›, by linarith⟩
-  refine ⟨n, m, p, r, s, ‹_›, ‹_›, ‹_›, ‹_›, ‹_›, ‹_›, (between_symm p r n b₁).1,
-    by linarith [segment_symmetric p r], b₂, by linarith⟩
+  have b₁ := lay_short p n r NM (by euclid_finish)
+  have b₂ := lay_short p m s NM (by euclid_finish)
+  exact ⟨n, m, p, r, s, by euclid_finish⟩
 
 /-- `eb` at right angles to `ba`, `bc`, themselves at right angles in `π`, is at right
 angles to `π` [Prop. 11.4]. -/

@@ -62,7 +62,6 @@ theorem diagonal_foot : ∀ (a b c d e f : Point) (AB BC CD DE EA : Line),
     · exfalso
       euclid_apply sum_angles_onlyif a b c f AB AC
       have : ∠ b:a:c = ∠ f:a:b + ∠ f:a:c := by euclid_finish
-      have : 0 ≤ ∠ f:a:c := by euclid_finish
       linarith
   -- `ba`, `bm` equal to `bc`, `bm`, the angles at `b` equal: `am` is equal to `mc`, and
   -- the angles at `m` right [Props. 1.4, 1.13]
@@ -94,7 +93,6 @@ theorem diagonal_five : ∀ (a b c d e m : Point) (AB BC CD DE EA : Line),
     have : |(p─c)| = |(c─p)| := segment_symmetric p c
     linarith
   have : |(w─c)| = |(c─m)| := by euclid_finish
-  have : |(c─w)| = |(c─m)| := by euclid_finish
   rw [hcp] at r₁
   rw [r₁] at h₅
   rw [‹|(w─c)| = |(c─m)|›, ‹|(c─w)| = |(c─m)|›] at h₅
