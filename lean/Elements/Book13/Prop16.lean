@@ -56,7 +56,7 @@ theorem mid_chord : ∀ (a b c g h₁ h₂ m₁ m₂ : Point) (AB BC GB GM : Lin
     α.arc a m₁ g = α.arc m₁ b g ∧ α.arc b m₂ g = α.arc m₂ c g ∧
     α.arc a b g = α.arc a m₁ g + α.arc m₁ b g ∧
     α.arc b c g = α.arc b m₂ g + α.arc m₂ c g ∧ α.arc a b g = α.arc b c g →
-    |(m₁─m₂)| = |(a─b)| := by
+    |(m₁─m₂)| = |(a─b)| ∧ |(b─m₂)| = |(a─m₁)| := by
   euclid_intros
   euclid_apply line_from_points g a as GA
   euclid_apply line_from_points g c as GC
@@ -65,6 +65,10 @@ theorem mid_chord : ∀ (a b c g h₁ h₂ m₁ m₂ : Point) (AB BC GB GM : Lin
   euclid_apply line_from_points m₁ m₂ as MM
   euclid_apply center_add g m₁ b m₂ GM GB α
   euclid_apply proposition_29 m₁ m₂ a b g g MM AB α α
+  euclid_apply line_from_points a m₁ as AM
+  euclid_apply line_from_points b m₂ as BM
+  have : α.arc b m₂ g = α.arc a m₁ g := by linarith
+  euclid_apply proposition_29 b m₂ a m₁ g g BM AM α α
   euclid_finish
 
 /-- `mid_chord` in a regular pentagon about `g`: the middles of the circumferences `ab`,
@@ -80,7 +84,7 @@ theorem mid_chord_step : ∀ (a b c d e g h₁ h₂ m₁ m₂ : Point) (AB BC CD
     α.arc a m₁ g = α.arc m₁ b g ∧ α.arc b m₂ g = α.arc m₂ c g ∧
     α.arc a b g = α.arc a m₁ g + α.arc m₁ b g ∧
     α.arc b c g = α.arc b m₂ g + α.arc m₂ c g ∧ α.arc a b g = α.arc b c g →
-    |(m₁─m₂)| = |(a─b)| := by
+    |(m₁─m₂)| = |(a─b)| ∧ |(b─m₂)| = |(a─m₁)| := by
   rintro a b c d e g h₁ h₂ m₁ m₂ AB BC CD DE EA α ⟨hP, hE, hQ, hg, hI, s₁, s₂, s₅, hm₁,
     hm₂,     b₁, e₁, r₁, b₂, b₃, b₄, a₁, a₂, c₁, c₂, c₃, c₄, c₅⟩
   have hθ := pentagon_angles a b c d e AB BC CD DE EA hP
@@ -173,25 +177,8 @@ theorem icosa_base : ∀ (g y : Point), g ≠ y →
   -- the five circumferences make the circle: each half is a tenth
   have pa := pentagon_arcs a b c d e g AB BC CD DE EA α
     ⟨hP, hI, s₁, s₂, s₈, by euclid_finish, s₅⟩
-  -- the halves are equal [Prop. 3.29]
   obtain ⟨AM, aAM, mAM⟩ := line_from_points a m₁ (by euclid_finish)
-  obtain ⟨BM, bBM, mBM⟩ := line_from_points b m₂ (by euclid_finish)
-  obtain ⟨CM, cCM, mCM⟩ := line_from_points c m₃ (by euclid_finish)
-  obtain ⟨DM, dDM, mDM⟩ := line_from_points d m₄ (by euclid_finish)
-  obtain ⟨EM, eEM, mEM⟩ := line_from_points e m₅ (by euclid_finish)
   have hAM : ¬ g.onLine AM := by euclid_finish
-  have q₂ := proposition_29 b m₂ a m₁ g g BM AM α α ⟨hg, hg, by euclid_finish, y₅,
-    by euclid_finish, x₅, by euclid_finish, ⟨bBM, mBM, by euclid_finish⟩,
-    ⟨aAM, mAM, by euclid_finish⟩, by euclid_finish, hAM, by linarith⟩
-  have q₃ := proposition_29 c m₃ a m₁ g g CM AM α α ⟨hg, hg, by euclid_finish, z₅,
-    by euclid_finish, x₅, by euclid_finish, ⟨cCM, mCM, by euclid_finish⟩,
-    ⟨aAM, mAM, by euclid_finish⟩, by euclid_finish, hAM, by linarith⟩
-  have q₄ := proposition_29 d m₄ a m₁ g g DM AM α α ⟨hg, hg, by euclid_finish, w₅,
-    by euclid_finish, x₅, by euclid_finish, ⟨dDM, mDM, by euclid_finish⟩,
-    ⟨aAM, mAM, by euclid_finish⟩, by euclid_finish, hAM, by linarith⟩
-  have q₅ := proposition_29 e m₅ a m₁ g g EM AM α α ⟨hg, hg, by euclid_finish, v₅,
-    by euclid_finish, x₅, by euclid_finish, ⟨eEM, mEM, by euclid_finish⟩,
-    ⟨aAM, mAM, by euclid_finish⟩, by euclid_finish, hAM, by linarith⟩
   obtain ⟨c₁, c₂, c₃, c₄, c₅, c₆, c₇, c₈, c₉, j₁, j₂, j₃, j₄, j₅⟩ :
       |(m₁─b)| = |(a─m₁)| ∧ |(b─m₂)| = |(a─m₁)| ∧ |(m₂─c)| = |(a─m₁)| ∧
       |(c─m₃)| = |(a─m₁)| ∧ |(m₃─d)| = |(a─m₁)| ∧ |(d─m₄)| = |(a─m₁)| ∧
@@ -199,7 +186,8 @@ theorem icosa_base : ∀ (g y : Point), g ≠ y →
       |(m₁─m₂)| = |(a─b)| ∧ |(m₂─m₃)| = |(a─b)| ∧ |(m₃─m₄)| = |(a─b)| ∧
       |(m₄─m₅)| = |(a─b)| ∧ |(m₅─m₁)| = |(a─b)| := by euclid_finish
   have hD : DecagonSide α g a m₁ AM :=
-    ⟨by euclid_finish, x₅, ⟨aAM, mAM, by euclid_finish⟩, hAM, by linarith⟩
+    ⟨by euclid_finish, x₅, ⟨aAM, mAM, by euclid_finish⟩, hAM,
+      by linarith only [pa, x₉, x₁₀, u₁, u₂, u₃, u₄]⟩
   -- the square on the pentagon's side is those on the hexagon's and the decagon's
   -- [Prop. 13.10]
   have h10 := proposition_10 a b c d e g a m₁ AB BC CD DE EA AM α ⟨hg, hP, hI, hE, hD⟩
