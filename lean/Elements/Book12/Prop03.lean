@@ -221,12 +221,7 @@ theorem pyramid_faces : ∀ (a b c d : Space.Point), SolidAngle d a b c →
       Space.formTriangle a b c AB BC CA ∧ Space.formTriangle a b d AB BD AD ∧
       Space.formTriangle a c d CA CD AD ∧ Space.formTriangle b c d BC CD BD := by
   intro a b c d S
-  have n₁ : a ≠ b := S.swap₀.swap₁.ne
-  have n₂ : b ≠ c := S.swap₀.swap₁.swap₀.swap₂.swap₁.ne
-  have n₃ : a ≠ c := S.swap₀.swap₁.swap₂.swap₁.ne
-  have n₄ : d ≠ a := S.ne
-  have n₅ : d ≠ b := S.swap₁.ne
-  have n₆ : d ≠ c := S.swap₂.swap₁.ne
+  obtain ⟨n₁, n₂, n₃, n₄, n₅, n₆⟩ := S.ne₆
   obtain ⟨AB, h₁, h₂⟩ := Space.line_from_points a b n₁
   obtain ⟨BC, h₃, h₄⟩ := Space.line_from_points b c n₂
   obtain ⟨CA, h₅, h₆⟩ := Space.line_from_points c a n₃.symm

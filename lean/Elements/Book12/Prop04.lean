@@ -339,15 +339,10 @@ theorem mids {a b c d : Space.Point} (S : SolidAngle d a b c) :
     Space.between a (mid a d) d ∧ Space.dist a (mid a d) = Space.dist (mid a d) d ∧
     Space.between b (mid b d) d ∧ Space.dist b (mid b d) = Space.dist (mid b d) d ∧
     Space.between c (mid c d) d ∧ Space.dist c (mid c d) = Space.dist (mid c d) d := by
-  have n₁ : a ≠ b := S.swap₀.swap₁.ne
-  have n₂ : b ≠ c := S.swap₀.swap₁.swap₀.swap₂.swap₁.ne
-  have n₃ : a ≠ c := S.swap₀.swap₁.swap₂.swap₁.ne
-  have n₄ : a ≠ d := S.ne.symm
-  have n₅ : b ≠ d := S.swap₁.ne.symm
-  have n₆ : c ≠ d := S.swap₂.swap₁.ne.symm
+  obtain ⟨n₁, n₂, n₃, n₄, n₅, n₆⟩ := S.ne₆
   exact ⟨S, (mid_spec n₁).1, (mid_spec n₁).2, (mid_spec n₂).1, (mid_spec n₂).2,
-    (mid_spec n₃).1, (mid_spec n₃).2, (mid_spec n₄).1, (mid_spec n₄).2, (mid_spec n₅).1,
-    (mid_spec n₅).2, (mid_spec n₆).1, (mid_spec n₆).2⟩
+    (mid_spec n₃).1, (mid_spec n₃).2, (mid_spec n₄.symm).1, (mid_spec n₄.symm).2,
+    (mid_spec n₅.symm).1, (mid_spec n₅.symm).2, (mid_spec n₆.symm).1, (mid_spec n₆.symm).2⟩
 
 /-- The two prisms of 12.3 in the pyramid `abcd`, together. -/
 noncomputable def prisms₁ (a b c d : Space.Point) : ℝ :=

@@ -677,18 +677,8 @@ theorem similar_of_scale {a b c d a₁ b₁ c₁ d₁ : Space.Point} {x x₁ : �
     rw [Space.dist_symm q₁ p₁, Space.dist_symm q p]; exact e
   have r := fun {p q p₁ q₁ : Space.Point} (h : p ≠ q) (h₁ : p₁ ≠ q₁)
     (e : Space.dist p₁ q₁ * x = Space.dist p q * x₁) => seg_scale h h₁ hx hx₁ e
-  have n₁ : a ≠ b := S.swap₀.swap₁.ne
-  have n₂ : b ≠ c := S.swap₀.swap₁.swap₀.swap₂.swap₁.ne
-  have n₃ : a ≠ c := S.swap₀.swap₁.swap₂.swap₁.ne
-  have n₄ : d ≠ a := S.ne
-  have n₅ : d ≠ b := S.swap₁.ne
-  have n₆ : d ≠ c := S.swap₂.swap₁.ne
-  have m₁ : a₁ ≠ b₁ := S₁.swap₀.swap₁.ne
-  have m₂ : b₁ ≠ c₁ := S₁.swap₀.swap₁.swap₀.swap₂.swap₁.ne
-  have m₃ : a₁ ≠ c₁ := S₁.swap₀.swap₁.swap₂.swap₁.ne
-  have m₄ : d₁ ≠ a₁ := S₁.ne
-  have m₅ : d₁ ≠ b₁ := S₁.swap₁.ne
-  have m₆ : d₁ ≠ c₁ := S₁.swap₂.swap₁.ne
+  obtain ⟨n₁, n₂, n₃, n₄, n₅, n₆⟩ := S.ne₆
+  obtain ⟨m₁, m₂, m₃, m₄, m₅, m₆⟩ := S₁.ne₆
   exact ⟨similarTri_of_ratio T₁ T₁' (r n₁ m₁ eab) (r n₂ m₂ ebc) (r n₃.symm m₃.symm eca),
     similarTri_of_ratio T₂ T₂' (r n₁ m₁ eab) (r n₅.symm m₅.symm ebd) (r n₄ m₄ (sw ead)),
     similarTri_of_ratio T₄ T₄' (r n₂ m₂ ebc) (r n₆.symm m₆.symm ecd) (r n₅ m₅ (sw ebd)),

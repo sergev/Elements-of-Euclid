@@ -66,6 +66,12 @@ theorem ne_of_seg_eq {a b c d : Point} (h : |(a─b)| = |(c─d)|) (hcd : c ≠ 
   rw [size_segment] at this
   linarith
 
+/-- The angles of the pyramid `abcd`, with the solid angle at `d`, are distinct. -/
+theorem _root_.Elements.Book11.SolidAngle.ne₆ {a b c d : Space.Point} (S : SolidAngle d a b c) :
+    a ≠ b ∧ b ≠ c ∧ a ≠ c ∧ d ≠ a ∧ d ≠ b ∧ d ≠ c :=
+  ⟨S.swap₀.swap₁.ne, S.swap₀.swap₁.swap₀.swap₂.swap₁.ne, S.swap₀.swap₁.swap₂.swap₁.ne, S.ne,
+    S.swap₁.ne, S.swap₂.swap₁.ne⟩
+
 /-! Convex figures -/
 
 /-- A figure is convex: it contains the straight line joining any two of its points. -/
