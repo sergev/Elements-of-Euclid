@@ -1,5 +1,5 @@
 import Elements.Book5
-import Elements.Book10.Definitions3
+import Elements.Book10.Definitions
 
 /-
 The commensurability of Book 5's magnitudes, as Euclid takes it for granted. The facts of

@@ -1,4 +1,4 @@
-import Elements.Book10.Definitions
+import Elements.Book10.Lemmas
 
 /-
 The six irrational sums (10.36–10.41), by the conditions on their terms, and Defs. II,

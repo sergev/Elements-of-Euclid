@@ -1,4 +1,5 @@
 import Elements.Book7.Definitions
+import Elements.Book10.Definitions2
 import Elements.Book10.Lemmas
 import Elements.Book10.Prop006
 import Elements.Book10.Prop009

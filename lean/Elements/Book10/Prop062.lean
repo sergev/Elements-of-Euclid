@@ -1,3 +1,4 @@
+import Elements.Book10.Definitions2
 import Elements.Book10.Prop017
 import Elements.Book10.Prop019
 import Elements.Book10.Prop022
