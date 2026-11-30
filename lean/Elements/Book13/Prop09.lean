@@ -38,18 +38,15 @@ theorem proposition_9 : ∀ (b c d g : Point) (BC : Line) (α : Circle),
   -- so `edc` is equal to `bec`; `ebd` common: `ebd` is equiangular to `ebc`
   euclid_apply extend_point BC b d as x
   euclid_apply proposition_32 g b d x BA BC GD
-  have t₁ : ∠ b:d:g = ∠ b:g:c := by euclid_finish
-  have t₂ : ∠ d:b:g = ∠ g:b:c := by euclid_finish
-  have t₃ : ∠ d:g:b = ∠ g:c:b := by euclid_finish
+  obtain ⟨t₁, t₂, t₃⟩ : ∠ b:d:g = ∠ b:g:c ∧ ∠ d:b:g = ∠ g:b:c ∧ ∠ d:g:b = ∠ g:c:b := by
+    euclid_finish
   -- as `db` to `be`, so `eb` to `bc` [Prop. 6.4]
   euclid_apply Elements.Book6.proposition_4 d b g g b c BC BA GD BA BC GC
   have h₁ := proposition_16 d b b g g b b c ‹(d─b) ∶ (b─g) ∷ (g─b) ∶ (b─c)›
   -- `eb` is equal to `cd`: as `bd` to `dc`, so `dc` to `cb` [Props. 6.16, 6.17]
   have h₂ : |(d─b)| * |(c─b)| = |(d─c)| * |(d─c)| := by
-    have q₁ : |(b─g)| = |(d─c)| := by euclid_finish
-    have q₂ : |(g─b)| = |(d─c)| := by euclid_finish
-    have q₃ : |(b─c)| = |(c─b)| := segment_symmetric b c
-    rw [← q₃, h₁, q₁, q₂]
+    obtain ⟨q₁, q₂⟩ : |(b─g)| = |(d─c)| ∧ |(g─b)| = |(d─c)| := by euclid_finish
+    rw [segment_symmetric c b, h₁, q₁, q₂]
   exact emr_of_mul d b c ⟨by euclid_finish, h₂⟩
 
 end Elements.Book13

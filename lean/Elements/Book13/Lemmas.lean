@@ -80,17 +80,7 @@ theorem square_cut : ∀ (a b c : Point), between a c b →
   euclid_intros
   euclid_apply (line_from_points a b) as AB
   euclid_apply (proposition_46 a b AB) as (d, e, DE, AD, BE)
-  euclid_apply (proposition_31 c a d AD) as CF
-  euclid_apply (intersection_lines CF DE) as f
-  -- Missed by Euclid.
-  euclid_apply (proposition_30 CF BE AD)
-  euclid_apply (proposition_29_interior d f a c AD CF AB)
-  euclid_apply (proposition_34' d f a c DE AB AD CF)
-  euclid_apply (proposition_34' f e c b DE AB CF BE)
-  euclid_apply (rectangle_area d e a b DE AB AD BE)
-  euclid_apply (rectangle_area d f a c DE AB AD CF)
-  euclid_apply (rectangle_area f e c b DE AB CF BE)
-  euclid_apply (sum_parallelograms_area d e a b f c DE AB AD BE)
+  euclid_apply (Elements.Book2.rectangle_cut a b c d e DE AB AD BE) as (f, CF)
   use d, e, f
   euclid_finish
 

@@ -46,8 +46,7 @@ theorem axis_side_ub : ∀ (u b w c v x h : Point) (UV BC XH UB : Line),
   euclid_apply Elements.Book1.proposition_31 u x h XH as K
   have hK : K.intersectsLine BC := by
     by_contra hn
-    have := parallel_line_unique h K XH BC ⟨by euclid_finish, by euclid_finish,
-      by euclid_finish, by euclid_finish, by euclid_finish⟩
+    have := parallel_line_unique h K XH BC (by euclid_finish)
     euclid_finish
   euclid_apply intersection_lines K BC hK as k
   -- `hk` is `xu`, so `k` is between `h`, `b`
@@ -60,7 +59,6 @@ theorem axis_side_ub : ∀ (u b w c v x h : Point) (UV BC XH UB : Line),
       by_cases hqh : q.sameSide h UV
       · -- `u` both between `q`, `b` and not
         have h₁ : ¬ between q u b := by euclid_finish
-        have h₂ : q.opposingSides b K := by euclid_finish
         have : between q u b := by euclid_finish
         contradiction
       · euclid_finish
@@ -68,9 +66,8 @@ theorem axis_side_ub : ∀ (u b w c v x h : Point) (UV BC XH UB : Line),
   euclid_finish
 
 /-- The side `BW`: `c`, `v`, `u` on one side. If `BW` met `UV` at `p`, `p` would be on
-`b`'s side of the axis beyond `b`; the parallel `bk` to the axis,
-  `k` on `UV`: `xk` is `hb`
-[Props. 1.31, 1.34], and `k` between `x`, `p`, so `p` beyond `u`. -/
+`b`'s side of the axis beyond `b`; the parallel `bk` to the axis, `k` on `UV`: `xk` is
+`hb` [Props. 1.31, 1.34], and `k` between `x`, `p`, so `p` beyond `u`. -/
 theorem axis_side_bw : ∀ (u b w c v x h : Point) (UV BC XH BW : Line),
     u.onLine UV ∧ x.onLine UV ∧ v.onLine UV ∧ b.onLine BC ∧ h.onLine BC ∧ c.onLine BC ∧
     x.onLine XH ∧ h.onLine XH ∧ w.onLine XH ∧ b.onLine BW ∧ w.onLine BW ∧
@@ -78,31 +75,19 @@ theorem axis_side_bw : ∀ (u b w c v x h : Point) (UV BC XH BW : Line),
     u.sameSide b XH ∧ |(x─u)| < |(h─b)| ∧ ¬ h.onLine UV →
     c.sameSide v BW ∧ v.sameSide u BW := by
   euclid_intros
-  have hx : ¬ x.onLine BC := by euclid_finish
-  have hw : ¬ w.onLine BC := by euclid_finish
-  have hxh : x.sameSide h BW ∧ h.sameSide c BW := by euclid_finish
   -- `u`, `x`, `v` on one side of `BW`
   have side : u.sameSide x BW ∧ x.sameSide v BW := by
     by_cases hq : BW.intersectsLine UV
     · euclid_apply intersection_lines BW UV hq as p
-      have hpx : p ≠ x := by euclid_finish
-      have px : p.sameSide x BC := by euclid_finish
-      have hpb : p.sameSide b XH := by
-        by_contra hn
-        have : between b w p := by euclid_finish
-        euclid_finish
-      have hbwp : between w b p := by euclid_finish
+      have hpb : p.sameSide b XH := by by_contra hn; euclid_finish
       -- `bk` parallel to the axis meets `UV` at `k`
       euclid_apply Elements.Book1.proposition_31 b x h XH as K
       have hK : K.intersectsLine UV := by
         by_contra hn
-        have := parallel_line_unique x K XH UV ⟨by euclid_finish, by euclid_finish,
-          by euclid_finish, by euclid_finish, by euclid_finish⟩
+        have := parallel_line_unique x K XH UV (by euclid_finish)
         euclid_finish
       euclid_apply intersection_lines K UV hK as k
       have e := (proposition_34' k x b h UV BC K XH (by euclid_finish)).1
-      have wx : w.sameSide x K := by euclid_finish
-      have hxkp : between x k p := by euclid_finish
       have hxup : between x u p := lay_short x p u UV (by euclid_finish)
       euclid_finish
     · euclid_finish

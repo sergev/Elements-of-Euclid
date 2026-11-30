@@ -39,17 +39,14 @@ theorem proposition_8_one : ∀ (a b c d e h : Point) (AB BC CD DE EA : Line),
   -- and as `eb` to `ba`, so `ab` to `bh` [Prop. 6.4]
   euclid_apply extend_point BE b e as x
   euclid_apply proposition_32 a b e x AB BE EA
-  have t₁ : ∠ b:e:a = ∠ b:a:h := by euclid_finish
-  have t₂ : ∠ e:b:a = ∠ a:b:h := by euclid_finish
-  have t₃ : ∠ e:a:b = ∠ a:h:b := by euclid_finish
+  obtain ⟨t₁, t₂, t₃⟩ : ∠ b:e:a = ∠ b:a:h ∧ ∠ e:b:a = ∠ a:b:h ∧ ∠ e:a:b = ∠ a:h:b := by
+    euclid_finish
   euclid_apply Elements.Book6.proposition_4 e b a a b h BE AB EA AB BE AC
   have h₁ := proposition_16 e b b a a b b h ‹(e─b) ∶ (b─a) ∷ (a─b) ∶ (b─h)›
   -- `ba` is equal to `eh`: as `be` to `eh`, so `eh` to `hb` [Props. 6.16, 6.17]
   have h₂ : |(e─b)| * |(h─b)| = |(e─h)| * |(e─h)| := by
-    have q₁ : |(b─a)| = |(e─h)| := by euclid_finish
-    have q₂ : |(a─b)| = |(e─h)| := by euclid_finish
-    have q₃ : |(b─h)| = |(h─b)| := segment_symmetric b h
-    rw [← q₃, h₁, q₁, q₂]
+    obtain ⟨q₁, q₂⟩ : |(b─a)| = |(e─h)| ∧ |(a─b)| = |(e─h)| := by euclid_finish
+    rw [segment_symmetric h b, h₁, q₁, q₂]
   obtain ⟨m, l⟩ := emr_of_mul e b h ⟨by euclid_finish, h₂⟩
   exact ⟨m, l, by euclid_finish⟩
 
