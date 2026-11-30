@@ -4,27 +4,6 @@ namespace Elements.Book12
 
 open Elements.Book5 Elements.Book6 Elements.Book11
 
-/-- Triangles `oab`, `pcd` on the centres of two circles with equal angles at the centres:
-the chords are to one another as the radii [Props. 6.6, 6.4]. -/
-theorem chord_ratio : ∀ (o a b p c d : Point) (AB CD : Line),
-    distinctPointsOnLine a b AB ∧ ¬ o.onLine AB ∧ distinctPointsOnLine c d CD ∧
-    ¬ p.onLine CD ∧ |(o─a)| = |(o─b)| ∧ |(p─c)| = |(p─d)| ∧ ∠ a:o:b = ∠ c:p:d →
-    (a─b) ∶ (c─d) ∷ (o─a) ∶ (p─c) := by
-  rintro o a b p c d AB CD ⟨hAB, ho, hCD, hp, e₁, e₂, hang⟩
-  obtain ⟨OA, hOA⟩ := line_from_points o a (by euclid_finish)
-  obtain ⟨OB, hOB⟩ := line_from_points b o (by euclid_finish)
-  obtain ⟨PC, hPC⟩ := line_from_points p c (by euclid_finish)
-  obtain ⟨PD, hPD⟩ := line_from_points d p (by euclid_finish)
-  have T₁ : formTriangle o a b OA AB OB := by euclid_finish
-  have T₂ : formTriangle p c d PC CD PD := by euclid_finish
-  have r : (a─o) ∶ (o─b) ∷ (c─p) ∶ (p─d) :=
-    Proportional.of_equals (size_segment_pos.mpr (by euclid_finish))
-      (size_segment_pos.mpr (by euclid_finish)) (by show |(a─o)| = |(o─b)|; euclid_finish)
-      (by show |(c─p)| = |(p─d)|; euclid_finish)
-  have E := Elements.Book6.proposition_6 o a b p c d OA AB OB PC CD PD ⟨T₁, T₂, hang, r⟩
-  have S := Elements.Book6.proposition_4 o a b p c d OA AB OB PC CD PD ⟨T₁, T₂, E⟩
-  exact S.2.1.inv.alt
-
 /-- The radii of two circles are to one another as the diameters [Prop. 5.15]. -/
 theorem radius_ratio : ∀ (o x b d p y f h : Point) (α β : Circle),
     o.isCentre α ∧ x.onCircle α ∧ b.onCircle α ∧ d.onCircle α ∧ between b o d ∧
@@ -36,23 +15,6 @@ theorem radius_ratio : ∀ (o x b d p y f h : Point) (α β : Circle),
     (by show |(b─d)| = |(o─x)| + |(o─x)|; euclid_finish)
     (by show |(f─h)| = |(p─y)| + |(p─y)|; euclid_finish)
 
-/-- A triangle of space on two points of a plane and a point off it. -/
-theorem tri_of_off {a b t : Space.Point} {π : Space.Plane} (ha : a.onPlane π)
-    (hb : b.onPlane π) (hab : a ≠ b) (ht : ¬ t.onPlane π) :
-    ∃ AB BT TA : Space.Line, Space.formTriangle a b t AB BT TA := by
-  have hbt : b ≠ t := fun e => ht (e ▸ hb)
-  have hta : t ≠ a := fun e => ht (e ▸ ha)
-  obtain ⟨AB, aAB, bAB⟩ := Space.line_from_points a b hab
-  obtain ⟨BT, bBT, tBT⟩ := Space.line_from_points b t hbt
-  obtain ⟨TA, tTA, aTA⟩ := Space.line_from_points t a hta
-  have tAB : ¬ t.onLine AB := fun h => ht (Space.on_plane_of_in_plane t AB π
-    ⟨h, Space.line_in_plane a b AB π ⟨hab, aAB, bAB, ha, hb⟩⟩)
-  refine ⟨AB, BT, TA, aAB, bAB, hab, bBT, tBT, tTA, aTA, fun e => tAB (e ▸ tBT),
-    fun e => ?_, fun e => tAB (e ▸ tTA)⟩
-  exact tAB (Space.line_unique a b BT AB ⟨hab, e ▸ aTA, bBT, aAB, bAB⟩ ▸ tBT)
-
-set_option systemE.saturateBudget 100000 in
-set_option maxHeartbeats 4000000 in
 /-- Prop. 6.6 in space, for the third sides: triangles `abc`, `def` with the angles at
 `a`, `d` equal and the sides about them proportional have `bc` to `ef` as `ab` to `de`
 [Prop. 6.4]. -/
@@ -121,7 +83,6 @@ section
 variable {t o t₁ o₁ : Space.Point} {π ρ : Space.Plane} {o' p' : Point} {α β : Circle}
   {b d f h : Point}
 
-set_option maxHeartbeats 1600000 in
 /-- The pyramids of two similar cones on the polygons of `4 · 2ᵏ` sides in their bases
 are similar, and so in the cubed ratio of the diameters of the bases [Prop. 12.8
 corollary]. The sides of the polygons are as the radii [Prop. 6.6], and the straight

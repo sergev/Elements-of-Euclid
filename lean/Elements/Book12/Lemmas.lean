@@ -1,3 +1,4 @@
+import Elements.Book10.Prop001
 import Elements.Book12.Axioms
 
 /-
@@ -849,6 +850,22 @@ theorem prism_subset_cylinder {a b c : Point} {AB BC CA : Line} {α : Circle}
     columnOver π t (Space.dist t o) (triangle a b c AB BC CA) ⊆ cylinder t o π α :=
   columnOver_mono (triangle_subset_disc T ha hb hc)
 
+/-- A triangle of space on two points of a plane and a point off it. -/
+theorem tri_of_off {a b t : Space.Point} {π : Space.Plane} (ha : a.onPlane π)
+    (hb : b.onPlane π) (hab : a ≠ b) (ht : ¬ t.onPlane π) :
+    ∃ AB BT TA : Space.Line, Space.formTriangle a b t AB BT TA := by
+  have hbt : b ≠ t := fun e => ht (e ▸ hb)
+  have hta : t ≠ a := fun e => ht (e ▸ ha)
+  obtain ⟨AB, aAB, bAB⟩ := Space.line_from_points a b hab
+  obtain ⟨BT, bBT, tBT⟩ := Space.line_from_points b t hbt
+  obtain ⟨TA, tTA, aTA⟩ := Space.line_from_points t a hta
+  have tAB : ¬ t.onLine AB := fun h => ht (Space.on_plane_of_in_plane t AB π
+    ⟨h, Space.line_in_plane a b AB π ⟨hab, aAB, bAB, ha, hb⟩⟩)
+  refine ⟨AB, BT, TA, aAB, bAB, hab, bBT, tBT, tTA, aTA, fun e => tAB (e ▸ tBT),
+    fun e => ?_, fun e => tAB (e ▸ tTA)⟩
+  exact tAB (Space.line_unique a b BT AB ⟨hab, e ▸ aTA, bBT, aAB, bAB⟩ ▸ tBT)
+
+
 /-! The fourth proportional -/
 
 /-- A fourth proportional to three volumes exists: a fact of the model, as
@@ -1139,6 +1156,27 @@ theorem Proportional.of_equals {p : X} {q : Y} {r : U} {s : V} (hp : 0 < size p)
   exact Elements.Book5.proposition_16 (Proportion.refl _ _)
 
 end
+
+/-- Triangles `oab`, `pcd` on the centres of two circles with equal angles at the centres:
+the chords are to one another as the radii [Props. 6.6, 6.4]. -/
+theorem chord_ratio : ∀ (o a b p c d : Point) (AB CD : Line),
+    distinctPointsOnLine a b AB ∧ ¬ o.onLine AB ∧ distinctPointsOnLine c d CD ∧
+    ¬ p.onLine CD ∧ |(o─a)| = |(o─b)| ∧ |(p─c)| = |(p─d)| ∧ ∠ a:o:b = ∠ c:p:d →
+    (a─b) ∶ (c─d) ∷ (o─a) ∶ (p─c) := by
+  rintro o a b p c d AB CD ⟨hAB, ho, hCD, hp, e₁, e₂, hang⟩
+  obtain ⟨OA, hOA⟩ := line_from_points o a (by euclid_finish)
+  obtain ⟨OB, hOB⟩ := line_from_points b o (by euclid_finish)
+  obtain ⟨PC, hPC⟩ := line_from_points p c (by euclid_finish)
+  obtain ⟨PD, hPD⟩ := line_from_points d p (by euclid_finish)
+  have T₁ : formTriangle o a b OA AB OB := by euclid_finish
+  have T₂ : formTriangle p c d PC CD PD := by euclid_finish
+  have r : (a─o) ∶ (o─b) ∷ (c─p) ∶ (p─d) :=
+    Proportional.of_equals (size_segment_pos.mpr (by euclid_finish))
+      (size_segment_pos.mpr (by euclid_finish)) (by show |(a─o)| = |(o─b)|; euclid_finish)
+      (by show |(c─p)| = |(p─d)|; euclid_finish)
+  have E := Elements.Book6.proposition_6 o a b p c d OA AB OB PC CD PD ⟨T₁, T₂, hang, r⟩
+  have S := Elements.Book6.proposition_4 o a b p c d OA AB OB PC CD PD ⟨T₁, T₂, E⟩
+  exact S.2.1.inv.alt
 
 /-! Sums -/
 

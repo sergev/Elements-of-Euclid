@@ -1,3 +1,4 @@
+import Elements.Book12.Solids
 import Elements.Book12.Prop16
 
 /-

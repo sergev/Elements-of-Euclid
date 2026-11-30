@@ -1,3 +1,4 @@
+import Elements.Book11.Lemmas
 import Elements.Book12.Lemmas
 
 namespace Elements.Book12

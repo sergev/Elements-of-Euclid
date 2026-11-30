@@ -1,5 +1,4 @@
-import Elements.Book10
-import Elements.Book11
+import Elements.Book11.Definitions
 
 /-
 Book 12's definitions: figures as sets of points with an area or a volume, the cone,

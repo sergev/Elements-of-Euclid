@@ -1,4 +1,5 @@
-import Elements.Book12.Prop02
+import Elements.Book11.Prop29
+import Elements.Book12.Lemmas
 
 namespace Elements.Book12
 
@@ -73,8 +74,6 @@ theorem midpoints : ∀ (a b c e f g : Point) (AB BC CA : Line),
   · euclid_finish
   · euclid_finish
 
-set_option systemE.saturateBudget 100000 in
-set_option maxHeartbeats 4000000 in
 /-- `midpoints` for a triangle in space. -/
 theorem face_midpoints : ∀ (a b c e f g : Space.Point) (AB BC CA : Space.Line),
     Space.formTriangle a b c AB BC CA ∧ Space.between a e b ∧
@@ -190,8 +189,6 @@ theorem SimilarTri.rot {a b c d e f : Space.Point} (h : SimilarTri a b c d e f) 
   · rw [Space.angle_symm b c a ⟨hbc, hca.symm⟩, Space.angle_symm e f d ⟨hef, hfd.symm⟩]
     exact h₃
 
-set_option systemE.saturateBudget 100000 in
-set_option maxHeartbeats 4000000 in
 /-- A triangle with its sides equal to those of a triangle similar to a third is similar
 to the third [Prop. 1.8]. -/
 theorem SimilarTri.of_congr : ∀ (p q r p' q' r' x y z : Space.Point)
@@ -218,8 +215,6 @@ theorem SimilarTri.of_congr : ∀ (p q r p' q' r' x y z : Space.Point)
     Proportional.of_size r₂ e₂.symm e₃.symm rfl rfl,
     Proportional.of_size r₃ e₃.symm e₁.symm rfl rfl⟩
 
-set_option systemE.saturateBudget 100000 in
-set_option maxHeartbeats 4000000 in
 /-- The faces of a pyramid `abcd`: its angles are not in one plane. -/
 theorem pyramid_faces : ∀ (a b c d : Space.Point), SolidAngle d a b c →
     ∃ AB BC CA AD BD CD : Space.Line,
@@ -245,8 +240,6 @@ theorem pyramid_faces : ∀ (a b c d : Space.Point), SolidAngle d a b c →
   exact ⟨AB, BC, CA, AD, BD, CD, by euclid_finish, by euclid_finish, by euclid_finish,
     by euclid_finish⟩
 
-set_option systemE.saturateBudget 100000 in
-set_option maxHeartbeats 4000000 in
 /-- Points `e`, `g`, `h` on the three straight lines from the angle `a` of a pyramid are
 not on one straight line. -/
 theorem mid_triangle : ∀ (a b c d e g h : Space.Point), SolidAngle a b c d ∧
@@ -333,8 +326,6 @@ theorem cut_volume : ∀ (a b c d e f g h k l o₁ o₂ o₃ o₄ : Space.Point)
   linarith
 
 
-set_option systemE.saturateBudget 100000 in
-set_option maxHeartbeats 4000000 in
 /-- The pyramid on the middles `e`, `f`, `g` of the sides of the base, with its apex the
 middle `k` of a side to the apex `d`, is a solid: `k` is off the plane of the base. -/
 theorem inner_pyramid_pos : ∀ (a b c d e f g k : Space.Point) (FG : Space.Line),

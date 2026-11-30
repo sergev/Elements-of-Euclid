@@ -1,3 +1,4 @@
+import Elements.Book11.Prop32
 import Elements.Book12.Prop03
 
 namespace Elements.Book12
@@ -15,8 +16,6 @@ theorem midline_parallel : ∀ (a b c e g : Point) (AB BC CA EG : Line),
       (size_segment_pos.mpr (by euclid_finish)) (by show |(b─e)| = |(e─a)|; euclid_finish)
       (by show |(c─g)| = |(g─a)|; euclid_finish)⟩
 
-set_option systemE.saturateBudget 100000 in
-set_option maxHeartbeats 4000000 in
 /-- `midline_parallel` for a triangle in space. -/
 theorem face_parallel : ∀ (x y z p r : Space.Point) (XY YZ ZX PR : Space.Line),
     Space.formTriangle x y z XY YZ ZX ∧ Space.between x p y ∧
@@ -53,8 +52,6 @@ theorem _root_.Elements.Book11.Parallelepiped.rot' {a b c d e f g h : Space.Poin
   exact ⟨hπ, hτ, fun p h₁ h₂ => hσ p h₂ h₁, d₁, a₁, b₁, c₁, h₂, e₂, f₂, g₂,
     dτ, aτ, eτ, hτ', cτ, bτ, fτ, gτ, dσ, cσ, gσ, hσ', aσ, bσ, fσ, eσ⟩
 
-set_option systemE.saturateBudget 100000 in
-set_option maxHeartbeats 4000000 in
 /-- The diameters of the base of a parallelepiped cut one another [Prop. 11.16]. -/
 theorem _root_.Elements.Book11.Parallelepiped.cross {a b c d e f g h : Space.Point}
     {π₁ π₂ σ₁ σ₂ τ₁ τ₂ : Space.Plane}
@@ -88,8 +85,6 @@ theorem fourth_unique_plane : ∀ (c f g e e' o o' : Point) (FG : Line),
   obtain ⟨GE', hGE'⟩ := line_from_points e' g (by euclid_finish)
   exact Elements.Book1.proposition_7 f g e e' FG FE GE FE' GE' (by euclid_finish)
 
-set_option systemE.saturateBudget 100000 in
-set_option maxHeartbeats 4000000 in
 /-- `fourth_unique_plane` in space: the fourth angle of a parallelogram is one point. -/
 theorem fourth_unique : ∀ (c f g e e' o o' : Space.Point) (FG : Space.Line),
     f.onLine FG ∧ g.onLine FG ∧ f ≠ g ∧ ¬ c.onLine FG ∧ Space.between c o e ∧
@@ -117,8 +112,6 @@ theorem plane_of_between : ∀ (x y z : Space.Point) (π : Space.Plane),
   have := Space.line_in_plane x y N π (by euclid_finish)
   euclid_finish
 
-set_option systemE.saturateBudget 100000 in
-set_option maxHeartbeats 8000000 in
 /--
 The two prisms of the cut pyramid (12.3) are together the parallelepiped on the
 parallelogram `gcfe` of the base with the side `cl`: it is completed on the solid angle
@@ -246,8 +239,6 @@ theorem corner_solid : ∀ (a b c d e g h : Space.Point), SolidAngle d a b c ∧
   exact S π (plane_of_between a h d π ⟨hh, ha, hπ⟩) ha
     (plane_of_between a e b π ⟨he, ha, heπ⟩) (plane_of_between a g c π ⟨hg, ha, hgπ⟩)
 
-set_option systemE.saturateBudget 100000 in
-set_option maxHeartbeats 8000000 in
 /-- The middle `h` of a straight line `ad` from the plane `π` to the apex `d` is at half
 the height: the perpendicular from `h` is parallel to that from `d` [Props. 6.2, 11.8],
 and half of it. -/
@@ -282,8 +273,6 @@ theorem half_height : ∀ (a d h : Space.Point) (π : Space.Plane) (t : ℝ),
     have s' := dist_between d j q hj
     exact ⟨n, R', by linarith⟩
 
-set_option systemE.saturateBudget 100000 in
-set_option maxHeartbeats 4000000 in
 /-- A triangle is four times the triangle cut off at an angle by the straight line
 joining the middles of the sides: the four triangles of `midpoints` together. -/
 theorem quarter : ∀ (a b c e f g : Point) (AB BC CA : Line),
@@ -320,8 +309,6 @@ theorem quarter : ∀ (a b c e f g : Point) (AB BC CA : Line),
     euclid_finish
   linarith
 
-set_option systemE.saturateBudget 100000 in
-set_option maxHeartbeats 4000000 in
 /-- `quarter` for a triangle in space. -/
 theorem face_quarter : ∀ (a b c e f g : Space.Point) (AB BC CA : Space.Line),
     Space.formTriangle a b c AB BC CA ∧ Space.between a e b ∧
@@ -394,7 +381,6 @@ structure Sized (K : Type) where
 
 instance {K : Type} [Magnitude K] [Kind K] : Figure (Sized K) K := ⟨Sized.val⟩
 
-set_option maxHeartbeats 1000000 in
 /--
 Lemma to 12.4: for two pyramids of the same height cut as in 12.3, as base is to base, so
 are the two prisms of one to the two prisms of the other. The prisms of each are a

@@ -1,4 +1,5 @@
 import Elements.Book12.Prop17
+import Elements.Book12.Prop12
 
 namespace Elements.Book12
 

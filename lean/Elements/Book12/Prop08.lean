@@ -1,3 +1,6 @@
+import Elements.Book11.Prop24
+import Elements.Book11.Prop37
+import Elements.Book12.Prop06
 import Elements.Book12.Prop07
 
 namespace Elements.Book12
@@ -183,8 +186,6 @@ theorem cubed_of_same {p : X} {q : Y} {r : Z} {s : W} {r' : Z'} {s' : W'}
 
 end
 
-set_option systemE.saturateBudget 100000 in
-set_option maxHeartbeats 4000000 in
 /-- Prop. 6.5 in space: triangles `abc`, `def` with their sides proportional are similar.
 -/
 theorem similarTri_of_sides : ∀ (a b c d e f : Space.Point)

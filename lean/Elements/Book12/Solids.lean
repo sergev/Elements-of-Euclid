@@ -1,4 +1,5 @@
-import Elements.Book12.Prop09
+import Elements.Book11.Prop18
+import Elements.Book12.Prop08
 
 /-
 Cones and upright solids on the figures of a plane (`coneOver`, `columnOver`): they are
@@ -609,7 +610,6 @@ theorem on_ray_le : ∀ (o x y p : Point) (L : Line),
   · exact absurd h ho'
   · exact Or.inl (by euclid_finish)
 
-set_option maxHeartbeats 1600000 in
 /-- The upright solid of the height `h` on a convex figure has, with a point `x` at the
 height `h` above the figure and any point `y` of it, the straight line joining them. -/
 theorem column_star {π : Space.Plane} {s x x₀ : Space.Point} {h : ℝ} {R : Set Point}
@@ -914,7 +914,6 @@ section
 variable {π : Space.Plane} {s : Space.Point} {h : ℝ} {a' b' c' : Point} {AB BC CA : Line}
   {a b c d e f : Space.Point}
 
-set_option maxHeartbeats 1600000 in
 /-- The upright plane through `fc` and a point `p` of the prism above `q`, as System E's
 plane: `z` is where `cq` meets `ab`. -/
 theorem Upright.picture (U : Upright π s h a' b' c' AB BC CA a b c d e f)
@@ -1007,7 +1006,6 @@ theorem Upright.side_on (U : Upright π s h a' b' c' AB BC CA a b c d e f)
   · exact Space.between_on_plane a z b ψ
       ⟨Space.over_between π a' z' b' a z b ⟨U.oa, oz, U.ob, hb⟩, aψ, bψ⟩
 
-set_option maxHeartbeats 1600000 in
 /-- The prism on the side of `c` of the plane `ψ` through `a`, `b`, `f` is in the
 pyramid `abcf`: the straight line from `f` through a point of it meets the base. -/
 theorem Upright.base (U : Upright π s h a' b' c' AB BC CA a b c d e f) {ψ : Space.Plane}
@@ -1137,7 +1135,6 @@ theorem Upright.exists_wall (U : Upright π s h a' b' c' AB BC CA a b c d e f) :
 
 variable {σ : Space.Plane} {L : Space.Line} {a₂ b₂ d₂ e₂ : Point} {AB₂ BE₂ ED₂ DA₂ : Line}
 
-set_option maxHeartbeats 1600000 in
 /-- A point at `z` of the side `ab`, or above it in the prism, is in the rectangle
 `abed` (`wall_mem`). -/
 theorem Upright.wall_mem (U : Upright π s h a' b' c' AB BC CA a b c d e f)
@@ -1344,7 +1341,6 @@ theorem triangle_on_side : ∀ (a b c q : Point) (AB BC CA : Line),
     · euclid_finish
     · exact h
 
-set_option maxHeartbeats 1600000 in
 /-- The prism beyond the plane `ψ` through `a`, `b`, `f` from `c` is in the pyramid from
 `f` on the rectangle `abed`: the straight line from `f` through a point of it meets the
 rectangle. -/
@@ -1425,7 +1421,6 @@ theorem Upright.ne_ca (U : Upright π s h a' b' c' AB BC CA a b c d e f) : c ≠
   have T := U.T
   exact fun e => absurd (Space.over_inj π c' a' a ⟨e ▸ U.oc, U.oa⟩) (by euclid_finish)
 
-set_option maxHeartbeats 1600000 in
 /-- `c` and `d` are on opposite sides of the plane `ψ` through `a`, `b`, `f`: the
 diagonals `cd`, `af` of the rectangle `cadf` cut one another. -/
 theorem Upright.opp (U : Upright π s h a' b' c' AB BC CA a b c d e f) {ψ : Space.Plane}
@@ -1510,7 +1505,6 @@ theorem Upright.rect (U : Upright π s h a' b' c' AB BC CA a b c d e f)
       ← Space.over_dist σ e₂ b₂ e b ⟨W.oe, W.ob⟩,
       U.hd, U.he]
 
-set_option maxHeartbeats 1600000 in
 /-- The rectangle `abed` is in the prism. -/
 theorem Upright.wall_in (U : Upright π s h a' b' c' AB BC CA a b c d e f)
     (W : Wall π σ L a b d e a₂ b₂ d₂ e₂ AB₂ BE₂ ED₂ DA₂) {y : Space.Point}
@@ -1567,7 +1561,6 @@ theorem Upright.wall_in (U : Upright π s h a' b' c' AB BC CA a b c d e f)
       Space.over_dist σ d₂ a₂ d a ⟨W.od, W.oa⟩]
     exact hle
 
-set_option maxHeartbeats 1600000 in
 /-- The upright prism on a triangle is Book 11's: the three pyramids `abcf`, `abef`,
 `adef`. The plane through `a`, `b`, `f` cuts it into the pyramid `abcf` and the pyramid
 from `f` on the rectangle `abed` (`Upright.base`, `Upright.wall`, `column_star`), and the
