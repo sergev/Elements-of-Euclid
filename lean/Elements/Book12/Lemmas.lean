@@ -158,6 +158,14 @@ theorem over_ray {π : Space.Plane} {b' d' e' : Point} {b d e : Space.Point}
     · exact Or.inr (Or.inl (Space.over_between' π b' e' d' b e d ⟨ob, oe, od, h⟩))
     · exact Or.inr (Or.inr (Space.over_between' π b' d' e' b d e ⟨ob, od, oe, h⟩))
 
+/-- A straight line produced stays in the plane. -/
+theorem plane_of_between : ∀ (x y z : Space.Point) (π : Space.Plane),
+    Space.between x y z ∧ x.onPlane π ∧ y.onPlane π → z.onPlane π := by
+  rintro x y z π ⟨h, hx, hy⟩
+  obtain ⟨N, n₁, n₂⟩ := Space.line_from_points x y (by euclid_finish)
+  have := Space.line_in_plane x y N π (by euclid_finish)
+  euclid_finish
+
 /-- A figure in the half-space of `a` is in that of `b`, on the same side. -/
 theorem halfSpace_of_sub {X : Set Space.Point} {δ : Space.Plane} {a b : Space.Point}
     (h : X ⊆ halfSpace δ a) (hs : b.sameSide a δ) : X ⊆ halfSpace δ b := by

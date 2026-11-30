@@ -244,19 +244,10 @@ theorem mid_triangle : ∀ (a b c d e g h : Space.Point), SolidAngle a b c d ∧
   have key : ∀ M : Space.Line, e.onLine M → g.onLine M → ¬ h.onLine M := by
     intro M h₁ h₂ h₃
     obtain ⟨ψ, hM, ha⟩ := Space.plane_from_line M a
-    have hb : b.onPlane ψ := by
-      obtain ⟨N, n₁, n₂⟩ := Space.line_from_points a e (by euclid_finish)
-      have := Space.line_in_plane a e N ψ (by euclid_finish)
-      euclid_finish
-    have hc : c.onPlane ψ := by
-      obtain ⟨N, n₁, n₂⟩ := Space.line_from_points a g (by euclid_finish)
-      have := Space.line_in_plane a g N ψ (by euclid_finish)
-      euclid_finish
-    have hd : d.onPlane ψ := by
-      obtain ⟨N, n₁, n₂⟩ := Space.line_from_points a h (by euclid_finish)
-      have := Space.line_in_plane a h N ψ (by euclid_finish)
-      euclid_finish
-    exact S ψ ha hb hc hd
+    have on := fun (x : Space.Point) (hx : x.onLine M) =>
+      Space.on_plane_of_in_plane x M ψ ⟨hx, hM⟩
+    exact S ψ ha (plane_of_between a e b ψ ⟨he, ha, on e h₁⟩)
+      (plane_of_between a g c ψ ⟨hg, ha, on g h₂⟩) (plane_of_between a h d ψ ⟨hh, ha, on h h₃⟩)
   have heg : e ≠ g := by
     intro h'
     subst h'
@@ -328,11 +319,7 @@ theorem inner_pyramid_pos : ∀ (a b c d e f g k : Space.Point) (FG : Space.Line
   rintro a b c d e f g k FG ⟨S, he, hf, hg, hk, hfg, hfL, hgL, heL⟩
   obtain ⟨π, ha, hb, hc⟩ := Space.plane_from_points a b c
   have hd : ¬ d.onPlane π := fun h => S π h ha hb hc
-  have hk' : ¬ k.onPlane π := by
-    intro h
-    obtain ⟨N, n₁, n₂⟩ := Space.line_from_points b k (by euclid_finish)
-    have := Space.line_in_plane b k N π (by euclid_finish)
-    euclid_finish
+  have hk' : ¬ k.onPlane π := fun h => hd (plane_of_between b k d π ⟨hk, hb, h⟩)
   exact Space.volume_pos f g e k FG π ⟨hfg, hfL, hgL, heL, by euclid_finish,
     by euclid_finish, by euclid_finish, hk'⟩
 

@@ -103,14 +103,6 @@ theorem fourth_unique : ∀ (c f g e e' o o' : Space.Point) (FG : Space.Line),
   have := fourth_unique_plane c₀ f₀ g₀ e₀ e₁ o₀ o₁ FG₀ (by euclid_finish)
   euclid_finish
 
-/-- A straight line produced stays in the plane. -/
-theorem plane_of_between : ∀ (x y z : Space.Point) (π : Space.Plane),
-    Space.between x y z ∧ x.onPlane π ∧ y.onPlane π → z.onPlane π := by
-  rintro x y z π ⟨h, hx, hy⟩
-  obtain ⟨N, n₁, n₂⟩ := Space.line_from_points x y (by euclid_finish)
-  have := Space.line_in_plane x y N π (by euclid_finish)
-  euclid_finish
-
 /--
 The two prisms of the cut pyramid (12.3) are together the parallelepiped on the
 parallelogram `gcfe` of the base with the side `cl`: it is completed on the solid angle
