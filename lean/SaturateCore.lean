@@ -1806,6 +1806,10 @@ partial def attempt (g : MVarId) (phase : IO.Ref MessageData) (last : IO.Ref Exp
     if let some q := dmap[← negLit f.type]? then
       g.assign (← mkAppOptM ``False.elim #[goal, contra f.type f.proof q])
       return true
+  -- every literal already in the diagrammatic closure: no need of the metric
+  if let some pf ← prove (fun l => findDefEq diag l) goal then
+    g.assign pf
+    return true
   let mut facts ← saturate objs diag goal (closed := true) (metric := true)
   let mut ctx ← Ctx.new facts objs
   let new ← guarded ctx

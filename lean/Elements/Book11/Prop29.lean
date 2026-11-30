@@ -572,13 +572,12 @@ theorem shear : ∀ (a b c d e f g h e' f' g' h' : Space.Point)
   have leh : Space.dist e h' = Space.dist f g' := by
     have := shift_diag e₀ e₁ f₀ f₁ h₁ g₁ EF₀ HG₀ EH₀ FG₀ (by euclid_finish)
     euclid_finish
-  have vc := Space.volume_congr
-  have v₁ := vc b f f' g' a e e' h' ⟨by euclid_finish, by euclid_finish, by euclid_finish,
-    by euclid_finish, by euclid_finish, by euclid_finish⟩
-  have v₂ := vc b f g g' a e h h' ⟨by euclid_finish, by euclid_finish, by euclid_finish,
-    by euclid_finish, by euclid_finish, by euclid_finish⟩
-  have v₃ := vc b c g g' a d h h' ⟨by euclid_finish, by euclid_finish, by euclid_finish,
-    by euclid_finish, by euclid_finish, by euclid_finish⟩
+  have v₁ := Space.volume_congr b f f' g' a e e' h'
+    ⟨l₂.symm, l₄.symm, l₅.symm, lee.symm, leh.symm, l₁₃.symm⟩
+  have v₂ := Space.volume_congr b f g g' a e h h'
+    ⟨l₂.symm, l₆.symm, l₅.symm, l₁₁.symm, leh.symm, lhh.symm⟩
+  have v₃ := Space.volume_congr b c g g' a d h h'
+    ⟨l₇.symm, l₆.symm, l₅.symm, l₈.symm, l₉.symm, lhh.symm⟩
   have hc : size (prism b f f' c g g') = size (prism a e e' d h h') := by
     simp only [size_prism]
     linarith
@@ -674,7 +673,41 @@ theorem shear_order : ∀ (a b e f e' f' : Point) (AB EF AE BF AE' BF' : Line),
       exact ⟨(between_symm _ _ _ (o₄ ⟨this, hee⟩)).1, h₄⟩
 
 set_option systemE.saturateBudget 100000 in
-set_option maxHeartbeats 16000000 in
+set_option maxHeartbeats 4000000 in
+/-- `shear_order` in a plane `σ` of space, for the parallelograms `abfe`, `abf'e'`. -/
+theorem shear_order_space : ∀ (a b e f e' f' : Space.Point)
+    (AB EF AE BF AB' EF' AE' BF' : Space.Line) (σ : Space.Plane),
+    PgramIn a b f e AB EF AE BF σ → PgramIn a b f' e' AB' EF' AE' BF' σ →
+    e'.onLine EF ∧ f'.onLine EF →
+    (Space.between e e' f' ∧ Space.between e f f') ∨
+      (Space.between e' e f ∧ Space.between e' f' f) ∨ (e = e' ∧ f = f') := by
+  rintro a b e f e' f' AB EF AE BF AB' EF' AE' BF' σ G G' ⟨he', hf'⟩
+  obtain ⟨l₁, -, -⟩ := proposition_1_34 _ _ _ _ _ _ _ _ _ G
+  obtain ⟨l₂, -, -⟩ := proposition_1_34 _ _ _ _ _ _ _ _ _ G'
+  obtain ⟨a₀, b₀, f₀, e₀, AB₀, EF₀, AE₀, BF₀, oa, ob, of, oe, oAB, oEF, oAE, oBF, n₁, n₂⟩ :=
+    pull_pgram _ _ _ _ _ _ _ _ _ G
+  obtain ⟨ha, hb, he, hf, ha₁, he₁, hb₁, hf₁, hab, hae, iAB, iEF, iAE, iBF, p₁, p₂⟩ := G
+  obtain ⟨-, -, -, -, ha₂, he₂, hb₂, hf₂, -, hae', -, -, iAE', iBF', -, p₂'⟩ := G'
+  obtain ⟨e₁, oe'⟩ := Space.pull_point e' σ (Space.on_plane_of_in_plane e' EF σ ⟨he', iEF⟩)
+  obtain ⟨f₁, of'⟩ := Space.pull_point f' σ (Space.on_plane_of_in_plane f' EF σ ⟨hf', iEF⟩)
+  obtain ⟨AE₁, oAE'⟩ := Space.pull_line AE' σ iAE'
+  obtain ⟨BF₁, oBF'⟩ := Space.pull_line BF' σ iBF'
+  have n₃ := pull_parallel AE' BF' AE₁ BF₁ σ ⟨oAE', oBF', p₂'⟩
+  have heAB : ¬ e.onLine AB := fun h => p₁ e h he
+  have hef : e ≠ f := fun h => p₂ e he₁ (h ▸ hf₁)
+  have hef' : e' ≠ f' := fun h => p₂' e' he₂ (h ▸ hf₂)
+  have hl : |(e₀─f₀)| = |(e₁─f₁)| := by
+    rw [← Space.over_dist σ e₀ f₀ e f ⟨oe, of⟩, ← Space.over_dist σ e₁ f₁ e' f' ⟨oe', of'⟩]
+    linarith
+  rcases shear_order a₀ b₀ e₀ f₀ e₁ f₁ AB₀ EF₀ AE₀ BF₀ AE₁ BF₁ (by euclid_finish) with
+    ⟨h₁, h₂⟩ | ⟨h₁, h₂⟩ | ⟨h₁, h₂⟩
+  · exact Or.inl ⟨Space.over_between σ _ _ _ _ _ _ ⟨oe, oe', of', h₁⟩,
+      Space.over_between σ _ _ _ _ _ _ ⟨oe, of, of', h₂⟩⟩
+  · exact Or.inr (Or.inl ⟨Space.over_between σ _ _ _ _ _ _ ⟨oe', oe, of, h₁⟩,
+      Space.over_between σ _ _ _ _ _ _ ⟨oe', of', of, h₂⟩⟩)
+  · exact Or.inr (Or.inr ⟨Space.over_unique σ e₀ e e' ⟨oe, h₁ ▸ oe'⟩,
+      Space.over_unique σ f₀ f f' ⟨of, h₂ ▸ of'⟩⟩)
+
 /-- Parallelepipeds on the same base `abcd`, with the same height, and the ends of the
 straight lines standing up on the same straight lines (`efgh`, `e'f'g'h'` in one plane
 `π₂`, `ef`, `e'f'` on one straight line, and `hg`, `h'g'`: the planes `σ₁`, `σ₂` of the
@@ -687,88 +720,44 @@ theorem proposition_29 : ∀ (a b c d e f g h e' f' g' h' : Space.Point)
     Parallelepiped a b c d e' f' g' h' π₁ π₂ σ₁ σ₂ τ₃ τ₄ →
     size (solid a b c d e f g h) = size (solid a b c d e' f' g' h') := by
   rintro a b c d e f g h e' f' g' h' π₁ π₂ σ₁ σ₂ τ₁ τ₂ τ₃ τ₄ ⟨P, Q⟩
-  obtain ⟨l₁, -⟩ := P.turn₁.face
-  obtain ⟨l₂, -⟩ := Q.turn₁.face
+  obtain ⟨AB, EF, AE, BF, G, -, iEF, -, -⟩ := P.turn₁.base_sides
+  obtain ⟨AB', EF', AE', BF', G', -⟩ := Q.turn₁.base_sides
+  obtain ⟨EF₂, HG, EH, FG, T, -, iHG, -, -⟩ := P.flip.base_sides
+  obtain ⟨AB₂, DC, AD, BC, B, -⟩ := P.base_sides
   have P₀ := P
   have Q₀ := Q
   obtain ⟨hπ, hσ, hτ, a₁, b₁, c₁, d₁, e₂, f₂, g₂, h₂, aσ, bσ, fσ, eσ, dσ, cσ, gσ, hσ₂,
     aτ, dτ, hτ₁, eτ, bτ, cτ, gτ, fτ⟩ := P₀
   obtain ⟨-, -, hτ', -, -, -, -, e₂', f₂', g₂', h₂', -, -, fσ', eσ', -, -, gσ', hσ₂',
     aτ₃, dτ₃, hτ₃, eτ₃, bτ₄, cτ₄, gτ₄, fτ₄⟩ := Q₀
-  have := hπ a a₁
-  have := hπ b b₁
-  have := hσ a aσ
-  have := hτ a aτ
-  have := hτ e eτ
-  have := hτ' a aτ₃
-  have := hτ' e' eτ₃
-  obtain ⟨AB, aAB, bAB⟩ := Space.line_from_points a b (by euclid_finish)
-  obtain ⟨EF, eEF, fEF⟩ := Space.line_from_points e f (by euclid_finish)
-  obtain ⟨AE, aAE, eAE⟩ := Space.line_from_points a e (by euclid_finish)
-  obtain ⟨BF, bBF, fBF⟩ := Space.line_from_points b f (by euclid_finish)
-  obtain ⟨AE', aAE', eAE'⟩ := Space.line_from_points a e' (by euclid_finish)
-  obtain ⟨BF', bBF', fBF'⟩ := Space.line_from_points b f' (by euclid_finish)
-  have e'EF := on_line_of_planes e' a EF σ₁ π₂ ⟨by euclid_finish, by euclid_finish, aσ,
-    by assumption, eσ', e₂'⟩
-  have f'EF := on_line_of_planes f' a EF σ₁ π₂ ⟨by euclid_finish, by euclid_finish, aσ,
-    by assumption, fσ', f₂'⟩
+  have iEFσ := G.2.2.2.2.2.2.2.2.2.2.2.1
+  have e'EF := on_line_of_planes e' a EF σ₁ π₂ ⟨iEFσ, iEF, aσ, hπ a a₁, eσ', e₂'⟩
+  have f'EF := on_line_of_planes f' a EF σ₁ π₂ ⟨iEFσ, iEF, aσ, hπ a a₁, fσ', f₂'⟩
   -- in the plane of `abfe`, where `e'f'` falls [`shear_order`]
-  obtain ⟨a₀, oa⟩ := Space.pull_point a σ₁ aσ
-  obtain ⟨b₀, ob⟩ := Space.pull_point b σ₁ bσ
-  obtain ⟨e₀, oe⟩ := Space.pull_point e σ₁ eσ
-  obtain ⟨f₀, of⟩ := Space.pull_point f σ₁ fσ
-  obtain ⟨e₁, oe'⟩ := Space.pull_point e' σ₁ eσ'
-  obtain ⟨f₁, of'⟩ := Space.pull_point f' σ₁ fσ'
-  obtain ⟨AB₀, oAB⟩ := Space.pull_line AB σ₁ (by euclid_finish)
-  obtain ⟨EF₀, oEF⟩ := Space.pull_line EF σ₁ (by euclid_finish)
-  obtain ⟨AE₀, oAE⟩ := Space.pull_line AE σ₁ (by euclid_finish)
-  obtain ⟨BF₀, oBF⟩ := Space.pull_line BF σ₁ (by euclid_finish)
-  obtain ⟨AE₁, oAE'⟩ := Space.pull_line AE' σ₁ (by euclid_finish)
-  obtain ⟨BF₁, oBF'⟩ := Space.pull_line BF' σ₁ (by euclid_finish)
-  have := pull_parallel AB EF AB₀ EF₀ σ₁ ⟨oAB, oEF,
-    fun p h₁ h₂ => hπ p (by euclid_finish) (by euclid_finish)⟩
-  have := pull_parallel AE BF AE₀ BF₀ σ₁ ⟨oAE, oBF,
-    fun p h₁ h₂ => hτ p (by euclid_finish) (by euclid_finish)⟩
-  have := pull_parallel AE' BF' AE₁ BF₁ σ₁ ⟨oAE', oBF',
-    fun p h₁ h₂ => hτ' p (by euclid_finish) (by euclid_finish)⟩
-  have hl : |(e₀─f₀)| = |(e₁─f₁)| := by
-    rw [← Space.over_dist σ₁ e₀ f₀ e f ⟨oe, of⟩, ← Space.over_dist σ₁ e₁ f₁ e'
-      f' ⟨oe', of'⟩]
-    linarith
-  rcases shear_order a₀ b₀ e₀ f₀ e₁ f₁ AB₀ EF₀ AE₀ BF₀ AE₁ BF₁ (by euclid_finish) with
-    ⟨h₁, h₂⟩ | ⟨h₁, h₂⟩ | ⟨h₁, h₂⟩
-  · exact shear a b c d e f g h e' f' g' h' π₁ π₂ σ₁ σ₂ τ₁ τ₂ τ₃ τ₄ ⟨P, Q,
-      Space.over_between σ₁ _ _ _ _ _ _ ⟨oe, oe', of', h₁⟩,
-      Space.over_between σ₁ _ _ _ _ _ _ ⟨oe, of, of', h₂⟩⟩
-  · exact (shear a b c d e' f' g' h' e f g h π₁ π₂ σ₁ σ₂ τ₃ τ₄ τ₁ τ₂ ⟨Q, P,
-      Space.over_between σ₁ _ _ _ _ _ _ ⟨oe', oe, of, h₁⟩,
-      Space.over_between σ₁ _ _ _ _ _ _ ⟨oe', of', of, h₂⟩⟩).symm
-  · -- the same ends: the same solid
-    have he : e = e' := Space.over_unique σ₁ e₀ e e' ⟨oe, h₁ ▸ oe'⟩
-    have hf : f = f' := Space.over_unique σ₁ f₀ f f' ⟨of, h₂ ▸ of'⟩
-    subst he hf
-    have := hπ d d₁
-    have := hπ c c₁
-    have := hσ b bσ
-    have := hτ h hτ₁
-    obtain ⟨AD, aAD, dAD⟩ := Space.line_from_points a d (by euclid_finish)
-    obtain ⟨BC, bBC, cBC⟩ := Space.line_from_points b c (by euclid_finish)
-    obtain ⟨HG, hHG, gHG⟩ := Space.line_from_points h g (by euclid_finish)
-    have h₃ : τ₁ = τ₃ := Space.plane_unique a d e AD τ₁ τ₃ ⟨by euclid_finish, aAD, dAD,
-      fun h' => hπ e (by euclid_finish) e₂, aτ, dτ, eτ, aτ₃, dτ₃, eτ₃⟩
-    have h₄ : τ₂ = τ₄ := Space.plane_unique b c f BC τ₂ τ₄ ⟨by euclid_finish, bBC, cBC,
-      fun h' => hπ f (by euclid_finish) f₂, bτ, cτ, fτ, bτ₄, cτ₄, fτ₄⟩
+  rcases shear_order_space a b e f e' f' AB EF AE BF AB' EF' AE' BF' σ₁ G G' ⟨e'EF, f'EF⟩
+    with ⟨h₁, h₂⟩ | ⟨h₁, h₂⟩ | ⟨rfl, rfl⟩
+  · exact shear a b c d e f g h e' f' g' h' π₁ π₂ σ₁ σ₂ τ₁ τ₂ τ₃ τ₄ ⟨P, Q, h₁, h₂⟩
+  · exact (shear a b c d e' f' g' h' e f g h π₁ π₂ σ₁ σ₂ τ₃ τ₄ τ₁ τ₂ ⟨Q, P, h₁, h₂⟩).symm
+  · -- the same ends: the same planes, and the same solid
+    obtain ⟨-, -, hT, gT, -, -, -, -, -, -, -, iHGπ, -, -, -, -⟩ := T
+    obtain ⟨-, -, -, -, aAD, dAD, bBC, cBC, -, had, -, -, iAD, iBC, -, pAD⟩ := B
+    have h₃ : τ₁ = τ₃ := Space.plane_unique a d e AD τ₁ τ₃ ⟨had, aAD, dAD,
+      fun h' => hπ e (Space.on_plane_of_in_plane e AD π₁ ⟨h', iAD⟩) e₂, aτ, dτ, eτ, aτ₃,
+      dτ₃, eτ₃⟩
+    have h₄ : τ₂ = τ₄ := Space.plane_unique b c f BC τ₂ τ₄ ⟨fun h' => hσ b bσ (h' ▸ cσ), bBC, cBC,
+      fun h' => hπ f (Space.on_plane_of_in_plane f BC π₁ ⟨h', iBC⟩) f₂, bτ, cτ, fτ, bτ₄,
+      cτ₄, fτ₄⟩
     subst h₃ h₄
-    have h'HG := on_line_of_planes h' d HG σ₂ π₂ ⟨by euclid_finish, by euclid_finish, dσ,
-      by assumption, hσ₂', h₂'⟩
-    have g'HG := on_line_of_planes g' d HG σ₂ π₂ ⟨by euclid_finish, by euclid_finish, dσ,
-      by assumption, gσ', g₂'⟩
+    have h'HG := on_line_of_planes h' d HG σ₂ π₂ ⟨iHG, iHGπ, dσ, hπ d d₁, hσ₂', h₂'⟩
+    have g'HG := on_line_of_planes g' d HG σ₂ π₂ ⟨iHG, iHGπ, dσ, hπ d d₁, gσ', g₂'⟩
     have hh : h = h' := by
       by_contra hne
-      exact hτ g (by euclid_finish) gτ
+      exact hτ g (Space.on_plane_of_in_plane g HG τ₁
+        ⟨gT, Space.line_in_plane h h' HG τ₁ ⟨hne, hT, h'HG, hτ₁, hτ₃⟩⟩) gτ
     have hg : g = g' := by
       by_contra hne
-      exact hτ h hτ₁ (by euclid_finish)
+      exact hτ h hτ₁ (Space.on_plane_of_in_plane h HG τ₂
+        ⟨hT, Space.line_in_plane g g' HG τ₂ ⟨hne, gT, g'HG, gτ, gτ₄⟩⟩)
     rw [hh, hg]
 
 

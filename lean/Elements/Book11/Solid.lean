@@ -60,14 +60,13 @@ theorem Parallelepiped.ne_ab {a b c d e f g h : Space.Point}
     -⟩ := P
   exact fun h' => hτ a aτ (h' ▸ bτ)
 
-set_option systemE.saturateBudget 100000 in
-set_option maxHeartbeats 4000000 in
 /-- The face `abcd` is a parallelogram in `π₁`: its sides are the common sections of `π₁`
-with parallel planes [Prop. 11.16]. -/
-theorem Parallelepiped.base_lines {a b c d e f g h : Space.Point}
+with the parallel planes `σ₁`, `σ₂` and `τ₁`, `τ₂` [Prop. 11.16]. -/
+theorem Parallelepiped.base_sides {a b c d e f g h : Space.Point}
     {π₁ π₂ σ₁ σ₂ τ₁ τ₂ : Space.Plane}
     (P : Parallelepiped a b c d e f g h π₁ π₂ σ₁ σ₂ τ₁ τ₂) :
-    ∃ AB DC AD BC : Space.Line, PgramIn a b c d AB DC AD BC π₁ := by
+    ∃ AB DC AD BC : Space.Line, PgramIn a b c d AB DC AD BC π₁ ∧ AB.inPlane σ₁ ∧
+      DC.inPlane σ₂ ∧ AD.inPlane τ₁ ∧ BC.inPlane τ₂ := by
   obtain ⟨hπ, hσ, hτ, a₁, b₁, c₁, d₁, e₂, f₂, g₂, h₂, aσ, bσ, fσ, eσ, dσ, cσ, gσ, hσ',
     aτ, dτ, hτ', eτ, bτ, cτ, gτ, fτ⟩ := P
   have hab : a ≠ b := fun h' => hτ a aτ (h' ▸ bτ)
@@ -82,14 +81,21 @@ theorem Parallelepiped.base_lines {a b c d e f g h : Space.Point}
   have i₂ := Space.line_in_plane d c DC π₁ ⟨hdc, hD, hC, d₁, c₁⟩
   have i₃ := Space.line_in_plane a d AD π₁ ⟨had, hA', hD', a₁, d₁⟩
   have i₄ := Space.line_in_plane b c BC π₁ ⟨hbc, hB', hC', b₁, c₁⟩
-  obtain ⟨_, _, _, p₁⟩ := proposition_16 AB DC σ₁ σ₂ π₁ ⟨hσ,
-    Space.line_in_plane a b AB σ₁ ⟨hab, hA, hB, aσ, bσ⟩, i₁,
-    Space.line_in_plane d c DC σ₂ ⟨hdc, hD, hC, dσ, cσ⟩, i₂⟩
-  obtain ⟨_, _, _, p₂⟩ := proposition_16 AD BC τ₁ τ₂ π₁ ⟨hτ,
-    Space.line_in_plane a d AD τ₁ ⟨had, hA', hD', aτ, dτ⟩, i₃,
-    Space.line_in_plane b c BC τ₂ ⟨hbc, hB', hC', bτ, cτ⟩, i₄⟩
-  exact ⟨AB, DC, AD, BC, hA, hB, hD, hC, hA', hD', hB', hC', hab, had, i₁, i₂, i₃, i₄,
-    p₁, p₂⟩
+  have j₁ := Space.line_in_plane a b AB σ₁ ⟨hab, hA, hB, aσ, bσ⟩
+  have j₂ := Space.line_in_plane d c DC σ₂ ⟨hdc, hD, hC, dσ, cσ⟩
+  have j₃ := Space.line_in_plane a d AD τ₁ ⟨had, hA', hD', aτ, dτ⟩
+  have j₄ := Space.line_in_plane b c BC τ₂ ⟨hbc, hB', hC', bτ, cτ⟩
+  obtain ⟨_, _, _, p₁⟩ := proposition_16 AB DC σ₁ σ₂ π₁ ⟨hσ, j₁, i₁, j₂, i₂⟩
+  obtain ⟨_, _, _, p₂⟩ := proposition_16 AD BC τ₁ τ₂ π₁ ⟨hτ, j₃, i₃, j₄, i₄⟩
+  exact ⟨AB, DC, AD, BC, ⟨hA, hB, hD, hC, hA', hD', hB', hC', hab, had, i₁, i₂, i₃, i₄,
+    p₁, p₂⟩, j₁, j₂, j₃, j₄⟩
+
+theorem Parallelepiped.base_lines {a b c d e f g h : Space.Point}
+    {π₁ π₂ σ₁ σ₂ τ₁ τ₂ : Space.Plane}
+    (P : Parallelepiped a b c d e f g h π₁ π₂ σ₁ σ₂ τ₁ τ₂) :
+    ∃ AB DC AD BC : Space.Line, PgramIn a b c d AB DC AD BC π₁ :=
+  let ⟨AB, DC, AD, BC, G, _⟩ := P.base_sides
+  ⟨AB, DC, AD, BC, G⟩
 
 /-- The face `abcd` has its opposite sides equal [Props. 11.16, 1.34]. -/
 theorem Parallelepiped.face {a b c d e f g h : Space.Point}

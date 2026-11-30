@@ -73,12 +73,17 @@ theorem proposition_28 : ∀ (a b c d e f g h : Space.Point)
   obtain ⟨-, d₄, -⟩ := P.turn₂.turn₁.diag
   refine ⟨hψ, size_solid _ _ _ _ _ _ _ _, ?_⟩
   -- the tetrahedra `abcg`, `abfg`, `aefg` have the edges of `ghea`, `ghda`, `gcda`
-  have v₁ := Space.volume_congr a b c g g h e a ⟨by euclid_finish, by euclid_finish,
-    by euclid_finish, by euclid_finish, by euclid_finish, by euclid_finish⟩
-  have v₂ := Space.volume_congr a b f g g h d a ⟨by euclid_finish, by euclid_finish,
-    by euclid_finish, by euclid_finish, by euclid_finish, by euclid_finish⟩
-  have v₃ := Space.volume_congr a e f g g c d a ⟨by euclid_finish, by euclid_finish,
-    by euclid_finish, by euclid_finish, by euclid_finish, by euclid_finish⟩
+  have S := Space.dist_symm
+  have hgh := f₁.1.trans (f₃.1.trans (S h g))
+  have hha := d₄.symm.trans (S a h)
+  have hgd := d₃.trans (S d g)
+  have hda := f₅.1.symm.trans (f₁.2.symm.trans (S a d))
+  have v₁ := Space.volume_congr a b c g g h e a ⟨hgh, d₁.trans (S e g), S a g,
+    f₁.2.symm.trans (f₄.1.trans (S e h)), hha, d₂.symm.trans (S a e)⟩
+  have v₂ := Space.volume_congr a b f g g h d a ⟨hgh, hgd, S a g,
+    f₂.2.symm.trans (f₄.2.trans (S d h)), hha, hda⟩
+  have v₃ := Space.volume_congr a e f g g c d a ⟨d₂.trans (S c g), hgd, S a g,
+    f₂.1.symm.trans (f₁.1.trans (S d c)), d₁.symm.trans (S a c), hda⟩
   simp only [size_prism]
   euclid_finish
 
