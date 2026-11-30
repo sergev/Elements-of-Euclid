@@ -22,17 +22,14 @@ theorem proposition_62_terms {r x y : Length} (hr : Rational ρ r)
   obtain ⟨k₁, k₂, h, h₁, h₂, -, hk, hlt, hs, h2⟩ := proposition_60_construction r hyx
   -- the squares and twice the rectangle are medial: `k₁ + k₂` and `h + h` are rational,
   -- incommensurable in length with `r` [Prop. 10.22]
-  obtain ⟨her, heρ⟩ :=
-    proposition_22' (hx.squares hxy.1) hr hs
+  obtain ⟨her, heρ⟩ := proposition_22' (hx.squares hxy.1) hr hs
   obtain ⟨hdr, hdρ⟩ := proposition_22' hR.twice hr h2
   -- the squares are incommensurable with twice the rectangle [Prop. 10.36], so the
   -- breadths [Props. 6.1, 10.11]
   have hed : ¬ Commensurable (k₁ + k₂) (h + h) := by
     rw [← rect_commensurable_iff r, hs, h2]; exact hxy.squares_twice_rect
-  have hk₁₂ : Commensurable k₁ k₂ := (rect_commensurable_iff r).mp
-    (by rw [h₁, h₂]; exact hxy.1)
   exact ⟨k₁ + k₂, h + h, ⟨⟨her, hdr, ⟨her.inSquare_of hdr, hed⟩, hlt⟩,
-    (proposition_17 hlt rfl rfl hk).mp hk₁₂, heρ, hdρ⟩, hs, h2⟩
+    (proposition_17 hlt rfl rfl hk).mp ((breadths_comm_iff h₁ h₂).mpr hxy.1), heρ, hdρ⟩, hs, h2⟩
 
 /-- The square on a second bimedial, applied to a rational line `r`, makes as breadth a
 third binomial. -/

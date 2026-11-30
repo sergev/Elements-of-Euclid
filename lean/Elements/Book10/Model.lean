@@ -282,13 +282,6 @@ theorem rect_add_sq {x y e t : Length} (hx : e + t = x) (hy : y + t = e) :
     rect x y + sq t = sq e := by
   subst hx hy; exact Model.ext (by simp; ring)
 
-/-- Prop. 2.9: a line `e + e` cut in half and unequally, into `x = e + t` and `y`, with
-`y + t = e`: the squares on the unequal pieces are double the squares on the half and on
-the line between the cuts. -/
-theorem sq_add_sq_half {x y e t : Length} (hx : e + t = x) (hy : y + t = e) :
-    sq x + sq y = (2 : ℕ+) • (sq e + sq t) := by
-  subst hx hy; exact Model.ext (by simp; ring)
-
 /-- Prop. 6.14: equal rectangles have their sides reciprocally proportional. -/
 theorem proportion_of_rect_eq {a b c d : Length} (h : rect a b = rect c d) :
     Proportion a c d b := by

@@ -5,6 +5,7 @@ import Elements.Book10.Prop019
 import Elements.Book10.Prop020
 import Elements.Book10.Prop022
 import Elements.Book10.Prop071
+import Elements.Book10.Prop075
 import Elements.Book10.Prop091
 import Elements.Book10.Prop094
 
@@ -13,15 +14,6 @@ namespace Elements.Book10
 open Elements.Book5 Elements.Book5.Magnitude
 
 variable {ρ : Length}
-
-/-- The areas `A` and `B` applied to `ρ` with breadths `e` and `k`, `B` taken from `A`
-leaving `C`: `C` applied to `ρ` makes `e - k` as breadth. -/
-theorem breadth_sub {A B C : Area} {e k : Length} (he : rect ρ e = A) (hk : rect ρ k = B)
-    (hC : B + C = A) : k < e ∧ ∃ c, c + k = e ∧ rect ρ c = C := by
-  have hke : k < e := rect_lt_rect.mp (by rw [he, hk, ← hC]; exact lt_add _ _)
-  obtain ⟨c, hc⟩ := remainder k e hke
-  refine ⟨hke, c, (add_comm c k).trans hc, add_left_cancel (a := B) ?_⟩
-  rw [hC, ← hk, ← rect_add, hc, he]
 
 /-- When a medial area is taken from a rational area, the square root `z` of the remainder
 is an apotome or a minor line. The mirror of 10.71. -/

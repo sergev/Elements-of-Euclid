@@ -6,7 +6,6 @@ import Elements.Book10.Prop019
 import Elements.Book10.Prop020
 import Elements.Book10.Prop022
 import Elements.Book10.Prop036
-import Elements.Book10.Prop054
 import Elements.Book10.Prop060
 
 namespace Elements.Book10
@@ -27,8 +26,7 @@ theorem proposition_61_terms {r x y : Length} (hr : Rational ρ r)
   obtain ⟨k₁, k₂, h, h₁, h₂, -, hk, hlt, hs, h2⟩ := proposition_60_construction r hyx
   -- the squares are medial [Props. 10.15, 10.23 corr.]: `k₁ + k₂` is rational,
   -- incommensurable in length with `r` [Prop. 10.22]
-  obtain ⟨her, heρ⟩ :=
-    proposition_22' (hx.squares hxy.1) hr hs
+  obtain ⟨her, heρ⟩ := proposition_22' (hx.squares hxy.1) hr hs
   -- twice the rectangle is rational: `h + h` is rational, commensurable with `r` [Prop.
   -- 10.20]
   obtain ⟨hdr, hdρ⟩ := proposition_20 hr hR.twice h2
@@ -37,10 +35,8 @@ theorem proposition_61_terms {r x y : Length} (hr : Rational ρ r)
     fun h' => heρ (proposition_12 h' hdρ.symm)
   -- `k₁`, `k₂` are commensurable [Props. 6.1, 10.11]: the square on `k₁ + k₂` exceeds
   -- that on `h + h` by the square on a line commensurable with it [Prop. 10.17]
-  have hk₁₂ : Commensurable k₁ k₂ := (rect_commensurable_iff r).mp
-    (by rw [h₁, h₂]; exact hxy.1)
   exact ⟨k₁ + k₂, h + h, ⟨⟨her, hdr, ⟨her.inSquare_of hdr, hed⟩, hlt⟩,
-    (proposition_17 hlt rfl rfl hk).mp hk₁₂, hdρ⟩, hs, h2⟩
+    (proposition_17 hlt rfl rfl hk).mp ((breadths_comm_iff h₁ h₂).mpr hxy.1), hdρ⟩, hs, h2⟩
 
 /-- The square on a first bimedial, applied to a rational line `r`, makes as breadth a
 second binomial. -/

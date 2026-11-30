@@ -1,7 +1,6 @@
 import Elements.Book10.Lemmas
 import Elements.Book10.Model
 import Elements.Book10.Prop012
-import Elements.Book10.Prop013
 import Elements.Book10.Prop018
 import Elements.Book10.Prop019
 import Elements.Book10.Prop054
@@ -11,12 +10,6 @@ namespace Elements.Book10
 open Elements.Book5
 
 variable {ρ : Length}
-
-/-- In the construction, if `x₁`, `x₂` are incommensurable, `m`, `n` are incommensurable
-in square [Props. 6.1, 10.11]. -/
-theorem construction_incomm_sq {r x₁ x₂ m n : Length} (h : ¬ Commensurable x₁ x₂)
-    (hm : sq m = rect r x₁) (hn : sq n = rect r x₂) : ¬ CommensurableInSquare m n := by
-  show ¬ Commensurable (sq m) (sq n); rw [hm, hn, rect_commensurable_iff]; exact h
 
 /-- The terms of 10.57: the terms `x > y` of a fourth binomial, applied to a rational line
 `r`, give terms `m > n` of a major line, the squares on them the rectangle contained by
@@ -39,12 +32,9 @@ theorem proposition_57_terms {r x y : Length} (hr : Rational ρ r)
   have hs : RationalArea ρ (sq m + sq n) := hsum ▸ proposition_19 hr hx hxr.symm
   -- `y` is incommensurable with `r` [Prop. 10.13], and so `f`: the rectangle contained by
   -- `m`, `n`, that contained by `r`, `f`, is medial [Prop. 10.21]
-  have hyr : ¬ Commensurable y r := fun h' => hxy.2
-    (proposition_12 hxr h')
-  have hfy : Commensurable f y := hf ▸ (double_commensurable f).symm
-  have hrect : MedialArea ρ (rect m n) := hmn ▸ medial_rect hr (hy.of_comm hfy)
-    (proposition_13 hfy.symm hyr)
-  exact ⟨m, n, ⟨construction_incomm_sq h₁ hm hn, hs, hrect, hnm⟩, hsum, htwice⟩
+  have hyr : ¬ Commensurable y r := fun h' => hxy.2 (proposition_12 hxr h')
+  exact ⟨m, n, ⟨(construction_sq_iff hm hn).not.mpr h₁, hs,
+    construction_rect_medial hr hy hyr hf hmn, hnm⟩, hsum, htwice⟩
 
 /-- If an area is contained by a rational line `r` and a fourth binomial, the square root
 `z` of the area is a major line. -/

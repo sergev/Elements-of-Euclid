@@ -2,6 +2,7 @@ import Elements.Book10.Lemmas
 import Elements.Book10.Model
 import Elements.Book10.Prop011
 import Elements.Book10.Prop012
+import Elements.Book10.Prop013
 import Elements.Book10.Prop015
 import Elements.Book10.Prop017
 import Elements.Book10.Prop019
@@ -86,6 +87,30 @@ theorem construction_incomm {r x y x₁ f m n : Length} (hxy : ¬ Commensurable 
     rw [hm, hmn, rect_commensurable_iff]; exact h₃
   exact fun h' => h₄
     ((proposition_11 (proposition_21_lemma m n).1).1 h')
+
+/-- In the construction, `m`, `n` are commensurable in square exactly when `x₁`, `x₂` are
+commensurable in length [Props. 6.1, 10.11]. -/
+theorem construction_sq_iff {r x₁ x₂ m n : Length} (hm : sq m = rect r x₁)
+    (hn : sq n = rect r x₂) : CommensurableInSquare m n ↔ Commensurable x₁ x₂ := by
+  show Commensurable (sq m) (sq n) ↔ _; rw [hm, hn, rect_commensurable_iff]
+
+/-- In the construction, if `y` is rational and incommensurable with `r`, so is its half
+`f` [Prop. 10.13], and the rectangle contained by `m`, `n`, that contained by `r`, `f`, is
+medial [Prop. 10.21]. -/
+theorem construction_rect_medial {r y f m n : Length} (hr : Rational ρ r)
+    (hy : Rational ρ y) (hyr : ¬ Commensurable y r) (hf : f + f = y)
+    (hmn : rect m n = rect r f) : MedialArea ρ (rect m n) := by
+  have hfy : Commensurable f y := hf ▸ (double_commensurable f).symm
+  exact hmn ▸ medial_rect hr (hy.of_comm hfy) (proposition_13 hfy.symm hyr)
+
+/-- And if `y` is commensurable with `r`, so is `f` [Prop. 10.12], and the rectangle is
+rational [Prop. 10.19]. -/
+theorem construction_rect_rational {r y f m n : Length} (hr : Rational ρ r)
+    (hyr : Commensurable y r) (hf : f + f = y) (hmn : rect m n = rect r f) :
+    RationalArea ρ (rect m n) := by
+  have hfr : Commensurable f r :=
+    proposition_12 (hf ▸ (double_commensurable f).symm) hyr.symm
+  exact hmn ▸ proposition_19 hr (hr.of_comm hfr) hfr.symm
 
 /-- The terms of 10.54: the terms `x > y` of a first binomial, applied to a rational
 line `r`, give terms `m > n` of a binomial, the squares on them the rectangle contained by

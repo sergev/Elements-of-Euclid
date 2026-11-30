@@ -12,6 +12,15 @@ open Elements.Book5 Elements.Book5.Magnitude
 
 variable {ρ : Length}
 
+/-- The areas `A` and `B` applied to `ρ` with breadths `e` and `k`, `B` taken from `A`
+leaving `C`: `C` applied to `ρ` makes `e - k` as breadth. -/
+theorem breadth_sub {A B C : Area} {e k : Length} (he : rect ρ e = A) (hk : rect ρ k = B)
+    (hC : B + C = A) : k < e ∧ ∃ c, c + k = e ∧ rect ρ c = C := by
+  have hke : k < e := rect_lt_rect.mp (by rw [he, hk, ← hC]; exact lt_add _ _)
+  obtain ⟨c, hc⟩ := exists_add_eq hke
+  refine ⟨hke, c, hc, add_left_cancel (a := B) ?_⟩
+  rw [hC, ← hk, ← rect_add, add_comm, hc, he]
+
 /--
 If a medial area `T`, incommensurable with a medial area `S`, is taken from it, the
 remainder `U` is irrational: applied to a rational line, `S`, `T` make rational breadths
@@ -25,11 +34,8 @@ theorem medial_sub_medial {S T U : Area} (hS : MedialArea ρ S) (hT : MedialArea
   obtain ⟨a, ha⟩ := Area.apply ρ S
   obtain ⟨b, hb⟩ := Area.apply ρ T
   obtain ⟨har, hbr, hab⟩ := medial_breadths hS hT h ha hb
-  have hba : b < a := rect_lt_rect.mp (by rw [ha, hb, ← hU]; exact lt_add _ _)
-  obtain ⟨c, hc⟩ := remainder b a hba
-  have hcU : rect ρ c = U := add_left_cancel (a := T)
-    (by rw [hU, ← hb, ← rect_add, hc, ha])
-  have h₁ := proposition_73 har hbr hab ((add_comm c b).trans hc)
+  obtain ⟨-, c, hc, hcU⟩ := breadth_sub ha hb hU
+  have h₁ := proposition_73 har hbr hab hc
   rw [← hcU]
   exact fun h' => h₁ (proposition_20 (Rational.self ρ) h' rfl).1
 

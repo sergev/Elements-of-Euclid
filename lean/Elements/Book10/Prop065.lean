@@ -28,10 +28,8 @@ theorem proposition_65_terms {r x y : Length} (hr : Rational ρ r)
   have hed : ¬ Commensurable (k₁ + k₂) (h + h) := by
     rw [← rect_commensurable_iff r, hs, h2]
     exact incomm_twice hi
-  have hk₁₂ : ¬ Commensurable k₁ k₂ := by
-    rw [← rect_commensurable_iff r, h₁, h₂]; exact hxy
   exact ⟨k₁ + k₂, h + h, ⟨⟨her, hdr, ⟨her.inSquare_of hdr, hed⟩, hlt⟩,
-    (proposition_18 hlt rfl rfl hk).mp hk₁₂, heρ, hdρ⟩, hs, h2⟩
+    (proposition_18 hlt rfl rfl hk).mp ((breadths_comm_iff h₁ h₂).not.mpr hxy), heρ, hdρ⟩, hs, h2⟩
 
 /-- The square on the square root of two medial areas, applied to a rational line `r`,
 makes as breadth a sixth binomial. -/

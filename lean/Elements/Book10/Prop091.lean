@@ -1,3 +1,4 @@
+import Elements.Book10.Lemmas
 import Elements.Book10.Model
 import Elements.Book10.Prop054
 
@@ -12,12 +13,11 @@ variable {ρ : Length}
 theorem side_eq_sub {r x y l m n z : Length} (h₁ : sq m + sq n = rect r x)
     (h₂ : (2 : ℕ+) • rect m n = rect r y) (hl : l + y = x) (hz : sq z = rect r l)
     (hnm : n < m) : z + n = m := by
-  obtain ⟨k, hk⟩ := Magnitude.remainder n m hnm
-  have h₃ := sq_add_sq_of_sub ((add_comm k n).trans hk)
+  obtain ⟨k, hk⟩ := exists_add_eq hnm
+  have h₃ := sq_add_sq_of_sub hk
   rw [h₁, h₂, ← hl, rect_add, add_comm] at h₃
   have hkz : k = z := sq_inj ((add_left_cancel h₃).symm.trans hz.symm)
-  rw [← hkz, add_comm]
-  exact hk
+  exact hkz ▸ hk
 
 /-- If an area is contained by a rational line `r` and a first apotome, the square root
 `z` of the area is an apotome. The same construction as 10.54, the terms of 10.54 taken

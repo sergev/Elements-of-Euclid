@@ -17,8 +17,8 @@ square on their difference [Prop. 2.7]: the lemma after 10.59, which Euclid cite
 10.44. -/
 theorem twice_rect_lt_squares {x y : Length} (h : y < x) :
     (2 : ℕ+) • rect x y < sq x + sq y := by
-  obtain ⟨l, hl⟩ := remainder y x h
-  rw [sq_add_sq_of_sub ((add_comm l y).trans hl)]
+  obtain ⟨l, hl⟩ := exists_add_eq h
+  rw [sq_add_sq_of_sub hl]
   exact lt_add _ _
 
 /-- Two medial areas incommensurable with one another, applied to a rational line, make as

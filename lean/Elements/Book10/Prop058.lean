@@ -1,10 +1,7 @@
-import Elements.Book10.Lemmas
 import Elements.Book10.Model
 import Elements.Book10.Prop012
 import Elements.Book10.Prop018
-import Elements.Book10.Prop019
 import Elements.Book10.Prop054
-import Elements.Book10.Prop057
 
 namespace Elements.Book10
 
@@ -29,16 +26,12 @@ theorem proposition_58_terms {r x y : Length} (hr : Rational ρ r)
   have h₁ := (proposition_18 hyx hf hx₁₂ hr₁₂).mpr hexc
   -- `x` is incommensurable with `r` [Prop. 10.13]: the squares on `m`, `n`, the rectangle
   -- contained by `r`, `x`, are medial [Prop. 10.21]
-  have hxr : ¬ Commensurable x r := fun h' => hxy.2
-    (proposition_12 h' hyr)
+  have hxr : ¬ Commensurable x r := fun h' => hxy.2 (proposition_12 h' hyr)
   have hs : MedialArea ρ (sq m + sq n) := hsum ▸ medial_rect hr hx hxr
   -- `f` is commensurable with `y`, so with `r`: the rectangle contained by `m`, `n`, that
   -- contained by `r`, `f`, is rational [Prop. 10.19]
-  have hfr : Commensurable f r :=
-    proposition_12 (hf ▸ (double_commensurable f).symm) hyr.symm
-  have hrect : RationalArea ρ (rect m n) := hmn ▸ proposition_19 hr
-    (hr.of_comm hfr) hfr.symm
-  exact ⟨m, n, ⟨construction_incomm_sq h₁ hm hn, hs, hrect, hnm⟩, hsum, htwice⟩
+  exact ⟨m, n, ⟨(construction_sq_iff hm hn).not.mpr h₁, hs,
+    construction_rect_rational hr hyr hf hmn, hnm⟩, hsum, htwice⟩
 
 /-- If an area is contained by a rational line `r` and a fifth binomial, the square root
 `z` of the area is the square root of a rational plus a medial area. -/

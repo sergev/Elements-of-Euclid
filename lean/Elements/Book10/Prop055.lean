@@ -47,16 +47,11 @@ theorem proposition_55_terms {r x y : Length} (hr : Rational ρ r)
   have hmm := construction_medial hr hx h₁x hxr hm
   have hnm' := construction_medial hr hx h₂x hxr hn
   -- and commensurable in square, `x₁`, `x₂` being commensurable [Props. 6.1, 10.11]
-  have hsq : CommensurableInSquare m n := by
-    show Commensurable (sq m) (sq n); rw [hm, hn, rect_commensurable_iff]; exact h₁
   -- `f` is commensurable with `y`, so with `r`, and rational: the rectangle contained by
   -- `m`, `n`, that contained by `r`, `f`, is rational [Prop. 10.19]
-  have hfr : Commensurable f r :=
-    proposition_12 (hf ▸ (double_commensurable f).symm) hyr.symm
-  have hrect : RationalArea ρ (rect m n) := hmn ▸ proposition_19 hr
-    (hr.of_comm hfr) hfr.symm
   -- `m`, `n` are incommensurable in length, as in 10.54: `m + n` is a first bimedial
-  exact ⟨m, n, ⟨hmm, hnm', ⟨hsq, construction_incomm hxy.2 h₁x hf hm hmn⟩, hrect,
+  exact ⟨m, n, ⟨hmm, hnm', ⟨(construction_sq_iff hm hn).mpr h₁,
+    construction_incomm hxy.2 h₁x hf hm hmn⟩, construction_rect_rational hr hyr hf hmn,
     hnm⟩, hsum, htwice⟩
 
 /-- If an area is contained by a rational line `r` and a second binomial, the square root

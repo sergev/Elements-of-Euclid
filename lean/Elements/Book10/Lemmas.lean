@@ -113,6 +113,10 @@ theorem SquareRatio.of_proportion {N : Type*} [Magnitude N] {a b : M} {c d : N}
 
 theorem Rational.self (ρ : Length) : Rational ρ ρ := Or.inl (.refl ρ)
 
+/-- The lesser taken from the greater leaves a remainder. -/
+theorem exists_add_eq {a b : M} (h : b < a) : ∃ c, c + b = a :=
+  (remainder b a h).imp fun c hc => (add_comm c b).trans hc
+
 /-- Twice a magnitude is the magnitude added to itself. -/
 theorem two_mult (a : M) : (2 : ℕ+) • a = a + a := by
   rw [show (2 : ℕ+) = 1 + 1 from rfl, mult_succ, one_mult]

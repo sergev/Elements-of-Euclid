@@ -48,6 +48,12 @@ theorem breadth_eq_add {r x y g e d : Length} (hg : rect r g = sq (x + y))
     (h₁ : rect r e = sq x + sq y) (h₂ : rect r d = (2 : ℕ+) • rect x y) : g = e + d :=
   rect_inj (by rw [hg, rect_add, h₁, h₂, sq_add])
 
+/-- In the construction, the breadths of the squares are commensurable exactly when the
+squares are [Props. 6.1, 10.11]. -/
+theorem breadths_comm_iff {r x y k₁ k₂ : Length} (h₁ : rect r k₁ = sq x)
+    (h₂ : rect r k₂ = sq y) : Commensurable k₁ k₂ ↔ CommensurableInSquare x y := by
+  rw [← rect_commensurable_iff r, h₁, h₂]; rfl
+
 /-- The terms of 10.60: the squares on the terms `x > y` of a binomial and twice the
 rectangle, applied to a rational line `r`, make as breadths the terms of a first
 binomial. Shared with 10.97. -/
@@ -70,9 +76,7 @@ theorem proposition_60_terms {r x y : Length} (hr : Rational ρ r)
   -- `k₁`, `k₂` are commensurable, the squares being so [Props. 6.1, 10.11]: so the square
   -- on `k₁ + k₂` exceeds that on `h + h` by the square on a line commensurable with it
   -- [Prop. 10.17]
-  have hk₁₂ : Commensurable k₁ k₂ := (rect_commensurable_iff r).mp
-    (by rw [h₁, h₂]; exact hxy.1)
-  have hexc := (proposition_17 hlt rfl rfl hk).mp hk₁₂
+  have hexc := (proposition_17 hlt rfl rfl hk).mp ((breadths_comm_iff h₁ h₂).mpr hxy.1)
   exact ⟨k₁ + k₂, h + h, ⟨⟨her, hdr, ⟨her.inSquare_of hdr, hed⟩, hlt⟩, hexc, heρ⟩, hs, h2⟩
 
 /-- The square on a binomial, applied to a rational line `r`, makes as breadth a first

@@ -1,9 +1,6 @@
 import Elements.Book10.Lemmas
-import Elements.Book10.Model
-import Elements.Book10.Prop013
 import Elements.Book10.Prop015
 import Elements.Book10.Prop017
-import Elements.Book10.Prop019
 import Elements.Book10.Prop054
 import Elements.Book10.Prop055
 
@@ -31,17 +28,12 @@ theorem proposition_56_terms {r x y : Length} (hr : Rational ρ r)
   have h₁ := (proposition_17 hyx hf hx₁₂ hr₁₂).mpr hexc
   have h₁x : Commensurable x₁ x := hx₁₂ ▸ (proposition_15.1 h₁).1.symm
   have h₂x : Commensurable x₂ x := hx₁₂ ▸ (proposition_15.1 h₁).2.symm
-  have hsq : CommensurableInSquare m n := by
-    show Commensurable (sq m) (sq n); rw [hm, hn, rect_commensurable_iff]; exact h₁
   -- `f` is commensurable with `y`, so incommensurable with `r` [Prop. 10.13], and
   -- rational: the rectangle contained by `r`, `f`, that contained by `m`, `n`, is medial
   -- [Prop. 10.21]
-  have hfy : Commensurable f y := hf ▸ (double_commensurable f).symm
-  have hrect : MedialArea ρ (rect m n) := hmn ▸ medial_rect hr (hy.of_comm hfy)
-    (proposition_13 hfy.symm hyr)
-  exact ⟨m, n, ⟨construction_medial hr hx h₁x hxr hm, construction_medial hr
-    hx h₂x hxr hn,
-    ⟨hsq, construction_incomm hxy.2 h₁x hf hm hmn⟩, hrect, hnm⟩, hsum, htwice⟩
+  exact ⟨m, n, ⟨construction_medial hr hx h₁x hxr hm, construction_medial hr hx h₂x hxr hn,
+    ⟨(construction_sq_iff hm hn).mpr h₁, construction_incomm hxy.2 h₁x hf hm hmn⟩,
+    construction_rect_medial hr hy hyr hf hmn, hnm⟩, hsum, htwice⟩
 
 /-- If an area is contained by a rational line `r` and a third binomial, the square root
 `z` of the area is a second bimedial. -/

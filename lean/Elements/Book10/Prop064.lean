@@ -6,7 +6,6 @@ import Elements.Book10.Prop019
 import Elements.Book10.Prop020
 import Elements.Book10.Prop022
 import Elements.Book10.Prop036
-import Elements.Book10.Prop054
 import Elements.Book10.Prop060
 
 namespace Elements.Book10
@@ -31,10 +30,8 @@ theorem proposition_64_terms {r x y : Length} (hr : Rational ρ r)
   obtain ⟨hdr, hdρ⟩ := proposition_20 hr hR.twice h2
   have hed : ¬ Commensurable (k₁ + k₂) (h + h) :=
     fun h' => heρ (proposition_12 h' hdρ.symm)
-  have hk₁₂ : ¬ Commensurable k₁ k₂ := by
-    rw [← rect_commensurable_iff r, h₁, h₂]; exact hxy
   exact ⟨k₁ + k₂, h + h, ⟨⟨her, hdr, ⟨her.inSquare_of hdr, hed⟩, hlt⟩,
-    (proposition_18 hlt rfl rfl hk).mp hk₁₂, hdρ⟩, hs, h2⟩
+    (proposition_18 hlt rfl rfl hk).mp ((breadths_comm_iff h₁ h₂).not.mpr hxy), hdρ⟩, hs, h2⟩
 
 /-- The square on the square root of a rational plus a medial area, applied to a rational
 line `r`, makes as breadth a fifth binomial. -/

@@ -5,9 +5,9 @@ import Elements.Book10.Prop019
 import Elements.Book10.Prop020
 import Elements.Book10.Prop022
 import Elements.Book10.Prop071
+import Elements.Book10.Prop075
 import Elements.Book10.Prop092
 import Elements.Book10.Prop095
-import Elements.Book10.Prop108
 
 namespace Elements.Book10
 
