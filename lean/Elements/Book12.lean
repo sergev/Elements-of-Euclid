@@ -1,6 +1,8 @@
 import Elements.Book12.Definitions
 import Elements.Book12.Axioms
 import Elements.Book12.Lemmas
+import Elements.Book12.Pyramid
+import Elements.Book12.Slice
 import Elements.Book12.Prop01
 import Elements.Book12.Prop02
 import Elements.Book12.Prop03

@@ -1919,4 +1919,17 @@ theorem exhaust_circle (har : AreaLike ar) (ho : o.isCentre α) (e : ℝ) (he : 
 
 end
 
+/-- A straight line of space is its parts together [C.N. 2, as System E's `between_if`].
+-/
+theorem dist_between : ∀ (a b c : Space.Point), Space.between a b c →
+    Space.dist a b + Space.dist b c = Space.dist a c := by
+  intro a b c h
+  obtain ⟨L, ha, hc⟩ := Space.line_from_points a c (by euclid_finish)
+  obtain ⟨π, hL, -⟩ := Space.plane_from_line L a
+  euclid_apply Space.pull_point a π as a'
+  euclid_apply Space.pull_point b π as b'
+  euclid_apply Space.pull_point c π as c'
+  euclid_apply between_if a' b' c'
+  euclid_finish
+
 end Elements.Book12
