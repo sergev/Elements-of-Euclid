@@ -16,9 +16,9 @@ theorem base_triangle {π : Space.Plane} {a' b' c' : Point} {L : Line}
   have hb := Space.over_on_plane π b' b ob
   have hc := Space.over_on_plane π c' c oc
   obtain ⟨M, hM⟩ := Space.push_line L π
-  have hbM : b.onLine M := Space.over_on_line π b' L b M ⟨ob, hM, hL.1⟩
-  have hcM : c.onLine M := Space.over_on_line π c' L c M ⟨oc, hM, hL.2.1⟩
-  have haM : ¬ a.onLine M := fun h => ha' (Space.over_on_line' π a' L a M ⟨oa, hM, h⟩)
+  have hbM : b.onLine M := ob.push_on hM hL.1
+  have hcM : c.onLine M := oc.push_on hM hL.2.1
+  have haM : ¬ a.onLine M := fun h => ha' (oa.pull_on hM h)
   have hbc : b ≠ c := fun h => hL.2.2 (Space.over_inj π b' c' b ⟨ob, h ▸ oc⟩)
   refine ⟨fun σ hgσ haσ hbσ hcσ => hg ?_, ha, hb, hc,
     Space.over_area π a' b' c' a b c ⟨oa, ob, oc⟩⟩

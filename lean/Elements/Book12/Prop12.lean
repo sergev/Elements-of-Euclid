@@ -29,21 +29,20 @@ theorem third_side_ratio : ∀ (a b c d e f : Space.Point)
   obtain ⟨ρ, d', e', f', DE', EF', FD', od, oe, of', -, -, -, T₂⟩ :=
     pull_triangle d e f DE EF FD T'
   have r' : (b'─a') ∶ (a'─c') ∷ (e'─d') ∶ (d'─f') := Proportional.of_size r
-    (Space.over_dist π b' a' b a ⟨ob, oa⟩) (Space.over_dist π a' c' a c ⟨oa, oc⟩)
-    (Space.over_dist ρ e' d' e d ⟨oe, od⟩) (Space.over_dist ρ d' f' d f ⟨od, of'⟩)
+    (ob.dist oa) (oa.dist oc)
+    (oe.dist od) (od.dist of')
   have hang' : ∠ b':a':c' = ∠ e':d':f' := by
-    rw [← Space.over_angle π b' a' c' b a c ⟨ob, oa, oc⟩,
-      ← Space.over_angle ρ e' d' f' e d f ⟨oe, od, of'⟩]
+    rw [← ob.angle oa oc, ← oe.angle od of']
     exact hang
   have E := Elements.Book6.proposition_6 a' b' c' d' e' f' AB' BC' CA' DE' EF' FD'
     ⟨T₁, T₂, hang', r'⟩
   have S := Elements.Book6.proposition_4 a' b' c' d' e' f' AB' BC' CA' DE' EF' FD'
     ⟨T₁, T₂, E⟩
   exact Proportional.of_size S.2.1.alt.symm
-    (Space.over_dist π b' c' b c ⟨ob, oc⟩).symm
-    (Space.over_dist ρ e' f' e f ⟨oe, of'⟩).symm
-    (Space.over_dist π a' b' a b ⟨oa, ob⟩).symm
-    (Space.over_dist ρ d' e' d e ⟨od, oe⟩).symm
+    (ob.dist oc).symm
+    (oe.dist of').symm
+    (oa.dist ob).symm
+    (od.dist oe).symm
 
 section
 variable {X Y Z W : Type} [Figure X Volume] [Figure Y Volume] [Figure Z Length]
@@ -94,8 +93,8 @@ theorem pyramids_cubed (C₁ : Cone t o π o' α) (C₂ : Cone t₁ o₁ ρ p' �
   have rad : ∀ i, seg o (u i) ∶ seg o₁ (w i) ∷ (b─d) ∶ (f─h) := fun i =>
     Proportional.of_size (radius_ratio o' _ b d p' _ f h α β
       ⟨ho, G₁.2.2.1 i, hb, hd, hbd, hp, G₂.2.2.1 i, hf, hh, hfh⟩)
-      (Space.over_dist π _ _ _ _ ⟨oo, ou i⟩).symm
-      (Space.over_dist ρ _ _ _ _ ⟨op, ow i⟩).symm rfl rfl
+      (oo.dist (ou i)).symm
+      (op.dist (ow i)).symm rfl rfl
   have side : ∀ i, seg (u i) (u (i + 1)) ∶ seg (w i) (w (i + 1)) ∷ (b─d) ∶ (f─h) := by
     intro i
     have c := chord_ratio o' _ _ p' _ _ _ _ ⟨G₁.2.2.2.1 i,
@@ -106,8 +105,8 @@ theorem pyramids_cubed (C₁ : Cone t o π o' α) (C₂ : Cone t₁ o₁ ρ p' �
       (G₁.2.2.2.2.2 i).trans (G₂.2.2.2.2.2 i).symm⟩
     exact Proportional.of_size (c.trans (radius_ratio o' _ b d p' _ f h α β
       ⟨ho, G₁.2.2.1 i, hb, hd, hbd, hp, G₂.2.2.1 i, hf, hh, hfh⟩))
-      (Space.over_dist π _ _ _ _ ⟨ou i, ou (i + 1)⟩).symm
-      (Space.over_dist ρ _ _ _ _ ⟨ow i, ow (i + 1)⟩).symm rfl rfl
+      ((ou i).dist (ou (i + 1))).symm
+      ((ow i).dist (ow (i + 1))).symm rfl rfl
   have axis : seg t o ∶ seg t₁ o₁ ∷ (b─d) ∶ (f─h) := Proportional.alt sim
   have hou : ∀ i, o ≠ u i := fun i e => by
     have := Space.over_inj π o' _ (u i) ⟨e ▸ oo, ou i⟩
@@ -124,8 +123,8 @@ theorem pyramids_cubed (C₁ : Cone t o π o' α) (C₂ : Cone t₁ o₁ ρ p' �
     obtain ⟨OW, WT, TO', T'⟩ := tri_of_off R₂.1 (wρ i) (how i) R₂.2.1
     have a₁ := R₁.2.2 (u i) (uπ i) (Ne.symm (hou i))
     have a₂ := R₂.2.2 (w i) (wρ i) (Ne.symm (how i))
-    have hto : t ≠ o := fun e => R₁.2.1 (e ▸ R₁.1)
-    have hto' : t₁ ≠ o₁ := fun e => R₂.2.1 (e ▸ R₂.1)
+    have hto : t ≠ o := R₁.ne
+    have hto' : t₁ ≠ o₁ := R₂.ne
     have r : seg (u i) o ∶ seg o t ∷ seg (w i) o₁ ∶ seg o₁ t₁ :=
       Proportional.of_size ((rad i).trans axis.symm).alt (Space.dist_symm _ _)
         (Space.dist_symm _ _) (Space.dist_symm _ _) (Space.dist_symm _ _)

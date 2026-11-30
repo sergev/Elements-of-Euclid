@@ -11,7 +11,7 @@ theorem exists_nearer (o b : Space.Point) (hob : o ≠ b) :
   obtain ⟨π, oπ, bπ, -⟩ := Space.plane_from_points o b b
   obtain ⟨o', oo⟩ := Space.pull_point o π oπ
   obtain ⟨b', ob⟩ := Space.pull_point b π bπ
-  have hob' : o' ≠ b' := fun e => hob (Space.over_unique π o' o b ⟨oo, e ▸ ob⟩)
+  have hob' : o' ≠ b' := oo.pull_ne ob hob
   obtain ⟨L, hL⟩ := line_from_points o' b' hob'
   obtain ⟨m, hm, -⟩ := Elements.Book1.proposition_10 o' b' L ⟨hL.1, hL.2, hob'⟩
   obtain ⟨g, og⟩ := Space.push_point m π
@@ -19,7 +19,7 @@ theorem exists_nearer (o b : Space.Point) (hob : o ≠ b) :
   · have : m = o' := Space.over_inj π m o' o ⟨e ▸ og, oo⟩
     rw [this] at hm
     euclid_finish
-  · rw [Space.over_dist π o' m o g ⟨oo, og⟩, Space.over_dist π o' b' o b ⟨oo, ob⟩]
+  · rw [oo.dist og, oo.dist ob]
     euclid_finish
 
 /-- An equator of `4 · 2ᵏ` sides in a sphere: a plane through the centre, and in the
@@ -30,12 +30,12 @@ theorem exists_equator (o b : Space.Point) (hob : o ≠ b) (k : ℕ) (hθ : ∟ 
   obtain ⟨π, oπ, bπ, -⟩ := Space.plane_from_points o b b
   obtain ⟨o', oo⟩ := Space.pull_point o π oπ
   obtain ⟨b', ob⟩ := Space.pull_point b π bπ
-  have hob' : o' ≠ b' := fun e => hob (Space.over_unique π o' o b ⟨oo, e ▸ ob⟩)
+  have hob' : o' ≠ b' := oo.pull_ne ob hob
   obtain ⟨α, hα⟩ := circle_from_points o' b' hob'
   set G := stages hα.1 k
   obtain ⟨K, oK⟩ := exists_lift π G.v
   refine ⟨π, o', α, G.v, G.L, K, ⟨hα.1, oo, G.gon, oK, hθ⟩, ?_⟩
-  rw [Space.over_dist π o' b' o b ⟨oo, ob⟩]
+  rw [oo.dist ob]
   have := G.gon.2.2.1 0
   have := hα
   euclid_finish

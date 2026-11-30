@@ -178,22 +178,19 @@ theorem similarTri_of_sides : ∀ (a b c d e f : Space.Point)
   obtain ⟨ρ, d', e', f', DE', EF', FD', od, oe, of', -, -, -, T₂⟩ :=
     pull_triangle d e f DE EF FD T'
   have r₁' : (a'─b') ∶ (b'─c') ∷ (d'─e') ∶ (e'─f') := Proportional.of_size r₁
-    (Space.over_dist π a' b' a b ⟨oa, ob⟩) (Space.over_dist π b' c' b c ⟨ob, oc⟩)
-    (Space.over_dist ρ d' e' d e ⟨od, oe⟩) (Space.over_dist ρ e' f' e f ⟨oe, of'⟩)
+    (oa.dist ob) (ob.dist oc)
+    (od.dist oe) (oe.dist of')
   have r₂' : (b'─c') ∶ (c'─a') ∷ (e'─f') ∶ (f'─d') := Proportional.of_size r₂
-    (Space.over_dist π b' c' b c ⟨ob, oc⟩) (Space.over_dist π c' a' c a ⟨oc, oa⟩)
-    (Space.over_dist ρ e' f' e f ⟨oe, of'⟩) (Space.over_dist ρ f' d' f d ⟨of', od⟩)
+    (ob.dist oc) (oc.dist oa)
+    (oe.dist of') (of'.dist od)
   obtain ⟨k₁, k₂, k₃⟩ := Elements.Book6.proposition_5 a' b' c' d' e' f' AB' BC' CA' DE'
     EF' FD' ⟨T₁, T₂, r₁', r₂'⟩
   refine ⟨?_, ?_, ?_, r₁, r₂, (r₁.exAequali r₂).inv⟩
-  · rw [Space.over_angle π b' a' c' b a c ⟨ob, oa, oc⟩,
-      Space.over_angle ρ e' d' f' e d f ⟨oe, od, of'⟩]
+  · rw [ob.angle oa oc, oe.angle od of']
     exact k₁
-  · rw [Space.over_angle π a' b' c' a b c ⟨oa, ob, oc⟩,
-      Space.over_angle ρ d' e' f' d e f ⟨od, oe, of'⟩]
+  · rw [oa.angle ob oc, od.angle oe of']
     exact k₂
-  · rw [Space.over_angle π a' c' b' a c b ⟨oa, oc, ob⟩,
-      Space.over_angle ρ d' f' e' d f e ⟨od, of', oe⟩]
+  · rw [oa.angle oc ob, od.angle of' oe]
     exact k₃
 
 section
@@ -260,10 +257,8 @@ theorem proposition_8_corollary : ∀ (n : ℕ) (v w : ℕ → Space.Point) (v' 
   rintro n v w v' w' L M t u π ρ ⟨P, Q, ht, hu, hs, hf⟩
   have F := fan_similar P.1 Q.1 hs
   have R := sides_ratio hs
-  have dv : ∀ i j, |(v' i─v' j)| = Space.dist (v i) (v j) := fun i j =>
-    (Space.over_dist π _ _ _ _ ⟨P.2 i, P.2 j⟩).symm
-  have dw : ∀ i j, |(w' i─w' j)| = Space.dist (w i) (w j) := fun i j =>
-    (Space.over_dist ρ _ _ _ _ ⟨Q.2 i, Q.2 j⟩).symm
+  have dv : ∀ i j, |(v' i─v' j)| = Space.dist (v i) (v j) := fun i j => ((P.2 i).dist (P.2 j)).symm
+  have dw : ∀ i j, |(w' i─w' j)| = Space.dist (w i) (w j) := fun i j => ((Q.2 i).dist (Q.2 j)).symm
   -- the sides of the polygons, and the straight lines to the apexes, in one ratio
   have Rs : ∀ i, seg (v i) (v (i + 1)) ∶ seg (w i) (w (i + 1)) ∷ seg (v 0) (v 1) ∶
       seg (w 0) (w 1) := fun i =>

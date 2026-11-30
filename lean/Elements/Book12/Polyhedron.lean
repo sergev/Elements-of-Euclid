@@ -95,10 +95,10 @@ theorem equator_clear (o b g : Space.Point) (hgo : g ≠ o)
   obtain ⟨o', oo⟩ := Space.pull_point o π oπ
   obtain ⟨b', ob⟩ := Space.pull_point b π bπ
   obtain ⟨g', og⟩ := Space.pull_point g π gπ
-  have db := Space.over_dist π o' b' o b ⟨oo, ob⟩
-  have dg := Space.over_dist π o' g' o g ⟨oo, og⟩
-  have hob' : o' ≠ b' := fun e => hob (Space.over_unique π o' o b ⟨oo, e ▸ ob⟩)
-  have hog' : o' ≠ g' := fun e => hgo (Space.over_unique π o' o g ⟨oo, e ▸ og⟩).symm
+  have db := oo.dist ob
+  have dg := oo.dist og
+  have hob' : o' ≠ b' := oo.pull_ne ob hob
+  have hog' : o' ≠ g' := oo.pull_ne og hgo.symm
   obtain ⟨α, hα⟩ := circle_from_points o' b' hob'
   obtain ⟨β, hβ⟩ := circle_from_points o' g' hog'
   -- the polygon in the greater circle not touching the lesser [Prop. 12.16]
@@ -150,8 +150,7 @@ theorem Equator.exists_build (E : Equator π o o' α k v L K) :
   have hK : o ≠ K 0 := fun e =>
     (show o' ≠ v 0 by euclid_finish) (Space.over_inj π o' (v 0) o ⟨E.oo, e ▸ E.oK 0⟩)
   have oπ := Space.over_on_plane π o' o E.oo
-  have hr : Space.dist o (K 0) = |(o'─v 0)| := Space.over_dist π o' (v 0) o (K 0)
-    ⟨E.oo, E.oK 0⟩
+  have hr : Space.dist o (K 0) = |(o'─v 0)| := E.oo.dist (E.oK 0)
   obtain ⟨z, hz⟩ := Space.point_off_plane π
   obtain ⟨z', hz', hzz⟩ := Space.point_opposite z π hz
   obtain ⟨P, RP, sP, dP⟩ := raise oπ hz hK
@@ -500,7 +499,7 @@ theorem lat_sq (E : Equator π o o' α k v L K) (T : Turned π o' v P (2 ^ k) f 
   have hFF : F j i ≠ F (j + 1) i' := fun h => hne (Space.over_inj π _ _ _ ⟨oA, h ▸ oB⟩)
   have hss := Space.same_side_trans _ P _ π ⟨sA, Space.same_side_symm _ P π sB⟩
   have := above_sq RA RB hss hFF
-  rw [Space.over_dist π _ _ _ _ ⟨oA, oB⟩, dA, dB] at this
+  rw [oA.dist oB, dA, dB] at this
   exact this
 
 /-- A vertex of the equator and a point of the next meridian off it. -/
@@ -514,7 +513,7 @@ theorem base_sq (E : Equator π o o' α k v L K) (T : Turned π o' v P (2 ^ k) f
   have hKF : K j ≠ F (j + 1) i' := fun h =>
     hne (Space.over_inj π _ _ _ ⟨E.oK j, h ▸ oB⟩)
   have := above_dist RB (Space.over_on_plane π _ _ (E.oK j)) hKF
-  rw [Space.over_dist π _ _ _ _ ⟨E.oK j, oB⟩, Space.dist_symm (F _ _) (S _ _), dB] at this
+  rw [(E.oK j).dist oB, Space.dist_symm (F _ _) (S _ _), dB] at this
   exact this
 
 theorem scale_of_sq {x x₁ r r₁ : ℝ} (hx : 0 ≤ x) (hx₁ : 0 ≤ x₁) (hr : 0 ≤ r)
@@ -550,8 +549,7 @@ theorem cross_scale (E : Equator π o o' α k v L K) (E₁ : Equator π₁ o₁ 
     have h0 : i = 0 := by omega
     subst h0 h0'
     simp only [merid, ↓reduceIte]
-    rw [Space.over_dist π _ _ _ _ ⟨E.oK j, E.oK (j + 1)⟩,
-      Space.over_dist π₁ _ _ _ _ ⟨E₁.oK j, E₁.oK (j + 1)⟩]
+    rw [(E.oK j).dist (E.oK (j + 1)), (E₁.oK j).dist (E₁.oK (j + 1))]
     exact chord_scale E E₁ j 1 le_rfl h1
   have mi' : merid (2 ^ k) K P S (j + 1) i' = S (j + 1) i' := merid_mid (j + 1) i' hi' h₂
   have mi₁' : merid (2 ^ k) K₁ P₁ S₁ (j + 1) i' = S₁ (j + 1) i' :=

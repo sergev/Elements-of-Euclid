@@ -248,8 +248,8 @@ theorem above_pair {π : Space.Plane} {f f' s s' : Space.Point} (Rs : RightToPla
     (hlt : Space.dist s' f' < Space.dist s f) :
     Space.dist s s' * Space.dist s s' = Space.dist f f' * Space.dist f f' +
       (Space.dist s f - Space.dist s' f') * (Space.dist s f - Space.dist s' f') := by
-  have hsf : s ≠ f := fun e => Rs.2.1 (e ▸ Rs.1)
-  have hsf' : s' ≠ f' := fun e => Rs'.2.1 (e ▸ Rs'.1)
+  have hsf : s ≠ f := Rs.ne
+  have hsf' : s' ≠ f' := Rs'.ne
   obtain ⟨S, sS, fS⟩ := Space.line_from_points s f hsf
   obtain ⟨S', sS', fS'⟩ := Space.line_from_points s' f' hsf'
   obtain ⟨ρ, hSρ, hS'ρ, -⟩ := Elements.Book11.proposition_6 s f s' f' S S' π
@@ -267,23 +267,17 @@ theorem above_pair {π : Space.Plane} {f f' s s' : Space.Point} (Rs : RightToPla
   obtain ⟨f₂', of'⟩ := Space.pull_point f' ρ (on f' S' fS' hS'ρ)
   obtain ⟨F₂, oF⟩ := Space.pull_line F ρ hFρ
   have a₁ : ∠ s₂:f₂:f₂' = ∟ := by
-    rw [← Space.over_angle ρ s₂ f₂ f₂' s f f' ⟨os, of, of'⟩]
+    rw [← os.angle of of']
     exact Rs.2.2 f' Rs'.1 hff.symm
   have a₂ : ∠ s₂':f₂':f₂ = ∟ := by
-    rw [← Space.over_angle ρ s₂' f₂' f₂ s' f' f ⟨os', of', of⟩]
+    rw [← os'.angle of' of]
     exact Rs'.2.2 f Rs.1 hff
   have sd := pull_same_side s s' F s₂ s₂' F₂ ρ π ⟨os, os', oF, hFπ, hss⟩
-  have := perp_pair f₂ f₂' s₂ s₂' F₂ ⟨⟨Space.over_on_line' ρ f₂ F₂ f F ⟨of, oF, fF⟩,
-    Space.over_on_line' ρ f₂' F₂ f' F ⟨of', oF, f'F⟩,
-    fun e => hff (Space.over_unique ρ f₂ f f' ⟨of, e ▸ of'⟩)⟩, sd, a₁, a₂, by
-      rw [← Space.over_dist ρ f₂' s₂' f' s' ⟨of', os'⟩,
-        ← Space.over_dist ρ f₂ s₂ f s ⟨of, os⟩,
-        Space.dist_symm f' s', Space.dist_symm f s]
+  have := perp_pair f₂ f₂' s₂ s₂' F₂ ⟨⟨of.pull_on oF fF, of'.pull_on oF f'F,
+    of.pull_ne of' hff⟩, sd, a₁, a₂, by
+      rw [← of'.dist os', ← of.dist os, Space.dist_symm f' s', Space.dist_symm f s]
       exact hlt⟩
-  rw [← Space.over_dist ρ s₂ s₂' s s' ⟨os, os'⟩,
-    ← Space.over_dist ρ f₂ f₂' f f' ⟨of, of'⟩,
-    ← Space.over_dist ρ f₂ s₂ f s ⟨of, os⟩, ← Space.over_dist ρ f₂' s₂' f' s' ⟨of', os'⟩]
-    at this
+  rw [← os.dist os', ← of.dist of', ← of.dist os, ← of'.dist os'] at this
   rw [Space.dist_symm s f, Space.dist_symm s' f']
   exact this
 
@@ -467,7 +461,7 @@ theorem Equator.exists_turned {π : Space.Plane} {o : Space.Point} {o' : Point}
         euclid_finish
       obtain ⟨Y, RY, sY, hY⟩ := raise (Space.over_on_plane π x X oX) hP hxv
       refine ⟨x, X, Y, fun _ _ => ⟨hb, hr, oX, RY, sY, ?_⟩⟩
-      rw [hY, Space.over_dist π x (v (j + i)) X Kx ⟨oX, oKx⟩]
+      rw [hY, oX.dist oKx]
     · obtain ⟨x⟩ : Nonempty Point := ⟨o'⟩
       obtain ⟨X⟩ : Nonempty Space.Point := ⟨P⟩
       exact ⟨x, X, X, fun h₁ h₂ => absurd ⟨h₁, h₂⟩ hi⟩
@@ -492,7 +486,7 @@ theorem above_dist {π : Space.Plane} {s f x : Space.Point} (Rs : RightToPlane s
     (hx : x.onPlane π) (hxf : x ≠ f) :
     Space.dist x s * Space.dist x s =
       Space.dist x f * Space.dist x f + Space.dist f s * Space.dist f s := by
-  have hsf : s ≠ f := fun e => Rs.2.1 (e ▸ Rs.1)
+  have hsf : s ≠ f := Rs.ne
   have hsx : s ≠ x := fun e => Rs.2.1 (e ▸ hx)
   obtain ⟨T⟩ := (⟨tri_of_off Rs.1 hx (Ne.symm hxf) Rs.2.1⟩ :
     Nonempty (∃ AB BT TA : Space.Line, Space.formTriangle f x s AB BT TA))
@@ -521,14 +515,14 @@ theorem above_parallel {π : Space.Plane} {f f' s s' : Space.Point}
     (he : Space.dist s' f' = Space.dist s f) (SS FF : Space.Line) (sS : s.onLine SS)
     (s'S : s'.onLine SS) (fF : f.onLine FF) (f'F : f'.onLine FF) :
     Parallel SS FF ∧ Space.dist s s' = Space.dist f f' := by
-  obtain ⟨S, sS₁, fS⟩ := Space.line_from_points s f fun e => Rs.2.1 (e ▸ Rs.1)
-  obtain ⟨S', sS', fS'⟩ := Space.line_from_points s' f' fun e => Rs'.2.1 (e ▸ Rs'.1)
+  obtain ⟨S, sS₁, fS⟩ := Space.line_from_points s f Rs.ne
+  obtain ⟨S', sS', fS'⟩ := Space.line_from_points s' f' Rs'.ne
   obtain ⟨ρ, hSρ, hS'ρ, ap⟩ := Elements.Book11.proposition_6 s f s' f' S S' π
     ⟨Rs, Rs', hff, sS₁, fS, sS', fS'⟩
   have on := fun (x : Space.Point) (X : Space.Line) (hx : x.onLine X)
       (hX : X.inPlane ρ) => Space.on_plane_of_in_plane x X ρ ⟨hx, hX⟩
   obtain ⟨ap', e⟩ := Elements.Book11.proposition_1_33 s f s' f' S S' SS FF ρ π
-    ⟨sS₁, fS, sS', fS', sS, s'S, fF, f'F, fun e => Rs.2.1 (e ▸ Rs.1), hff, hSρ, hS'ρ,
+    ⟨sS₁, fS, sS', fS', sS, s'S, fF, f'F, Rs.ne, hff, hSρ, hS'ρ,
       Space.line_in_plane f f' FF π ⟨hff, fF, f'F, Rs.1, Rs'.1⟩, hss, he.symm⟩ ap
   exact ⟨⟨ρ, Space.line_in_plane s s' SS ρ ⟨above_ne Rs Rs' hff, sS, s'S,
     on s S sS₁ hSρ, on s' S' sS' hS'ρ⟩, Space.line_in_plane f f' FF ρ
@@ -564,7 +558,7 @@ theorem turn_pair {π : Space.Plane} {a a' x x' : Point} {A A' s s' : Space.Poin
     (hss : s.sameSide s' π) (d₁ : Space.dist s A = |(a─x)|)
     (d₂ : Space.dist s' A' = |(a'─x')|) : Space.dist s s' = |(x─x')| := by
   have hAA : A ≠ A' := fun e => hne (Space.over_inj π a a' A ⟨oA, e ▸ oA'⟩)
-  have eAA := Space.over_dist π a a' A A' ⟨oA, oA'⟩
+  have eAA := oA.dist oA'
   have hM : distinctPointsOnLine a a' M := ⟨haM, ha'M, hne⟩
   have n₁ := Space.dist_nonneg s s'
   have n₂ : 0 ≤ |(x─x')| := segment_gte_zero (x─x')
@@ -629,7 +623,7 @@ theorem merid_radius (j i : ℕ) (h : i ≤ 2 ^ k) :
     Space.dist o (merid (2 ^ k) K P S j i) = |(o'─v (j + i))| := by
   rcases Nat.eq_zero_or_pos i with rfl | hi
   · simp only [merid, ↓reduceIte, add_zero]
-    exact Space.over_dist π o' (v j) o (K j) ⟨E.oo, E.oK j⟩
+    exact E.oo.dist (E.oK j)
   obtain ⟨-, r, oA, R, -, d⟩ := col E T RP hP j i hi h
   have := E.ho
   have hj := E.G.2.2.1 j
@@ -645,7 +639,7 @@ theorem merid_radius (j i : ℕ) (h : i ≤ 2 ^ k) :
     set A := FtE (2 ^ k) o F j i
     have hAo : o ≠ A := fun e => ha (Space.over_inj π a o' o ⟨e ▸ oA, E.oo⟩)
     have e₁ := above_dist R (Space.over_on_plane π o' o E.oo) hAo
-    rw [Space.dist_symm A, d, Space.over_dist π o' a o A ⟨E.oo, oA⟩] at e₁
+    rw [Space.dist_symm A, d, E.oo.dist oA] at e₁
     have hi' := E.G.2.2.1 (j + i)
     have hxM : ¬ (v (j + i)).onLine M := by
       rcases lt_or_eq_of_le h with h' | h'
@@ -696,7 +690,7 @@ theorem merid_dist (j i i' : ℕ) (h₁ : i < i') (h₂ : i' ≤ 2 ^ k) :
     rw [hm, add_zero]
     have hKA : K j ≠ A' := fun e => a'v (Space.over_inj π a' (v j) A' ⟨oA', e ▸ E.oK j⟩)
     have e₁ := above_dist R' (Space.over_on_plane π (v j) (K j) (E.oK j)) hKA
-    rw [Space.dist_symm A', d', Space.over_dist π (v j) a' (K j) A' ⟨E.oK j, oA'⟩] at e₁
+    rw [Space.dist_symm A', d', (E.oK j).dist oA'] at e₁
     obtain ⟨VX, hVX⟩ := line_from_points (v j) (v (j + i')) (by euclid_finish)
     have q := Elements.Book1.proposition_47 a' (v j) (v (j + i')) M VX AX'
       ⟨by euclid_finish, r'⟩
@@ -1275,19 +1269,16 @@ theorem face_clear {σ : Space.Plane} {o a b c d : Space.Point} {r : ℝ}
   obtain ⟨DC', oDC⟩ := Space.pull_line DC σ hDCσ
   have dist := fun (p q : Space.Point) (p' q' : Point) (op : σ.over p' p)
       (oq : σ.over q' q) =>
-    Space.over_dist σ p' q' p q ⟨op, oq⟩
+    op.dist oq
   have n := fun (p q : Space.Point) => Space.dist_nonneg p q
   have exa := E a b aσ bσ (by rw [ha, hb])
   have exc := E a c aσ cσ (by rw [ha, hc])
   have exd := E a d aσ dσ (by rw [ha, hd])
-  have T := trapezoid_circle a' b' c' d' x' AB' DC' ⟨⟨Space.over_on_line' σ a' AB' a AB
-      ⟨oa, oAB, aAB⟩, Space.over_on_line' σ b' AB' b AB ⟨ob, oAB, bAB⟩,
-      fun e => hab (Space.over_unique σ a' a b ⟨oa, e ▸ ob⟩)⟩,
-    ⟨Space.over_on_line' σ d' DC' d DC ⟨od, oDC, dDC⟩,
-      Space.over_on_line' σ c' DC' c DC ⟨oc, oDC, cDC⟩,
-      fun e => hdc (Space.over_unique σ d' d c ⟨od, e ▸ oc⟩)⟩,
+  have T := trapezoid_circle a' b' c' d' x' AB' DC' ⟨⟨oa.pull_on oAB aAB, ob.pull_on oAB bAB,
+      oa.pull_ne ob hab⟩,
+    ⟨od.pull_on oDC dDC, oc.pull_on oDC cDC, od.pull_ne oc hdc⟩,
     pull_parallel AB DC AB' DC' σ ⟨oAB, oDC, par⟩,
-    fun h => hdAB (Space.over_on_line σ d' AB' d AB ⟨od, oAB, h⟩),
+    fun h => hdAB (od.push_on oAB h),
     by rw [← dist a b a' b' oa ob, ← dist a d a' d' oa od]; exact l₁,
     by rw [← dist d c d' c' od oc, ← dist a d a' d' oa od]; exact l₂,
     by rw [← dist a d a' d' oa od, ← dist a c a' c' oa oc]; exact l₃,
@@ -1319,14 +1310,13 @@ theorem face_clear_tri {σ : Space.Plane} {o a b t : Space.Point} {r : ℝ}
   obtain ⟨AB', oAB⟩ := Space.pull_line AB σ hABσ
   have dist := fun (p q : Space.Point) (p' q' : Point) (op : σ.over p' p)
       (oq : σ.over q' q) =>
-    Space.over_dist σ p' q' p q ⟨op, oq⟩
+    op.dist oq
   have n := fun (p q : Space.Point) => Space.dist_nonneg p q
   have exb := E a b aσ bσ (by rw [ha, hb])
   have ext := E a t aσ tσ (by rw [ha, ht])
-  have T := isosceles_circle a' b' t' x' AB' ⟨⟨Space.over_on_line' σ a' AB' a AB
-      ⟨oa, oAB, aAB⟩, Space.over_on_line' σ b' AB' b AB ⟨ob, oAB, bAB⟩,
-      fun e => hab (Space.over_unique σ a' a b ⟨oa, e ▸ ob⟩)⟩,
-    fun h => htAB (Space.over_on_line σ t' AB' t AB ⟨ot, oAB, h⟩),
+  have T := isosceles_circle a' b' t' x' AB' ⟨⟨oa.pull_on oAB aAB, ob.pull_on oAB bAB,
+      oa.pull_ne ob hab⟩,
+    fun h => htAB (ot.push_on oAB h),
     by rw [← dist t a t' a' ot oa, ← dist t b t' b' ot ob]; exact e,
     by rw [← dist a b a' b' oa ob, ← dist t a t' a' ot oa]; exact l,
     by rw [← dist x a x' a' ox oa, ← dist x b x' b' ox ob]; exact exb,
@@ -1394,8 +1384,7 @@ theorem merid_side (l : ℕ) (hoM : o'.onLine M') (hvM : (v l).onLine M') (m i :
       euclid_finish
     have h₃ := push_same_side oM hMσ hne oF (E.oK (l + 1)) hf
     have hF : ¬ (F m i).onLine M := fun h =>
-      (by euclid_finish : ¬ (f m i).onLine M') (Space.over_on_line' π _ M' _ M ⟨oF, oM,
-        h⟩)
+      (by euclid_finish : ¬ (f m i).onLine M') (oF.pull_on oM h)
     have hS : ¬ (S m i).onPlane σ := fun h => hF ((V _ _ R).mp h)
     have := (upright_side oM hMσ hne V R).mpr (Or.inr h₃)
     exact this.resolve_left hS
@@ -1408,10 +1397,10 @@ theorem merid_on (j : ℕ) (hoM : o'.onLine M') (hvM : (v j).onLine M') (i : ℕ
   rcases Nat.eq_zero_or_pos i with rfl | hi₀
   · simp only [merid, ↓reduceIte]
     exact Space.on_plane_of_in_plane _ M σ
-      ⟨Space.over_on_line π _ M' _ M ⟨E.oK j, oM, hvM⟩, hMσ⟩
+      ⟨(E.oK j).push_on oM hvM, hMσ⟩
   obtain ⟨-, -, oA, R, -, -⟩ := col E T RP hP j i hi₀ hi
   obtain ⟨aM, -, -⟩ := foot_on E T RP hP j i hi₀ hi M' hoM hvM
-  exact (V _ _ R).mpr (Space.over_on_line π _ M' _ M ⟨oA, oM, aM⟩)
+  exact (V _ _ R).mpr (oA.push_on oM aM)
 
 end
 
@@ -1430,9 +1419,8 @@ theorem merid_plane (E : Equator π o o' α k v L K) (T : Turned π o' v P (2 ^ 
   have side := fun i (hi : i < 2 ^ k) => (Space.same_side_not_on _ _ σ
     (merid_side E T oM hMσ hne V j hoM hvM (j + 1) i (by omega)
       (by have := Nat.one_le_two_pow (n := k); omega) hi)).1
-  refine ⟨σ, M, hMσ, Space.over_line_in_plane π M' M oM, hne,
-    Space.over_on_line π o' M' o M ⟨E.oo, oM, hoM⟩,
-    Space.over_on_line π (v j) M' (K j) M ⟨E.oK j, oM, hvM⟩, V,
+  refine ⟨σ, M, hMσ, Space.over_line_in_plane π M' M oM, hne, E.oo.push_on oM hoM,
+    (E.oK j).push_on oM hvM, V,
     merid_on E T RP hP oM hMσ V j hoM hvM, fun i _ h => side i h, ?_⟩
   simpa [merid] using side 0 (by positivity)
 /-- Points of two meridians at the same latitude: the straight line joining them is the
@@ -1452,7 +1440,7 @@ theorem lat_chord (E : Equator π o o' α k v L K) (T : Turned π o' v P (2 ^ k)
   have he : Space.dist (S (j + 1) i) (F (j + 1) i) = Space.dist (S j i) (F j i) := by
     rw [dA, dB, e]
   have d := above_equal RA RB hss hFF he
-  rw [Space.over_dist π _ _ _ _ ⟨oA, oB⟩] at d
+  rw [oA.dist oB] at d
   have hpos : 0 < Space.dist (F j i) (F (j + 1) i) := dist_pos hFF
   refine ⟨fun h => ?_, hFF, d, fun SS FF h₁ h₂ h₃ h₄ =>
     (above_parallel RA RB hss hFF he SS FF h₁ h₂ h₃ h₄).1⟩
@@ -1475,10 +1463,9 @@ theorem par_trans {X Y Z : Space.Line} (h₁ : Parallel X Z) (h₂ : Parallel Y 
     obtain ⟨Z', oZ⟩ := Space.pull_line Z ρ₁ hZ₁
     have pρ := Space.on_plane_of_in_plane p X ρ₁ ⟨pX, hX⟩
     obtain ⟨p', op⟩ := Space.pull_point p ρ₁ pρ
-    have e := parallel_line_unique p' Z' X' Y' ⟨fun h' => hXZ p pX
-      (Space.over_on_line ρ₁ p' Z' p Z ⟨op, oZ, h'⟩),
-      Space.over_on_line' ρ₁ p' X' p X ⟨op, oX, pX⟩,
-      Space.over_on_line' ρ₁ p' Y' p Y ⟨op, oY, pY⟩,
+    have e := parallel_line_unique p' Z' X' Y' ⟨fun h' => hXZ p pX (op.push_on oZ h'),
+      op.pull_on oX pX,
+      op.pull_on oY pY,
       fun h' => (pull_parallel X Z X' Z' ρ₁ ⟨oX, oZ, hXZ⟩) (intersection_symm _ _ h'),
       fun h' => (pull_parallel Y Z Y' Z' ρ₁ ⟨oY, oZ, hYZ⟩) (intersection_symm _ _ h')⟩
     subst e
@@ -1578,8 +1565,8 @@ theorem lat_par (E : Equator π o o' α k v L K) (T : Turned π o' v P (2 ^ k) f
   obtain ⟨-, -, oB, -, -, -⟩ := T (j + 1) l h₁ h₂
   obtain ⟨FF', hFF'⟩ := line_from_points (f j l) (f (j + 1) l) hff
   obtain ⟨FF, oFF⟩ := Space.push_line FF' π
-  have FA := Space.over_on_line π _ FF' _ FF ⟨oA, oFF, hFF'.1⟩
-  have FB := Space.over_on_line π _ FF' _ FF ⟨oB, oFF, hFF'.2⟩
+  have FA := oA.push_on oFF hFF'.1
+  have FB := oB.push_on oFF hFF'.2
   have d₁ := (lat_chord E T j l h₁ h₂).2.2.2 X FF hX.1 hX.2 FA FB
   have par' := feet_parallel E T j l h₁ h₂ FF' VV hFF' hV
   have hj := E.G.2.2.1 j
@@ -1664,8 +1651,7 @@ theorem diag_gt (j i : ℕ) (hi : i + 1 < 2 ^ k) :
     have q₂ := above_dist RC Kπ hKC
     have fr := off_ray_farther o' (v j) (f j (0 + 1)) (f (j + 1) (0 + 1)) M
       ⟨hoM, hvM, hdM, hvo, hdo, by euclid_finish, hcM, e₁.symm⟩
-    rw [← Space.over_dist π _ _ _ _ ⟨E.oK j, oD⟩,
-      ← Space.over_dist π _ _ _ _ ⟨E.oK j, oC⟩] at fr
+    rw [← (E.oK j).dist oD, ← (E.oK j).dist oC] at fr
     rw [Space.dist_symm (F (j + 1) (0 + 1)), hh] at q₂
     rw [Space.dist_symm (F j (0 + 1))] at q₁
     by_contra hc
@@ -1687,7 +1673,7 @@ theorem diag_gt (j i : ℕ) (hi : i + 1 < 2 ^ k) :
     have q₂ := above_sq RA RC sAC hFAC
     have fr := off_ray_farther o' (f j i) (f j (i + 1)) (f (j + 1) (i + 1)) M
       ⟨hoM, hAM, hdM, hAo, hdo, by euclid_finish, hcM, e₁.symm⟩
-    rw [← Space.over_dist π _ _ _ _ ⟨oA, oD⟩, ← Space.over_dist π _ _ _ _ ⟨oA, oC⟩] at fr
+    rw [← oA.dist oD, ← oA.dist oC] at fr
     rw [hh] at q₂
     by_contra hc
     have hc := not_lt.mp hc
@@ -1726,8 +1712,8 @@ theorem quad_face (j i : ℕ) (hi : i + 1 < 2 ^ k) :
   -- the equator's side and its parallels
   obtain ⟨VV, hVV⟩ := line_from_points (v j) (v (j + 1)) (E.G.2.2.2.1 j).2.2
   obtain ⟨KK, oKK⟩ := Space.push_line VV π
-  have KjK := Space.over_on_line π _ VV _ KK ⟨E.oK j, oKK, hVV.1⟩
-  have Kj'K := Space.over_on_line π _ VV _ KK ⟨E.oK (j + 1), oKK, hVV.2⟩
+  have KjK := (E.oK j).push_on oKK hVV.1
+  have Kj'K := (E.oK (j + 1)).push_on oKK hVV.2
   have hDC' : D ≠ C := by intro e; apply hDC; rw [← hDm, ← hCm]; exact e
   obtain ⟨DCl, dD, cD⟩ := Space.line_from_points D C hDC'
   have P₂ := lat_par E T j (i + 1) (by omega) hi VV hVV KK oKK DCl
@@ -1780,7 +1766,7 @@ theorem quad_face (j i : ℕ) (hi : i + 1 < 2 ^ k) :
     refine fin ρ₂ KK (hA ▸ KjK) (hB ▸ Kj'K) hKρ hDCρ
       (by intro e; apply hKK; rw [← hA, ← hB]; exact e)
       (fun p hp hp' => par₂ p hp' hp) ?_
-    rw [hAD, hA, hB, Space.over_dist π _ _ _ _ ⟨E.oK j, E.oK (j + 1)⟩, ← E.side_eq j]
+    rw [hAD, hA, hB, (E.oK j).dist (E.oK (j + 1)), ← E.side_eq j]
   · have hAm : A = S j i := merid_mid j i h (by omega)
     have hBm : B = S (j + 1) i := merid_mid (j + 1) i h (by omega)
     obtain ⟨hAB, -, dAB, -⟩ := lat_chord E T j i h (by omega)
@@ -1921,152 +1907,53 @@ theorem angle_ray : ∀ (o a b p : Point) (OA OB AB : Line),
         by euclid_finish⟩
 
 /-! The pyramids on the faces -/
-/-- A point `p` of the plane `δ` of `o`, `a`, `b`, within the angle `aob` (closed: on the
-sides of the planes `δ₁` through `oa` towards `b`, `δ₂` through `ob` towards `a`), and on
-the side of `o` of the plane `σ` of `ab`, is on a straight line from `o` to a point `q`
-of `ab`, not beyond it. -/
-theorem face_ray {δ δ₁ δ₂ σ : Space.Plane} {o a b p : Space.Point} (ho : ¬ o.onPlane σ)
-    (aσ : a.onPlane σ) (bσ : b.onPlane σ) (hab : a ≠ b) (oδ : o.onPlane δ)
-    (aδ : a.onPlane δ) (bδ : b.onPlane δ) (oδ₁ : o.onPlane δ₁) (aδ₁ : a.onPlane δ₁)
-    (oδ₂ : o.onPlane δ₂) (bδ₂ : b.onPlane δ₂) (hb₁ : ¬ b.onPlane δ₁) (ha₂ : ¬ a.onPlane
-      δ₂)
-    (pδ : p.onPlane δ) (h₁ : p ∈ halfSpace δ₁ b) (h₂ : p ∈ halfSpace δ₂ a)
-    (hσ : p ∈ halfSpace σ o) (hpo : p ≠ o) :
-    ∃ q : Space.Point, q.onPlane σ ∧ (q = a ∨ q = b ∨ Space.between a q b) ∧
-      (p = q ∨ Space.between o p q) := by
-  have hoa : o ≠ a := fun e => ho (e ▸ aσ)
-  have hob : o ≠ b := fun e => ho (e ▸ bσ)
-  obtain ⟨OA, oOA, aOA⟩ := Space.line_from_points o a hoa
-  obtain ⟨OB, oOB, bOB⟩ := Space.line_from_points o b hob
-  obtain ⟨AB, aAB, bAB⟩ := Space.line_from_points a b hab
-  have hOAδ := Space.line_in_plane o a OA δ ⟨hoa, oOA, aOA, oδ, aδ⟩
-  have hOBδ := Space.line_in_plane o b OB δ ⟨hob, oOB, bOB, oδ, bδ⟩
-  have hABδ := Space.line_in_plane a b AB δ ⟨hab, aAB, bAB, aδ, bδ⟩
-  have hABσ := Space.line_in_plane a b AB σ ⟨hab, aAB, bAB, aσ, bσ⟩
-  have hOA₁ := Space.line_in_plane o a OA δ₁ ⟨hoa, oOA, aOA, oδ₁, aδ₁⟩
-  have hOB₂ := Space.line_in_plane o b OB δ₂ ⟨hob, oOB, bOB, oδ₂, bδ₂⟩
-  have hne₁ : δ ≠ δ₁ := fun e => hb₁ (e ▸ bδ)
-  have hne₂ : δ ≠ δ₂ := fun e => ha₂ (e ▸ aδ)
-  obtain ⟨o', oo⟩ := Space.pull_point o δ oδ
-  obtain ⟨a', oa⟩ := Space.pull_point a δ aδ
-  obtain ⟨b', ob⟩ := Space.pull_point b δ bδ
-  obtain ⟨p', op⟩ := Space.pull_point p δ pδ
-  obtain ⟨OA', oOA'⟩ := Space.pull_line OA δ hOAδ
-  obtain ⟨OB', oOB'⟩ := Space.pull_line OB δ hOBδ
-  obtain ⟨AB', oAB'⟩ := Space.pull_line AB δ hABδ
-  have hoAB : ¬ o.onLine AB := fun h => ho (Space.on_plane_of_in_plane o AB σ ⟨h, hABσ⟩)
-  have T : formTriangle o' a' b' OA' AB' OB' := by
-    have := Space.over_on_line' δ o' OA' o OA ⟨oo, oOA', oOA⟩
-    have := Space.over_on_line' δ a' OA' a OA ⟨oa, oOA', aOA⟩
-    have := Space.over_on_line' δ o' OB' o OB ⟨oo, oOB', oOB⟩
-    have := Space.over_on_line' δ b' OB' b OB ⟨ob, oOB', bOB⟩
-    have := Space.over_on_line' δ a' AB' a AB ⟨oa, oAB', aAB⟩
-    have := Space.over_on_line' δ b' AB' b AB ⟨ob, oAB', bAB⟩
-    have : ¬ o'.onLine AB' := fun h => hoAB (Space.over_on_line δ o' AB' o AB ⟨oo, oAB',
-        h⟩)
-    have : o' ≠ a' := fun e => hoa (Space.over_unique δ o' o a ⟨oo, e ▸ oa⟩)
-    have : o' ≠ b' := fun e => hob (Space.over_unique δ o' o b ⟨oo, e ▸ ob⟩)
-    have : a' ≠ b' := fun e => hab (Space.over_unique δ a' a b ⟨oa, e ▸ ob⟩)
-    euclid_finish
-  have s₁ : p'.onLine OA' ∨ p'.sameSide b' OA' := by
-    rcases h₁ with h | h
-    · exact Or.inl (Space.over_on_line' δ p' OA' p OA ⟨op, oOA',
-        on_section oOA' hOA₁ hne₁ pδ h⟩)
-    · exact Or.inr (pull_same_side p b OA p' b' OA' δ δ₁ ⟨op, ob, oOA', hOA₁, h⟩)
-  have s₂ : p'.onLine OB' ∨ p'.sameSide a' OB' := by
-    rcases h₂ with h | h
-    · exact Or.inl (Space.over_on_line' δ p' OB' p OB ⟨op, oOB',
-        on_section oOB' hOB₂ hne₂ pδ h⟩)
-    · exact Or.inr (pull_same_side p a OB p' a' OB' δ δ₂ ⟨op, oa, oOB', hOB₂, h⟩)
-  have hpo' : p' ≠ o' := fun e => hpo (Space.over_unique δ p' p o ⟨op, e ▸ oo⟩)
-  obtain ⟨q', hq₁, hq₂⟩ := angle_ray o' a' b' p' OA' OB' AB' ⟨T, hpo', s₁, s₂⟩
-  obtain ⟨q, oq⟩ := Space.push_point q' δ
-  have qAB' : q'.onLine AB' := by
-    have := Space.over_on_line' δ a' AB' a AB ⟨oa, oAB', aAB⟩
-    have := Space.over_on_line' δ b' AB' b AB ⟨ob, oAB', bAB⟩
-    rcases hq₁ with rfl | rfl | h
-    · assumption
-    · assumption
-    · euclid_finish
-  have qσ := Space.on_plane_of_in_plane q AB σ ⟨Space.over_on_line δ q' AB' q AB ⟨oq,
-      oAB', qAB'⟩, hABσ⟩
-  refine ⟨q, qσ, ?_, ?_⟩
-  · rcases hq₁ with rfl | rfl | h
-    · exact Or.inl (Space.over_unique δ _ q a ⟨oq, oa⟩)
-    · exact Or.inr (Or.inl (Space.over_unique δ _ q b ⟨oq, ob⟩))
-    · exact Or.inr (Or.inr (Space.over_between δ a' q' b' a q b ⟨oa, oq, ob, h⟩))
-  · rcases hq₂ with e | h | h
-    · exact Or.inl (Space.over_unique δ _ p q ⟨op, e ▸ oq⟩)
-    · exact Or.inr (Space.over_between δ o' p' q' o p q ⟨oo, op, oq, h⟩)
-    · exfalso
-      have hb := Space.over_between δ o' q' p' o q p ⟨oo, oq, op, h⟩
-      have := Space.between_opposite o q p σ ⟨hb, qσ, ho⟩
-      rcases hσ with h' | h'
-      · have hqp : q ≠ p := (Space.between_symm o q p hb).2.2.2.1
-        obtain ⟨QP, qQP, pQP⟩ := Space.line_from_points q p hqp
-        have oQP := Space.between_on_line_2 p q o QP ⟨(Space.between_symm o q p hb).1,
-            pQP, qQP⟩
-        exact ho (Space.on_plane_of_in_plane o QP σ
-          ⟨oQP, Space.line_in_plane q p QP σ ⟨hqp, qQP, pQP, qσ, h'⟩⟩)
-      · exact this (Space.same_side_symm _ _ σ h')
-
-/-- A point `p` within the three planes through `o` and the sides of the triangle `abc`
-of `σ`, strictly, on the side of `o` of `σ`: the straight line from `o` through `p` meets
-`σ` beyond `p`. In the plane through `o`, `b`, `p`: its section with `σ` passes within the
+/-- A point `p` within the three planes through `o` and the sides of the triangle `abc` of
+`σ` (on them, or towards the opposite angles), on the side of `o` of `σ` or in it, and
+off the straight line `ob`: the straight line from `o` through `p` meets `σ` at `p` or
+beyond it. In the plane through `o`, `b`, `p`: its section with `σ` passes within the
 angle `abc` and meets `ac` at `d`, and `p` is within the angle `bod` [the crossbar]. -/
-theorem ray_inside {σ δab δbc δca : Space.Plane} {o a b c p : Space.Point}
+theorem ray_off {σ δab δbc δca : Space.Plane} {o a b c p : Space.Point} {OB : Space.Line}
     (ho : ¬ o.onPlane σ) (aσ : a.onPlane σ) (bσ : b.onPlane σ) (cσ : c.onPlane σ)
     (hab : a ≠ b) (hbc : b ≠ c) (hca : c ≠ a)
-    (oab : o.onPlane δab) (aab : a.onPlane δab) (bab : b.onPlane δab) (cab : ¬ c.onPlane
-      δab)
-    (obc : o.onPlane δbc) (bbc : b.onPlane δbc) (cbc : c.onPlane δbc) (abc : ¬ a.onPlane
-      δbc)
-    (oca : o.onPlane δca) (cca : c.onPlane δca) (aca : a.onPlane δca) (bca : ¬ b.onPlane
-      δca)
-    (h₁ : p.sameSide c δab) (h₂ : p.sameSide a δbc) (h₃ : p.sameSide b δca)
-    (hσ : p.sameSide o σ) :
-    ∃ q : Space.Point, q.onPlane σ ∧ Space.between o p q := by
+    (oab : o.onPlane δab) (aab : a.onPlane δab) (bab : b.onPlane δab)
+    (cab : ¬ c.onPlane δab)
+    (obc : o.onPlane δbc) (bbc : b.onPlane δbc) (cbc : c.onPlane δbc)
+    (abc : ¬ a.onPlane δbc)
+    (oca : o.onPlane δca) (cca : c.onPlane δca) (aca : a.onPlane δca)
+    (bca : ¬ b.onPlane δca)
+    (oOB : o.onLine OB) (bOB : b.onLine OB) (hpOB : ¬ p.onLine OB)
+    (h₁ : p ∈ halfSpace δab c) (h₂ : p ∈ halfSpace δbc a) (h₃ : p ∈ halfSpace δca b)
+    (hσ : p ∈ halfSpace σ o) :
+    ∃ q : Space.Point, q.onPlane σ ∧ (p = q ∨ Space.between o p q) := by
   have hob : o ≠ b := fun e => ho (e ▸ bσ)
-  have hpσ := (Space.same_side_not_on p o σ hσ).1
-  have hpab := (Space.same_side_not_on p c δab h₁).1
-  obtain ⟨OB, oOB, bOB⟩ := Space.line_from_points o b hob
   have hOBab := Space.line_in_plane o b OB δab ⟨hob, oOB, bOB, oab, bab⟩
   have hOBbc := Space.line_in_plane o b OB δbc ⟨hob, oOB, bOB, obc, bbc⟩
-  have hpOB : ¬ p.onLine OB := fun h => hpab (Space.on_plane_of_in_plane p OB δab ⟨h,
-      hOBab⟩)
   obtain ⟨τ, oτ, bτ, pτ⟩ := Space.plane_from_points o b p
   have hOBτ := Space.line_in_plane o b OB τ ⟨hob, oOB, bOB, oτ, bτ⟩
-  have hστ : σ ≠ τ := fun e => ho (e ▸ oτ)
-  obtain ⟨ℓ, hℓσ, hℓτ, hℓ⟩ := Elements.Book11.proposition_3 b σ τ ⟨hστ, bσ, bτ⟩
+  obtain ⟨ℓ, hℓσ, hℓτ, hℓ⟩ := Elements.Book11.proposition_3 b σ τ
+    ⟨fun e => ho (e ▸ oτ), bσ, bτ⟩
   have bℓ := hℓ b bσ bτ
   have on := fun (x : Space.Point) (X : Space.Line) (ρ : Space.Plane) (hx : x.onLine X)
       (hX : X.inPlane ρ) => Space.on_plane_of_in_plane x X ρ ⟨hx, hX⟩
+  have hoℓ : ¬ o.onLine ℓ := fun h => ho (on o ℓ σ h hℓσ)
   -- in the plane `τ`: a point `d₀` of `ℓ` on the side of `p` of `ob`
   obtain ⟨o₁, oo⟩ := Space.pull_point o τ oτ
   obtain ⟨b₁, ob⟩ := Space.pull_point b τ bτ
   obtain ⟨p₁, op⟩ := Space.pull_point p τ pτ
   obtain ⟨OB₁, oOB₁⟩ := Space.pull_line OB τ hOBτ
   obtain ⟨ℓ₁, oℓ⟩ := Space.pull_line ℓ τ hℓτ
-  have b₁OB := Space.over_on_line' τ b₁ OB₁ b OB ⟨ob, oOB₁, bOB⟩
-  have b₁ℓ := Space.over_on_line' τ b₁ ℓ₁ b ℓ ⟨ob, oℓ, bℓ⟩
-  have o₁OB := Space.over_on_line' τ o₁ OB₁ o OB ⟨oo, oOB₁, oOB⟩
-  have o₁ℓ : ¬ o₁.onLine ℓ₁ := fun h =>
-    ho (on o ℓ σ (Space.over_on_line τ o₁ ℓ₁ o ℓ ⟨oo, oℓ, h⟩) hℓσ)
-  have hOBℓ : OB₁ ≠ ℓ₁ := fun e => o₁ℓ (e ▸ o₁OB)
-  have p₁OB : ¬ p₁.onLine OB₁ := fun h => hpOB (Space.over_on_line τ p₁ OB₁ p OB ⟨op,
-      oOB₁, h⟩)
-  obtain ⟨d₀₁, hd₀ℓ, hd₀s⟩ := point_on_line_same_side OB₁ ℓ₁ p₁
-    ⟨p₁OB, intersection_lines_common_point b₁ OB₁ ℓ₁ ⟨b₁OB, b₁ℓ, hOBℓ⟩⟩
+  obtain ⟨d₀₁, hd₀ℓ, hd₀s⟩ := point_on_line_same_side OB₁ ℓ₁ p₁ (by euclid_finish)
   obtain ⟨d₀, od₀⟩ := Space.push_point d₀₁ τ
-  have d₀ℓ := Space.over_on_line τ d₀₁ ℓ₁ d₀ ℓ ⟨od₀, oℓ, hd₀ℓ⟩
+  have d₀ℓ := od₀.push_on oℓ hd₀ℓ
   have d₀σ := on d₀ ℓ σ d₀ℓ hℓσ
+  have hd₀b : d₀ ≠ b := by euclid_finish
   -- `d₀` is within the angle `abc`
-  have hτab : τ ≠ δab := fun e => hpab (e ▸ pτ)
-  have hτbc : τ ≠ δbc := fun e => (Space.same_side_not_on p a δbc h₂).1 (e ▸ pτ)
-  have s₁ := push_same_side oOB₁ hOBab hτab od₀ op hd₀s
-  have s₂ := push_same_side oOB₁ hOBbc hτbc od₀ op hd₀s
-  have t₁ := Space.same_side_trans d₀ p c δab ⟨s₁, h₁⟩
-  have t₂ := Space.same_side_trans d₀ p a δbc ⟨s₂, h₂⟩
+  have tr : ∀ (δ : Space.Plane) (x : Space.Point), OB.inPlane δ → p ∈ halfSpace δ x →
+      d₀ ∈ halfSpace δ x := by
+    intro δ x hδ hp
+    by_cases e : τ = δ
+    · exact Or.inl (e ▸ Space.over_on_plane τ d₀₁ d₀ od₀)
+    · exact (halfSpace_mem (push_same_side oOB₁ hδ e od₀ op hd₀s)).mpr hp
   obtain ⟨AB, aAB, bAB⟩ := Space.line_from_points a b hab
   obtain ⟨BC, bBC, cBC⟩ := Space.line_from_points b c hbc
   obtain ⟨CA, cCA, aCA⟩ := Space.line_from_points c a hca
@@ -2076,6 +1963,7 @@ theorem ray_inside {σ δab δbc δca : Space.Plane} {o a b c p : Space.Point}
   have hABab := Space.line_in_plane a b AB δab ⟨hab, aAB, bAB, aab, bab⟩
   have hBCbc := Space.line_in_plane b c BC δbc ⟨hbc, bBC, cBC, bbc, cbc⟩
   have hCAca := Space.line_in_plane c a CA δca ⟨hca, cCA, aCA, cca, aca⟩
+  have hcAB : ¬ c.onLine AB := fun h => cab (on c AB δab h hABab)
   obtain ⟨a₂, oa₂⟩ := Space.pull_point a σ aσ
   obtain ⟨b₂, ob₂⟩ := Space.pull_point b σ bσ
   obtain ⟨c₂, oc₂⟩ := Space.pull_point c σ cσ
@@ -2084,52 +1972,24 @@ theorem ray_inside {σ δab δbc δca : Space.Plane} {o a b c p : Space.Point}
   obtain ⟨BC₂, oBC⟩ := Space.pull_line BC σ hBCσ
   obtain ⟨CA₂, oCA⟩ := Space.pull_line CA σ hCAσ
   obtain ⟨ℓ₂, oℓ₂⟩ := Space.pull_line ℓ σ hℓσ
-  have u₁ := pull_same_side d₀ c AB d₀₂ c₂ AB₂ σ δab ⟨od₀₂, oc₂, oAB, hABab, t₁⟩
-  have u₂ := pull_same_side d₀ a BC d₀₂ a₂ BC₂ σ δbc ⟨od₀₂, oa₂, oBC, hBCbc, t₂⟩
-  have hcAB : ¬ c.onLine AB := fun h => cab (on c AB δab h hABab)
-  have a₂AB := Space.over_on_line' σ a₂ AB₂ a AB ⟨oa₂, oAB, aAB⟩
-  have b₂AB := Space.over_on_line' σ b₂ AB₂ b AB ⟨ob₂, oAB, bAB⟩
-  have b₂BC := Space.over_on_line' σ b₂ BC₂ b BC ⟨ob₂, oBC, bBC⟩
-  have c₂BC := Space.over_on_line' σ c₂ BC₂ c BC ⟨oc₂, oBC, cBC⟩
-  have c₂CA := Space.over_on_line' σ c₂ CA₂ c CA ⟨oc₂, oCA, cCA⟩
-  have a₂CA := Space.over_on_line' σ a₂ CA₂ a CA ⟨oa₂, oCA, aCA⟩
-  have c₂AB : ¬ c₂.onLine AB₂ := fun h => hcAB (Space.over_on_line σ c₂ AB₂ c AB ⟨oc₂,
-      oAB, h⟩)
-  have T₂ : formTriangle b₂ a₂ c₂ AB₂ CA₂ BC₂ := by
-    have : a₂ ≠ b₂ := fun e => hab (Space.over_unique σ a₂ a b ⟨oa₂, e ▸ ob₂⟩)
-    have : b₂ ≠ c₂ := fun e => hbc (Space.over_unique σ b₂ b c ⟨ob₂, e ▸ oc₂⟩)
-    have : c₂ ≠ a₂ := fun e => hca (Space.over_unique σ c₂ c a ⟨oc₂, e ▸ oa₂⟩)
-    euclid_finish
-  have hd₀b : d₀₂ ≠ b₂ := by
-    intro e
-    have : d₀ = b := Space.over_unique σ d₀₂ d₀ b ⟨od₀₂, e ▸ ob₂⟩
-    rw [this] at od₀
-    have := Space.over_inj τ d₀₁ b₁ b ⟨od₀, ob⟩
-    subst this
-    exact (by euclid_finish : ¬ d₀₁.sameSide p₁ OB₁) hd₀s
+  have hσab : σ ≠ δab := fun e => ho (e ▸ oab)
+  have hσbc : σ ≠ δbc := fun e => ho (e ▸ obc)
   obtain ⟨d₂, hd₁, hd₂⟩ := angle_ray b₂ a₂ c₂ d₀₂ AB₂ BC₂ CA₂
-    ⟨T₂, hd₀b, Or.inr u₁, Or.inr u₂⟩
+    ⟨by euclid_finish, by euclid_finish,
+      (halfSpace_iff oAB hABab hσab od₀₂ oc₂).mp (tr δab c hOBab h₁),
+      (halfSpace_iff oBC hBCbc hσbc od₀₂ oa₂).mp (tr δbc a hOBbc h₂)⟩
   obtain ⟨d, od⟩ := Space.push_point d₂ σ
   have d₂CA : d₂.onLine CA₂ := by rcases hd₁ with rfl | rfl | h <;> euclid_finish
-  have dCA := Space.over_on_line σ d₂ CA₂ d CA ⟨od, oCA, d₂CA⟩
+  have dCA := od.push_on oCA d₂CA
   have dσ := Space.over_on_plane σ d₂ d od
   have dca := on d CA δca dCA hCAca
-  have b₂ℓ := Space.over_on_line' σ b₂ ℓ₂ b ℓ ⟨ob₂, oℓ₂, bℓ⟩
-  have d₀₂ℓ := Space.over_on_line' σ d₀₂ ℓ₂ d₀ ℓ ⟨od₀₂, oℓ₂, d₀ℓ⟩
   have d₂ℓ : d₂.onLine ℓ₂ := by rcases hd₂ with rfl | h | h <;> euclid_finish
-  have dℓ := Space.over_on_line σ d₂ ℓ₂ d ℓ ⟨od, oℓ₂, d₂ℓ⟩
-  have dτ := on d ℓ τ dℓ hℓτ
-  have hdb : d ≠ b := fun e => by
-    rw [e] at od
-    have := Space.over_inj σ d₂ b₂ b ⟨od, ob₂⟩
-    subst this
-    exact (by euclid_finish : ¬ d₂.onLine CA₂) d₂CA
+  have dτ := on d ℓ τ (od.push_on oℓ₂ d₂ℓ) hℓτ
+  have hdb : d ≠ b := fun e => bca (e ▸ dca)
   have hod : o ≠ d := fun e => ho (e ▸ dσ)
   -- in `τ`: `p` within the angle `bod`
   obtain ⟨d₁, od₁⟩ := Space.pull_point d τ dτ
   have ray₁ := (over_ray ob od₁ od₀).mpr ((over_ray ob₂ od od₀₂).mp hd₂)
-  have d₀OB : ¬ d₀₁.onLine OB₁ := by euclid_finish
-  have hd₁b : d₁ ≠ b₁ := fun e => hdb (Space.over_unique τ d₁ d b ⟨od₁, e ▸ ob⟩)
   have v₁ : p₁.sameSide d₁ OB₁ := by
     have : d₁.sameSide d₀₁ OB₁ := by rcases ray₁ with e | h | h <;> euclid_finish
     euclid_finish
@@ -2137,46 +1997,61 @@ theorem ray_inside {σ δab δbc δca : Space.Plane} {o a b c p : Space.Point}
   have hODca := Space.line_in_plane o d OD δca ⟨hod, oOD, dOD, oca, dca⟩
   have hODτ := Space.line_in_plane o d OD τ ⟨hod, oOD, dOD, oτ, dτ⟩
   obtain ⟨OD₁, oOD₁⟩ := Space.pull_line OD τ hODτ
-  have v₂ := pull_same_side p b OD p₁ b₁ OD₁ τ δca ⟨op, ob, oOD₁, hODca, h₃⟩
   obtain ⟨BD, bBD, dBD⟩ := Space.line_from_points b d hdb.symm
   have hBDσ := Space.line_in_plane b d BD σ ⟨hdb.symm, bBD, dBD, bσ, dσ⟩
   have hBDτ := Space.line_in_plane b d BD τ ⟨hdb.symm, bBD, dBD, bτ, dτ⟩
   obtain ⟨BD₁, oBD₁⟩ := Space.pull_line BD τ hBDτ
   have hoBD : ¬ o.onLine BD := fun h => ho (on o BD σ h hBDσ)
-  have T₁ : formTriangle o₁ b₁ d₁ OB₁ BD₁ OD₁ := by
-    have := Space.over_on_line' τ o₁ OD₁ o OD ⟨oo, oOD₁, oOD⟩
-    have := Space.over_on_line' τ d₁ OD₁ d OD ⟨od₁, oOD₁, dOD⟩
-    have := Space.over_on_line' τ b₁ BD₁ b BD ⟨ob, oBD₁, bBD⟩
-    have := Space.over_on_line' τ d₁ BD₁ d BD ⟨od₁, oBD₁, dBD⟩
-    have : ¬ o₁.onLine BD₁ := fun h => hoBD (Space.over_on_line τ o₁ BD₁ o BD ⟨oo, oBD₁,
-        h⟩)
-    have : o₁ ≠ b₁ := fun e => hob (Space.over_unique τ o₁ o b ⟨oo, e ▸ ob⟩)
-    have : o₁ ≠ d₁ := fun e => hod (Space.over_unique τ o₁ o d ⟨oo, e ▸ od₁⟩)
-    euclid_finish
-  have hpo : p ≠ o := fun e => hpab (e ▸ oab)
-  have hpo₁ : p₁ ≠ o₁ := fun e => hpo (Space.over_unique τ p₁ p o ⟨op, e ▸ oo⟩)
   obtain ⟨q₁, hq₁, hq₂⟩ := angle_ray o₁ b₁ d₁ p₁ OB₁ OD₁ BD₁
-    ⟨T₁, hpo₁, Or.inr v₁, Or.inr v₂⟩
+    ⟨by euclid_finish, by euclid_finish, Or.inr v₁,
+      (halfSpace_iff oOD₁ hODca (fun e => bca (e ▸ bτ)) op ob).mp h₃⟩
   obtain ⟨q, oq⟩ := Space.push_point q₁ τ
-  have q₁BD : q₁.onLine BD₁ := by
-    have := Space.over_on_line' τ b₁ BD₁ b BD ⟨ob, oBD₁, bBD⟩
-    have := Space.over_on_line' τ d₁ BD₁ d BD ⟨od₁, oBD₁, dBD⟩
-    rcases hq₁ with rfl | rfl | h
-    · assumption
-    · assumption
-    · euclid_finish
-  have qσ := on q BD σ (Space.over_on_line τ q₁ BD₁ q BD ⟨oq, oBD₁, q₁BD⟩) hBDσ
+  have q₁BD : q₁.onLine BD₁ := by rcases hq₁ with rfl | rfl | h <;> euclid_finish
+  have qσ := on q BD σ (oq.push_on oBD₁ q₁BD) hBDσ
   refine ⟨q, qσ, ?_⟩
   rcases hq₂ with e | h | h
-  · exact absurd (by rw [Space.over_unique τ p₁ p q ⟨op, e ▸ oq⟩]; exact qσ) hpσ
-  · exact Space.over_between τ o₁ p₁ q₁ o p q ⟨oo, op, oq, h⟩
-  · have hb := Space.over_between τ o₁ q₁ p₁ o q p ⟨oo, oq, op, h⟩
-    exact absurd (Space.same_side_symm _ _ σ hσ) (Space.between_opposite o q p σ ⟨hb,
-        qσ, ho⟩)
+  · exact Or.inl (Space.over_unique τ p₁ p q ⟨op, e ▸ oq⟩)
+  · exact Or.inr (oo.push_between op oq h)
+  · exfalso
+    have hb := oo.push_between oq op h
+    rcases hσ with h' | h'
+    · have hqp : q ≠ p := (Space.between_symm o q p hb).2.2.2.1
+      obtain ⟨QP, qQP, pQP⟩ := Space.line_from_points q p hqp
+      exact ho (on o QP σ (Space.between_on_line_2 p q o QP
+        ⟨(Space.between_symm o q p hb).1, pQP, qQP⟩)
+        (Space.line_in_plane q p QP σ ⟨hqp, qQP, pQP, qσ, h'⟩))
+    · exact Space.between_opposite o q p σ ⟨hb, qσ, ho⟩ (Space.same_side_symm _ _ σ h')
+
+/-- The same for any point `p` but `o`: off `ob`, or off `oa`. -/
+theorem ray_inside {σ δab δbc δca : Space.Plane} {o a b c p : Space.Point}
+    (ho : ¬ o.onPlane σ) (aσ : a.onPlane σ) (bσ : b.onPlane σ) (cσ : c.onPlane σ)
+    (hab : a ≠ b) (hbc : b ≠ c) (hca : c ≠ a)
+    (oab : o.onPlane δab) (aab : a.onPlane δab) (bab : b.onPlane δab)
+    (cab : ¬ c.onPlane δab)
+    (obc : o.onPlane δbc) (bbc : b.onPlane δbc) (cbc : c.onPlane δbc)
+    (abc : ¬ a.onPlane δbc)
+    (oca : o.onPlane δca) (cca : c.onPlane δca) (aca : a.onPlane δca)
+    (bca : ¬ b.onPlane δca)
+    (h₁ : p ∈ halfSpace δab c) (h₂ : p ∈ halfSpace δbc a) (h₃ : p ∈ halfSpace δca b)
+    (hσ : p ∈ halfSpace σ o) (hpo : p ≠ o) :
+    ∃ q : Space.Point, q.onPlane σ ∧ (p = q ∨ Space.between o p q) := by
+  have hoa : o ≠ a := fun e => ho (e ▸ aσ)
+  have hob : o ≠ b := fun e => ho (e ▸ bσ)
+  obtain ⟨OA, oOA, aOA⟩ := Space.line_from_points o a hoa
+  obtain ⟨OB, oOB, bOB⟩ := Space.line_from_points o b hob
+  by_cases hp : p.onLine OB
+  · -- `p` on `ob`: then off `oa`, and the same from `a`
+    have hpA : ¬ p.onLine OA := fun h => abc (Space.on_plane_of_in_plane a OB δbc
+      ⟨Space.line_unique p o OA OB ⟨hpo, h, oOA, hp, oOB⟩ ▸ aOA,
+        Space.line_in_plane o b OB δbc ⟨hob, oOB, bOB, obc, bbc⟩⟩)
+    exact ray_off ho cσ aσ bσ hca hab hbc oca cca aca bca oab aab bab cab obc bbc cbc abc
+      oOA aOA hpA h₃ h₁ h₂ hσ
+  · exact ray_off ho aσ bσ cσ hab hbc hca oab aab bab cab obc bbc cbc abc oca cca aca bca
+      oOB bOB hp h₁ h₂ h₃ hσ
 
 /-- A point within the three planes through `o` and the sides of the triangle `abc` of
 `σ` (on them or towards the opposite angles), and on the side of `o` of `σ`, is in the
-pyramid on `abc` with the apex `o` (`ray_inside`, `face_ray`). -/
+pyramid on `abc` with the apex `o` (`ray_inside`). -/
 theorem in_pyramid {σ δab δbc δca : Space.Plane} {o a b c p : Space.Point}
     {a' b' c' : Point} {AB BC CA : Line} (oa : σ.over a' a) (ob : σ.over b' b)
     (oc : σ.over c' c) (T : formTriangle a' b' c' AB BC CA) (ho : ¬ o.onPlane σ)
@@ -2200,32 +2075,8 @@ theorem in_pyramid {σ δab δbc δca : Space.Plane} {o a b c p : Space.Point}
   have hca : c ≠ a := fun e => (by euclid_finish : c' ≠ a') (Space.over_inj σ c' a' c
       ⟨oc, e ▸ oa⟩)
   -- the straight line from `o` through `p` meets `σ` at `q`, not before `p`
-  obtain ⟨q, qσ, hq⟩ : ∃ q : Space.Point, q.onPlane σ ∧ (p = q ∨ Space.between o p q) :=
-      by
-    rcases hσ with hpσ | hs
-    · exact ⟨p, hpσ, Or.inl rfl⟩
-    by_cases e₁ : p.onPlane δab
-    · obtain ⟨q, qσ, -, hq⟩ := face_ray ho aσ bσ hab oab aab bab oca aca obc bbc bca abc
-        e₁
-        h₃ h₂ (Or.inr hs) hpo
-      exact ⟨q, qσ, hq⟩
-    by_cases e₂ : p.onPlane δbc
-    · obtain ⟨q, qσ, -, hq⟩ := face_ray ho bσ cσ hbc obc bbc cbc oab bab oca cca cab bca
-        e₂
-        h₁ h₃ (Or.inr hs) hpo
-      exact ⟨q, qσ, hq⟩
-    by_cases e₃ : p.onPlane δca
-    · obtain ⟨q, qσ, -, hq⟩ := face_ray ho cσ aσ hca oca cca aca obc cbc oab aab abc cab
-        e₃
-        h₂ h₁ (Or.inr hs) hpo
-      exact ⟨q, qσ, hq⟩
-    have s₁ : p.sameSide c δab := h₁.resolve_left e₁
-    have s₂ : p.sameSide a δbc := h₂.resolve_left e₂
-    have s₃ : p.sameSide b δca := h₃.resolve_left e₃
-    obtain ⟨q, qσ, hq⟩ := ray_inside ho aσ bσ cσ hab hbc hca oab aab bab cab obc bbc cbc
-        abc
-      oca cca aca bca s₁ s₂ s₃ hs
-    exact ⟨q, qσ, Or.inr hq⟩
+  obtain ⟨q, qσ, hq⟩ := ray_inside ho aσ bσ cσ hab hbc hca oab aab bab cab obc bbc cbc abc
+    oca cca aca bca h₁ h₂ h₃ hσ hpo
   have tr : ∀ (δ : Space.Plane) (x : Space.Point), o.onPlane δ →
       p ∈ halfSpace δ x → q ∈ halfSpace δ x := by
     intro δ x hoδ hp
@@ -2239,8 +2090,8 @@ theorem in_pyramid {σ δab δbc δca : Space.Plane} {o a b c p : Space.Point}
       q' ∈ halfPlane L z' := by
     intro δ L x y z x' y' z' ox oy oz hxy hx hy xδ yδ zδ hq'
     obtain ⟨M, oM⟩ := Space.push_line L σ
-    have xM := Space.over_on_line σ x' L x M ⟨ox, oM, hx⟩
-    have yM := Space.over_on_line σ y' L y M ⟨oy, oM, hy⟩
+    have xM := ox.push_on oM hx
+    have yM := oy.push_on oM hy
     have hxy' : x ≠ y := fun e => hxy (Space.over_inj σ x' y' x ⟨ox, e ▸ oy⟩)
     have hMδ := Space.line_in_plane x y M δ ⟨hxy', xM, yM, xδ, yδ⟩
     have hne : σ ≠ δ := fun e => zδ (e ▸ Space.over_on_plane σ z' z oz)
@@ -2277,10 +2128,10 @@ theorem sphere_between {o u w y : Space.Point} {r : ℝ} (hu : Space.dist o u �
   obtain ⟨u', ou⟩ := Space.pull_point u ρ uρ
   obtain ⟨w', ow⟩ := Space.pull_point w ρ wρ
   obtain ⟨y', oy⟩ := Space.pull_point y ρ yρ
-  have hb := Space.over_between' ρ u' y' w' u y w ⟨ou, oy, ow, h⟩
-  rw [Space.over_dist ρ o' u' o u ⟨oo, ou⟩] at hu
-  rw [Space.over_dist ρ o' w' o w ⟨oo, ow⟩] at hw
-  rw [Space.over_dist ρ o' y' o y ⟨oo, oy⟩]
+  have hb := ou.pull_between oy ow h
+  rw [oo.dist ou] at hu
+  rw [oo.dist ow] at hw
+  rw [oo.dist oy]
   -- the circle about `o'` through the further of `u'`, `w'`
   have hne : u' ≠ w' := by euclid_finish
   have key : ∀ (u w : Point), (u = u' ∧ w = w' ∨ u = w' ∧ w = u') →
@@ -2324,10 +2175,10 @@ theorem pyramid_sub {σ : Space.Plane} {o a b c : Space.Point} {a' b' c' : Point
       rcases hy with rfl | rfl | h
       · rw [Space.over_unique σ _ y b ⟨oy, ob⟩]; exact hb
       · rw [Space.over_unique σ _ y c ⟨oy, oc⟩]; exact hc
-      · exact hX b c y hb hc (Space.over_between σ b' y' c' b y c ⟨ob, oy, oc, h⟩)
+      · exact hX b c y hb hc (ob.push_between oy oc h)
     rcases hqy with rfl | h
     · rw [Space.over_unique σ _ q y ⟨oq, oy⟩]; exact hyX
-    · exact hX a y q ha hyX (Space.over_between σ a' q' y' a q y ⟨oa, oq, oy, h⟩)
+    · exact hX a y q ha hyX (oa.push_between oq oy h)
   rcases hpq with rfl | h
   · exact hq
   · exact hX o q p ho hq h
@@ -2533,7 +2384,7 @@ theorem merid_pull (j : ℕ) {σ : Space.Plane} (oσ : o.onPlane σ)
   choose x hx using H
   have rad : ∀ a, a ≤ 2 ^ k → |(o₂─x a)| = |(o'─v (j + a))| := by
     intro a ha
-    rw [← Space.over_dist σ o₂ (x a) o _ ⟨oo, hx a ha⟩, merid_radius E T RP hP j a ha]
+    rw [← oo.dist (hx a ha), merid_radius E T RP hP j a ha]
   have rad0 := fun a => E.radius_eq (j + a)
   have hpos : 0 < |(o'─v 0)| := by
     have h0 := E.G.2.2.1 0
@@ -2545,7 +2396,7 @@ theorem merid_pull (j : ℕ) {σ : Space.Plane} (oσ : o.onPlane σ)
       have : |(o₂─o₂)| = 0 := zero_segment_onlyif o₂ o₂ rfl
       linarith⟩
   have ch : |(x a─x b)| = |(v (j + a)─v (j + b))| := by
-    rw [← Space.over_dist σ (x a) (x b) _ _ ⟨hx a (by omega), hx b hb⟩,
+    rw [← (hx a (by omega)).dist (hx b hb),
       merid_dist E T RP hP j a b hab hb]
   obtain ⟨ang, dv⟩ := E.angle (j + a) (b - a) (by omega) (by omega)
   rw [show j + a + (b - a) = j + b by omega] at ang dv
@@ -2598,8 +2449,8 @@ theorem lat_side (j l : ℕ) (hl₁ : 1 ≤ l) (hl₂ : l < 2 ^ k) {σ Λ : Spac
   have hOlσ := Space.line_in_plane o _ Ol σ ⟨hol, oOl, lOl, oσ, hall l hl₂.le⟩
   have hOlΛ := Space.line_in_plane o _ Ol Λ ⟨hol, oOl, lOl, oΛ, lΛ⟩
   obtain ⟨Ml, oMl⟩ := Space.pull_line Ol σ hOlσ
-  have h₁ := Space.over_on_line' σ o₂ Ml o Ol ⟨oo, oMl, oOl⟩
-  have h₂ := Space.over_on_line' σ (x l) Ml _ Ol ⟨ox l hl₂.le, oMl, lOl⟩
+  have h₁ := oo.pull_on oMl oOl
+  have h₂ := (ox l hl₂.le).pull_on oMl lOl
   have hθ : (0 : ℝ) < ∟ / 2 ^ k := E.θ_pos
   have hn : ((2 ^ k : ℕ) : ℝ) * (∟ / 2 ^ k) < ∟ + ∟ := by
     push_cast; rw [mul_div_cancel₀ _ (by positivity)]; linarith [E.right_pos]
@@ -2610,7 +2461,7 @@ theorem lat_side (j l : ℕ) (hl₁ : 1 ≤ l) (hl₂ : l < 2 ^ k) {σ Λ : Spac
     have := on_section oMl hOlΛ hσΛ (hm0 ▸ hall 0 (Nat.zero_le _)) h
     rw [← hm0] at this
     exact off 0 (Nat.zero_le _) (by omega)
-      (Space.over_on_line' σ (x 0) Ml _ Ol ⟨ox 0 (Nat.zero_le _), oMl, this⟩)
+      ((ox 0 (Nat.zero_le _)).pull_on oMl this)
   refine ⟨fun i hli hin => ?_, fun i hil => ?_, fun h => ?_, Kj⟩
   · have := push_same_side oMl hOlΛ hσΛ (ox i hin.le) (ox (2 ^ k) le_rfl)
       (after i hli hin)
@@ -2672,7 +2523,7 @@ include E T RP hP
 /-- The points of a meridian below the pole are off the axis. -/
 theorem merid_off_axis (j i : ℕ) (hi : i < 2 ^ k) (X : Space.Line) (oX : o.onLine X)
     (PX : P.onLine X) : ¬ (merid (2 ^ k) K P S j i).onLine X := by
-  have hPo : P ≠ o := fun e => RP.2.1 (e ▸ RP.1)
+  have hPo : P ≠ o := RP.ne
   intro h
   rcases Nat.eq_zero_or_pos i with rfl | hi₀
   · simp only [merid, ↓reduceIte] at h
@@ -2704,16 +2555,16 @@ theorem diag_side (j i : ℕ) (hi : i + 1 < 2 ^ k) {δ : Space.Plane} (oδ : o.o
   have allj := merid_on E T RP hP oMj hMσj Vj j hoMj' hvMj'
   have allk := merid_on E T RP hP oMk hMσk Vk (j + 1) hoMk' hvMk'
   have oσj := Space.on_plane_of_in_plane o Mj σj
-    ⟨Space.over_on_line π o' Mj' o Mj ⟨E.oo, oMj, hoMj'⟩, hMσj⟩
+    ⟨E.oo.push_on oMj hoMj', hMσj⟩
   have oσk := Space.on_plane_of_in_plane o Mk σk
-    ⟨Space.over_on_line π o' Mk' o Mk ⟨E.oo, oMk, hoMk'⟩, hMσk⟩
+    ⟨E.oo.push_on oMk hoMk', hMσk⟩
   have hmn : ∀ j', merid (2 ^ k) K P S j' (2 ^ k) = P := by intro j'; simp [merid]
   have Pσj : P.onPlane σj := hmn j ▸ allj (2 ^ k) le_rfl
   have Cσj : ¬ (merid (2 ^ k) K P S (j + 1) (i + 1)).onPlane σj :=
     (Space.same_side_not_on _ _ σj (merid_side E T oMj hMσj hnej Vj j hoMj' hvMj' (j + 1)
       (i + 1) (by omega) (by have := Nat.one_le_two_pow (n := k); omega) hi)).1
   have hσδ : σj ≠ δ := fun e => Cσj (e ▸ Cδ)
-  have hPo : P ≠ o := fun e => RP.2.1 (e ▸ RP.1)
+  have hPo : P ≠ o := RP.ne
   have Pδ : ¬ P.onPlane δ := by
     intro h
     obtain ⟨X, oX, PX⟩ := Space.line_from_points o P hPo.symm
@@ -2724,8 +2575,8 @@ theorem diag_side (j i : ℕ) (hi : i + 1 < 2 ^ k) {δ : Space.Plane} (oδ : o.o
   · rcases Nat.eq_zero_or_pos i with rfl | hi₀
     · have hA : merid (2 ^ k) K P S j 0 = K j := by simp [merid]
       rw [hA] at Aδ
-      have KMj := Space.over_on_line π _ Mj' _ Mj ⟨E.oK j, oMj, hvMj'⟩
-      have oMjs := Space.over_on_line π o' Mj' o Mj ⟨E.oo, oMj, hoMj'⟩
+      have KMj := (E.oK j).push_on oMj hvMj'
+      have oMjs := E.oo.push_on oMj hoMj'
       have hKo : K j ≠ o := fun e => by
         have e' := Space.over_inj π _ _ _ ⟨E.oK j, e ▸ E.oo⟩
         have := E.G.2.2.1 j; have := E.ho; exact (by euclid_finish : v j ≠ o') e'
@@ -2746,47 +2597,6 @@ theorem diag_side (j i : ℕ) (hi : i + 1 < 2 ^ k) {δ : Space.Plane} (oδ : o.o
     exact ⟨h₂ i (by omega), h₃⟩
 
 end
-
-/-- A convex cell `X` with the pyramid `oabc` (its apex and base on `σ`), within the three
-planes through `o` and the sides of the base: the lesser sphere, clear of `σ`, has in the
-cell no more than the pyramid (`in_pyramid`), and the greater sphere, through `a`, `b`,
-`c`, no less (`pyramid_sub`). -/
-theorem cell_compare {σ δab δbc δca : Space.Plane} {o a b c : Space.Point}
-    {a' b' c' : Point} {AB BC CA : Line} (oa : σ.over a' a) (ob : σ.over b' b)
-    (oc : σ.over c' c) (T : formTriangle a' b' c' AB BC CA) (ho : ¬ o.onPlane σ)
-    (oab : o.onPlane δab) (aab : a.onPlane δab) (bab : b.onPlane δab)
-    (cab : ¬ c.onPlane δab) (obc : o.onPlane δbc) (bbc : b.onPlane δbc)
-    (cbc : c.onPlane δbc) (abc : ¬ a.onPlane δbc) (oca : o.onPlane δca)
-    (cca : c.onPlane δca) (aca : a.onPlane δca) (bca : ¬ b.onPlane δca)
-    {r s : ℝ} (ha : Space.dist o a = r) (hb : Space.dist o b = r) (hc : Space.dist o c =
-        r)
-    (clear : ∀ z : Space.Point, z.onPlane σ → s < Space.dist o z) (X : Set Space.Point)
-    (hX : ∀ u w y, u ∈ X → w ∈ X → Space.between u y w → y ∈ X) (Xo : o ∈ X)
-    (Xa : a ∈ X) (Xb : b ∈ X) (Xc : c ∈ X)
-    (Xin : X ⊆ halfSpace δab c ∩ halfSpace δbc a ∩ halfSpace δca b) :
-    volumeOf (sphere o s ∩ X) ≤ Space.volume a b c o ∧
-      Space.volume a b c o ≤ volumeOf (sphere o r ∩ X) := by
-  have V := volume_pyramid a' b' c' AB BC CA a b c o σ T oa ob oc ho
-  have hR : Bounded (triangle a' b' c' AB BC CA) := bounded_triangle a' b' c' AB BC CA T
-  have hB := sbounded_coneOver hR o σ
-  constructor
-  · rw [← V]
-    apply volume_mono _ _ hB
-    rintro p ⟨hp, hpX⟩
-    obtain ⟨⟨h₁, h₂⟩, h₃⟩ := Xin hpX
-    exact in_pyramid oa ob oc T ho oab aab bab cab obc bbc cbc abc oca cca aca bca h₁ h₂
-        h₃
-      (near_side clear hp)
-  · rw [← V]
-    apply volume_mono _ _ ((sbounded_sphere o r).mono Set.inter_subset_left)
-    intro p hp
-    refine ⟨pyramid_sub oa ob oc T (sphere o r) (fun u w y hu hw h => sphere_between hu
-        hw h)
-      (by show Space.dist o o ≤ r; rw [Space.dist_self]; rw [← ha]; exact
-        Space.dist_nonneg _ _)
-      (by show Space.dist o a ≤ r; rw [ha]) (by show Space.dist o b ≤ r; rw [hb])
-      (by show Space.dist o c ≤ r; rw [hc]) hp,
-      pyramid_sub oa ob oc T X hX Xo Xa Xb Xc hp⟩
 
 /-- The half-spaces `b 0`, …, `b (l - 1)` of the planes `δ 0`, …, `δ (l - 1)`, together.
     -/
@@ -2837,17 +2647,15 @@ theorem pull_tri {σ : Space.Plane} {a b c : Space.Point} (aσ : a.onPlane σ)
   obtain ⟨X, aX, bX⟩ := Space.line_from_points a b hab
   have hca : c ≠ a := fun e => hc X aX bX (e ▸ aX)
   have hcb : c ≠ b := fun e => hc X aX bX (e ▸ bX)
-  have h₁ : a' ≠ b' := fun e => hab (Space.over_unique σ a' a b ⟨oa, e ▸ ob⟩)
-  have h₂ : b' ≠ c' := fun e => hcb (Space.over_unique σ b' b c ⟨ob, e ▸ oc⟩).symm
-  have h₃ : c' ≠ a' := fun e => hca (Space.over_unique σ c' c a ⟨oc, e ▸ oa⟩)
+  have h₁ : a' ≠ b' := oa.pull_ne ob hab
+  have h₂ : b' ≠ c' := ob.pull_ne oc hcb.symm
+  have h₃ : c' ≠ a' := oc.pull_ne oa hca
   obtain ⟨AB, hAB⟩ := line_from_points a' b' h₁
   obtain ⟨BC, hBC⟩ := line_from_points b' c' h₂
   obtain ⟨CA, hCA⟩ := line_from_points c' a' h₃
   obtain ⟨Y, oY⟩ := Space.push_line AB σ
-  have hcAB : ¬ c'.onLine AB := fun h => hc Y (Space.over_on_line σ a' AB a Y ⟨oa, oY,
-      hAB.1⟩)
-    (Space.over_on_line σ b' AB b Y ⟨ob, oY, hAB.2⟩) (Space.over_on_line σ c' AB c Y
-      ⟨oc, oY, h⟩)
+  have hcAB : ¬ c'.onLine AB := fun h => hc Y (oa.push_on oY hAB.1)
+    (ob.push_on oY hAB.2) (oc.push_on oY h)
   exact ⟨a', b', c', AB, BC, CA, oa, ob, oc, by euclid_finish⟩
 
 /-- Convex solids: those having the straight lines joining their points. -/
@@ -2885,42 +2693,52 @@ theorem scone_cutPre {o : Space.Point} {δ : ℕ → Space.Plane} (hoδ : ∀ l,
   | zero => exact fun _ _ _ _ => trivial
   | succ l ih => exact ih.inter (scone_halfSpace (hoδ l) _)
 
-/-- In a cell made of straight lines from `o`, the greater sphere has more than the
-pyramid: beyond the face, the pyramid on it with the apex `w` where the line from `o`
-through a point of `ab` meets the sphere. -/
-theorem cell_strict {σ δab : Space.Plane} {o a b c : Space.Point}
-    {a' b' c' : Point} {AB BC CA : Line} (oa : σ.over a' a) (ob : σ.over b' b)
-    (oc : σ.over c' c) (T : formTriangle a' b' c' AB BC CA) (ho : ¬ o.onPlane σ)
-    (oab : o.onPlane δab) (aab : a.onPlane δab) (bab : b.onPlane δab) {r : ℝ}
+/-- A convex cell `X` of straight lines from `o`, with the pyramid `oabc` (its base in
+`σ`), within the three planes through `o` and the sides of the base. The lesser sphere,
+clear of `σ`, has in the cell no more than the pyramid (`in_pyramid`); the greater, through
+`a`, `b`, `c`, has more: beyond the face, the pyramid on it with the apex `w` where the
+line from `o` through a point of `ab` meets the sphere. -/
+theorem cell {σ δab δbc δca : Space.Plane} {o a b c : Space.Point} (aσ : a.onPlane σ)
+    (bσ : b.onPlane σ) (cσ : c.onPlane σ) (hab : a ≠ b) (ho : ¬ o.onPlane σ)
+    (oab : o.onPlane δab) (aab : a.onPlane δab) (bab : b.onPlane δab)
+    (cab : ¬ c.onPlane δab) (obc : o.onPlane δbc) (bbc : b.onPlane δbc)
+    (cbc : c.onPlane δbc) (abc : ¬ a.onPlane δbc) (oca : o.onPlane δca)
+    (cca : c.onPlane δca) (aca : a.onPlane δca) (bca : ¬ b.onPlane δca) {r s : ℝ}
     (ha : Space.dist o a = r) (hb : Space.dist o b = r) (hc : Space.dist o c = r)
-    (X : Set Space.Point) (hX : SConvex X) (hXc : SCone o X) (Xo : o ∈ X)
-    (Xa : a ∈ X) (Xb : b ∈ X) (Xc : c ∈ X) :
-    Space.volume a b c o < volumeOf (sphere o r ∩ X) := by
-  have aσ := Space.over_on_plane σ a' a oa
-  have bσ := Space.over_on_plane σ b' b ob
-  have cσ := Space.over_on_plane σ c' c oc
-  have hab : a ≠ b := fun e => (by euclid_finish : a' ≠ b') (Space.over_inj σ a' b' a
-    ⟨oa, e ▸ ob⟩)
+    (clear : ∀ z : Space.Point, z.onPlane σ → s < Space.dist o z) (X : Set Space.Point)
+    (hX : SConvex X) (hXc : SCone o X) (Xo : o ∈ X) (Xa : a ∈ X) (Xb : b ∈ X) (Xc : c ∈ X)
+    (Xin : X ⊆ halfSpace δab c ∩ halfSpace δbc a ∩ halfSpace δca b) :
+    volumeOf (sphere o s ∩ X) ≤ Space.volume a b c o ∧
+      Space.volume a b c o < volumeOf (sphere o r ∩ X) := by
+  have off : ∀ Y : Space.Line, a.onLine Y → b.onLine Y → ¬ c.onLine Y := fun Y aY bY cY =>
+    cab (Space.on_plane_of_in_plane c Y δab
+      ⟨cY, Space.line_in_plane a b Y δab ⟨hab, aY, bY, aab, bab⟩⟩)
+  obtain ⟨a', b', c', AB, BC, CA, oa, ob, oc, T⟩ := pull_tri aσ bσ cσ hab off
+  have V := volume_pyramid a' b' c' AB BC CA a b c o σ T oa ob oc ho
+  have hR : Bounded (triangle a' b' c' AB BC CA) := bounded_triangle a' b' c' AB BC CA T
+  refine ⟨?_, ?_⟩
+  · rw [← V]
+    apply volume_mono _ _ (sbounded_coneOver hR o σ)
+    rintro p ⟨hp, hpX⟩
+    obtain ⟨⟨h₁, h₂⟩, h₃⟩ := Xin hpX
+    exact in_pyramid oa ob oc T ho oab aab bab cab obc bbc cbc abc oca cca aca bca h₁ h₂
+      h₃ (near_side clear hp)
   -- `w`, where the line from `o` through a point `x` of `ab` meets the sphere
   obtain ⟨o₂, oo⟩ := Space.pull_point o δab oab
   obtain ⟨a₂, oa₂⟩ := Space.pull_point a δab aab
   obtain ⟨b₂, ob₂⟩ := Space.pull_point b δab bab
   have hoa : o ≠ a := fun e => ho (e ▸ aσ)
-  have ho₂a₂ : o₂ ≠ a₂ := fun e => hoa (Space.over_unique δab o₂ o a ⟨oo, e ▸ oa₂⟩)
-  have ha₂b₂ : a₂ ≠ b₂ := fun e => hab (Space.over_unique δab a₂ a b ⟨oa₂, e ▸ ob₂⟩)
+  have ho₂a₂ : o₂ ≠ a₂ := oo.pull_ne oa₂ hoa
+  have ha₂b₂ : a₂ ≠ b₂ := oa₂.pull_ne ob₂ hab
   obtain ⟨γ, hγ⟩ := circle_from_points o₂ a₂ ho₂a₂
   have hb₂ : b₂.onCircle γ := by
-    have : |(o₂─b₂)| = |(o₂─a₂)| := by
-      rw [← Space.over_dist δab o₂ b₂ o b ⟨oo, ob₂⟩, ← Space.over_dist δab o₂ a₂ o a
-          ⟨oo, oa₂⟩,
-        ha, hb]
+    have : |(o₂─b₂)| = |(o₂─a₂)| := by rw [← oo.dist ob₂, ← oo.dist oa₂, ha, hb]
     euclid_finish
   obtain ⟨AB₂, hAB₂⟩ := line_from_points a₂ b₂ ha₂b₂
   obtain ⟨x₂, hx₂⟩ := exists_point_between_points_on_line AB₂ a₂ b₂ ⟨hAB₂.1, hAB₂.2,
       ha₂b₂⟩
   obtain ⟨x, ox⟩ := Space.push_point x₂ δab
-  have hx : Space.between a x b := Space.over_between δab a₂ x₂ b₂ a x b ⟨oa₂, ox, ob₂,
-      hx₂.2⟩
+  have hx : Space.between a x b := oa₂.push_between ox ob₂ hx₂.2
   have xσ := Space.between_on_plane a x b σ ⟨hx, aσ, bσ⟩
   have hxo : x₂ ≠ o₂ := by
     intro e
@@ -2932,11 +2750,9 @@ theorem cell_strict {σ δab : Space.Plane} {o a b c : Space.Point}
   obtain ⟨w₂, hw₂, -, hbw⟩ := intersection_circle_line_extending_points γ OX x₂ o₂
     ⟨xin, hOX.1, hOX.2, hxo⟩
   obtain ⟨w, ow⟩ := Space.push_point w₂ δab
-  have hbw' : Space.between o x w := Space.over_between δab o₂ x₂ w₂ o x w
-    ⟨oo, ox, ow, (by euclid_finish : between o₂ x₂ w₂)⟩
+  have hbw' : Space.between o x w := oo.push_between ox ow (by euclid_finish : between o₂ x₂ w₂)
   have hw : Space.dist o w = r := by
-    rw [Space.over_dist δab o₂ w₂ o w ⟨oo, ow⟩, ← ha, Space.over_dist δab o₂ a₂ o a ⟨oo,
-        oa₂⟩]
+    rw [oo.dist ow, ← ha, oo.dist oa₂]
     euclid_finish
   have wσ : ¬ w.onPlane σ := by
     intro h
@@ -2946,20 +2762,10 @@ theorem cell_strict {σ δab : Space.Plane} {o a b c : Space.Point}
     exact ho (Space.on_plane_of_in_plane o XW σ ⟨this, Space.line_in_plane x w XW σ
       ⟨hxw, xXW, wXW, xσ, h⟩⟩)
   have opp : ¬ o.sameSide w σ := Space.between_opposite o x w σ ⟨hbw', xσ, ho⟩
-  have V := volume_pyramid a' b' c' AB BC CA a b c o σ T oa ob oc ho
   have Vw := volume_pyramid a' b' c' AB BC CA a b c w σ T oa ob oc wσ
   have pos : 0 < Space.volume a b c w := by
     obtain ⟨L₁, aL, bL⟩ := Space.line_from_points a b hab
-    have hLσ := Space.line_in_plane a b L₁ σ ⟨hab, aL, bL, aσ, bσ⟩
-    have cL : ¬ c.onLine L₁ := by
-      intro h
-      obtain ⟨L₂, oL⟩ := Space.pull_line L₁ σ hLσ
-      have := Space.over_on_line' σ a' L₂ a L₁ ⟨oa, oL, aL⟩
-      have := Space.over_on_line' σ b' L₂ b L₁ ⟨ob, oL, bL⟩
-      have := Space.over_on_line' σ c' L₂ c L₁ ⟨oc, oL, h⟩
-      exact (by euclid_finish : ¬ c'.onLine L₂) this
-    exact Space.volume_pos a b c w L₁ σ ⟨hab, aL, bL, cL, aσ, bσ, cσ, wσ⟩
-  have hR : Bounded (triangle a' b' c' AB BC CA) := bounded_triangle a' b' c' AB BC CA T
+    exact Space.volume_pos a b c w L₁ σ ⟨hab, aL, bL, off L₁ aL bL, aσ, bσ, cσ, wσ⟩
   have conv_s : SConvex (sphere o r) := fun u w y hu hw h => sphere_between hu hw h
   have so : o ∈ sphere o r := by
     show Space.dist o o ≤ r; rw [Space.dist_self, ← ha]; exact Space.dist_nonneg _ _
@@ -2986,8 +2792,8 @@ theorem cell_strict {σ δab : Space.Plane} {o a b c : Space.Point}
 
 /-- The cell of a face `abcd` (in the plane `σ`, clear of the sphere of radius `s`), cut
 by the plane `δ` through the centre and the diagonal `ac`: the lesser sphere has in it no
-more than the pyramids on `abc`, `acd`, the greater sphere (through the angles) no less
-(`cell_compare`, twice). The planes through `o` and the sides: `β` of `ab`, `τ₂` of `bc`,
+more than the pyramids on `abc`, `acd`, the greater sphere (through the angles) more
+(`cell`, twice). The planes through `o` and the sides: `β` of `ab`, `τ₂` of `bc`,
 `γ` of `cd`, `τ₁` of `da`. -/
 theorem quad_cells {σ β τ₂ γ τ₁ δ : Space.Plane} {o a b c d : Space.Point} {r s : ℝ}
     (aσ : a.onPlane σ) (bσ : b.onPlane σ) (cσ : c.onPlane σ) (dσ : d.onPlane σ)
@@ -3013,42 +2819,22 @@ theorem quad_cells {σ β τ₂ γ τ₁ δ : Space.Plane} {o a b c d : Space.Po
         Space.volume a c d o < volumeOf (sphere o r ∩ (Y ∩ halfSpace δ d))) := by
   have ho : ¬ o.onPlane σ := fun h => by
     have := clear o h; rw [Space.dist_self] at this; linarith
-  have lineIn := fun (x y : Space.Point) (ρ : Space.Plane) (hxy : x ≠ y)
-      (hx : x.onPlane ρ) (hy : y.onPlane ρ) (z : Space.Point) (hz : ¬ z.onPlane ρ) (X :
-        Space.Line)
-      (xX : x.onLine X) (yX : y.onLine X) (zX : z.onLine X) =>
-    hz (Space.on_plane_of_in_plane z X ρ ⟨zX, Space.line_in_plane x y X ρ ⟨hxy, xX, yX,
-        hx, hy⟩⟩)
   have Hb : b ∈ halfSpace δ b := Or.inr (Space.same_side_refl b δ bδ)
   have Hd : d ∈ halfSpace δ d := Or.inr (Space.same_side_refl d δ dδ)
   refine ⟨fun X hX => volume_cut (X ∩ Y) δ b d (hX.mono Set.inter_subset_left) bδ dδ hbd,
     ?_, ?_⟩
-  · obtain ⟨a', b', c', AB, BC, CA, oa, ob, oc, T⟩ :=
-      pull_tri aσ bσ cσ hab (fun X aX bX cX => lineIn a b β hab aβ bβ c cβ X aX bX cX)
-    refine ⟨?_, cell_strict oa ob oc T ho oβ aβ bβ ha hb hc (Y ∩ halfSpace δ b)
-      (hY.inter (sconvex_halfSpace δ b)) (hYc.inter (scone_halfSpace oδ b)) ⟨Yo, Or.inl
-        oδ⟩
-      ⟨Ya, Or.inl aδ⟩ ⟨Yb, Hb⟩ ⟨Yc, Or.inl cδ⟩⟩
-    exact (cell_compare oa ob oc T ho oβ aβ bβ cβ oτ₂ bτ₂ cτ₂ aτ₂ oδ cδ aδ bδ ha hb hc
-        clear
-      (Y ∩ halfSpace δ b) (hY.inter (sconvex_halfSpace δ b)) ⟨Yo, Or.inl oδ⟩ ⟨Ya, Or.inl
-        aδ⟩
-      ⟨Yb, Hb⟩ ⟨Yc, Or.inl cδ⟩ (fun p hp => by
+  · exact cell aσ bσ cσ hab ho oβ aβ bβ cβ oτ₂ bτ₂ cτ₂ aτ₂ oδ cδ aδ bδ ha hb hc clear
+      (Y ∩ halfSpace δ b) (hY.inter (sconvex_halfSpace δ b))
+      (hYc.inter (scone_halfSpace oδ b)) ⟨Yo, Or.inl oδ⟩ ⟨Ya, Or.inl aδ⟩ ⟨Yb, Hb⟩
+      ⟨Yc, Or.inl cδ⟩ (fun p hp => by
         obtain ⟨⟨⟨h₁, h₂⟩, -⟩, -⟩ := Yin hp.1
-        exact ⟨⟨h₁, h₂⟩, hp.2⟩)).1
-  · obtain ⟨a', c', d', AC, CD, DA, oa, oc, od, T⟩ :=
-      pull_tri aσ cσ dσ hac (fun X aX cX dX => lineIn a c δ hac aδ cδ d dδ X aX cX dX)
-    refine ⟨?_, cell_strict oa oc od T ho oδ aδ cδ ha hc hd (Y ∩ halfSpace δ d)
-      (hY.inter (sconvex_halfSpace δ d)) (hYc.inter (scone_halfSpace oδ d)) ⟨Yo, Or.inl
-        oδ⟩
-      ⟨Ya, Or.inl aδ⟩ ⟨Yc, Or.inl cδ⟩ ⟨Yd, Hd⟩⟩
-    exact (cell_compare oa oc od T ho oδ aδ cδ dδ oγ cγ dγ aγ oτ₁ dτ₁ aτ₁ cτ₁ ha hc hd
-        clear
-      (Y ∩ halfSpace δ d) (hY.inter (sconvex_halfSpace δ d)) ⟨Yo, Or.inl oδ⟩ ⟨Ya, Or.inl
-        aδ⟩
-      ⟨Yc, Or.inl cδ⟩ ⟨Yd, Hd⟩ (fun p hp => by
+        exact ⟨⟨h₁, h₂⟩, hp.2⟩)
+  · exact cell aσ cσ dσ hac ho oδ aδ cδ dδ oγ cγ dγ aγ oτ₁ dτ₁ aτ₁ cτ₁ ha hc hd clear
+      (Y ∩ halfSpace δ d) (hY.inter (sconvex_halfSpace δ d))
+      (hYc.inter (scone_halfSpace oδ d)) ⟨Yo, Or.inl oδ⟩ ⟨Ya, Or.inl aδ⟩ ⟨Yc, Or.inl cδ⟩
+      ⟨Yd, Hd⟩ (fun p hp => by
         obtain ⟨⟨⟨-, -⟩, h₃⟩, h₄⟩ := Yin hp.1
-        exact ⟨⟨hp.2, h₃⟩, h₄⟩)).1
+        exact ⟨⟨hp.2, h₃⟩, h₄⟩)
 
 /-- C.N. 2, cutting continually: a solid cut by the planes `δ 0`, …, `δ (m - 1)`, each
 time the part on the side of `b l` cut again, is the parts on the side of `a l` and the
@@ -3112,7 +2898,7 @@ theorem lat_planes (c : ℕ) {τ₁ τ₂ : Space.Plane} (oτ₁ : o.onPlane τ�
       (i ≠ l → ¬ (merid (2 ^ k) K P S j' i).onPlane Λ)) := by
   have hmn : ∀ j', merid (2 ^ k) K P S j' (2 ^ k) = P := by intro j'; simp [merid]
   have hm0 : ∀ j', merid (2 ^ k) K P S j' 0 = K j' := by intro j'; simp [merid]
-  have hPo : P ≠ o := fun e => RP.2.1 (e ▸ RP.1)
+  have hPo : P ≠ o := RP.ne
   have Pτ₁ : P.onPlane τ₁ := hmn c ▸ all₁ (2 ^ k) le_rfl
   have PΛ : ¬ P.onPlane Λ := by
     intro h
@@ -3288,10 +3074,6 @@ theorem column_cells (c : ℕ) {τ₁ τ₂ : Space.Plane} (oτ₁ : o.onPlane �
     have hab : M c (n - 1) ≠ M (c + 1) (n - 1) := fun e =>
       (Space.same_side_not_on _ _ τ₁ (side₁ (n - 1) (by omega))).1
         (e ▸ all₁ (n - 1) (by omega))
-    obtain ⟨a', b', p', AB, BP, PA, oa, ob, op, Tr⟩ := pull_tri aσ bσ pσ hab
-      (fun X aX bX pX => PL (Space.on_plane_of_in_plane P X _ ⟨pX, Space.line_in_plane _
-        _ X _
-        ⟨hab, aX, bX, hLa (n - 1), hLb (n - 1)⟩⟩))
     have ho : ¬ o.onPlane σf := fun h => by
       have := clear σf bound o h; rw [Space.dist_self] at this; linarith
     have Pτ₂ : P.onPlane τ₂ := hmn (c + 1) ▸ all₂ n le_rfl
@@ -3307,20 +3089,18 @@ theorem column_cells (c : ℕ) {τ₁ τ₂ : Space.Plane} (oτ₁ : o.onPlane �
     have y₁ := memYt c (Or.inl rfl) (n - 1) le_rfl (by omega)
     have y₂ := memYt (c + 1) (Or.inr rfl) (n - 1) le_rfl (by omega)
     have y₃ := hmn c ▸ memYt c (Or.inl rfl) n (by omega) le_rfl
-    refine ⟨?_, cell_strict oa ob op Tr ho (hLo (n - 1)) (hLa (n - 1)) (hLb (n - 1))
-      r₁ r₂ r₃ Yt (hW.inter (sconvex_cutPre _ _ _))
-      (hWc.inter (scone_cutPre (fun l => hLo (l + 1)) _ _)) Yo y₁ y₂ y₃⟩
-    exact (cell_compare oa ob op Tr ho (hLo (n - 1)) (hLa (n - 1)) (hLb (n - 1)) PL
+    exact cell aσ bσ pσ hab ho (hLo (n - 1)) (hLa (n - 1)) (hLb (n - 1)) PL
       oτ₂ (all₂ (n - 1) (by omega)) Pτ₂ (Space.same_side_not_on _ _ τ₂ (side₂ (n - 1)
         (by omega))).1 oτ₁ Pτ₁ (all₁ (n - 1) (by omega))
       (Space.same_side_not_on _ _ τ₁ (side₁ (n - 1) (by omega))).1
-      r₁ r₂ r₃ (clear σf bound) Yt (hW.inter (sconvex_cutPre _ _ _)) Yo y₁ y₂ y₃
+      r₁ r₂ r₃ (clear σf bound) Yt (hW.inter (sconvex_cutPre _ _ _))
+      (hWc.inter (scone_cutPre (fun l => hLo (l + 1)) _ _)) Yo y₁ y₂ y₃
       (fun p hp => ⟨⟨by
           have := cutPre_sub (δ := fun l => Lf (l + 1)) (b := fun _ => P) (l := n - 2)
             (by omega) hp.2
           rwa [show n - 2 + 1 = n - 1 by omega] at this,
         halfSpace_of_sub W₂ (side₂ (n - 1) (by omega)) hp.1⟩,
-        halfSpace_of_sub W₁ (side₁ (n - 1) (by omega)) hp.1⟩)).1
+        halfSpace_of_sub W₁ (side₁ (n - 1) (by omega)) hp.1⟩)
   have dec : ∀ X : Set Space.Point, SBounded X → volumeOf (X ∩ W) =
       sumTo (fun l => volumeOf (X ∩ (Y l ∩ halfSpace (Df l) (M (c + 1) l))) +
         volumeOf (X ∩ (Y l ∩ halfSpace (Df l) (M c (l + 1))))) (n - 1) +
@@ -3453,8 +3233,7 @@ variable (E : Equator π o o' α k v L K) (T : Turned π o' v P (2 ^ k) f F S)
 include E DM in
 theorem centre_in (c : ℕ) : o.onPlane (Mp c) := by
   obtain ⟨M, M', oM, hMσ, -, -, hoM, -, -⟩ := DM c
-  exact Space.on_plane_of_in_plane o M _ ⟨Space.over_on_line π o' M' o M ⟨E.oo, oM,
-      hoM⟩, hMσ⟩
+  exact Space.on_plane_of_in_plane o M _ ⟨E.oo.push_on oM hoM, hMσ⟩
 
 include E T RP hP in
 theorem merid_upper (j i : ℕ) (hi : i ≤ 2 ^ k) :
@@ -3665,7 +3444,7 @@ theorem hemisphere_cells {s : ℝ} (hs₀ : 0 < s)
       rw [show 2 * n + 1 = 1 + 2 * 2 ^ k by omega]; simpa using hb
     have x₁ := (Space.same_side_not_on _ _ _ K₁).1
     have x₁' : ¬ (v (0 + 1)).onLine M' := fun h₀ => x₁ (Space.on_plane_of_in_plane _ M _
-      ⟨Space.over_on_line π _ M' _ M ⟨E.oK _, oM, h₀⟩, hMσ⟩)
+      ⟨(E.oK _).push_on oM h₀, hMσ⟩)
     exact (by euclid_finish : ¬ (v (0 + 1)).sameSide (v (2 * n + 1)) M') h'
   have dec : ∀ X : Set Space.Point, SBounded X → volumeOf (X ∩ halfSpace π P) =
       volumeOf (X ∩ (halfSpace π P ∩ halfSpace (Mp 0) (K (0 + 1)))) +
@@ -3736,13 +3515,12 @@ theorem sphere_noncollinear {o x y z : Space.Point} {r : ℝ} (hx : Space.dist o
   obtain ⟨y', oy⟩ := Space.pull_point y ρ (on y yX)
   obtain ⟨z', oz⟩ := Space.pull_point z ρ (on z zX)
   obtain ⟨X', oX⟩ := Space.pull_line X ρ hXρ
-  have d := fun (p : Space.Point) (p' : Point) (op : ρ.over p' p) =>
-    Space.over_dist ρ o' p' o p ⟨oo, op⟩
+  have d := fun (p : Space.Point) (p' : Point) (op : ρ.over p' p) => oo.dist op
   have hx' := d x x' ox
   have hy' := d y y' oy
   have hz' := d z z' oz
   have ne := fun (p q : Space.Point) (p' q' : Point) (op : ρ.over p' p) (oq : ρ.over q' q)
-      (h : p ≠ q) => (fun e => h (Space.over_unique ρ p' p q ⟨op, e ▸ oq⟩) : p' ≠ q')
+      (h : p ≠ q) => (op.pull_ne oq h : p' ≠ q')
   have hxo : o' ≠ x' := by
     intro e
     have h0 : |(o'─x')| = 0 := by rw [e]; exact zero_segment_onlyif _ _ rfl
@@ -3754,9 +3532,9 @@ theorem sphere_noncollinear {o x y z : Space.Point} {r : ℝ} (hx : Space.dist o
   have cx : x'.onCircle γ := hγ.2
   have cy : y'.onCircle γ := by euclid_finish
   have cz : z'.onCircle γ := by euclid_finish
-  have lx := Space.over_on_line' ρ x' X' x X ⟨ox, oX, xX⟩
-  have ly := Space.over_on_line' ρ y' X' y X ⟨oy, oX, yX⟩
-  have lz := Space.over_on_line' ρ z' X' z X ⟨oz, oX, zX⟩
+  have lx := ox.pull_on oX xX
+  have ly := oy.pull_on oX yX
+  have lz := oz.pull_on oX zX
   have h₁ := ne x y x' y' ox oy hxy
   have h₂ := ne y z y' z' oy oz hyz
   have h₃ := ne x z x' z' ox oz hxz

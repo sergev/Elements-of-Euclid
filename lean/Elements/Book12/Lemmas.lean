@@ -66,12 +66,6 @@ theorem ne_of_seg_eq {a b c d : Point} (h : |(a─b)| = |(c─d)|) (hcd : c ≠ 
   rw [size_segment] at this
   linarith
 
-/-- The angles of the pyramid `abcd`, with the solid angle at `d`, are distinct. -/
-theorem _root_.Elements.Book11.SolidAngle.ne₆ {a b c d : Space.Point} (S : SolidAngle d a b c) :
-    a ≠ b ∧ b ≠ c ∧ a ≠ c ∧ d ≠ a ∧ d ≠ b ∧ d ≠ c :=
-  ⟨S.swap₀.swap₁.ne, S.swap₀.swap₁.swap₀.swap₂.swap₁.ne, S.swap₀.swap₁.swap₂.swap₁.ne, S.ne,
-    S.swap₁.ne, S.swap₂.swap₁.ne⟩
-
 /-! Convex figures -/
 
 /-- A figure is convex: it contains the straight line joining any two of its points. -/
@@ -137,11 +131,11 @@ theorem over_seg {π : Space.Plane} {a' b' z' : Point} {a b z : Space.Point}
   · rintro (e | e | h)
     · exact Or.inl (Space.over_unique π z' z a ⟨oz, e ▸ oa⟩)
     · exact Or.inr (Or.inl (Space.over_unique π z' z b ⟨oz, e ▸ ob⟩))
-    · exact Or.inr (Or.inr (Space.over_between π a' z' b' a z b ⟨oa, oz, ob, h⟩))
+    · exact Or.inr (Or.inr (oa.push_between oz ob h))
   · rintro (e | e | h)
     · exact Or.inl (Space.over_inj π z' a' a ⟨e ▸ oz, oa⟩)
     · exact Or.inr (Or.inl (Space.over_inj π z' b' b ⟨e ▸ oz, ob⟩))
-    · exact Or.inr (Or.inr (Space.over_between' π a' z' b' a z b ⟨oa, oz, ob, h⟩))
+    · exact Or.inr (Or.inr (oa.pull_between oz ob h))
 
 /-- A point on the ray from `b` through `e`, placed on a plane. -/
 theorem over_ray {π : Space.Plane} {b' d' e' : Point} {b d e : Space.Point}
@@ -151,12 +145,12 @@ theorem over_ray {π : Space.Plane} {b' d' e' : Point} {b d e : Space.Point}
   constructor
   · rintro (h | h | h)
     · exact Or.inl (Space.over_unique π d' d e ⟨od, h ▸ oe⟩)
-    · exact Or.inr (Or.inl (Space.over_between π b' e' d' b e d ⟨ob, oe, od, h⟩))
-    · exact Or.inr (Or.inr (Space.over_between π b' d' e' b d e ⟨ob, od, oe, h⟩))
+    · exact Or.inr (Or.inl (ob.push_between oe od h))
+    · exact Or.inr (Or.inr (ob.push_between od oe h))
   · rintro (h | h | h)
     · exact Or.inl (Space.over_inj π d' e' e ⟨h ▸ od, oe⟩)
-    · exact Or.inr (Or.inl (Space.over_between' π b' e' d' b e d ⟨ob, oe, od, h⟩))
-    · exact Or.inr (Or.inr (Space.over_between' π b' d' e' b d e ⟨ob, od, oe, h⟩))
+    · exact Or.inr (Or.inl (ob.pull_between oe od h))
+    · exact Or.inr (Or.inr (ob.pull_between od oe h))
 
 /-- A straight line produced stays in the plane. -/
 theorem plane_of_between : ∀ (x y z : Space.Point) (π : Space.Plane),

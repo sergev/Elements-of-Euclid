@@ -19,7 +19,7 @@ theorem proposition_15_lt (C₁ : Cone t o π o' α) (C₂ : Cone t₁ o₁ ρ p
     (hlt : Space.dist t o < Space.dist t₁ o₁) :
     size (cylinder t o π α) = size (cylinder t₁ o₁ ρ β) ↔
       disc α ∶ disc β ∷ seg t₁ o₁ ∶ seg t o := by
-  have hto : t ≠ o := fun e => C₁.2.2.2.1 (e ▸ C₁.2.2.1)
+  have hto : t ≠ o := C₁.2.2.ne
   obtain ⟨q, Rq, sq, hq⟩ := raise C₂.2.2.1 C₂.2.2.2.1 hto
   -- `qo₁` is cut off from `t₁o₁`
   have cut : Space.between t₁ q o₁ := by

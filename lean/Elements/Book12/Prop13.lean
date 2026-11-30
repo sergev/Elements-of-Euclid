@@ -40,7 +40,7 @@ theorem perp_of_parallel {π ψ : Space.Plane} (P : ParallelPlanes π ψ)
   have xN := hN x xσ hx
   have bM := hM b bσ R.1
   have par := Elements.Book11.proposition_16 M N π ψ σ ⟨P, hMπ, hMσ, hNψ, hNσ⟩
-  have hab : a ≠ b := fun e => R.2.1 (e ▸ R.1)
+  have hab : a ≠ b := R.ne
   have hcb : c ≠ b := Ne.symm hbc
   have Rc := RightToPlane.of_on_line a b c L π ⟨R, aL, bL, cL, hcb⟩
   have h₁ := right_of_parallel c b N M ⟨par.symm, cN, bM, fun y hy hyb =>
@@ -76,11 +76,11 @@ theorem mem_placed_disc {π : Space.Plane} {o' e' : Point} {α : Circle} {o : Sp
     q ∈ placed π (disc α) ↔ q.onPlane π ∧ Space.dist o q ≤ |(o'─e')| := by
   constructor
   · rintro ⟨q', hq', oq⟩
-    rw [Space.over_dist π o' q' o q ⟨oo, oq⟩]
+    rw [oo.dist oq]
     exact ⟨Space.over_on_plane π q' q oq, disc_dist o' e' q' α ⟨ho, he, hq'⟩⟩
   · rintro ⟨hq, hle⟩
     obtain ⟨q', oq⟩ := Space.pull_point q π hq
-    rw [Space.over_dist π o' q' o q ⟨oo, oq⟩] at hle
+    rw [oo.dist oq] at hle
     refine ⟨q', ?_, oq⟩
     rcases lt_or_eq_of_le hle with h | h
     · exact Or.inl (by euclid_finish)
@@ -111,7 +111,7 @@ theorem level (S : Slice t o k π ψ) {q : Space.Point} (hq : q.onPlane π) :
   have kψ := S.kψ
   have hk := S.hk
   have hko : k ≠ o := (Space.between_symm o k t hk).2.1.symm
-  have hto : t ≠ o := fun e => R.2.1 (e ▸ R.1)
+  have hto : t ≠ o := R.ne
   obtain ⟨T, tT, oT⟩ := Space.line_from_points t o hto
   have kT := Space.between_on_line_1 o k t T ⟨hk, oT, tT⟩
   have Rk := RightToPlane.of_on_line t o k T π ⟨R, tT, oT, kT, hko⟩
@@ -153,23 +153,19 @@ theorem level (S : Slice t o k π ψ) {q : Space.Point} (hq : q.onPlane π) :
   obtain ⟨Q', oQ'⟩ := Space.pull_line Q ρ hQρ
   have p₁ := pull_parallel M N M' N' ρ ⟨oM, oN, hMN⟩
   have p₂ := pull_parallel T Q T' Q' ρ ⟨oT', oQ', hTQ⟩
-  have := pgram_sides o' q' k' q₁' M' N' T' Q' ⟨
-    Space.over_on_line' ρ o' M' o M ⟨oo, oM, oM'⟩,
-    Space.over_on_line' ρ q' M' q M ⟨oq, oM, qM⟩,
-    Space.over_on_line' ρ k' N' k N ⟨ok, oN, kN⟩,
-    Space.over_on_line' ρ q₁' N' q₁ N ⟨oq₁, oN, q₁N⟩,
-    Space.over_on_line' ρ o' T' o T ⟨oo, oT', oT⟩,
-    Space.over_on_line' ρ k' T' k T ⟨ok, oT', kT⟩,
-    Space.over_on_line' ρ q' Q' q Q ⟨oq, oQ', qQ⟩,
-    Space.over_on_line' ρ q₁' Q' q₁ Q ⟨oq₁, oQ', q₁Q⟩,
+  have := pgram_sides o' q' k' q₁' M' N' T' Q' ⟨ oo.pull_on oM oM', oq.pull_on oM qM,
+    ok.pull_on oN kN,
+    oq₁.pull_on oN q₁N,
+    oo.pull_on oT' oT,
+    ok.pull_on oT' kT,
+    oq.pull_on oQ' qQ,
+    oq₁.pull_on oQ' q₁Q,
     fun e => hqo (Space.over_unique ρ o' q o ⟨e ▸ oq, oo⟩),
     fun e => hq₁q (Space.over_unique ρ q' q₁ q ⟨e ▸ oq₁, oq⟩),
     fun e => hko (Space.over_unique ρ o' k o ⟨e ▸ ok, oo⟩),
-    fun h => hTQ o oT (Space.over_on_line ρ o' Q' o Q ⟨oo, oQ', h⟩),
-    fun h => hTQ k kT (Space.over_on_line ρ k' Q' k Q ⟨ok, oQ', h⟩), p₁, p₂⟩
-  rw [← Space.over_dist ρ o' q' o q ⟨oo, oq⟩, ← Space.over_dist ρ k' q₁' k q₁ ⟨ok, oq₁⟩,
-    ← Space.over_dist ρ o' k' o k ⟨oo, ok⟩,
-    ← Space.over_dist ρ q' q₁' q q₁ ⟨oq, oq₁⟩] at this
+    fun h => hTQ o oT (oo.push_on oQ' h),
+    fun h => hTQ k kT (ok.push_on oQ' h), p₁, p₂⟩
+  rw [← oo.dist oq, ← ok.dist oq₁, ← oo.dist ok, ← oq.dist oq₁] at this
   rw [Space.dist_symm q₁ q, Space.dist_symm k o]
   exact ⟨this.2.symm, this.1.symm⟩
 
@@ -326,15 +322,13 @@ theorem cut (S : Slice t o k π ψ) {o' : Point} {α : Circle} (C : Cone t o π 
   obtain ⟨e₁, e₁ψ, -, -, he₁⟩ := S.level (Space.over_on_plane π e' e oe)
   obtain ⟨k', ok⟩ := Space.pull_point k ψ S.kψ
   obtain ⟨f', of⟩ := Space.pull_point e₁ ψ e₁ψ
-  have hr : |(k'─f')| = |(o'─e')| := by
-    rw [← Space.over_dist ψ k' f' k e₁ ⟨ok, of⟩, ← Space.over_dist π o' e' o e ⟨oo, oe⟩,
-      he₁]
+  have hr : |(k'─f')| = |(o'─e')| := by rw [← ok.dist of, ← oo.dist oe, he₁]
   have hoe : o' ≠ e' := by euclid_finish
   have hkf := ne_of_seg_eq hr hoe
   obtain ⟨β, hβ⟩ := circle_from_points k' f' hkf
   have hk' : k'.isCentre β := hβ.1
   have hf' : f'.onCircle β := hβ.2
-  have hto : t ≠ o := fun e => R.2.1 (e ▸ R.1)
+  have hto : t ≠ o := R.ne
   obtain ⟨T, tT, oT⟩ := Space.line_from_points t o hto
   have kT := Space.between_on_line_1 o k t T ⟨S.hk, oT, tT⟩
   have htk : t ≠ k := (Space.between_symm o k t S.hk).2.2.2.1.symm
@@ -432,14 +426,11 @@ theorem exists_two_lines {π : Space.Plane} {o : Space.Point} (ho : o.onPlane π
   obtain ⟨e, oe⟩ := Space.push_point e' π
   obtain ⟨AD, oAD⟩ := Space.push_line L π
   obtain ⟨AE, oAE⟩ := Space.push_line M π
-  refine ⟨d, e, AD, AE, Space.over_on_line π o' L o AD ⟨oo, oAD, hL.1⟩,
-    Space.over_on_line π d' L d AD ⟨od, oAD, hL.2⟩,
-    Space.over_on_line π o' M o AE ⟨oo, oAE, hM.1⟩,
-    Space.over_on_line π e' M e AE ⟨oe, oAE, hM.2⟩,
+  refine ⟨d, e, AD, AE, oo.push_on oAD hL.1, od.push_on oAD hL.2, oo.push_on oAE hM.1,
+    oe.push_on oAE hM.2,
     fun h => hd' (Space.over_inj π o' d' o ⟨oo, h ▸ od⟩),
     fun h => hoe (Space.over_inj π o' e' o ⟨oo, h ▸ oe⟩),
-    fun h => he' (Space.over_on_line' π e' L e AD ⟨oe, oAD,
-      h ▸ Space.over_on_line π e' M e AE ⟨oe, oAE, hM.2⟩⟩),
+    fun h => he' (oe.pull_on oAD (h ▸ Space.over_on_line π e' M e AE ⟨oe, oAE, hM.2⟩)),
     Space.over_line_in_plane π L AD oAD, Space.over_line_in_plane π M AE oAE⟩
 
 /-- Through a point `k` of the axis, a plane parallel to the base [Props. 1.31, 11.15]. -/
@@ -447,7 +438,7 @@ theorem exists_slice {t o k : Space.Point} {π : Space.Plane} (R : RightToPlane 
     (hk : Space.between o k t) : ∃ ψ, Slice t o k π ψ := by
   obtain ⟨d, e, AD, AE, h₁, h₂, h₃, h₄, h₅, h₆, h₇, h₈, h₉⟩ := exists_two_lines R.1
   have hko : k ≠ o := (Space.between_symm o k t hk).2.1.symm
-  have hto : t ≠ o := fun e => R.2.1 (e ▸ R.1)
+  have hto : t ≠ o := R.ne
   obtain ⟨T, tT, oT⟩ := Space.line_from_points t o hto
   have kT := Space.between_on_line_1 o k t T ⟨hk, oT, tT⟩
   have Rk := RightToPlane.of_on_line t o k T π ⟨R, tT, oT, kT, hko⟩
@@ -558,8 +549,8 @@ theorem multiples (C : Cone t o π o' α) {a : Space.Point} (Ra : RightToPlane a
   | one => exact ⟨a, Ra, sa, by simp, by simp⟩
   | succ m ih =>
     obtain ⟨p, Rp, sp, hd, hV⟩ := ih
-    have hpo : p ≠ o := fun e => Rp.2.1 (e ▸ Rp.1)
-    have hao : a ≠ o := fun e => Ra.2.1 (e ▸ Ra.1)
+    have hpo : p ≠ o := Rp.ne
+    have hao : a ≠ o := Ra.ne
     obtain ⟨Y, oY, pY⟩ := Space.line_from_points o p hpo.symm
     obtain ⟨z, zY, hz, hzd⟩ := beyond_space o p a o Y ⟨oY, pY, hpo.symm, hao⟩
     have hzo : z ≠ o := (Space.between_symm o p z hz).2.2.1.symm
@@ -650,7 +641,7 @@ theorem proposition_13 : ∀ (t o k : Space.Point) (π ψ : Space.Plane) (o' : P
   obtain ⟨k', β, CB, ⟨e', f', he, hf, hr⟩, h₁, h₂⟩ := Sl.cut C
   refine ⟨k', β, CB, h₁, h₂, ?_⟩
   have hko : k ≠ o := (Space.between_symm o k t hk).2.1.symm
-  have hto : t ≠ o := fun e => C.2.2.2.1 (e ▸ C.2.2.1)
+  have hto : t ≠ o := C.2.2.ne
   have htk : t ≠ k := (Space.between_symm o k t hk).2.2.2.1.symm
   obtain ⟨T, tT, oT⟩ := Space.line_from_points t o hto
   have kT := Space.between_on_line_1 o k t T ⟨hk, oT, tT⟩

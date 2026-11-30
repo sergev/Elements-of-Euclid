@@ -23,6 +23,51 @@ theorem dist_pos {a b : Space.Point} (h : a ≠ b) : 0 < Space.dist a b :=
 /-- The length of the straight line `ab` in space, `a ≠ b`. -/
 noncomputable def len (a b : Space.Point) (h : a ≠ b) : Length := ⟨_, dist_pos h⟩
 
+/-! The rules of `π.over` as terms, from the points: `oa.dist ob`, `oa.pull_on oL h`. -/
+
+section
+variable {π : Space.Plane} {a' b' c' : Point} {a b c : Space.Point} {L' : Line}
+  {L : Space.Line}
+
+theorem _root_.Space.Plane.over.pull_ne (oa : π.over a' a) (ob : π.over b' b) (h : a ≠ b) :
+    a' ≠ b' := fun e => h (Space.over_unique π a' a b ⟨oa, e ▸ ob⟩)
+
+theorem _root_.Space.Plane.over.push_ne (oa : π.over a' a) (ob : π.over b' b)
+    (h : a' ≠ b') : a ≠ b := fun e => h (Space.over_inj π a' b' b ⟨e ▸ oa, ob⟩)
+
+theorem _root_.Space.Plane.over.pull_on (oa : π.over a' a) (oL : π.overLine L' L)
+    (h : a.onLine L) : a'.onLine L' := Space.over_on_line' π a' L' a L ⟨oa, oL, h⟩
+
+theorem _root_.Space.Plane.over.push_on (oa : π.over a' a) (oL : π.overLine L' L)
+    (h : a'.onLine L') : a.onLine L := Space.over_on_line π a' L' a L ⟨oa, oL, h⟩
+
+theorem _root_.Space.Plane.over.pull_off (oa : π.over a' a) (oL : π.overLine L' L)
+    (h : ¬ a.onLine L) : ¬ a'.onLine L' := fun h' => h (oa.push_on oL h')
+
+theorem _root_.Space.Plane.over.push_off (oa : π.over a' a) (oL : π.overLine L' L)
+    (h : ¬ a'.onLine L') : ¬ a.onLine L := fun h' => h (oa.pull_on oL h')
+
+theorem _root_.Space.Plane.over.pull_between (oa : π.over a' a) (ob : π.over b' b)
+    (oc : π.over c' c) (h : Space.between a b c) : between a' b' c' :=
+  Space.over_between' π a' b' c' a b c ⟨oa, ob, oc, h⟩
+
+theorem _root_.Space.Plane.over.push_between (oa : π.over a' a) (ob : π.over b' b)
+    (oc : π.over c' c) (h : between a' b' c') : Space.between a b c :=
+  Space.over_between π a' b' c' a b c ⟨oa, ob, oc, h⟩
+
+theorem _root_.Space.Plane.over.dist (oa : π.over a' a) (ob : π.over b' b) :
+    Space.dist a b = |(a'─b')| := Space.over_dist π a' b' a b ⟨oa, ob⟩
+
+theorem _root_.Space.Plane.over.angle (oa : π.over a' a) (ob : π.over b' b)
+    (oc : π.over c' c) : Space.angle a b c = ∠ a':b':c' :=
+  Space.over_angle π a' b' c' a b c ⟨oa, ob, oc⟩
+
+end
+
+/-- The end of a straight line at right angles to a plane is not its foot. -/
+theorem RightToPlane.ne {a b : Space.Point} {π : Space.Plane} (R : RightToPlane a b π) :
+    a ≠ b := fun e => R.2.1 (e ▸ R.1)
+
 /-- A triangle of space, in System E's plane. -/
 theorem pull_triangle : ∀ (a b c : Space.Point) (AB BC CA : Space.Line),
     Space.formTriangle a b c AB BC CA →
@@ -438,6 +483,12 @@ theorem SolidAngle.ne {a b c d : Space.Point} (h : SolidAngle a b c d) : a ≠ b
   subst hab
   obtain ⟨π, ha, hc, hd⟩ := Space.plane_from_points a c d
   exact h π ha ha hc hd
+
+/-- The angles of the pyramid `abcd`, with the solid angle at `d`, are distinct. -/
+theorem SolidAngle.ne₆ {a b c d : Space.Point} (S : SolidAngle d a b c) :
+    a ≠ b ∧ b ≠ c ∧ a ≠ c ∧ d ≠ a ∧ d ≠ b ∧ d ≠ c :=
+  ⟨S.swap₀.swap₁.ne, S.swap₀.swap₁.swap₀.swap₂.swap₁.ne, S.swap₀.swap₁.swap₂.swap₁.ne, S.ne,
+    S.swap₁.ne, S.swap₂.swap₁.ne⟩
 
 /-- An angle `bac` with `c` off the line `ab` is more than nothing and less than two right
 angles. -/

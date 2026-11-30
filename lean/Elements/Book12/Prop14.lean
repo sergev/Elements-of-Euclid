@@ -50,8 +50,8 @@ theorem proposition_14 : ∀ (t o t₁ o₁ : Space.Point) (π ρ : Space.Plane)
     cone t π α ∶ cone t₁ ρ β ∷ seg t o ∶ seg t₁ o₁ ∧
     cylinder t o π α ∶ cylinder t₁ o₁ ρ β ∷ seg t o ∶ seg t₁ o₁ := by
   rintro t o t₁ o₁ π ρ o' p' α β ⟨C₁, C₂, hb⟩
-  have hto : t ≠ o := fun e => C₁.2.2.2.1 (e ▸ C₁.2.2.1)
-  have ht₁ : t₁ ≠ o₁ := fun e => C₂.2.2.2.1 (e ▸ C₂.2.2.1)
+  have hto : t ≠ o := C₁.2.2.ne
+  have ht₁ : t₁ ≠ o₁ := C₂.2.2.ne
   -- the axis produced to `n`, and the plane `ρ'` through `n` parallel to `ρ`
   obtain ⟨T, tT, oT⟩ := Space.line_from_points t₁ o₁ ht₁
   obtain ⟨n, nT, hn, dn⟩ := beyond_space t₁ o₁ t o T ⟨tT, oT, ht₁, hto⟩
@@ -69,9 +69,7 @@ theorem proposition_14 : ∀ (t o t₁ o₁ : Space.Point) (π ρ : Space.Plane)
   obtain ⟨q, qρ', -, -, hq⟩ := Sl.foot (Space.over_on_plane ρ f' f of)
   obtain ⟨n', on⟩ := Space.pull_point n ρ' nρ'
   obtain ⟨q', oq⟩ := Space.pull_point q ρ' qρ'
-  have hr : |(n'─q')| = |(p'─f')| := by
-    rw [← Space.over_dist ρ' n' q' n q ⟨on, oq⟩,
-      ← Space.over_dist ρ p' f' o₁ f ⟨C₂.2.1, of⟩, hq]
+  have hr : |(n'─q')| = |(p'─f')| := by rw [← on.dist oq, ← C₂.2.1.dist of, hq]
   have hpf : p' ≠ f' := by have := C₂.1; euclid_finish
   have hnq := ne_of_seg_eq hr hpf
   obtain ⟨γ, hn', hq'⟩ := circle_from_points n' q' hnq
