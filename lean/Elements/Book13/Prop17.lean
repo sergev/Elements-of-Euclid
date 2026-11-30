@@ -481,10 +481,7 @@ theorem golden_gt {h g : ℝ} (hg : g * g = h * (h - g)) (g0 : 0 < g) (gh : g < 
 theorem dist_of_sq {a b : Space.Point} {t : ℝ} (h : Space.dist a b * Space.dist a b = t
     * t)
     (ht : 0 ≤ t) : Space.dist a b = t := by
-  have := Space.dist_nonneg a b
-  rcases mul_self_eq_mul_self_iff.mp h with e | e
-  · exact e
-  · linarith
+  exact sq_inj (Space.dist_nonneg a b) ht h
 
 set_option systemE.saturateBudget 100000 in
 set_option maxHeartbeats 4000000 in
@@ -1125,7 +1122,7 @@ theorem dodeca_figure : ∀ (a b : Space.Point), a ≠ b →
     rw [hh, hg']
     have : y.val = c - s := by linarith
     rw [this] at hy₂
-    nlinarith
+    linear_combination (-1 / 4 : ℝ) * hy₂
   have g0 : 0 < g := by linarith
   have gh : g < h := by linarith
   obtain ⟨m', bm, em⟩ := Elements.Book1.proposition_10 d' e
@@ -1149,17 +1146,15 @@ theorem dodeca_figure : ∀ (a b : Space.Point), a ≠ b →
   obtain ⟨o, hE8, hr, h3'⟩ := cube_enclosed V _ RG.1
   set r := Space.dist o (V 4)
   have r0 : 0 < r := by
-    have : 0 < Space.dist (V 4) (V 2) := by nlinarith [Space.dist_nonneg (V 4) (V 2)]
+    have := pos_of_sq (Space.dist_nonneg (V 4) (V 2)) h3' (by linarith [mul_pos (g0.trans gh) (g0.trans gh)])
     linarith
-  have hr3 : r * r = h * h + h * h + h * h := by rw [hr] at h3'; nlinarith
+  have hr3 : r * r = h * h + h * h + h * h := by rw [hr] at h3'; linarith
   refine ⟨V, g + g, h + h, o, r, d', b', e, dodecahedron_of RG hg g0 gh,
     enclosed_of RG hg g0 gh hE8 hr3 r0, ?_, RG.1, ?_, hE, by rw [hh]; ring,
     by rw [hg']; ring⟩
   · have : Space.dist (V 4) (V 2) = Space.dist a b := by
-      have h₁ := Space.dist_nonneg (V 4) (V 2)
-      have h₂ := Space.dist_nonneg a b
       rw [hdb₂] at h3
-      nlinarith
+      exact sq_inj (Space.dist_nonneg _ _) (Space.dist_nonneg _ _) (by linarith)
     linarith
   · rw [hdb₂] at h3; exact h3
 

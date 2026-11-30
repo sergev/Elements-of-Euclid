@@ -63,6 +63,12 @@ theorem perp_unique : ∀ (z c p w : Point) (M ZP ZW : Line),
 theorem sq_inj {x y : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y) (h : x * x = y * y) : x = y := by
   nlinarith [sq_nonneg (x - y), sq_nonneg (x + y)]
 
+theorem lt_of_sq {x y : ℝ} (hy : 0 ≤ y) (h : x * x < y * y) : x < y :=
+  lt_of_not_ge fun hn => absurd (mul_self_le_mul_self hy hn) (not_le.mpr h)
+
+theorem pos_of_sq {s c : ℝ} (hs : 0 ≤ s) (h : s * s = c) (hc : 0 < c) : 0 < s :=
+  hs.lt_of_ne fun e => by subst e; linarith
+
 /-- Perpendiculars `fp`, `f'p'` of equal length on the same side of `ff'` make a
 rectangle: `pp'` is `ff'` [Props. 1.28, 1.33]. -/
 theorem perp_equal : ∀ (f f' p p' : Point) (L : Line),

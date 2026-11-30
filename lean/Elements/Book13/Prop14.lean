@@ -2,7 +2,7 @@ import Elements.Book13.Prop15
 
 namespace Elements.Book13
 
-open Elements.Book1 Elements.Book11
+open Elements.Book1 Elements.Book11 Elements.Book12
 
 set_option systemE.saturateBudget 100000 in
 set_option maxHeartbeats 4000000 in
@@ -33,8 +33,7 @@ theorem base_eq {c p q : Space.Point} {t s : ℝ} (hp : p ≠ c) (hq : q ≠ c)
     (hs : s * s = t * t + t * t) (hs' : 0 ≤ s) : Space.dist p q = s := by
   have h := right_sq c p q ⟨hp, hq, hR⟩
   rw [Space.dist_symm p c, h₁, h₂, ← hs] at h
-  have := Space.dist_nonneg p q
-  nlinarith
+  exact sq_inj (Space.dist_nonneg p q) hs' h
 
 set_option maxHeartbeats 4000000 in
 /-- To construct an octahedron, enclose it in a sphere with the given diameter `ab`, and
@@ -121,7 +120,7 @@ theorem proposition_14 : ∀ (a b : Space.Point), a ≠ b →
     | 0 => a | 1 => f | 2 => b | 3 => h | 4 => l | _ => m
   have pl : ∀ x y z : Space.Point, ∃ σ : Space.Plane, x.onPlane σ ∧ y.onPlane σ ∧
       z.onPlane σ := Space.plane_from_points
-  refine ⟨v, s, c, t, ⟨by nlinarith, fun F hF => ?_⟩, fun i hi => ?_, ?_, ?_⟩
+  refine ⟨v, s, c, t, ⟨pos_of_sq hs₀ hss (by linarith [mul_pos tpos tpos]), fun F hF => ?_⟩, fun i hi => ?_, ?_, ?_⟩
   · simp only [octahedronFaces, List.mem_cons, List.not_mem_nil, or_false] at hF
     rcases hF with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
     · exact ⟨pl _ _ _, rfl, side ncf hlc (rl' hf ncf) tf tl,
@@ -153,6 +152,6 @@ theorem proposition_14 : ∀ (a b : Space.Point), a ≠ b →
   · have : Space.dist a b = t + t := by
       rw [Space.over_dist π a' b' a b ⟨oa, ob⟩, ← between_if a' c' b' w₁, w₂, ht, tb]
     rw [this]
-    nlinarith
+    linear_combination (-2 : ℝ) * hss
 
 end Elements.Book13

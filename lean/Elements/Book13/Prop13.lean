@@ -3,7 +3,7 @@ import Elements.Book13.Prop15
 
 namespace Elements.Book13
 
-open Elements.Book1 Elements.Book11
+open Elements.Book1 Elements.Book11 Elements.Book12
 
 set_option systemE.saturateBudget 100000 in
 set_option maxHeartbeats 4000000 in
@@ -155,8 +155,7 @@ theorem proposition_13 : ∀ (a b : Space.Point), a ≠ b →
       Space.dist k q = sd := fun {q} hq hqc hd => by
     have := right_sq c k q ⟨hkc, hqc, Rk.2.2 _ hq hqc⟩
     rw [Space.dist_symm k c, dk, hd] at this
-    have := Space.dist_nonneg k q
-    nlinarith
+    exact sq_inj (Space.dist_nonneg k q) hs₀ (by linarith)
   -- the centre `o`, between `c` and `k`, at half of `kl` from each corner
   have hbo : Space.between c o k := between_of_lt c o k CX ⟨cX, oX, kX, hoc, hkc, hno,
     by rw [dk]; linarith⟩
@@ -166,15 +165,14 @@ theorem proposition_13 : ∀ (a b : Space.Point), a ≠ b →
   have toO : ∀ {q : Space.Point}, q.onPlane π → q ≠ c → Space.dist c q = |(c'─d')| →
       Space.dist o q = 3 / 2 * |(c'─b')| := fun {q} hq hqc hd => by
     have := right_sq c o q ⟨hoc, hqc, Ro.2.2 _ hq hqc⟩
-    rw [Space.dist_symm o c, hd] at this
-    have := Space.dist_nonneg o q
-    nlinarith
+    rw [Space.dist_symm o c, hd, (by linarith : Space.dist c o = |(c'─b')| / 2)] at this
+    exact sq_inj (Space.dist_nonneg o q) (by linarith) (by linarith)
   let v : ℕ → Space.Point := fun n => match n with | 0 => e | 1 => f | 2 => g | _ => k
   have pl : ∀ x y z : Space.Point, ∃ σ : Space.Plane, x.onPlane σ ∧ y.onPlane σ ∧
       z.onPlane σ := Space.plane_from_points
   have hkv : ∀ {q}, Space.dist k q = sd → Space.dist q k = sd := fun h => by
     rw [Space.dist_symm]; exact h
-  refine ⟨v, sd, o, 3 / 2 * |(c'─b')|, ⟨by nlinarith, fun F hF => ?_⟩, fun i hi => ?_, ?_,
+  refine ⟨v, sd, o, 3 / 2 * |(c'─b')|, ⟨pos_of_sq hs₀ hs (by linarith [mul_pos hu hu]), fun F hF => ?_⟩, fun i hi => ?_, ?_,
     ?_⟩
   · simp only [pyramidFaces, List.mem_cons, List.not_mem_nil, or_false] at hF
     rcases hF with rfl | rfl | rfl | rfl

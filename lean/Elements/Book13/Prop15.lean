@@ -2,7 +2,7 @@ import Elements.Book13.Lemmas
 
 namespace Elements.Book13
 
-open Elements.Book11
+open Elements.Book11 Elements.Book12
 
 set_option systemE.saturateBudget 100000 in
 set_option maxHeartbeats 4000000 in
@@ -236,9 +236,7 @@ theorem proposition_15 : ∀ (a b : Space.Point), a ≠ b →
   refine ⟨v, _, o, _, hC, hE, ?_, h3⟩
   -- the squares on `kg`, `ab` are each three times that on the side: `kg` is `ab`
   have : Space.dist (v 4) (v 2) = Space.dist a b := by
-    have h₁ := Space.dist_nonneg (v 4) (v 2)
-    have h₂ := Space.dist_nonneg a b
-    nlinarith
+    exact sq_inj (Space.dist_nonneg _ _) (Space.dist_nonneg _ _) (by linarith)
   linarith
 
 end Elements.Book13

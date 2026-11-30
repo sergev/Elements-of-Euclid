@@ -3,7 +3,7 @@ import Elements.Book13.Prop17
 
 namespace Elements.Book13
 
-open Elements.Book3 Elements.Book5 Elements.Book10
+open Elements.Book3 Elements.Book5 Elements.Book10 Elements.Book12
 
 /-- The icosahedron of 13.16 with its side `s` set out against the diameter: `t` the
 radius of the circle of its pentagons, `q` the decagon's side in it, the square on `s`
@@ -71,16 +71,18 @@ theorem proposition_18 : ∀ (a b : Space.Point), a ≠ b →
   refine ⟨v₁, v₂, v₃, v₄, v₅, s₁, s₂, s₃, s₄, s₅, o₁, o₂, o₃, o₄, o₅, r₁, r₂, r₃, r₄, r₅,
     P₁, E₁, R₁, P₂, E₂, R₂, P₃, E₃, R₃, P₄, E₄, R₄, P₅, E₅, R₅, e₁, e₂, e₃,
     ?_, ?_, ?_, ?_⟩
-  · -- `s₅` is more than half `c`, so its square less than half that on `c`; the square on
-    -- `s₄` more than a quarter of the diameter's
-    have c0 : 0 < c := by nlinarith
-    have h₁ : c < s₅ + s₅ := by nlinarith
-    have h₂ : t + t < Space.dist a b := by nlinarith
-    nlinarith
-  · have h₁ : 5 * t < 3 * Space.dist a b := by nlinarith
-    nlinarith
-  · nlinarith
-  · nlinarith
+  · -- the square on `s₅` less than a fifth of the diameter's, that on `s₄` more
+    subst hy₁
+    exact lt_of_sq p₄.le (by
+      linarith [mul_pos p₅ y0, mul_pos y0 y0, mul_self_nonneg q, mul_pos t0 t0])
+  · -- five of `t` less than three diameters, so `t` less than three of `q`
+    have h₁ : 5 * t < 3 * Space.dist a b :=
+      lt_of_sq (by linarith) (by linarith [mul_pos t0 t0])
+    rw [e₄'] at h₁ e₄ e₃
+    have := mul_pos t0 (by linarith : 0 < 3 * q - t)
+    exact lt_of_sq p₃.le (by linarith)
+  · exact lt_of_sq p₂.le (by linarith [mul_pos p₂ p₂])
+  · exact lt_of_sq p₁.le (by linarith [mul_pos p₁ p₁])
 
 /-- With a rational diameter, the sides of the pyramid, octahedron and cube are rational
 (in square: their squares are to the diameter's as numbers to numbers, four, three and two
@@ -154,12 +156,22 @@ theorem five_angles {α : Circle} {f : Point} {θ A : ℝ}
   rcases h with ⟨-, h₂⟩ | ⟨h₁, h₂⟩
   · -- the circle would be more than one semicircle and less than two
     exfalso
-    have hk₁ : (k : ℝ) < 2 := by nlinarith
-    have hk₂ : (1 : ℝ) < k := by nlinarith
+    have c0 : 0 < α.circumference := by linarith
+    have hk₁ : (k : ℝ) < 2 := by
+      by_contra hn
+      have := mul_le_mul_of_nonneg_right (not_lt.mp hn) (by linarith : 0 ≤ α.circumference / 2)
+      linarith
+    have hk₂ : (1 : ℝ) < k := by
+      by_contra hn
+      have := mul_le_mul_of_nonneg_right (not_lt.mp hn) (by linarith : 0 ≤ α.circumference / 2)
+      linarith
     have : k < 2 := by exact_mod_cast hk₁
     have : 1 < k := by exact_mod_cast hk₂
     omega
-  · have hk : (k : ℝ) = 2 := by nlinarith
+  · have c0 : 0 < α.circumference := by linarith
+    have hk : (k : ℝ) = 2 := by
+      have : ((k : ℝ) - 2) * (α.circumference / 2) = 0 := by linarith
+      rcases mul_eq_zero.mp this with h | h <;> linarith
     rw [h₁, hk]; ring
 
 set_option systemE.saturateBudget 100000 in

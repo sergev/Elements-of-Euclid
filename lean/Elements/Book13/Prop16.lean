@@ -248,9 +248,7 @@ theorem edge_level {π : Space.Plane} {e e' q q' : Space.Point} {t s : ℝ}
     (h : Space.dist e e' = s) : Space.dist q q' = s := by
   have := above_sq R R' hs hee
   rw [Space.dist_symm q e, Space.dist_symm q' e', h₁, h₂, h] at this
-  have := Space.dist_nonneg q q'
-  have : 0 ≤ s := h ▸ Space.dist_nonneg e e'
-  nlinarith
+  exact sq_inj (Space.dist_nonneg q q') (h ▸ Space.dist_nonneg e e') (by linarith)
 
 /-- A point raised to the height `t` over `e`, and `m` of the plane at `d` from `e`: as
 far apart as the sides of the hexagon and decagon make the pentagon's `s` [Prop. 1.47]. -/
@@ -260,8 +258,7 @@ theorem edge_slant {π : Space.Plane} {e m q : Space.Point} {t d s : ℝ}
     (hs₀ : 0 ≤ s) : Space.dist m q = s := by
   have := above_dist R hm hme
   rw [h₁, h₂] at this
-  have := Space.dist_nonneg m q
-  nlinarith
+  exact sq_inj (Space.dist_nonneg m q) hs₀ (by linarith)
 
 /-- A point raised to the height `h'` over `v`, and one to `t` over `e` on the same side:
 `s` when the plane distance is `t`, and the excess of the heights `d`. -/
@@ -272,8 +269,7 @@ theorem edge_apex {π : Space.Plane} {v e z q : Space.Point} {t d s : ℝ}
     Space.dist z q = s := by
   have := above_sq Rz Rq hs hve
   rw [Space.dist_symm z v, Space.dist_symm q e, h₁, h₂, h₃] at this
-  have := Space.dist_nonneg z q
-  nlinarith
+  exact sq_inj (Space.dist_nonneg z q) hs₀ (by linarith)
 
 set_option systemE.saturateBudget 100000 in
 set_option maxHeartbeats 4000000 in
@@ -372,8 +368,8 @@ theorem icosa_figure : ∀ (a b : Space.Point), a ≠ b →
   have ht₀ : 0 < t := by rw [hr]; exact length_pos_of_ne b' d' hbd'
   have hd₀ : 0 < dd := length_pos_of_ne p₁ m₁ hpm
   have hs₀ : 0 < sp := by
-    have : 0 ≤ sp := segment_gte_zero (p₁─p₂)
-    nlinarith
+    exact pos_of_sq (segment_gte_zero (p₁─p₂)) h10
+      (by linarith [mul_pos ht₀ ht₀, mul_pos hd₀ hd₀])
   have hss : sp * sp = t * t + dd * dd := h10
   -- in space: the points of the plane, `b` the centre `V`
   have pd : ∀ {x y : Point} {X Y : Space.Point}, π.over x X → π.over y Y →
@@ -538,9 +534,7 @@ theorem icosa_figure : ∀ (a b : Space.Point), a ≠ b →
     rw [hrr]; linear_combination (-1 : ℝ) * h9
   have toR : ∀ {x : ℝ}, 0 ≤ x → x * x = t * t + (t / 2) * (t / 2) → x = r :=
     fun {x} hx h => by
-      rcases mul_self_eq_mul_self_iff.mp (h.trans rsq.symm) with h' | h'
-      · exact h'
-      · linarith
+      exact sq_inj hx hr₀ (h.trans rsq.symm)
   have hw2 : |(b'─w)| = t / 2 := by linarith
   rw [hw2] at hdo
   have oQ : ∀ {E Q : Space.Point}, RightToPlane Q E π → Q.sameSide pp π →
@@ -581,10 +575,7 @@ theorem icosa_figure : ∀ (a b : Space.Point), a ≠ b →
   have habd : Space.dist a b = t + dd + dd := by
     have h' : Space.dist a b * Space.dist a b = (t + dd + dd) * (t + dd + dd) := by
       rw [hab5]; linear_combination (4 : ℝ) * h9
-    rcases mul_self_eq_mul_self_iff.mp h' with h'' | h''
-    · exact h''
-    · have := Space.dist_nonneg a b
-      linarith
+    exact sq_inj (Space.dist_nonneg a b) (by linarith) h'
   refine ⟨v, sp, o, r, b, t, dd, b', p₁, p₂, p₃, p₄, p₅, m₁, L₁, L₂, L₃, L₄, L₅, AM, α,
     hIco, hEnc, by rw [habd, hrr]; ring, hab5, habd, fun i h₁ h₂ => ?_, hg, hP, hI, hE,
     rfl, rfl, hD, rfl⟩

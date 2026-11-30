@@ -36,7 +36,7 @@ theorem proposition_5 : ∀ (a b c d : Point),
   have s₃ : |(b─d)| * |(d─a)| = |(a─b)| * |(a─b)| := by
     have : ▱ x:y:b:d = ▱ d₁:e₁:a:b := by
       rw [hDK, hAE, q₄, ← q₁, ← q₂, q₃, hh]
-      nlinarith
+      linear_combination -h17 - |(c─b)| * q₂
     rw [← hDK, ← hAE]; exact this
   -- as `db` to `ba`, so `ba` to `ad` [Prop. 6.17]
   have hbd : b ≠ d := by euclid_finish
