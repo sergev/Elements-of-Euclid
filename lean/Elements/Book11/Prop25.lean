@@ -1,6 +1,6 @@
-import Elements.Book11.Prop26
-import Elements.Book11.Prop24
 import Elements.Book11.Axioms
+import Elements.Book11.Prop15
+import Elements.Book11.Prop16
 
 set_option systemE.smt false
 

@@ -1,3 +1,5 @@
+import Elements.Book11.Prop13
+import Elements.Book11.Prop27
 import Elements.Book11.Prop30
 
 set_option systemE.smt false

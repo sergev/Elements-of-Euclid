@@ -1,4 +1,4 @@
-import Elements.Book11.Prop18
+import Elements.Book11.Prop13
 
 set_option systemE.smt false
 

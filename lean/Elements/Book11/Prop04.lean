@@ -1,4 +1,4 @@
-import Elements.Book11.Prop03
+import Elements.Book11.Lemmas
 
 set_option systemE.smt false
 
