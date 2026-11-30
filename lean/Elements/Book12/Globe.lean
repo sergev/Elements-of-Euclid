@@ -1215,22 +1215,34 @@ end
 /-! The planes of the faces -/
 /-- Points of `σ` all at the distance `r` from `o`: their distances from the foot `x` of
 the perpendicular from `o` (or `o` itself, in `σ`) are equal, and the square on `r` is
-those on it and on the perpendicular [Props. 11.11, 1.47]. -/
+those on it and on the perpendicular [Props. 11.11, 1.47]; so points of `σ` equally far
+from `o` are equally far from `x`. -/
 theorem sphere_section {σ : Space.Plane} {o : Space.Point} :
     ∃ x : Space.Point, x.onPlane σ ∧
       (∀ p : Space.Point, p.onPlane σ →
         Space.dist o p * Space.dist o p =
+          Space.dist o x * Space.dist o x + Space.dist x p * Space.dist x p) ∧
+      ∀ p q : Space.Point, p.onPlane σ → q.onPlane σ → Space.dist o p = Space.dist o q →
+        Space.dist x p = Space.dist x q := by
+  obtain ⟨x, xσ, H⟩ : ∃ x : Space.Point, x.onPlane σ ∧
+      (∀ p : Space.Point, p.onPlane σ →
+        Space.dist o p * Space.dist o p =
           Space.dist o x * Space.dist o x + Space.dist x p * Space.dist x p) := by
-  by_cases ho : o.onPlane σ
-  · refine ⟨o, ho, fun p _ => ?_⟩
-    rw [Space.dist_self]; ring
-  · obtain ⟨x, R⟩ := Elements.Book11.proposition_11 o σ ho
-    refine ⟨x, R.1, fun p hp => ?_⟩
-    by_cases hpx : p = x
-    · subst hpx; rw [Space.dist_self]; ring
-    have := above_dist R hp hpx
-    rw [Space.dist_symm o p, this, Space.dist_symm x o, Space.dist_symm p x]
-    ring
+    by_cases ho : o.onPlane σ
+    · refine ⟨o, ho, fun p _ => ?_⟩
+      rw [Space.dist_self]; ring
+    · obtain ⟨x, R⟩ := Elements.Book11.proposition_11 o σ ho
+      refine ⟨x, R.1, fun p hp => ?_⟩
+      by_cases hpx : p = x
+      · subst hpx; rw [Space.dist_self]; ring
+      have := above_dist R hp hpx
+      rw [Space.dist_symm o p, this, Space.dist_symm x o, Space.dist_symm p x]
+      ring
+  refine ⟨x, xσ, H, fun p q hp hq e => ?_⟩
+  have h₁ := H p hp
+  have h₂ := H q hq
+  rw [e] at h₁
+  exact sq_inj (Space.dist_nonneg _ _) (Space.dist_nonneg _ _) (by linarith)
 
 /-- A face `abcd` of 12.17's polyhedron in its plane `σ`, the vertices on the sphere about
 `o` with the radius `r`: `ab`, `dc` parallel, the side `ad` not less than `ab`, greater
@@ -1247,15 +1259,9 @@ theorem face_clear {σ : Space.Plane} {o a b c d : Space.Point} {r : ℝ}
     (l₂ : Space.dist d c < Space.dist a d) (l₃ : Space.dist a d < Space.dist a c) :
     ∀ p : Space.Point, p.onPlane σ →
       r * r - Space.dist a d * Space.dist a d / 2 < Space.dist o p * Space.dist o p := by
-  obtain ⟨x, xσ, H⟩ := sphere_section (σ := σ) (o := o)
+  obtain ⟨x, xσ, H, E⟩ := sphere_section (σ := σ) (o := o)
   have Ha := H a aσ
-  have Hb := H b bσ
-  have Hc := H c cσ
-  have Hd := H d dσ
   rw [ha] at Ha
-  rw [hb] at Hb
-  rw [hc] at Hc
-  rw [hd] at Hd
   obtain ⟨a', oa⟩ := Space.pull_point a σ aσ
   obtain ⟨b', ob⟩ := Space.pull_point b σ bσ
   obtain ⟨c', oc⟩ := Space.pull_point c σ cσ
@@ -1267,9 +1273,9 @@ theorem face_clear {σ : Space.Plane} {o a b c d : Space.Point} {r : ℝ}
       (oq : σ.over q' q) =>
     Space.over_dist σ p' q' p q ⟨op, oq⟩
   have n := fun (p q : Space.Point) => Space.dist_nonneg p q
-  have exa : Space.dist x a = Space.dist x b := sq_inj (n _ _) (n _ _) (by linarith)
-  have exc : Space.dist x a = Space.dist x c := sq_inj (n _ _) (n _ _) (by linarith)
-  have exd : Space.dist x a = Space.dist x d := sq_inj (n _ _) (n _ _) (by linarith)
+  have exa := E a b aσ bσ (by rw [ha, hb])
+  have exc := E a c aσ cσ (by rw [ha, hc])
+  have exd := E a d aσ dσ (by rw [ha, hd])
   have T := trapezoid_circle a' b' c' d' x' AB' DC' ⟨⟨Space.over_on_line' σ a' AB' a AB
       ⟨oa, oAB, aAB⟩, Space.over_on_line' σ b' AB' b AB ⟨ob, oAB, bAB⟩,
       fun e => hab (Space.over_unique σ a' a b ⟨oa, e ▸ ob⟩)⟩,
@@ -1299,13 +1305,9 @@ theorem face_clear_tri {σ : Space.Plane} {o a b t : Space.Point} {r : ℝ}
     (l : Space.dist a b < Space.dist t a) :
     ∀ p : Space.Point, p.onPlane σ →
       r * r - Space.dist t a * Space.dist t a / 2 < Space.dist o p * Space.dist o p := by
-  obtain ⟨x, xσ, H⟩ := sphere_section (σ := σ) (o := o)
+  obtain ⟨x, xσ, H, E⟩ := sphere_section (σ := σ) (o := o)
   have Ha := H a aσ
-  have Hb := H b bσ
-  have Ht := H t tσ
   rw [ha] at Ha
-  rw [hb] at Hb
-  rw [ht] at Ht
   obtain ⟨a', oa⟩ := Space.pull_point a σ aσ
   obtain ⟨b', ob⟩ := Space.pull_point b σ bσ
   obtain ⟨t', ot⟩ := Space.pull_point t σ tσ
@@ -1315,8 +1317,8 @@ theorem face_clear_tri {σ : Space.Plane} {o a b t : Space.Point} {r : ℝ}
       (oq : σ.over q' q) =>
     Space.over_dist σ p' q' p q ⟨op, oq⟩
   have n := fun (p q : Space.Point) => Space.dist_nonneg p q
-  have exb : Space.dist x a = Space.dist x b := sq_inj (n _ _) (n _ _) (by linarith)
-  have ext : Space.dist x a = Space.dist x t := sq_inj (n _ _) (n _ _) (by linarith)
+  have exb := E a b aσ bσ (by rw [ha, hb])
+  have ext := E a t aσ tσ (by rw [ha, ht])
   have T := isosceles_circle a' b' t' x' AB' ⟨⟨Space.over_on_line' σ a' AB' a AB
       ⟨oa, oAB, aAB⟩, Space.over_on_line' σ b' AB' b AB ⟨ob, oAB, bAB⟩,
       fun e => hab (Space.over_unique σ a' a b ⟨oa, e ▸ ob⟩)⟩,
