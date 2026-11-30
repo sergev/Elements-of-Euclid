@@ -188,13 +188,13 @@ theorem cube_side : ∀ (a b : Space.Point) (π : Space.Plane), a ≠ b ∧ a.on
   rintro a b π ⟨hab, ha, hb⟩
   obtain ⟨a', oa⟩ := Space.pull_point a π ha
   obtain ⟨b', ob⟩ := Space.pull_point b π hb
-  have hab' : a' ≠ b' := fun h => hab (Space.over_unique π a' a b ⟨oa, h ▸ ob⟩)
+  have hab' : a' ≠ b' := oa.pull_ne ob hab
   obtain ⟨AB, aAB, bAB⟩ := line_from_points a' b' hab'
   obtain ⟨c, hc, h3⟩ := cut_part 3 (by decide) a' b' AB ⟨aAB, bAB, hab'⟩
   obtain ⟨d, -, -, -, hbd, -, -⟩ := semicircle_mean a' b' c AB ⟨⟨aAB, bAB, hab'⟩, hc⟩
   obtain ⟨D, oD⟩ := Space.push_point d π
-  have e₁ : Space.dist a b = |(a'─b')| := Space.over_dist π a' b' a b ⟨oa, ob⟩
-  have e₂ : Space.dist D b = |(d─b')| := Space.over_dist π d b' D b ⟨oD, ob⟩
+  have e₁ : Space.dist a b = |(a'─b')| := oa.dist ob
+  have e₂ : Space.dist D b = |(d─b')| := oD.dist ob
   have q₁ : |(d─b')| = |(b'─d)| := segment_symmetric d b'
   have q₂ : |(b'─c)| = |(c─b')| := segment_symmetric b' c
   have hpos : 0 < |(a'─b')| := length_pos_of_ne a' b' hab'

@@ -93,12 +93,10 @@ theorem pull_opposite : ∀ (p q a b : Space.Point) (L : Space.Line) (p' q' : Po
       on b L π hb hLπ, hxπ, on a L σ ha hLσ, on b L σ hb hLσ, hxσ⟩
     exact hp (this ▸ hpπ)
   obtain ⟨x', ox⟩ := Space.pull_point x π hxπ
-  have h₁ := Space.over_between' π p' x' q' p x q ⟨op, ox, oq, hx⟩
-  have h₂ := Space.over_on_line' π x' L' x L ⟨ox, oL, hxL⟩
-  have h₃ : ¬ p'.onLine L' := fun h =>
-    hp (on p L σ (Space.over_on_line π p' L' p L ⟨op, oL, h⟩) hLσ)
-  have h₄ : ¬ q'.onLine L' := fun h =>
-    hq (on q L σ (Space.over_on_line π q' L' q L ⟨oq, oL, h⟩) hLσ)
+  have h₁ := op.pull_between ox oq hx
+  have h₂ := ox.pull_on oL hxL
+  have h₃ : ¬ p'.onLine L' := fun h => hp (on p L σ (op.push_on oL h) hLσ)
+  have h₄ : ¬ q'.onLine L' := fun h => hq (on q L σ (oq.push_on oL h) hLσ)
   euclid_finish
 
 /-- `s`, `s'` above `f`, `f'` of `π` on opposite sides: the square on `ss'` is the squares
@@ -107,8 +105,8 @@ theorem above_opp {π : Space.Plane} {f f' s s' : Space.Point} (Rs : RightToPlan
     (Rs' : RightToPlane s' f' π) (hss : ¬ s.sameSide s' π) (hff : f ≠ f') :
     Space.dist s s' * Space.dist s s' = Space.dist f f' * Space.dist f f' +
       (Space.dist s f + Space.dist s' f') * (Space.dist s f + Space.dist s' f') := by
-  have hsf : s ≠ f := fun e => Rs.2.1 (e ▸ Rs.1)
-  have hsf' : s' ≠ f' := fun e => Rs'.2.1 (e ▸ Rs'.1)
+  have hsf : s ≠ f := Rs.ne
+  have hsf' : s' ≠ f' := Rs'.ne
   obtain ⟨S, sS, fS⟩ := Space.line_from_points s f hsf
   obtain ⟨S', sS', fS'⟩ := Space.line_from_points s' f' hsf'
   obtain ⟨ρ, hSρ, hS'ρ, -⟩ := Elements.Book11.proposition_6 s f s' f' S S' π
@@ -126,20 +124,16 @@ theorem above_opp {π : Space.Plane} {f f' s s' : Space.Point} (Rs : RightToPlan
   obtain ⟨f₂', of'⟩ := Space.pull_point f' ρ (on f' S' fS' hS'ρ)
   obtain ⟨F₂, oF⟩ := Space.pull_line F ρ hFρ
   have a₁ : ∠ s₂:f₂:f₂' = ∟ := by
-    rw [← Space.over_angle ρ s₂ f₂ f₂' s f f' ⟨os, of, of'⟩]
+    rw [← os.angle of of']
     exact Rs.2.2 f' Rs'.1 hff.symm
   have a₂ : ∠ s₂':f₂':f₂ = ∟ := by
-    rw [← Space.over_angle ρ s₂' f₂' f₂ s' f' f ⟨os', of', of⟩]
+    rw [← os'.angle of' of]
     exact Rs'.2.2 f Rs.1 hff
   have sd := pull_opposite s s' f f' F s₂ s₂' F₂ ρ π
     ⟨os, os', oF, hFπ, fF, f'F, hff, Rs.2.1, Rs'.2.1, hss⟩
-  have := perp_opp f₂ f₂' s₂ s₂' F₂ ⟨⟨Space.over_on_line' ρ f₂ F₂ f F ⟨of, oF, fF⟩,
-    Space.over_on_line' ρ f₂' F₂ f' F ⟨of', oF, f'F⟩,
-    fun e => hff (Space.over_unique ρ f₂ f f' ⟨of, e ▸ of'⟩)⟩, sd, a₁, a₂⟩
-  rw [← Space.over_dist ρ s₂ s₂' s s' ⟨os, os'⟩,
-    ← Space.over_dist ρ f₂ f₂' f f' ⟨of, of'⟩,
-    ← Space.over_dist ρ f₂ s₂ f s ⟨of, os⟩, ← Space.over_dist ρ f₂' s₂' f' s' ⟨of', os'⟩]
-    at this
+  have := perp_opp f₂ f₂' s₂ s₂' F₂ ⟨⟨of.pull_on oF fF, of'.pull_on oF f'F,
+    of.pull_ne of' hff⟩, sd, a₁, a₂⟩
+  rw [← os.dist os', ← of.dist of', ← of.dist os, ← of'.dist os'] at this
   rw [Space.dist_symm s f, Space.dist_symm s' f']
   exact this
 
@@ -489,15 +483,6 @@ theorem ridge_frame : ∀ (a b c d n m p k r s : Space.Point) (τ : Space.Plane)
   obtain ⟨k', ok⟩ := Space.pull_point k τ hk
   obtain ⟨r', or⟩ := Space.pull_point r τ hr
   obtain ⟨s', os⟩ := Space.pull_point s τ hs
-  have D' := fun {x y : Space.Point} {x' y' : Point} (hx : τ.over x' x) (hy : τ.over y'
-      y) =>
-    Space.over_dist τ x' y' x y ⟨hx, hy⟩
-  have A' := fun {x y z : Space.Point} {x' y' z' : Point} (hx : τ.over x' x)
-    (hy : τ.over y' y) (hz : τ.over z' z) => Space.over_angle τ x' y' z' x y z ⟨hx, hy,
-      hz⟩
-  have B' := fun {x y z : Space.Point} {x' y' z' : Point} (hx : τ.over x' x)
-    (hy : τ.over y' y) (hz : τ.over z' z) (h : Space.between x y z) =>
-    Space.over_between' τ x' y' z' x y z ⟨hx, hy, hz, h⟩
   have hnm : n ≠ m := by
     have := Elements.Book12.dist_between n p m bp
     intro e; subst e
@@ -516,49 +501,49 @@ theorem ridge_frame : ∀ (a b c d n m p k r s : Space.Point) (τ : Space.Plane)
   obtain ⟨NM', oNM⟩ := Space.pull_line NM τ hNM
   obtain ⟨AB', oAB⟩ := Space.pull_line AB τ hAB
   have F := square_frame a' b' c' d' n' m' p' k' r' s' NM' AB' h g
-    ⟨by rw [← D' oa ob]; exact ab, by rw [← D' ob oc]; exact bc,
-      by rw [← D' oc od]; exact cd,
-      by rw [← D' od oa]; exact da, by rw [← A' od oa ob]; exact A,
-      by rw [← A' oa ob oc]; exact B, by rw [← A' ob oc od]; exact C,
-      by rw [← A' oc od oa]; exact D, hh, hg,
-      B' od on' oa bn, by rw [← D' od on', ← D' on' oa]; exact en,
-      B' ob om oc bm, by rw [← D' ob om, ← D' om oc]; exact em,
-      B' on' op om bp, by rw [← D' on' op, ← D' op om]; exact ep,
-      B' on' or op br, by rw [← D' or op]; exact er,
-      B' op os om bs, by rw [← D' op os]; exact es,
-      B' od ok oc bk, by rw [← D' od ok, ← D' ok oc]; exact ek,
-      Space.over_on_line' τ n' NM' n NM ⟨on', oNM, nN⟩,
-      Space.over_on_line' τ m' NM' m NM ⟨om, oNM, mN⟩,
-      Space.over_on_line' τ a' AB' a AB ⟨oa, oAB, aA⟩,
-      Space.over_on_line' τ b' AB' b AB ⟨ob, oAB, bA⟩⟩
+    ⟨by rw [← oa.dist ob]; exact ab, by rw [← ob.dist oc]; exact bc,
+      by rw [← oc.dist od]; exact cd,
+      by rw [← od.dist oa]; exact da, by rw [← od.angle oa ob]; exact A,
+      by rw [← oa.angle ob oc]; exact B, by rw [← ob.angle oc od]; exact C,
+      by rw [← oc.angle od oa]; exact D, hh, hg,
+      od.pull_between on' oa bn, by rw [← od.dist on', ← on'.dist oa]; exact en,
+      ob.pull_between om oc bm, by rw [← ob.dist om, ← om.dist oc]; exact em,
+      on'.pull_between op om bp, by rw [← on'.dist op, ← op.dist om]; exact ep,
+      on'.pull_between or op br, by rw [← or.dist op]; exact er,
+      op.pull_between os om bs, by rw [← op.dist os]; exact es,
+      od.pull_between ok oc bk, by rw [← od.dist ok, ← ok.dist oc]; exact ek,
+      on'.pull_on oNM nN,
+      om.pull_on oNM mN,
+      oa.pull_on oAB aA,
+      ob.pull_on oAB bA⟩
   obtain ⟨f₁, f₂, f₃, f₄, f₅, f₆, f₇, f₈, f₉, f₁₀, f₁₁, f₁₄, f₁₅, f₁₇, f₁₈, f₁₉⟩ := F
   have pN : p.onLine NM := by
     have : p'.onLine NM' := by
-      have := Space.over_on_line' τ n' NM' n NM ⟨on', oNM, nN⟩
-      have := Space.over_on_line' τ m' NM' m NM ⟨om, oNM, mN⟩
-      have := B' on' op om bp
+      have := on'.pull_on oNM nN
+      have := om.pull_on oNM mN
+      have := on'.pull_between op om bp
       euclid_finish
-    exact Space.over_on_line τ p' NM' p NM ⟨op, oNM, this⟩
+    exact op.push_on oNM this
   have hne : NM ≠ AB := by
     intro e
-    have a₁ := Space.over_on_line' τ a' AB' a AB ⟨oa, oAB, aA⟩
-    have b₁ := Space.over_on_line' τ b' AB' b AB ⟨ob, oAB, bA⟩
-    have m₁ := Space.over_on_line' τ m' AB' m AB ⟨om, oAB, e ▸ mN⟩
+    have a₁ := oa.pull_on oAB aA
+    have b₁ := ob.pull_on oAB bA
+    have m₁ := om.pull_on oAB (e ▸ mN)
     have hbc : b ≠ c := fun e => by subst e; rw [Space.dist_self] at bc; linarith
-    have n₁ : a' ≠ b' := fun e => hab (Space.over_unique τ a' a b ⟨oa, e ▸ ob⟩)
-    have n₂ : c' ≠ b' := fun e => hbc (Space.over_unique τ b' b c ⟨ob, e ▸ oc⟩)
+    have n₁ : a' ≠ b' := oa.pull_ne ob hab
+    have n₂ : c' ≠ b' := (ob.pull_ne oc hbc).symm
     have hc' := off_line_of_right a' b' c' AB' ⟨b₁, a₁, n₁.symm, n₂,
-      by rw [← A' oa ob oc]; exact B⟩
-    have := B' ob om oc bm
+      by rw [← oa.angle ob oc]; exact B⟩
+    have := ob.pull_between om oc bm
     euclid_finish
-  refine ⟨by rw [A' od on' op]; exact f₁, by rw [D' on' op]; exact f₂,
-    by rw [D' on' or]; exact f₃, by rw [D' od or]; exact f₄, by rw [D' oa or]; exact f₅,
+  refine ⟨by rw [od.angle on' op]; exact f₁, by rw [on'.dist op]; exact f₂,
+    by rw [on'.dist or]; exact f₃, by rw [od.dist or]; exact f₄, by rw [oa.dist or]; exact f₅,
     ⟨NM, AB, nN, pN, aA, bA, τ, hNM, hAB,
       push_parallel NM AB NM' AB' τ ⟨oNM, oAB, hne, f₆⟩⟩,
-    by rw [A' od ok op]; exact f₇, by rw [D' ok op]; exact f₈, by rw [D' oc os]; exact f₉,
-    by rw [D' od os]; exact f₁₀, by rw [D' oc or]; exact f₁₁,
-    by rw [D' or os]; exact f₁₄, by rw [A' or op ok]; exact f₁₅,
-    by rw [D' op od]; exact f₁₇, by rw [D' op ob]; exact f₁₈, by rw [D' od ob]; exact f₁₉⟩
+    by rw [od.angle ok op]; exact f₇, by rw [ok.dist op]; exact f₈, by rw [oc.dist os]; exact f₉,
+    by rw [od.dist os]; exact f₁₀, by rw [oc.dist or]; exact f₁₁,
+    by rw [or.dist os]; exact f₁₄, by rw [or.angle op ok]; exact f₁₅,
+    by rw [op.dist od]; exact f₁₇, by rw [op.dist ob]; exact f₁₈, by rw [od.dist ob]; exact f₁₉⟩
 
 /-! The figure turned
 

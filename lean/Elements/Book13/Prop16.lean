@@ -327,7 +327,7 @@ theorem icosa_figure : ∀ (a b : Space.Point), a ≠ b →
   obtain ⟨π, ha, hb, -⟩ := Space.plane_from_points a b a
   obtain ⟨a', oa⟩ := Space.pull_point a π ha
   obtain ⟨b', ob⟩ := Space.pull_point b π hb
-  have hab' : a' ≠ b' := fun h => hab (Space.over_unique π a' a b ⟨oa, h ▸ ob⟩)
+  have hab' : a' ≠ b' := oa.pull_ne ob hab
   obtain ⟨AB, aAB, bAB⟩ := line_from_points a' b' hab'
   -- `ac` four times `cb`, the semicircle, `bd` [Props. 6.9, 6.8]
   obtain ⟨c', hc', h5⟩ := cut_part 5 (by decide) a' b' AB ⟨aAB, bAB, hab'⟩
@@ -360,7 +360,7 @@ theorem icosa_figure : ∀ (a b : Space.Point), a ≠ b →
   have hss : sp * sp = t * t + dd * dd := h10
   -- in space: the points of the plane, `b` the centre `V`
   have pd : ∀ {x y : Point} {X Y : Space.Point}, π.over x X → π.over y Y →
-      Space.dist X Y = |(x─y)| := fun hx hy => Space.over_dist π _ _ _ _ ⟨hx, hy⟩
+      Space.dist X Y = |(x─y)| := fun hx hy => hx.dist hy
   have push : ∀ x : Point, ∃ X : Space.Point, π.over x X ∧ X.onPlane π := fun x => by
     obtain ⟨X, hX⟩ := Space.push_point x π
     exact ⟨X, hX, Space.over_on_plane π x X hX⟩

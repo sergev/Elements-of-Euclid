@@ -49,7 +49,7 @@ theorem proposition_14 : ∀ (a b : Space.Point), a ≠ b →
   obtain ⟨π, ha, hb, -⟩ := Space.plane_from_points a b a
   obtain ⟨a', oa⟩ := Space.pull_point a π ha
   obtain ⟨b', ob⟩ := Space.pull_point b π hb
-  have hab' : a' ≠ b' := fun h => hab (Space.over_unique π a' a b ⟨oa, h ▸ ob⟩)
+  have hab' : a' ≠ b' := oa.pull_ne ob hab
   obtain ⟨AB, aAB, bAB⟩ := line_from_points a' b' hab'
   obtain ⟨c', f', h', w₁, w₂, w₃, w₄, w₅, w₆, w₇, w₈, w₉⟩ :=
     cross a' b' AB ⟨aAB, bAB, hab'⟩
@@ -61,25 +61,20 @@ theorem proposition_14 : ∀ (a b : Space.Point), a ≠ b →
   have hh := Space.over_on_plane π h' h oh
   -- the lines from `c` are equal to `cb`, and at right angles in the plane
   set t := Space.dist c b with ht
-  have tb : Space.dist c b = |(c'─b')| := Space.over_dist π c' b' c b ⟨oc, ob⟩
-  have ta : Space.dist c a = t := by
-    rw [ht, tb, Space.over_dist π c' a' c a ⟨oc, oa⟩, segment_symmetric c' a', w₂]
-  have tf : Space.dist c f = t := by rw [ht, tb, Space.over_dist π c' f' c f ⟨oc, of⟩, w₄]
-  have th : Space.dist c h = t := by rw [ht, tb, Space.over_dist π c' h' c h ⟨oc, oh⟩, w₅]
+  have tb : Space.dist c b = |(c'─b')| := oc.dist ob
+  have ta : Space.dist c a = t := by rw [ht, tb, oc.dist oa, segment_symmetric c' a', w₂]
+  have tf : Space.dist c f = t := by rw [ht, tb, oc.dist of, w₄]
+  have th : Space.dist c h = t := by rw [ht, tb, oc.dist oh, w₅]
   have tpos : 0 < t := by
     rw [ht, tb]; exact length_pos_of_ne c' b' (by euclid_finish)
   have nca : a ≠ c := fun e => by rw [e, Space.dist_self] at ta; linarith
   have ncb : b ≠ c := fun e => by rw [e, Space.dist_symm, Space.dist_self] at ht; linarith
   have ncf : f ≠ c := fun e => by rw [e, Space.dist_self] at tf; linarith
   have nch : h ≠ c := fun e => by rw [e, Space.dist_self] at th; linarith
-  have r₁ : Space.angle a c f = ∟ := by
-    rw [Space.over_angle π a' c' f' a c f ⟨oa, oc, of⟩]; exact w₆
-  have r₂ : Space.angle f c b = ∟ := by
-    rw [Space.over_angle π f' c' b' f c b ⟨of, oc, ob⟩]; exact w₇
-  have r₃ : Space.angle b c h = ∟ := by
-    rw [Space.over_angle π b' c' h' b c h ⟨ob, oc, oh⟩]; exact w₈
-  have r₄ : Space.angle h c a = ∟ := by
-    rw [Space.over_angle π h' c' a' h c a ⟨oh, oc, oa⟩]; exact w₉
+  have r₁ : Space.angle a c f = ∟ := by rw [oa.angle oc of]; exact w₆
+  have r₂ : Space.angle f c b = ∟ := by rw [of.angle oc ob]; exact w₇
+  have r₃ : Space.angle b c h = ∟ := by rw [ob.angle oc oh]; exact w₈
+  have r₄ : Space.angle h c a = ∟ := by rw [oh.angle oc oa]; exact w₉
   -- `cl`, `cm` at right angles to the plane, on either side, each equal to `cb`
   -- [Props. 11.12, 1.3]
   obtain ⟨p, hp⟩ := Space.point_off_plane π
@@ -145,9 +140,9 @@ theorem proposition_14 : ∀ (a b : Space.Point), a ≠ b →
     · exact tl
     · exact tm
   · -- `ab` is double `cb`
-    rw [Space.over_dist π a' b' a b ⟨oa, ob⟩, ← between_if a' c' b' w₁, w₂, ht, tb]
+    rw [oa.dist ob, ← between_if a' c' b' w₁, w₂, ht, tb]
   · have : Space.dist a b = t + t := by
-      rw [Space.over_dist π a' b' a b ⟨oa, ob⟩, ← between_if a' c' b' w₁, w₂, ht, tb]
+      rw [oa.dist ob, ← between_if a' c' b' w₁, w₂, ht, tb]
     rw [this]
     linear_combination (-2 : ℝ) * hss
 

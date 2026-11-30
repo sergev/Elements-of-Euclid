@@ -65,7 +65,7 @@ theorem proposition_13 : ∀ (a b : Space.Point), a ≠ b →
   obtain ⟨π, ha, hb, -⟩ := Space.plane_from_points a b a
   obtain ⟨a', oa⟩ := Space.pull_point a π ha
   obtain ⟨b', ob⟩ := Space.pull_point b π hb
-  have hab' : a' ≠ b' := fun h => hab (Space.over_unique π a' a b ⟨oa, h ▸ ob⟩)
+  have hab' : a' ≠ b' := oa.pull_ne ob hab
   obtain ⟨AB, aAB, bAB⟩ := line_from_points a' b' hab'
   -- `ac` double `cb`, the semicircle, `cd` at right angles
   obtain ⟨c', hc', h3⟩ := cut_part 3 (by decide) a' b' AB ⟨aAB, bAB, hab'⟩
@@ -124,27 +124,21 @@ theorem proposition_13 : ∀ (a b : Space.Point), a ≠ b →
   have Rk := RightToPlane.of_on_line x c k CX π ⟨R, xX, cX, kX, hkc⟩
   have Ro := RightToPlane.of_on_line x c o CX π ⟨R, xX, cX, oX, hoc⟩
   -- the distances in space
-  have dk : Space.dist c k = 2 * |(c'─b')| := by
-    rw [hk, Space.over_dist π a' c' a c ⟨oa, oc⟩, hA]
-  have do' : Space.dist c o + Space.dist c o = |(c'─b')| := by
-    rw [ho, Space.over_dist π c' m' c m ⟨oc, om⟩, hM]
-  have de : Space.dist c e = |(c'─d')| := by rw [Space.over_dist π c' e' c e ⟨oc, oe⟩, te]
-  have df : Space.dist c f = |(c'─d')| := by rw [Space.over_dist π c' f' c f ⟨oc, of⟩, tf]
-  have dg : Space.dist c g = |(c'─d')| := by rw [Space.over_dist π c' g' c g ⟨oc, og⟩, tg]
+  have dk : Space.dist c k = 2 * |(c'─b')| := by rw [hk, oa.dist oc, hA]
+  have do' : Space.dist c o + Space.dist c o = |(c'─b')| := by rw [ho, oc.dist om, hM]
+  have de : Space.dist c e = |(c'─d')| := by rw [oc.dist oe, te]
+  have df : Space.dist c f = |(c'─d')| := by rw [oc.dist of, tf]
+  have dg : Space.dist c g = |(c'─d')| := by rw [oc.dist og, tg]
   have nec : e ≠ c := fun h => by rw [h, Space.dist_self] at de; linarith
   have nfc : f ≠ c := fun h => by rw [h, Space.dist_self] at df; linarith
   have ngc : g ≠ c := fun h => by rw [h, Space.dist_self] at dg; linarith
   set sd := Space.dist e f with hsd
   have hs : sd * sd = 6 * (|(c'─b')| * |(c'─b')|) := by
-    rw [hsd, Space.over_dist π e' f' e f ⟨oe, of⟩, h12, te]
+    rw [hsd, oe.dist of, h12, te]
     linarith
   have hs₀ : 0 ≤ sd := Space.dist_nonneg e f
-  have fg : Space.dist f g = sd := by
-    rw [hsd, Space.over_dist π f' g' f g ⟨of, og⟩, Space.over_dist π e' f' e f ⟨oe, of⟩,
-      h₁]
-  have ge : Space.dist g e = sd := by
-    rw [hsd, Space.over_dist π g' e' g e ⟨og, oe⟩, Space.over_dist π e' f' e f ⟨oe, of⟩,
-      h₁, h₂]
+  have fg : Space.dist f g = sd := by rw [hsd, of.dist og, oe.dist of, h₁]
+  have ge : Space.dist g e = sd := by rw [hsd, og.dist oe, oe.dist of, h₁, h₂]
   -- `ke`, `kf`, `kg` are equal to `ef` [Prop. 1.47]
   have toK : ∀ {q : Space.Point}, q.onPlane π → q ≠ c → Space.dist c q = |(c'─d')| →
       Space.dist k q = sd := fun {q} hq hqc hd => by
@@ -180,10 +174,10 @@ theorem proposition_13 : ∀ (a b : Space.Point), a ≠ b →
     · exact toO hf nfc df
     · exact toO hg ngc dg
     · exact dok
-  · rw [Space.over_dist π a' b' a b ⟨oa, ob⟩]
+  · rw [oa.dist ob]
     push_cast at h3
     linarith
-  · rw [Space.over_dist π a' b' a b ⟨oa, ob⟩, hs]
+  · rw [oa.dist ob, hs]
     push_cast at h3
     rw [← h3]
     ring

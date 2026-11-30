@@ -383,21 +383,20 @@ theorem exists_cube : ∀ (a b p : Space.Point) (π : Space.Plane),
   -- the square on `ab` in `π`: its side `ad` at right angles [Prop. 1.46]
   obtain ⟨a', oa⟩ := Space.pull_point a π ha
   obtain ⟨b', ob⟩ := Space.pull_point b π hb
-  have hab' : a' ≠ b' := fun h => hab (Space.over_unique π a' a b ⟨oa, h ▸ ob⟩)
+  have hab' : a' ≠ b' := oa.pull_ne ob hab
   euclid_apply line_from_points a' b' as AB'
   euclid_apply (Elements.Book1.proposition_46 a' b' AB') as (d', e', DE', AD', BE')
   obtain ⟨d, od⟩ := Space.push_point d' π
   have hd := Space.over_on_plane π d' d od
   obtain ⟨AB, oAB⟩ := Space.push_line AB' π
-  have aAB := Space.over_on_line π a' AB' a AB ⟨oa, oAB, by euclid_finish⟩
-  have bAB := Space.over_on_line π b' AB' b AB ⟨ob, oAB, by euclid_finish⟩
-  have dAB : ¬ d.onLine AB := fun h =>
-    (by euclid_finish : ¬ d'.onLine AB') (Space.over_on_line' π d' AB' d AB ⟨od, oAB, h⟩)
+  have aAB := oa.push_on oAB (by euclid_finish)
+  have bAB := ob.push_on oAB (by euclid_finish)
+  have dAB : ¬ d.onLine AB := fun h => (by euclid_finish : ¬ d'.onLine AB') (od.pull_on oAB h)
   have hd₁ : Space.dist a d = Space.dist a b := by
-    rw [Space.over_dist π a' d' a d ⟨oa, od⟩, Space.over_dist π a' b' a b ⟨oa, ob⟩]
+    rw [oa.dist od, oa.dist ob]
     euclid_finish
   have hd₂ : Space.angle d a b = ∟ := by
-    rw [Space.over_angle π d' a' b' d a b ⟨od, oa, ob⟩]
+    rw [od.angle oa ob]
     euclid_finish
   have had : a ≠ d := fun h => dAB (h ▸ aAB)
   -- `ae` at right angles to `π` on the side of `p`, equal to `ab` [Props. 11.12, 1.3]
