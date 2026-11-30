@@ -42,8 +42,8 @@ Produce `FL`, `FE`, make `FM` equal to `KH` and `FN` to `KG` [Prop. 1.3], and co
 [Props. 6.21, 6.26].
 -/
 theorem parallelogram_mn : ∀ (e b l f p q r s : Point) (AB FL EF BL PQ QR RS SP : Line),
-  formParallelogram e b f l AB FL EF BL ∧ formParallelogram p q s r PQ RS SP QR ∧
-  quadrilateral e b l f AB BL FL EF ∧ quadrilateral p q r s PQ QR RS SP ∧
+  (formParallelogram e b f l AB FL EF BL ∧ formParallelogram p q s r PQ RS SP QR ∧
+    quadrilateral e b l f AB BL FL EF ∧ quadrilateral p q r s PQ QR RS SP) ∧
   similarQuadrilaterals e b l f p q r s ∧ |(e─b)| < |(p─q)| →
   ∃ (m n o : Point) (MO NO FO : Line), between f l m ∧ between f e n ∧
   formParallelogram f m n o FL NO EF MO ∧ distinctPointsOnLine f o FO ∧ b.onLine FO ∧
@@ -62,15 +62,18 @@ by
   -- [Prop. 6.21]
   obtain ⟨o, NO, MO, hmn, s₂, harea⟩ := parallelogram_copy f n m p q r s EF FL PQ QR RS SP
     (by euclid_finish)
-  have s₀ : similarQuadrilaterals e b l f p q r s := ⟨by euclid_finish, ‹_›, ‹_›, ‹_›, ‹_›⟩
+  have s₀ : similarQuadrilaterals e b l f p q r s :=
+    ⟨⟨‹_›, ‹_›, ‹_›, ‹_›⟩, ‹_›, ‹_›, ‹_›, ‹_›⟩
   have s₃ := proposition_21' f n o m s p q r f e b l
     ⟨similarQuadrilaterals_symm s₂, similarQuadrilaterals_rot' s₀⟩
   -- so `EL`, `MN` are about the same diagonal [Prop. 6.26]
-  have := proposition_26 f n o m e b l EF MO FL NO AB BL ⟨by euclid_finish,
-    by euclid_finish, ‹_›, ‹_›, s₃⟩
+  have hp : formParallelogram f n m o EF MO FL NO ∧ formParallelogram f e l b EF BL FL AB :=
+    by euclid_finish
+  have := proposition_26 f n o m e b l EF MO FL NO AB BL ⟨hp.1, hp.2, ‹_›, ‹_›, s₃⟩
   euclid_apply (line_from_points f o) as FO
-  exact ⟨m, n, o, MO, NO, FO, ‹_›, ‹_›, by euclid_finish, by euclid_finish,
-    by euclid_finish, this, harea⟩
+  have hf : formParallelogram f m n o FL NO EF MO ∧ distinctPointsOnLine f o FO ∧
+    b.onLine FO := by euclid_finish
+  exact ⟨m, n, o, MO, NO, FO, ‹_›, ‹_›, hf.1, hf.2.1, hf.2.2, this, harea⟩
 
 /--
 The gnomon of Prop. 6.29: `e` halves `ab`; `ebfl` is about the diagonal `fo` of
@@ -147,24 +150,25 @@ by
   -- `GH` is similar to `EL` [Prop. 6.21], and greater: `KH` exceeds `FL`
   -- [Prop. 6.20 corollary, 5.14]
   have s₀ : similarQuadrilaterals d₁ d₂ d₃ d₄ e b l f :=
-    ⟨by euclid_finish, ‹_›, ‹_›, ‹_›, ‹_›⟩
+    ⟨⟨‹_›, ‹_›, ‹_›, ‹_›⟩, ‹_›, ‹_›, ‹_›, ‹_›⟩
   have s₂ : similarQuadrilaterals d₁ d₂ d₃ d₄ p q r s :=
-    ⟨by euclid_finish, ‹_›, ‹_›, ‹_›, ‹_›⟩
+    ⟨⟨‹_›, ‹_›, ‹_›, ‹_›⟩, ‹_›, ‹_›, ‹_›, ‹_›⟩
   have s₃ := proposition_21' e b l f d₁ d₂ d₃ d₄ p q r s
     ⟨similarQuadrilaterals_symm s₀, similarQuadrilaterals_symm s₂⟩
   obtain ⟨-, -, -, -, q₁⟩ := proposition_20_corollary p q r s e b l f PQ QR RS SP AB BL FL
     EF ⟨by euclid_finish, by euclid_finish, similarQuadrilaterals_symm s₃⟩
-  have hC : 0 < Triangle.area △c₁:c₂:c₄ := size_triangle_pos (L := C₁₂) (by euclid_finish)
-    (by euclid_finish)
-  have hC' : 0 < Triangle.area △c₄:c₂:c₃ := size_triangle_pos (L := C₂₄)
-    (by euclid_finish) (by euclid_finish)
+  have hc : ¬(c₄.onLine C₁₂) ∧ c₄ ≠ c₂ ∧ ¬(c₃.onLine C₂₄) := by euclid_finish
+  have hC : 0 < Triangle.area △c₁:c₂:c₄ :=
+    size_triangle_pos (L := C₁₂) ⟨‹_›, ‹_›, ‹_›⟩ hc.1
+  have hC' : 0 < Triangle.area △c₄:c₂:c₃ :=
+    size_triangle_pos (L := C₂₄) ⟨‹_›, ‹_›, hc.2.1⟩ hc.2.2
   have hpq : |(e─b)| < |(p─q)| := q₁.lt (by
     rw [size_quadrilateral, size_quadrilateral]
     area_linarith)
   -- `MN`, equal and similar to `GH`, about the same diagonal as `EL`
   obtain ⟨m, n, o, MO, NO, FO, hm, hn, hmn, hFO, hb, hfo, hmna⟩ :=
-    parallelogram_mn e b l f p q r s AB FL EF BL PQ QR RS SP ⟨by euclid_finish,
-      by euclid_finish, by euclid_finish, by euclid_finish, s₃, hpq⟩
+    parallelogram_mn e b l f p q r s AB FL EF BL PQ QR RS SP ⟨by euclid_finish, s₃, hpq⟩
+
   have : ¬(AB.intersectsLine NO) := by
     have := Elements.Book1.proposition_30 NO AB FL (by euclid_finish)
     euclid_finish

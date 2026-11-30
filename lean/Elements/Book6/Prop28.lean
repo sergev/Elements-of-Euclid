@@ -170,12 +170,13 @@ by
   euclid_apply (parallelogram_area g x o y GX OY GO XY)
   euclid_apply (parallelogram_area p q s r PQ RS SP QR)
   euclid_apply (Elements.Book1.proposition_4 g o x s p r GO XO GX SP PR RS)
-  have hrs : 0 < size (r─s) := size_segment_pos.mpr (by euclid_finish)
-  have hsp : 0 < size (s─p) := size_segment_pos.mpr (by euclid_finish)
-  have hpq : 0 < size (p─q) := size_segment_pos.mpr (by euclid_finish)
-  have hqr : 0 < size (q─r) := size_segment_pos.mpr (by euclid_finish)
-  refine ⟨y, OY, XY, by euclid_finish, ⟨by euclid_finish, .of_sizes hrs hsp,
-    .of_sizes hsp hpq, .of_sizes hpq hqr, .of_sizes hqr hrs⟩, ?_⟩
+  obtain ⟨hrs, hsp, hpq, hqr, ers, esp, epq, eqr, hg, ha⟩ : r ≠ s ∧ s ≠ p ∧ p ≠ q ∧ q ≠ r ∧
+      |(r─s)| = |(x─g)| ∧ |(s─p)| = |(g─o)| ∧ |(p─q)| = |(o─y)| ∧ |(q─r)| = |(y─x)| ∧
+      formParallelogram g x o y GX OY GO XY ∧ equiangularQuadrilaterals s p q r g o y x := by
+    euclid_finish
+  rw [← size_segment_pos] at hrs hsp hpq hqr
+  refine ⟨y, OY, XY, hg, ⟨ha, .of_sizes hrs hsp ers esp, .of_sizes hsp hpq esp epq,
+    .of_sizes hpq hqr epq eqr, .of_sizes hqr hrs eqr ers⟩, ?_⟩
   area_linarith
 
 /--
@@ -186,8 +187,8 @@ it is equal and similar to `KM`, so similar to `GB`, and about the same diagonal
 [Props. 6.21, 6.26].
 -/
 theorem parallelogram_gq : ∀ (e b f g p q r s : Point) (AB GF GE BF PQ QR RS SP : Line),
-  formParallelogram g f e b GF AB GE BF ∧ formParallelogram p q s r PQ RS SP QR ∧
-  quadrilateral e b f g AB BF GF GE ∧ quadrilateral p q r s PQ QR RS SP ∧
+  (formParallelogram g f e b GF AB GE BF ∧ formParallelogram p q s r PQ RS SP QR ∧
+    quadrilateral e b f g AB BF GF GE ∧ quadrilateral p q r s PQ QR RS SP) ∧
   similarQuadrilaterals e b f g p q r s ∧ |(p─q)| < |(e─b)| →
   ∃ (o x y : Point) (OQ XY GB : Line), between g o e ∧ between g x f ∧
   formParallelogram g x o y GF OQ GE XY ∧ distinctPointsOnLine g b GB ∧ y.onLine GB ∧
@@ -204,16 +205,19 @@ by
   -- [Prop. 6.21]
   obtain ⟨y, OQ, XY, hgq, s₂, harea⟩ := parallelogram_copy g o x p q r s GE GF PQ QR RS SP
     (by euclid_finish)
-  have s₀ : similarQuadrilaterals e b f g p q r s := ⟨by euclid_finish, ‹_›, ‹_›, ‹_›, ‹_›⟩
+  have s₀ : similarQuadrilaterals e b f g p q r s :=
+    ⟨⟨‹_›, ‹_›, ‹_›, ‹_›⟩, ‹_›, ‹_›, ‹_›, ‹_›⟩
   have s₃ := proposition_21' g e b f s p q r g o y x
     ⟨similarQuadrilaterals_rot' s₀, similarQuadrilaterals_symm s₂⟩
   -- so `GQ` and `GB` are about the same diagonal [Prop. 6.26]
-  have := proposition_26 g e b f o y x GE BF GF AB OQ XY ⟨by euclid_finish,
-    by euclid_finish, ‹_›, ‹_›, s₃⟩
-
+  have hp : formParallelogram g e f b GE BF GF AB ∧ formParallelogram g o x y GE XY GF OQ :=
+    by euclid_finish
+  have := proposition_26 g e b f o y x GE BF GF AB OQ XY ⟨hp.1, hp.2, ‹_›, ‹_›, s₃⟩
   euclid_apply (line_from_points g b) as GB
-  exact ⟨o, x, y, OQ, XY, GB, ‹_›, ‹_›, by euclid_finish, by euclid_finish,
-    by euclid_finish, this, harea⟩
+  have hf : formParallelogram g x o y GF OQ GE XY ∧ distinctPointsOnLine g b GB ∧
+    y.onLine GB := by euclid_finish
+  exact ⟨o, x, y, OQ, XY, GB, ‹_›, ‹_›, hf.1, hf.2.1, hf.2.2, this, harea⟩
+
 
 /--
 To apply to a given straight line `ab` a parallelogram `tqar` (on `ar`) equal to a given
@@ -263,24 +267,26 @@ by
   -- `KM` is similar to `GB` [Prop. 6.21], and less: `KL` is less than `GE` [Prop. 6.20
   -- corollary, 5.14]
   have s₀ : similarQuadrilaterals d₁ d₂ d₃ d₄ e b f g :=
-    ⟨by euclid_finish, ‹_›, ‹_›, ‹_›, ‹_›⟩
+    ⟨⟨‹_›, ‹_›, ‹_›, ‹_›⟩, ‹_›, ‹_›, ‹_›, ‹_›⟩
   have s₂ : similarQuadrilaterals d₁ d₂ d₃ d₄ p q r s :=
-    ⟨by euclid_finish, ‹_›, ‹_›, ‹_›, ‹_›⟩
+    ⟨⟨‹_›, ‹_›, ‹_›, ‹_›⟩, ‹_›, ‹_›, ‹_›, ‹_›⟩
   have s₃ := proposition_21' e b f g d₁ d₂ d₃ d₄ p q r s
     ⟨similarQuadrilaterals_symm s₀, similarQuadrilaterals_symm s₂⟩
   obtain ⟨-, -, -, -, q₁⟩ := proposition_20_corollary e b f g p q r s AB BF GF GE PQ QR RS
     SP ⟨by euclid_finish, by euclid_finish, s₃⟩
-  have hC : 0 < Triangle.area △c₁:c₂:c₄ := size_triangle_pos (L := C₁₂) (by euclid_finish)
-    (by euclid_finish)
-  have hC' : 0 < Triangle.area △c₄:c₂:c₃ := size_triangle_pos (L := C₂₄)
-    (by euclid_finish) (by euclid_finish)
+  have hc : ¬(c₄.onLine C₁₂) ∧ c₄ ≠ c₂ ∧ ¬(c₃.onLine C₂₄) := by euclid_finish
+  have hC : 0 < Triangle.area △c₁:c₂:c₄ :=
+    size_triangle_pos (L := C₁₂) ⟨‹_›, ‹_›, ‹_›⟩ hc.1
+  have hC' : 0 < Triangle.area △c₄:c₂:c₃ :=
+    size_triangle_pos (L := C₂₄) ⟨‹_›, ‹_›, hc.2.1⟩ hc.2.2
   have hpq : |(p─q)| < |(e─b)| := q₁.lt (by
     rw [size_quadrilateral, size_quadrilateral]
     area_linarith)
   -- `GQ`, equal and similar to `KM`, about the diagonal `GB`
   obtain ⟨o, x', y', OQ, XY', GB, ho, hx', hgq, hGB, hy', hgy, hgqa⟩ :=
-    parallelogram_gq e b f g p q r s AB GF GE BF PQ QR RS SP ⟨by euclid_finish,
-      by euclid_finish, by euclid_finish, by euclid_finish, s₃, hpq⟩
+    parallelogram_gq e b f g p q r s AB GF GE BF PQ QR RS SP ⟨by euclid_finish, s₃, hpq⟩
+
+
   -- the gnomon is equal to `C`, and so is `TR` [Props. 1.43, 6.1]
   obtain ⟨r₀, s₀', t, ht, hs', hr₀, harea⟩ := gnomon a b e f g h o x' y' AB GF GE BF AH OQ
     XY' GB ⟨‹_›, ‹_›, by euclid_finish, by euclid_finish, hGB, hy', hgy, hgq, ho, hx'⟩
