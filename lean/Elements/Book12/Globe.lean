@@ -623,22 +623,6 @@ theorem feet_congr (E : Equator π o o' α k v L K) (T : Turned π o' v P (2 ^ k
 end
 
 section
-variable {X Y Z W K : Type} [Magnitude K] [Kind K] [Figure X K] [Figure Y K] [Figure Z K]
-  [Figure W K]
-
-/-- If the third is less than the fourth, the first is less than the second [Def. 5.5].
--/
-theorem Proportional.lt_of_lt {p : X} {q : Y} {r : Z} {s : W} (h : p ∶ q ∷ r ∶ s)
-    (hrs : size r < size s) : size p < size q := by
-  obtain ⟨hp, hq, hr, hs, H⟩ := h
-  have := (H.lt 1 1).mpr (by
-    rw [Magnitude.one_mult, Magnitude.one_mult]; exact mag_lt.mpr hrs)
-  rw [Magnitude.one_mult, Magnitude.one_mult] at this
-  exact mag_lt.mp this
-
-end
-
-section
 variable {π : Space.Plane} {o : Space.Point} {o' : Point} {α : Circle} {k : ℕ}
   {v : ℕ → Point} {L : ℕ → Line} {K : ℕ → Space.Point} {P : Space.Point}
   {f : ℕ → ℕ → Point} {F S : ℕ → ℕ → Space.Point}

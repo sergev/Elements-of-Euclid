@@ -23,7 +23,6 @@ by
   euclid_apply (Elements.Book1.proposition_10 a c' AC) as e
   euclid_apply (circle_from_points e a) as α
   euclid_apply (point_on_circle_if e a c' α)
-  euclid_apply (circle_points_between a c' b α)
   -- draw `BD` from `b` at right angles to `AC'` [Prop. 1.11], meeting the circle at `d'`
   euclid_apply (Elements.Book1.proposition_11 a c' b AC) as f
   euclid_apply (line_from_points b f) as BD
@@ -36,7 +35,7 @@ by
   euclid_apply (line_from_points d' a) as DA
   euclid_apply (line_from_points c' d') as CD
   have h₁ := proposition_8_corollary d' a c' b DA AC CD BD (by euclid_finish)
-  have e₁ : size (b─c') = size (c─d) := ‹_›
-  exact ⟨b, d', h₁.congr rfl rfl rfl e₁⟩
+  exact ⟨b, d', h₁.congr⟩
+
 
 end Elements.Book6

@@ -1,5 +1,4 @@
 import SystemE
-import Elements.Book1.Prop29
 import Elements.Book1.Prop30
 import Elements.Book6.Prop04
 import Elements.Book6.Prop12
@@ -20,12 +19,7 @@ theorem proposition_24_one : ∀ (a b c d e f g : Point) (AB CD DA BC EF FG : Li
 by
   euclid_intros
   euclid_apply (line_from_points a c) as AC
-  euclid_assert between a e b
-  euclid_assert between a g d
   euclid_apply (Elements.Book1.proposition_30 FG AB CD)
-  euclid_apply (Elements.Book1.proposition_30 EF DA BC)
-  euclid_assert e.sameSide a FG
-  euclid_assert g.sameSide a EF
   -- `EF` is parallel to the side `BC` of the triangle `ABC`: `BE : EA :: CF : FA`, and
   -- `FG` to the side `CD` of `ACD`: `CF : FA :: DG : GA` [Prop. 6.2]
   have h₁ := proposition_2 a b c e f AB BC AC EF (by euclid_finish)
@@ -37,29 +31,23 @@ by
   -- `AGF`, and `ACB` to `AFE` [Prop. 1.32]
   euclid_apply (Elements.Book1.proposition_29_exterior g d a f c FG CD AC)
   euclid_apply (Elements.Book1.proposition_29_exterior e b a f c EF BC AC)
-  euclid_apply (equal_angles c f a d d AC CD)
-  euclid_apply (equal_angles c f a b b AC BC)
   euclid_apply (equal_angles a b e d g AB DA)
-  euclid_apply (equal_angles a d g c f DA AC)
-  euclid_apply (equal_angles a b e c f AB AC)
   euclid_apply (line_from_points a f) as AF
   euclid_apply (triangle_angles a d c DA CD AC)
   euclid_apply (triangle_angles a g f DA FG AC)
   euclid_apply (triangle_angles a c b AC BC AB)
   euclid_apply (triangle_angles a f e AC EF AB)
-  euclid_apply (sum_angles_onlyif c b d a BC CD)
-  euclid_apply (sum_angles_onlyif f e g a EF FG)
   -- `AD : DC :: AG : GF`, `DC : CA :: GF : FA`, `AC : CB :: AF : FE`,
   -- `CB : BA :: FE : EA` [Prop. 6.4]
   obtain ⟨-, h₄, h₅, -⟩ := proposition_4 a d c a g f DA CD AC DA FG AC (by euclid_finish)
   obtain ⟨-, h₆, h₇, -⟩ := proposition_4 a c b a f e AC BC AB AC EF AB (by euclid_finish)
   -- via equality, `DC : CB :: GF : FE` [Prop. 5.22]
-  have h₈ := h₅.exAequali (h₆.congr (by size_perm) rfl (by size_perm) rfl)
+  have h₈ := h₅.exAequali (h₆.congr)
   refine ⟨by euclid_finish, ?_, ?_, ?_, ?_⟩
-  · exact h₃.inv.congr (by size_perm) (by size_perm) (by size_perm) (by size_perm)
-  · exact h₇.inv.congr (by size_perm) (by size_perm) (by size_perm) (by size_perm)
-  · exact h₈.inv.congr (by size_perm) (by size_perm) (by size_perm) (by size_perm)
-  · exact h₄.inv.congr (by size_perm) (by size_perm) (by size_perm) (by size_perm)
+  · exact h₃.inv.congr
+  · exact h₇.inv.congr
+  · exact h₈.inv.congr
+  · exact h₄.inv.congr
 
 /--
 In any parallelogram `abdc` (vertices `a`, `b`, `c`, `d` in order) the parallelograms

@@ -18,16 +18,12 @@ theorem proposition_26 : ∀ (a b c d e f g : Point) (AB CD DA BC EF FG : Line),
 by
   euclid_intros
   euclid_apply (Elements.Book1.proposition_30 FG CD AB)
-  euclid_apply (Elements.Book1.proposition_30 EF BC DA)
   -- if not, let `AHC` be the diagonal, `GF` produced meeting it at `h`, and `HK` drawn
   -- through `h` parallel to `AD` [Prop. 1.31]
   by_contra
   euclid_apply (line_from_points a c) as AC
-  euclid_apply (parallel_meets a FG AB AC)
   euclid_apply (intersection_lines FG AC) as h
-  euclid_assert between a h c
   euclid_apply (Elements.Book1.proposition_31 h a d DA) as KH
-  euclid_apply (parallel_meets a KH DA AB)
   euclid_apply (intersection_lines KH AB) as k
   euclid_apply (Elements.Book1.proposition_30 KH BC DA)
   -- `ABCD` is about the same diagonal as `KG`: `DA : AB :: GA : AK` [Prop. 6.24]; and
@@ -36,10 +32,8 @@ by
     (by euclid_finish)
   -- so `AE` is equal to `AK` [Props. 5.11, 5.9], the lesser to the greater: impossible
   have : |(a─k)| = |(a─e)| := (h₁.symm.trans ‹(d─a) ∶ (a─b) ∷ (g─a) ∶ (a─e)›).eq_right rfl
-  euclid_assert between a k b
-  have := proposition_1_ray_eq a k e AB (by euclid_finish)
+  have := ray_eq a k e AB (by euclid_finish)
   subst this
-  euclid_assert KH = EF
   euclid_finish
 
 end Elements.Book6

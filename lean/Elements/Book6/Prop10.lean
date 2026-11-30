@@ -32,15 +32,10 @@ by
   euclid_apply (Elements.Book1.proposition_31 d b c BC) as DF
   euclid_apply (Elements.Book1.proposition_31 e b c BC) as EG
   euclid_apply (Elements.Book1.proposition_31 d a b AB) as DK
-  euclid_apply (parallel_meets b DF BC AB)
   euclid_apply (intersection_lines DF AB) as f
-  euclid_apply (parallel_meets b EG BC AB)
   euclid_apply (intersection_lines EG AB) as g
-  euclid_apply (parallel_meets g DK AB EG)
   euclid_apply (intersection_lines DK EG) as h
-  euclid_apply (parallel_meets b DK AB BC)
   euclid_apply (intersection_lines DK BC) as k
-  euclid_assert DF ≠ EG
   euclid_apply (Elements.Book1.proposition_30 DF EG BC)
   euclid_assert between a f g
   euclid_assert between f g b
@@ -56,17 +51,7 @@ by
   -- [Prop. 6.2]
   have h₂ := proposition_2 a g e f d AB EG AC DF
     ⟨by euclid_finish, ‹_›, by euclid_finish, ‹_›, ‹_›, by euclid_finish⟩
-  have e₁ : size (c─e) = size (q─s) := by
-    rw [size_segment, size_segment, segment_symmetric c e]; euclid_finish
-  have e₂ : size (e─d) = size (s─r) := by
-    rw [size_segment, size_segment, segment_symmetric e d]; euclid_finish
-  have e₃ : size (d─a) = size (r─p) := by
-    rw [size_segment, size_segment, segment_symmetric d a]; euclid_finish
-  have e₄ : size (k─h) = size (b─g) := by
-    rw [size_segment, size_segment, segment_symmetric k h]; euclid_finish
-  have e₅ : size (h─d) = size (g─f) := by
-    rw [size_segment, size_segment, segment_symmetric h d]; euclid_finish
-  exact ⟨f, g, ‹_›, ‹_›, ‹_›, ‹_›, h₁.symm.congr e₁ e₂ e₄ e₅,
-    h₂.symm.congr e₂ e₃ rfl rfl⟩
+  exact ⟨f, g, ‹_›, ‹_›, ‹_›, ‹_›, h₁.symm.congr, h₂.symm.congr⟩
+
 
 end Elements.Book6

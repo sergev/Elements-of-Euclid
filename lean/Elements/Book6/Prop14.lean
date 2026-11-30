@@ -22,7 +22,6 @@ by
   euclid_apply (Elements.Book1.proposition_13 g b e d BG DE)
   euclid_apply (Elements.Book1.proposition_14 d b f g DE FB BG)
   subst ‹FB = BG›
-  euclid_apply (parallel_meets e AF DE CE)
   euclid_apply (intersection_lines AF CE) as h
   have h₁ := proposition_1' f d b e a h AF DE AD FB CE (by euclid_finish)
   have h₂ := proposition_1' e g b f c h CE FB CG DE AF (by euclid_finish)

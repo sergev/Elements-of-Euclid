@@ -45,11 +45,8 @@ theorem proposition_8 : ∀ (a b c d : Point) (AB BC CA AD : Line),
 by
   euclid_intros
   euclid_apply (proposition_8_between a b c d AB BC CA)
-  euclid_apply (equal_angles b a a c d AB BC)
-  euclid_apply (equal_angles c a a b d CA BC)
   euclid_apply (triangle_angles a b c AB BC CA)
   euclid_apply (triangle_angles d b a BC AB AD)
-  euclid_apply (triangle_angles d a c AD CA BC)
   -- the angle `BAC` is equal to `ADB`, being right, and that at `b` is common: the
   -- remaining `ACB` is equal to `BAD` [Prop. 1.32]; `ABC` is equiangular to `DBA`, and
   -- has the sides about the equal angles proportional [Prop. 6.4]: they are similar
@@ -68,6 +65,6 @@ by
   obtain ⟨-, -, -, -, -, h⟩ := proposition_8 a b c d AB BC CA AD (by euclid_finish)
   -- `AD : DB :: CD : DA` in the similar triangles `DBA`, `DAC`, and inversely
   -- [Prop. 5.7 corollary]
-  exact h.inv.congr (by size_perm) (by size_perm) rfl (by size_perm)
+  exact h.inv.congr
 
 end Elements.Book6

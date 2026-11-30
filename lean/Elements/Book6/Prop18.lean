@@ -66,8 +66,8 @@ by
   obtain ⟨-, h₄, h₅, h₆⟩ := proposition_4 f d e g b h DF DE EF BG BH HG
     (by euclid_finish)
   -- via equality, `CD : DE :: AB : BH` and `EF : FC :: HG : GA` [Prop. 5.22]
-  have h₇ := h₂.exAequali (h₄.congr (by size_perm) rfl (by size_perm) rfl)
-  have h₈ := h₆.exAequali (h₃.congr (by size_perm) rfl (by size_perm) rfl)
+  have h₇ := h₂.exAequali (h₄.congr)
+  have h₈ := h₆.exAequali (h₃.congr)
   exact ⟨g, h, BH, HG, GA, by euclid_finish, ‹_›, by euclid_finish, h₁, h₇, h₅, h₈⟩
 
 /-- To describe on a given straight line `ab` a quadrilateral `abhg` similar, and

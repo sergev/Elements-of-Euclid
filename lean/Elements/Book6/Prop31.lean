@@ -32,9 +32,9 @@ by
   obtain ⟨⟨-, h₁, -, -⟩, ⟨-, -, h₂, -⟩, -⟩ := proposition_8 a b c d AB BC CA AD
     (by euclid_finish)
   have h₁ : (b─c) ∶ (b─a) ∷ (b─a) ∶ (b─d) :=
-    h₁.inv.congr (by size_perm) (by size_perm) (by size_perm) (by size_perm)
+    h₁.inv.congr
   have h₂ : (b─c) ∶ (a─c) ∷ (a─c) ∶ (d─c) :=
-    h₂.congr rfl (by size_perm) rfl (by size_perm)
+    h₂.congr
   -- so `CB : BD` as the figure on `CB` to that on `BA`, and `BC : CD` as the figure on
   -- `BC` to that on `CA` [Prop. 6.19 corollary]
   have h₃ := proposition_19_corollary p b c q b a b d PB BC PC QB AB QA
@@ -53,12 +53,9 @@ by
   rw [e₁] at h₅
   -- and `BC : BC :: P : P` [Def. 5.5]; so the figures on `BA`, `AC` together have to the
   -- figure on `BC` the same ratio as it has, and are equal to it [Props. 5.11, 5.9]
-  have h₆ : Proportion (mag (b─c) hbc) (mag (b─c) hbc) (mag (△p:b:c) hp)
-      (mag (△p:b:c) hp) := Proportion.of_imp
-    (fun _ _ h => mult_lt_mult_left _ (lt_of_mult_lt_mult_left h))
-    (fun _ _ h => by rw [mult_inj_left h])
-    (fun _ _ h => mult_lt_mult_left _ (lt_of_mult_lt_mult_left h))
+  have h₆ := (Proportional.of_equals hbc hp rfl rfl).elim hbc hbc hp hp
   have h₇ := Elements.Book5.proposition_9 (Elements.Book5.proposition_11 h₅.symm h₆)
+
   have := Kind.of_inj.mp ((Kind.of_add hq hr).trans h₇)
   exact this.symm
 

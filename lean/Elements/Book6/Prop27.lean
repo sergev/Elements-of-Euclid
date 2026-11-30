@@ -16,14 +16,11 @@ by
   euclid_intros
   obtain ⟨hac, hcb, h₁, h₂, hp⟩ := proposition_1' p a c b l h LH AB AG CD BE
     (by euclid_finish)
-  have := (hp.eq 1 1).mp (by rw [one_mult, one_mult]; exact mag_congr ‹_›)
-  rw [one_mult, one_mult] at this
-  have := mag_inj.mp this
+  have := Proportional.eq_of_eq ⟨hac, hcb, h₁, h₂, hp⟩ ‹_›
   rw [size_quadrilateral, size_quadrilateral] at this
   euclid_apply (parallelogram_area p h c b LH AB CD BE)
   area_linarith
 
-set_option maxHeartbeats 1000000 in
 /--
 Of the parallelograms applied to a straight line `ab` and falling short by parallelograms
 similar, and similarly laid down, to the one on half of it, the greatest is the one on
@@ -39,49 +36,18 @@ theorem proposition_27 : ∀ (a b c d e f g h k l : Point) (AB DE AG CD BE KM LH
   ▱ l:f:a:k < ▱ g:d:a:c :=
 by
   euclid_intros
-  euclid_apply (parallelogram_same_side f h k b LH AB KM BE)
   -- `BK` is less than `BC`, so `BH` than `BE` [Prop. 5.14]
-  have hbh : |(b─h)| < |(b─e)| := by
-    obtain ⟨heb, hbc, hhb, hbk, r⟩ := ‹(e─b) ∶ (b─c) ∷ (h─b) ∶ (b─k)›
-    have r := Elements.Book5.proposition_14 r
-    have hkc : |(b─k)| < |(b─c)| := by
-      have := between_if c k b ‹_›
-      have : 0 < |(c─k)| := size_segment_pos.mpr (by euclid_finish)
-      have := segment_symmetric c b
-      have := segment_symmetric k b
-      linarith
-    rcases lt_trichotomy (mag (h─b) hhb) (mag (e─b) heb) with x | x | x
-    · have y : |(h─b)| < |(e─b)| := mag_lt.mp x
-      have := segment_symmetric h b
-      have := segment_symmetric e b
-      linarith
-    · have y : |(b─c)| = |(b─k)| := mag_inj.mp (r.2.1 x.symm)
-      linarith
-    · have y : |(b─c)| < |(b─k)| := mag_lt.mp (r.2.2 x)
-      linarith
-  have : between b h e := by
-    euclid_apply (between_points b h e BE)
-    rcases ‹between b h e ∨ between h b e ∨ between b e h› with x | x | x
-    · exact x
-    · euclid_finish
-    · euclid_apply (between_if b e h)
-      have := segment_gte_zero (e─h)
-      linarith
+  have hbh : |(h─b)| < |(e─b)| := ‹(e─b) ∶ (b─c) ∷ (h─b) ∶ (b─k)›.lt_first
+    (show |(b─k)| < |(b─c)| by euclid_finish)
+  euclid_apply (ray_between b h e BE)
   -- `DB`, `FB` are similar: they are about the same diagonal [Prop. 6.26]
   have : formParallelogram b k h f AB LH BE KM := by euclid_finish
   have hf := proposition_26 b c d e k f h AB DE BE CD KM LH ⟨by euclid_finish,
     this, by euclid_finish, by euclid_finish, by euclid_finish, ‹_›, ‹_›, ‹_›,
     ‹_›⟩
   euclid_apply (line_from_points d b) as DB
-  euclid_apply (parallel_meets c LH AB CD)
   euclid_apply (intersection_lines LH CD) as p
-  euclid_apply (parallel_meets e KM BE DE)
   euclid_apply (intersection_lines KM DE) as m
-  euclid_assert between d p c
-  euclid_assert f.sameSide d AB
-  euclid_assert f.sameSide b DE
-  euclid_assert m.sameSide d AB
-  euclid_assert k.sameSide b DE
   euclid_apply (between_points m f k KM)
   have : between m f k := by
     rcases ‹between m f k ∨ between f m k ∨ between m k f› with x | x | x
@@ -92,7 +58,6 @@ by
       exact absurd this (pasch_3 m k f AB ⟨x, ‹k.onLine AB›⟩)
   euclid_assert between d m e
   euclid_assert between l p f
-  euclid_assert between p f h
   euclid_apply (Elements.Book1.proposition_30 DE LH AB)
   euclid_apply (Elements.Book1.proposition_30 CD KM BE)
   -- the complement `CF` is equal to `FE` [Prop. 1.43]

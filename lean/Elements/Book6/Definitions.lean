@@ -200,6 +200,11 @@ macro "size_perm" : tactic => `(tactic| first
   | exact (size_triangle_swap _ _ _).trans (size_triangle_rot _ _ _)
   | exact (size_triangle_rot _ _ _).trans (size_triangle_swap _ _ _))
 
+/-- `size p = size q`: the same figure (`size_perm`), or equal by the figure. -/
+macro "size_eq" : tactic => `(tactic| first
+  | size_perm
+  | (simp only [size_segment, size_angle, size_triangle]; euclid_finish))
+
 namespace Proportional
 
 theorem intro {p : X} {q : Y} {r : Z} {s : W} (hp : 0 < size p) (hq : 0 < size q)
@@ -213,10 +218,12 @@ theorem elim {p : X} {q : Y} {r : Z} {s : W} (h : p ∶ q ∷ r ∶ s) (hp : 0 <
     Proportion (mag p hp) (mag q hq) (mag r hr) (mag s hs) :=
   let ⟨_, _, _, _, h⟩ := h; h
 
-/-- Figures of equal sizes are proportional alike. -/
+/-- Figures of equal sizes are proportional alike. The equalities not given are found:
+the same figure with its points in another order, or equal by the figure (`size_eq`). -/
 theorem congr {p p' : X} {q q' : Y} {r r' : Z} {s s' : W} (h : p ∶ q ∷ r ∶ s)
-    (hp : size p = size p') (hq : size q = size q') (hr : size r = size r')
-    (hs : size s = size s') : p' ∶ q' ∷ r' ∶ s' := by
+    (hp : size p = size p' := by size_eq) (hq : size q = size q' := by size_eq)
+    (hr : size r = size r' := by size_eq) (hs : size s = size s' := by size_eq) :
+    p' ∶ q' ∷ r' ∶ s' := by
   obtain ⟨hp₀, hq₀, hr₀, hs₀, h⟩ := h
   refine ⟨hp ▸ hp₀, hq ▸ hq₀, hr ▸ hr₀, hs ▸ hs₀, ?_⟩
   rwa [mag_congr hp.symm, mag_congr hq.symm, mag_congr hr.symm, mag_congr hs.symm]

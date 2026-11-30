@@ -28,21 +28,6 @@ theorem _root_.Elements.Book11.IsPgram.half {a b c d : Space.Point}
   exact ⟨π, AB, AD, aπ, bπ, cπ, dπ, ha, hb, ha', hd', hab, had, fun h => h₁ d h hd,
     fun h => h₁ c h hc, fun h => h₂ b h hb', fun h => h₂ c h hc', h⟩
 
-section
-variable {X Y Z W : Type} {K L : Type} [Magnitude K] [Kind K] [Magnitude L] [Kind L]
-  [Figure X K] [Figure Y K] [Figure Z L] [Figure W L]
-
-/-- If the first is equal to the second, the third is equal to the fourth (Def. 5.5). -/
-theorem Proportional.eq_of_eq {p : X} {q : Y} {r : Z} {s : W} (h : p ∶ q ∷ r ∶ s)
-    (e : size p = size q) : size r = size s := by
-  obtain ⟨hp, hq, hr, hs, H⟩ := h
-  have := (H.eq 1 1).mp
-    (by rw [Magnitude.one_mult, Magnitude.one_mult]; exact mag_congr e)
-  rw [Magnitude.one_mult, Magnitude.one_mult] at this
-  exact mag_inj.mp this
-
-end
-
 /-- The perpendicular from a point `a` to a plane `π` it is not in [Prop. 11.11]. -/
 theorem exists_height {a : Space.Point} {π : Space.Plane} (h : ¬ a.onPlane π) :
     ∃ t, ApexHeight a π t := by

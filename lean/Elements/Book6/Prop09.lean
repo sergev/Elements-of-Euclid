@@ -29,13 +29,11 @@ by
   -- `DE`, `EC`, … equal to `AD`: `AC` is `AD` taken `m` times [Prop. 1.3]
   obtain ⟨c, hac, hcAC, hdc, hlen⟩ := multiple_on_line' (k + 1) ‹a.onLine AC›
     ‹d.onLine AC› had
-  have hadc : between a d c := by
-    rcases hdc with h | h
-    · exact h
-    · subst h
-      have h₁ := mult_inj_left (hlen.symm.trans (one_mult _).symm)
-      have := k.pos
-      exact absurd (congrArg PNat.val h₁) (by rw [PNat.add_coe, PNat.one_coe]; omega)
+  have hlt : mag (a─d) had < mag (a─c) hac := by rw [hlen, mult_succ]; exact lt_add' _ _
+  have hadc : between a d c := ray_between a d c AC ⟨‹_›, ‹_›, hcAC, by euclid_finish,
+    by euclid_finish, mag_lt.mp hlt⟩
+
+
   -- so `DC` is `AD` taken `m - 1` times
   have hdc' : 0 < size (d─c) := size_segment_pos.mpr (by euclid_finish)
   have hDC : mag (d─c) hdc' = k • mag (a─d) had := by
@@ -46,7 +44,6 @@ by
   -- join `BC`, and draw `DF` through `d` parallel to it [Prop. 1.31]
   euclid_apply (line_from_points b c) as BC
   euclid_apply (Elements.Book1.proposition_31 d b c BC) as DF
-  euclid_apply (parallel_meets b DF BC AB)
   euclid_apply (intersection_lines DF AB) as f
   -- `CD : DA :: BF : FA` [Prop. 6.2]
   obtain ⟨hcd, hda, hbf, hfa, h⟩ := proposition_2 a c b d f AC BC AB DF

@@ -1,5 +1,4 @@
 import SystemE
-import Elements.Book5.Prop12
 import Elements.Book6.Prop06
 import Elements.Book6.Prop19
 
@@ -26,29 +25,42 @@ by
   -- `BAE` is equal to `GFL`, and `BA : AE :: GF : FL`: `ABE` is equiangular to `FGL`
   -- [Prop. 6.6]
   have h₁ := proposition_6 a b e f g l AB BE EA FG GL LF ⟨by euclid_finish,
-    by euclid_finish, by euclid_finish, ‹(e─a) ∶ (a─b) ∷ (l─f) ∶ (f─g)›.inv.congr
-      (by size_perm) (by size_perm) (by size_perm) (by size_perm)⟩
+    by euclid_finish, by euclid_finish, ‹(e─a) ∶ (a─b) ∷ (l─f) ∶ (f─g)›.inv.congr⟩
   obtain ⟨-, h₂, -, -⟩ := proposition_4 a b e f g l AB BE EA FG GL LF (by euclid_finish)
   -- the whole angles `ABC`, `FGH` are equal, so the remaining `EBC`, `LGH`
-  euclid_apply (sum_angles_onlyif b a c e AB BC)
-  euclid_apply (sum_angles_onlyif g f h l FG GH)
   -- `EB : BA :: LG : GF` and `AB : BC :: FG : GH`: via equality, `EB : BC :: LG : GH`
   -- [Prop. 5.22], and `EBC` is equiangular to `LGH` [Prop. 6.6]
   have h₃ : (e─b) ∶ (a─b) ∷ (l─g) ∶ (f─g) :=
-    h₂.inv.congr (by size_perm) rfl (by size_perm) rfl
+    h₂.inv.congr
   have h₃ := h₃.exAequali ‹(a─b) ∶ (b─c) ∷ (f─g) ∶ (g─h)›
   have h₄ := proposition_6 b e c g l h BE EC BC GL LH GH ⟨by euclid_finish,
     by euclid_finish, by euclid_finish, h₃⟩
   obtain ⟨-, -, h₅, -⟩ := proposition_4 b e c g l h BE EC BC GL LH GH (by euclid_finish)
   -- so for `ECD`, `LHK`
-  euclid_apply (sum_angles_onlyif c b d e BC CD)
-  euclid_apply (sum_angles_onlyif h g k l GH HK)
   have h₆ : (e─c) ∶ (b─c) ∷ (l─h) ∶ (g─h) :=
-    h₅.congr rfl (by size_perm) rfl (by size_perm)
+    h₅.congr
   have h₆ := h₆.exAequali ‹(b─c) ∶ (c─d) ∷ (g─h) ∶ (h─k)›
   have h₇ := proposition_6 c e d h l k EC DE CD LH KL HK ⟨by euclid_finish,
     by euclid_finish, by euclid_finish, h₆⟩
   exact ⟨by euclid_finish, by euclid_finish, h₇⟩
+
+/--
+Similar triangles `abe`, `fgl` and `cbe`, `hgl` on the corresponding sides `be`, `gl` are
+proportional: each pair is in the squared ratio of `be : gl` [Prop. 6.19].
+-/
+theorem proposition_20_ratio : ∀ (a b c e f g h l : Point)
+    (AB BE EA CB EC FG GL LF HG LH : Line),
+  formTriangle a b e AB BE EA ∧ formTriangle c b e CB BE EC ∧
+  formTriangle f g l FG GL LF ∧ formTriangle h g l HG GL LH ∧
+  equiangularTriangles a b e f g l ∧ equiangularTriangles c b e h g l →
+  △a:b:e ∶ △f:g:l ∷ △c:b:e ∶ △h:g:l :=
+by
+  euclid_intros
+  have q₁ := proposition_19 a b e f g l AB BE EA FG GL LF ⟨by euclid_finish,
+    by euclid_finish, proposition_4 a b e f g l AB BE EA FG GL LF (by euclid_finish)⟩
+  have q₂ := proposition_19 c b e h g l CB BE EC HG GL LH ⟨by euclid_finish,
+    by euclid_finish, proposition_4 c b e h g l CB BE EC HG GL LH (by euclid_finish)⟩
+  exact q₁.same q₂ (Proportional.refl q₁.2.2.1 q₁.2.2.2.1)
 
 /--
 Similar polygons divide into equally many similar triangles, in proportion to the wholes,
@@ -82,51 +94,21 @@ by
   have s₃ := proposition_4 e c d l h k EC CD DE LH HK KL (by euclid_finish)
   -- `ABE : FGL` and `EBC : LGH` are the squared ratio of `BE : GL`, and `EBC : LGH`,
   -- `ECD : LHK` of `EC : LH` [Prop. 6.19]: the same ratios
-  have q₁ := proposition_19 a b e f g l AB BE EA FG GL LF
-    ⟨by euclid_finish, by euclid_finish, proposition_4 a b e f g l AB BE EA FG GL LF
-      (by euclid_finish)⟩
-  have q₂ := proposition_19 c e b h l g EC BE BC LH GL GH
-    ⟨by euclid_finish, by euclid_finish, proposition_4 c e b h l g EC BE BC LH GL GH
-      (by euclid_finish)⟩
-  have q₃ := proposition_19 b c e g h l BC EC BE GH LH GL
-    ⟨by euclid_finish, by euclid_finish, proposition_4 b c e g h l BC EC BE GH LH GL
-      (by euclid_finish)⟩
-  have q₄ := proposition_19 d e c k l h DE EC CD KL LH HK
-    ⟨by euclid_finish, by euclid_finish, proposition_4 d e c k l h DE EC CD KL LH HK
-      (by euclid_finish)⟩
-  have hbe := q₁.2.2.1
-  have hgl := q₁.2.2.2.1
-  have hec := q₃.2.2.1
-  have hlh := q₃.2.2.2.1
-  have r₁ := q₁.same q₂ (Proportional.refl hbe hgl |>.congr rfl rfl (by size_perm)
-    (by size_perm))
-  have r₂ := q₃.same q₄ (Proportional.refl hec hlh |>.congr rfl rfl (by size_perm)
-    (by size_perm))
   have t₁ : △e:a:b ∶ △l:f:g ∷ △e:b:c ∶ △l:g:h :=
-    r₁.congr (by size_perm) (by size_perm) (by size_perm) (by size_perm)
+    (proposition_20_ratio a b c e f g h l AB BE EA BC EC FG GL LF GH LH
+      (by euclid_finish)).congr
   have t₂ : △e:b:c ∶ △l:g:h ∷ △e:c:d ∶ △l:h:k :=
-    r₂.congr (by size_perm) (by size_perm) (by size_perm) (by size_perm)
+    (proposition_20_ratio b c d e g h k l BC EC BE CD DE GH LH GL HK KL
+      (by euclid_finish)).congr
   -- as one of the leading is to one of the following, so are all the leading to all
   -- the following [Prop. 5.12]
-  obtain ⟨heab, hlfg, hebc, hlgh, t₁'⟩ := t₁
-  obtain ⟨hebc', hlgh', hecd, hlhk, t₂'⟩ := t₂
-  have t₃ := Elements.Book5.proposition_12 (n := 2)
-    (a := three (mag (△e:a:b) heab) (mag (△e:b:c) hebc) (mag (△e:c:d) hecd))
-    (b := three (mag (△l:f:g) hlfg) (mag (△l:g:h) hlgh) (mag (△l:h:k) hlhk))
-    (fun i => match i with
-      | 0 => Proportion.refl _ _ | 1 => t₁' | 2 => Elements.Book5.proposition_11 t₁' t₂')
-  rw [sum_three, sum_three] at t₃
-  have hp : 0 < size (⬠e:a:b:c:d) := add_pos (add_pos heab hebc) hecd
-  have hq : 0 < size (⬠l:f:g:h:k) := add_pos (add_pos hlfg hlgh) hlhk
-  rw [mag_add (r := □e:a:b:c) (hr := add_pos heab hebc) rfl,
-    mag_add (r := ⬠e:a:b:c:d) (hr := hp) rfl,
-    mag_add (r := □l:f:g:h) (hr := add_pos hlfg hlgh) rfl,
-    mag_add (r := ⬠l:f:g:h:k) (hr := hq) rfl] at t₃
-  have t₄ : △e:a:b ∶ △l:f:g ∷ ⬠e:a:b:c:d ∶ ⬠l:f:g:h:k := ⟨heab, hlfg, hp, hq, t₃⟩
+  have t₃ : △e:a:b ∶ △l:f:g ∷ □e:a:b:c ∶ □l:f:g:h :=
+    ((Proportional.refl t₁.1 t₁.2.1).add t₁.symm rfl rfl).symm
+  have t₄ : △e:a:b ∶ △l:f:g ∷ ⬠e:a:b:c:d ∶ ⬠l:f:g:h:k :=
+    (t₃.symm.add (t₁.trans t₂).symm rfl rfl).symm
   -- and `ABE : FGL` is the squared ratio of `AB : FG` [Prop. 6.19]: so is the pentagons'
   have q₅ := proposition_19 e a b l f g EA AB BE LF FG GL (by euclid_finish)
-  exact ⟨s₁, s₂, s₃, ⟨heab, hlfg, hebc, hlgh, t₁'⟩,
-    ⟨heab, hlfg, hecd, hlhk, Elements.Book5.proposition_11 t₁' t₂'⟩, t₄, q₅.congr t₄⟩
+  exact ⟨s₁, s₂, s₃, t₁, t₁.trans t₂, t₄, q₅.congr t₄⟩
 
 /--
 Corollary: in the same manner, similar quadrilaterals `abcd`, `efgh` are in the squared
@@ -144,45 +126,25 @@ by
   euclid_intros
   euclid_apply (line_from_points b d) as BD
   euclid_apply (line_from_points f h) as FH
-  euclid_apply (sum_angles_onlyif b a c d AB BC)
-  euclid_apply (sum_angles_onlyif f e g h EF FG)
   -- `ABD` is equiangular to `EFH` [Prop. 6.6]
   have h₁ := proposition_6 a b d e f h AB BD DA EF FH HE ⟨by euclid_finish,
-    by euclid_finish, by euclid_finish, ‹(d─a) ∶ (a─b) ∷ (h─e) ∶ (e─f)›.inv.congr
-      (by size_perm) (by size_perm) (by size_perm) (by size_perm)⟩
+    by euclid_finish, by euclid_finish, ‹(d─a) ∶ (a─b) ∷ (h─e) ∶ (e─f)›.inv.congr⟩
   obtain ⟨-, h₂, -, -⟩ := proposition_4 a b d e f h AB BD DA EF FH HE (by euclid_finish)
   -- `DB : BC :: HF : FG` [Prop. 5.22], and `DBC` is equiangular to `HFG` [Prop. 6.6]
-  have h₃ : (d─b) ∶ (a─b) ∷ (h─f) ∶ (e─f) :=
-    h₂.inv.congr (by size_perm) rfl (by size_perm) rfl
+  have h₃ : (d─b) ∶ (a─b) ∷ (h─f) ∶ (e─f) := h₂.inv.congr
   have h₄ := proposition_6 b d c f h g BD CD BC FH GH FG ⟨by euclid_finish,
     by euclid_finish, by euclid_finish, h₃.exAequali ‹(a─b) ∶ (b─c) ∷ (e─f) ∶ (f─g)›⟩
   have s₁ := proposition_4 d a b h e f DA AB BD HE EF FH (by euclid_finish)
   have s₂ := proposition_4 d b c h f g BD BC CD FH FG GH (by euclid_finish)
   -- `DAB : HEF` and `DBC : HFG` are the squared ratio of `BD : FH` [Prop. 6.19]
-  have q₁ := proposition_19 a b d e f h AB BD DA EF FH HE
-    ⟨by euclid_finish, by euclid_finish, proposition_4 a b d e f h AB BD DA EF FH HE
-      (by euclid_finish)⟩
-  have q₂ := proposition_19 c d b g h f CD BD BC GH FH FG
-    ⟨by euclid_finish, by euclid_finish, proposition_4 c d b g h f CD BD BC GH FH FG
-      (by euclid_finish)⟩
-  have r₁ := q₁.same q₂ (Proportional.refl q₁.2.2.1 q₁.2.2.2.1 |>.congr rfl rfl
-    (by size_perm) (by size_perm))
   have t₁ : △d:a:b ∶ △h:e:f ∷ △d:b:c ∶ △h:f:g :=
-    r₁.congr (by size_perm) (by size_perm) (by size_perm) (by size_perm)
+    (proposition_20_ratio a b c d e f g h AB BD DA BC CD EF FH HE FG GH
+      (by euclid_finish)).congr
   -- all the leading to all the following [Prop. 5.12]
-  obtain ⟨hdab, hhef, hdbc, hhfg, t₁'⟩ := t₁
-  have t₂ := Elements.Book5.proposition_12 (n := 1)
-    (a := two (mag (△d:a:b) hdab) (mag (△d:b:c) hdbc))
-    (b := two (mag (△h:e:f) hhef) (mag (△h:f:g) hhfg))
-    (fun i => match i with | 0 => Proportion.refl _ _ | 1 => t₁')
-  rw [sum_two, sum_two] at t₂
-  have hp : 0 < size (□d:a:b:c) := add_pos hdab hdbc
-  have hq : 0 < size (□h:e:f:g) := add_pos hhef hhfg
-  rw [mag_add (r := □d:a:b:c) (hr := hp) rfl, mag_add (r := □h:e:f:g) (hr := hq) rfl]
-    at t₂
-  have t₃ : △d:a:b ∶ △h:e:f ∷ □d:a:b:c ∶ □h:e:f:g := ⟨hdab, hhef, hp, hq, t₂⟩
+  have t₃ : △d:a:b ∶ △h:e:f ∷ □d:a:b:c ∶ □h:e:f:g :=
+    ((Proportional.refl t₁.1 t₁.2.1).add t₁.symm rfl rfl).symm
   -- and `DAB : HEF` is the squared ratio of `AB : EF` [Prop. 6.19]
   have q₃ := proposition_19 d a b h e f DA AB BD HE EF FH (by euclid_finish)
-  exact ⟨s₁, s₂, ⟨hdab, hhef, hdbc, hhfg, t₁'⟩, t₃, q₃.congr t₃⟩
+  exact ⟨s₁, s₂, t₁, t₃, q₃.congr t₃⟩
 
 end Elements.Book6

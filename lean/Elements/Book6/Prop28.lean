@@ -4,7 +4,6 @@ import Elements.Book1.Prop27
 import Elements.Book1.Prop30
 import Elements.Book1.Prop43
 import Elements.Book4.Lemmas
-import Elements.Book1.Prop29
 import Elements.Book6.Prop25
 import Elements.Book6.Prop27
 
@@ -56,7 +55,6 @@ by
   · euclid_apply (sum_angles_onlyif g e f m GE GF)
     euclid_finish
   · euclid_apply (triple_incidence_2 GE GF GM g e f m)
-    euclid_apply (sum_angles_onlyif g e m f GE GM)
     euclid_finish
 
 /--
@@ -80,8 +78,6 @@ by
   euclid_apply (proposition_25_apply g e z d₁ d₂ d₃ d₄ e g f GE D₁₂ D₂₄ D₄₁ D₂₃ D₃₄ GE GF)
     as (y, x, LL, CM, XY)
   euclid_apply (same_ray e g f x GE GF CM)
-  euclid_apply (parallel_line_unique e GF LL EB)
-  euclid_apply (parallelogram_area g f e b GF EB GE BF)
   euclid_apply (parallelogram_area g x e y GF EB GE XY)
   have : between g x f := by
     by_cases x = f
@@ -89,7 +85,6 @@ by
       subst ‹x = f›
       euclid_assert y = b
       subst ‹y = b›
-      euclid_apply (parallelogram_area g x e y GF EB GE BF)
       area_linarith
     · euclid_apply (between_points g x f GF)
       rcases ‹between g x f ∨ between x g f ∨ between g f x› with h | h | h
@@ -138,16 +133,49 @@ by
   euclid_apply (parallel_meets a OQ AB AH)
   euclid_apply (intersection_lines OQ AH) as t
   euclid_assert t.sameSide a GE
-  euclid_assert between t o q
   -- the complement `PS` is equal to `OR` [Prop. 1.43]
   euclid_apply (Elements.Book1.proposition_43 g e b f o s r p q GF AB GE BF GB OQ PQ)
   -- `OB` is equal to `TE`, `AE` being equal to `EB` [Prop. 6.1]
   euclid_apply (proposition_27_equal a b e t o s OQ AB AH GE BF)
   euclid_apply (sum_parallelograms_area t q a r o e OQ AB AH PQ)
-  euclid_apply (sum_parallelograms_area o s e b q r OQ AB GE BF)
   euclid_apply (sum_parallelograms_area g e f b o s GE BF GF AB)
   euclid_apply (sum_parallelograms_area g f o s p q GF OQ GE BF)
   refine ⟨r, s, t, by euclid_finish, by euclid_finish, by euclid_finish, ?_⟩
+  area_linarith
+
+/--
+A parallelogram `gxyo` on straight lines `go`, `gx` equal to the sides `sp`, `sr` of the
+parallelogram `pqrs`, and containing an angle equal to `psr`, is equal and similar to it:
+the opposite sides and angles of each are equal [Prop. 1.34], the adjacent angles make
+two right angles [Prop. 1.29], and the triangles `gox`, `spr` are equal [Prop. 1.4].
+-/
+theorem parallelogram_copy : ∀ (g o x p q r s : Point) (GO GX PQ QR RS SP : Line),
+  formParallelogram p q s r PQ RS SP QR ∧ distinctPointsOnLine g o GO ∧
+  distinctPointsOnLine g x GX ∧ ¬(x.onLine GO) ∧ |(g─o)| = |(s─p)| ∧
+  |(g─x)| = |(s─r)| ∧ ∠ o:g:x = ∠ p:s:r →
+  ∃ (y : Point) (OY XY : Line), formParallelogram g x o y GX OY GO XY ∧
+  similarQuadrilaterals s p q r g o y x ∧
+  ▱ g:x:o:y = Triangle.area △s:p:q + Triangle.area △s:q:r :=
+by
+  euclid_intros
+  euclid_apply (Elements.Book1.proposition_31 o g x GX) as OY
+  euclid_apply (Elements.Book1.proposition_31 x g o GO) as XY
+  euclid_apply (intersection_lines OY XY) as y
+  euclid_apply (line_from_points p r) as PR
+  euclid_apply (line_from_points x o) as XO
+  euclid_apply (Elements.Book1.proposition_34 g x o y GX OY GO XY XO)
+  euclid_apply (Elements.Book1.proposition_34 s p r q SP QR RS PQ PR)
+  euclid_apply (Elements.Book1.proposition_29_interior x y g o GX OY GO)
+  euclid_apply (Elements.Book1.proposition_29_interior r q s p RS PQ SP)
+  euclid_apply (parallelogram_area g x o y GX OY GO XY)
+  euclid_apply (parallelogram_area p q s r PQ RS SP QR)
+  euclid_apply (Elements.Book1.proposition_4 g o x s p r GO XO GX SP PR RS)
+  have hrs : 0 < size (r─s) := size_segment_pos.mpr (by euclid_finish)
+  have hsp : 0 < size (s─p) := size_segment_pos.mpr (by euclid_finish)
+  have hpq : 0 < size (p─q) := size_segment_pos.mpr (by euclid_finish)
+  have hqr : 0 < size (q─r) := size_segment_pos.mpr (by euclid_finish)
+  refine ⟨y, OY, XY, by euclid_finish, ⟨by euclid_finish, .of_sizes hrs hsp,
+    .of_sizes hsp hpq, .of_sizes hpq hqr, .of_sizes hqr hrs⟩, ?_⟩
   area_linarith
 
 /--
@@ -172,51 +200,20 @@ by
   have h₂ : |(r─s)| < |(f─g)| := ‹(f─g) ∶ (g─e) ∷ (r─s) ∶ (s─p)›.lt_first h₁
   euclid_apply (Elements.Book1.proposition_3 g e s p GE SP) as o
   euclid_apply (Elements.Book1.proposition_3 g f s r GF RS) as x
-  euclid_apply (Elements.Book1.proposition_31 o g f GF) as OQ
-  euclid_apply (Elements.Book1.proposition_31 x g e GE) as XY
-  euclid_apply (parallel_meets o XY GE OQ)
-  euclid_apply (intersection_lines OQ XY) as y
-  euclid_apply (Elements.Book1.proposition_30 OQ AB GF)
-  euclid_apply (Elements.Book1.proposition_30 XY BF GE)
-  euclid_apply (line_from_points g b) as GB
-  euclid_apply (line_from_points p r) as PR
-  euclid_apply (line_from_points x o) as XO
-  -- the sides of `GQ` and `KM` are equal, and their angles [Props. 1.29, 1.34]
-  euclid_apply (Elements.Book1.proposition_34 g x o y GF OQ GE XY XO)
-  euclid_apply (Elements.Book1.proposition_34 s p r q SP QR RS PQ PR)
-  euclid_apply (Elements.Book1.proposition_34' g f e b GF AB GE BF)
-  euclid_apply (equal_angles g x f o o GF GE)
-  euclid_apply (Elements.Book1.proposition_29_exterior y b g o e OQ AB GE)
-  euclid_apply (equal_angles e o g b b GE AB)
-  euclid_apply (Elements.Book1.proposition_29_exterior y b g x f XY BF GF)
-  euclid_apply (equal_angles f x g b b GF BF)
-  euclid_apply (parallelogram_area g x o y GF OQ GE XY)
-  euclid_apply (parallelogram_area p q s r PQ RS SP QR)
-  euclid_apply (Elements.Book1.proposition_4 g o x s p r GE XO GF SP PR RS)
-  have hrs : 0 < size (r─s) := size_segment_pos.mpr (by euclid_finish)
-  have hsp : 0 < size (s─p) := size_segment_pos.mpr (by euclid_finish)
-  have hpq : 0 < size (p─q) := size_segment_pos.mpr (by euclid_finish)
-  have hqr : 0 < size (q─r) := size_segment_pos.mpr (by euclid_finish)
-  have s₂ : similarQuadrilaterals s p q r g o y x := ⟨by euclid_finish,
-    (Proportional.refl hrs hsp).congr rfl rfl (by simp only [size_segment]; euclid_finish)
-      (by simp only [size_segment]; euclid_finish),
-    (Proportional.refl hsp hpq).congr rfl rfl (by simp only [size_segment]; euclid_finish)
-      (by simp only [size_segment]; euclid_finish),
-    (Proportional.refl hpq hqr).congr rfl rfl (by simp only [size_segment]; euclid_finish)
-      (by simp only [size_segment]; euclid_finish),
-    (Proportional.refl hqr hrs).congr rfl rfl (by simp only [size_segment]; euclid_finish)
-      (by simp only [size_segment]; euclid_finish)⟩
-  have s₀ : similarQuadrilaterals e b f g p q r s :=
-    ⟨by euclid_finish, ‹_›, ‹_›, ‹_›, ‹_›⟩
-  have s₁ := similarQuadrilaterals_rot (similarQuadrilaterals_rot
-    (similarQuadrilaterals_rot s₀))
-  have s₃ := proposition_21' g e b f s p q r g o y x ⟨s₁, similarQuadrilaterals_symm s₂⟩
+  -- `GQ` is equal and similar to `KM` [Props. 1.34, 1.29, 1.4], so similar to `GB`
+  -- [Prop. 6.21]
+  obtain ⟨y, OQ, XY, hgq, s₂, harea⟩ := parallelogram_copy g o x p q r s GE GF PQ QR RS SP
+    (by euclid_finish)
+  have s₀ : similarQuadrilaterals e b f g p q r s := ⟨by euclid_finish, ‹_›, ‹_›, ‹_›, ‹_›⟩
+  have s₃ := proposition_21' g e b f s p q r g o y x
+    ⟨similarQuadrilaterals_rot' s₀, similarQuadrilaterals_symm s₂⟩
   -- so `GQ` and `GB` are about the same diagonal [Prop. 6.26]
   have := proposition_26 g e b f o y x GE BF GF AB OQ XY ⟨by euclid_finish,
     by euclid_finish, ‹_›, ‹_›, s₃⟩
-  refine ⟨o, x, y, OQ, XY, GB, ‹_›, ‹_›, by euclid_finish, by euclid_finish,
-    by euclid_finish, this, ?_⟩
-  area_linarith
+
+  euclid_apply (line_from_points g b) as GB
+  exact ⟨o, x, y, OQ, XY, GB, ‹_›, ‹_›, by euclid_finish, by euclid_finish,
+    by euclid_finish, this, harea⟩
 
 /--
 To apply to a given straight line `ab` a parallelogram `tqar` (on `ar`) equal to a given
@@ -244,7 +241,6 @@ by
     GE)
   euclid_apply (parallelogram_area g f e b GF AB GE BF)
   euclid_apply (Elements.Book1.proposition_31 a e g GE) as AH
-  euclid_apply (parallel_meets g AH GE GF)
   euclid_apply (intersection_lines AH GF) as h
   euclid_apply (proposition_27_equal a b e h g f GF AB AH GE BF)
   rcases lt_or_eq_of_le ‹Triangle.area △c₁:c₂:c₄ + Triangle.area △c₄:c₂:c₃ ≤
@@ -290,8 +286,7 @@ by
     XY' GB ⟨‹_›, ‹_›, by euclid_finish, by euclid_finish, hGB, hy', hgy, hgq, ho, hx'⟩
   -- and the deficit `QB` is similar to `GB` [Prop. 6.24], so to `D` [Prop. 6.21]
   have h₂₄ := proposition_24 g e b f o y' x' s₀' r₀ GE BF GF AB OQ XY' (by euclid_finish)
-  have s₄ := similarQuadrilaterals_rot (similarQuadrilaterals_rot
-    (similarQuadrilaterals_rot s₀))
+  have s₄ := similarQuadrilaterals_rot' s₀
   have s₅ := proposition_21' d₄ d₁ d₂ d₃ g e b f y' r₀ b s₀'
     ⟨s₄, similarQuadrilaterals_symm h₂₄.2.1⟩
   refine ⟨r₀, y', s₀', t, OQ, AH, XY', hr₀, ht, hs', similarQuadrilaterals_rot s₅, ?_⟩

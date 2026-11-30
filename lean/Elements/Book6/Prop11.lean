@@ -25,16 +25,12 @@ by
   -- join `BG`, and draw `HK` through `h` parallel to it [Prop. 1.31], meeting `AE` at `k`
   euclid_apply (line_from_points b g) as BG
   euclid_apply (Elements.Book1.proposition_31 h b g BG) as HK
-  euclid_apply (parallel_meets g HK BG AE)
   euclid_apply (intersection_lines HK AE) as k
   -- `BG` is parallel to the side `HK` of the triangle `AHK`: `AB : BH :: AG : GK`
   -- [Prop. 6.2], and `BH` is equal to `AG`: `AB : AG :: AG : GK`
   have h₁ := proposition_2 a h k b g AD HK AE BG
     ⟨by euclid_finish, ‹_›, by euclid_finish, ‹_›, ‹_›, by euclid_finish⟩
-  have e₁ : size (h─b) = size (c─d) := by
-    rw [size_segment, size_segment, segment_symmetric h b]; euclid_finish
-  have e₂ : size (g─a) = size (c─d) := by
-    rw [size_segment, size_segment, segment_symmetric g a]; euclid_finish
-  exact ⟨g, k, h₁.inv.congr (by size_perm) e₁ e₂ (by size_perm)⟩
+  exact ⟨g, k, h₁.inv.congr⟩
+
 
 end Elements.Book6

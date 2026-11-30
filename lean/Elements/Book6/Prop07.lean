@@ -2,7 +2,6 @@ import SystemE
 import Elements.Book1.Prop05
 import Elements.Book1.Prop13
 import Elements.Book1.Prop17
-import Elements.Book1.Prop23
 import Elements.Book6.Prop04
 
 namespace Elements.Book6
@@ -25,8 +24,6 @@ by
   euclid_apply (Elements.Book1.proposition_23_side b a e d f c AB DE EF) as p
   euclid_apply (line_from_points b p) as BP
   euclid_apply (crossbar a b c p AB BC CA BP) as g
-  euclid_apply (equal_angles b p g a a BP AB)
-  euclid_apply (equal_angles a c g b b CA AB)
   euclid_apply (line_from_points b g) as BG
   euclid_apply (triangle_angles a b g AB BG CA)
   euclid_apply (triangle_angles d e f DE EF FD)
@@ -39,7 +36,6 @@ by
     (‹(a─b) ∶ (b─c) ∷ (d─e) ∶ (e─f)›.trans h₁.symm).eq_right rfl
   -- so the angle `BCG` is equal to `BGC` [Prop. 1.5]
   euclid_apply (Elements.Book1.proposition_5' b c g BC CA BG)
-  euclid_apply (equal_angles c b b a g BC CA)
   euclid_apply (Elements.Book1.proposition_13 b g a c BG CA)
   rcases ‹(∠ a:c:b < ∟ ∧ ∠ d:f:e < ∟) ∨ (¬(∠ a:c:b < ∟) ∧ ¬(∠ d:f:e < ∟))› with h | h
   · -- the angle at `c` is less than a right angle, so `BGC` is too, and `AGB` greater

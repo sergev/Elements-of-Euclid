@@ -26,7 +26,6 @@ by
   euclid_apply (Elements.Book1.proposition_1 a b L) as x
   euclid_apply (Elements.Book2.rectangle_on a b x f₁ f₂ L) as (p, q, PQ, AP, BQ)
   euclid_apply (Elements.Book2.rectangle_on b e p e₁ e₂ L) as (r, s, RS, BR, ES)
-  euclid_apply (parallelogram_area r s b e RS L BR ES)
   use e, p, q, r, s, PQ, L, AP, BQ, RS, ES, BR
   euclid_finish
 
@@ -46,9 +45,7 @@ by
       size_segment_pos.mp h₄⟩) as (e, p, q, r, s, PQ, L, AP, BQ, RS, ES, BR)
   -- `AB : BE :: RB : BQ`: the parallelograms are equiangular, with the sides about the
   -- equal angles reciprocally proportional; so they are equal [Prop. 6.14]
-  have h₅ : (a─b) ∶ (b─e) ∷ (r─b) ∶ (b─q) :=
-    ‹(a─b) ∶ (c─d) ∷ (e₁─e₂) ∶ (f₁─f₂)›.congr rfl ‹|(b─e)| = |(c─d)|›.symm
-      ‹|(r─b)| = |(e₁─e₂)|›.symm ‹|(b─q)| = |(f₁─f₂)|›.symm
+  have h₅ : (a─b) ∶ (b─e) ∷ (r─b) ∶ (b─q) := ‹(a─b) ∶ (c─d) ∷ (e₁─e₂) ∶ (f₁─f₂)›.congr
   euclid_apply (proposition_14' p b s a e q r PQ L AP BQ ES BR RS)
   euclid_finish
 
@@ -67,6 +64,7 @@ by
   -- the parallelograms `PB`, `SB` are equal and equiangular: `AB : BE :: RB : BQ`
   -- [Prop. 6.14], that is, `AB : CD :: E : F`
   have h := proposition_14 p b s a e q r PQ L AP BQ ES BR RS (by euclid_finish)
-  exact h.congr rfl ‹_› ‹_› ‹_›
+  exact h.congr
+
 
 end Elements.Book6

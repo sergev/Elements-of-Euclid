@@ -1127,33 +1127,6 @@ variable {X Y X' Y' Z W U V : Type} {K L : Type} [Magnitude K] [Kind K] [Magnitu
   [Kind L] [Figure X K] [Figure Y K] [Figure X' K] [Figure Y' K] [Figure Z L] [Figure W L]
   [Figure U K] [Figure V K]
 
-/-- Prop. 5.12 for two: if `p : q` and `p' : q'` are both as `r : s`, so are `p`, `p'`
-together to `q`, `q'` together; `u`, `v` are the sums. -/
-theorem Proportional.add {p : X} {q : Y} {p' : X'} {q' : Y'} {r : Z} {s : W} {u : U}
-    {v : V} (h : p ∶ q ∷ r ∶ s) (h' : p' ∶ q' ∷ r ∶ s) (hu : size u = size p + size p')
-    (hv : size v = size q + size q') : u ∶ v ∷ r ∶ s := by
-  obtain ⟨hp, hq, hr, hs, H⟩ := h
-  have H' := h'.elim h'.1 h'.2.1 hr hs
-  have t := Elements.Book5.proposition_12 (n := 1)
-    (a := two (mag p hp) (mag p' h'.1)) (b := two (mag q hq) (mag q' h'.2.1))
-    (fun i => match i with
-      | 0 => Proportion.refl _ _
-      | 1 => Elements.Book5.proposition_11 H H'.symm)
-  rw [sum_two, sum_two] at t
-  have hu' : 0 < size u := by rw [hu]; exact add_pos hp h'.1
-  have hv' : 0 < size v := by rw [hv]; exact add_pos hq h'.2.1
-  rw [mag_add (r := u) (hr := hu') hu.symm, mag_add (r := v) (hr := hv') hv.symm] at t
-  exact ⟨hu', hv', hr, hs, Elements.Book5.proposition_11 t.symm H⟩
-
-/-- Equals are to equals as equals to equals [Props. 5.7, 5.16]. -/
-theorem Proportional.of_equals {p : X} {q : Y} {r : U} {s : V} (hp : 0 < size p)
-    (hr : 0 < size r) (hpq : size p = size q) (hrs : size r = size s) :
-    p ∶ q ∷ r ∶ s := by
-  refine ⟨hp, hpq ▸ hp, hr, hrs ▸ hr, ?_⟩
-  rw [mag_congr (hp := hpq ▸ hp) (hq := hp) hpq.symm,
-    mag_congr (hp := hrs ▸ hr) (hq := hr) hrs.symm]
-  exact Elements.Book5.proposition_16 (Proportion.refl _ _)
-
 /-- Parts have the same ratio as their equimultiples [Prop. 5.15]. -/
 theorem Proportional.of_mul (n : ℕ) [NeZero n] {p : X} {q : Y} {p' : X'} {q' : Y'}
     (hp : 0 < size p) (hq : 0 < size q) (h₁ : size p' = n * size p)

@@ -3,13 +3,13 @@ import Elements.Book1.Prop01
 import Elements.Book1.Prop03
 import Elements.Book1.Prop13
 import Elements.Book1.Prop17
-import Elements.Book1.Prop23
 import Elements.Book1.Prop31
 import Elements.Book1.Prop32
 import Elements.Book1.Prop38
 import Elements.Book5.Prop07
 import Elements.Book5.Prop09
 import Elements.Book5.Prop11
+import Elements.Book5.Prop12
 import Elements.Book5.Prop14
 import Elements.Book5.Prop16
 import Elements.Book5.Prop22
@@ -101,20 +101,53 @@ theorem lt_first {A B C D : Type} [Figure A K] [Figure B K] [Figure C K] [Figure
   · exact absurd (h₁.2.1 e.symm) (ne_of_gt (mag_lt.mpr hs))
   · exact absurd (h₁.2.2 e) (lt_asymm (mag_lt.mpr hs))
 
+/-- Figures equal to proportional ones, each to each, are in the same ratio. -/
+theorem of_sizes {A B : Type} [Figure A K] [Figure B K] {p r : A} {q s : B}
+    (hp : 0 < size p) (hq : 0 < size q) (h₁ : size p = size r := by size_eq)
+    (h₂ : size q = size s := by size_eq) : p ∶ q ∷ r ∶ s :=
+  (refl hp hq).congr rfl rfl h₁ h₂
+
+/-- If the first is equal to the second, the third is equal to the fourth [Def. 5.5]. -/
+theorem eq_of_eq {p : X} {q : Y} {r : Z} {s : W} (h : p ∶ q ∷ r ∶ s)
+    (e : size p = size q) : size r = size s :=
+  let ⟨_, _, _, _, h⟩ := h
+  mag_inj.mp ((h.eq 1 1).mp (mag_congr e))
+
+/-- If the third is less than the fourth, the first is less than the second [Def. 5.5]. -/
+theorem lt_of_lt {p : X} {q : Y} {r : Z} {s : W} (h : p ∶ q ∷ r ∶ s)
+    (e : size r < size s) : size p < size q :=
+  let ⟨_, _, _, _, h⟩ := h
+  mag_lt.mp ((h.lt 1 1).mpr (mag_lt.mpr e))
+
+/-- Equals are to equals as equals to equals [Props. 5.7, 5.16]. -/
+theorem of_equals {A B : Type} [Figure A K] [Figure B K] {p : X} {q : Y} {r : A} {s : B}
+    (hp : 0 < size p) (hr : 0 < size r) (hpq : size p = size q) (hrs : size r = size s) :
+    p ∶ q ∷ r ∶ s := by
+  refine ⟨hp, hpq ▸ hp, hr, hrs ▸ hr, ?_⟩
+  rw [mag_congr (hp := hpq ▸ hp) (hq := hp) hpq.symm,
+    mag_congr (hp := hrs ▸ hr) (hq := hr) hrs.symm]
+  exact Elements.Book5.proposition_16 (Proportion.refl _ _)
+
+/-- If `p : q` and `p' : q'` are both as `r : s`, so are `p`, `p'` together to `q`, `q'`
+together [Prop. 5.12]; `u`, `v` are the sums. -/
+theorem add {A B C D : Type} [Figure A K] [Figure B K] [Figure C K] [Figure D K] {p : X}
+    {q : Y} {p' : A} {q' : B} {r : Z} {s : W} {u : C} {v : D} (h : p ∶ q ∷ r ∶ s)
+    (h' : p' ∶ q' ∷ r ∶ s) (hu : size u = size p + size p')
+    (hv : size v = size q + size q') : u ∶ v ∷ r ∶ s := by
+  obtain ⟨hp, hq, hr, hs, h⟩ := h
+  obtain ⟨hp', hq', _, _, h'⟩ := h'
+  have hu' : 0 < size u := hu ▸ add_pos hp hp'
+  have hv' : 0 < size v := hv ▸ add_pos hq hq'
+  have t := Elements.Book5.proposition_12 (n := 1)
+    (a := fun i => match i with | 0 => mag p hp | 1 => mag p' hp')
+    (b := fun i => match i with | 0 => mag q hq | 1 => mag q' hq')
+    (fun i => match i with
+      | 0 => Proportion.refl _ _ | 1 => Elements.Book5.proposition_11 h h'.symm)
+  refine ⟨hu', hv', hr, hs, Elements.Book5.proposition_11 ?_ h⟩
+  rw [← mag_add (hr := hu') hu.symm, ← mag_add (hr := hv') hv.symm]
+  exact t.symm
+
 end Proportional
-
-/-- Two magnitudes `x`, `y`, as Prop. 5.12 takes them. -/
-def two {M : Type} (x y : M) : Fin 2 → M := fun i => match i with | 0 => x | 1 => y
-
-/-- Three magnitudes `x`, `y`, `z`, as Prop. 5.12 takes them. -/
-def three {M : Type} (x y z : M) : Fin 3 → M :=
-  fun i => match i with | 0 => x | 1 => y | 2 => z
-
-theorem sum_two {M : Type} [Magnitude M] (x y : M) :
-    Magnitude.sum (two x y) = x + y := rfl
-
-theorem sum_three {M : Type} [Magnitude M] (x y z : M) :
-    Magnitude.sum (three x y z) = x + y + z := rfl
 
 /-! The squared ratio (Def. 5.9) of figures. -/
 
@@ -168,9 +201,7 @@ with `z` equal to `r` [Def. 5.5], and if `r` exceeded `s`, `s` would exceed `r`
 theorem eq {p : X} {q : Y} {r : Z} {s : W} (h : SquaredRatio' p q r s)
     (hpq : size p = size q) : size r = size s := by
   obtain ⟨hp, hq, hr, hs, z, h₁, h₂⟩ := h
-  have : mag r hr = z := by
-    have := (h₂.eq 1 1).mp (by rw [one_mult, one_mult]; exact mag_congr hpq)
-    rwa [one_mult, one_mult] at this
+  have : mag r hr = z := (h₂.eq 1 1).mp (mag_congr hpq)
   subst this
   have h₃ := Elements.Book5.proposition_14 h₁
   rcases lt_trichotomy (mag r hr) (mag s hs) with e | e | e
@@ -183,9 +214,7 @@ third proportional `z`, `r` exceeds `z` [Def. 5.5], and `r : s :: s : z` [Prop. 
 theorem lt {p : X} {q : Y} {r : Z} {s : W} (h : SquaredRatio' p q r s)
     (hpq : size q < size p) : size s < size r := by
   obtain ⟨hp, hq, hr, hs, z, h₁, h₂⟩ := h
-  have hz : z < mag r hr := by
-    have := (h₂.gt 1 1).mp (by rw [one_mult, one_mult]; exact mag_lt.mpr hpq)
-    rwa [one_mult, one_mult] at this
+  have hz : z < mag r hr := (h₂.gt 1 1).mp (mag_lt.mpr hpq)
   have h₃ := Elements.Book5.proposition_14 h₁
   rcases lt_trichotomy (mag s hs) (mag r hr) with e | e | e
   · exact mag_lt.mp e
@@ -223,8 +252,6 @@ by
   euclid_apply (line_from_points e p) as EP
   euclid_apply (line_from_points f q) as FQ
   euclid_apply (lines_intersect p e f q EP EF FQ) as g
-  euclid_apply (equal_angles e p g f f EP EF)
-  euclid_apply (equal_angles f q g e e FQ EF)
   euclid_apply (line_from_points e g) as EG
   euclid_apply (line_from_points f g) as FG
   euclid_apply (triangle_angles a b c AB BC CA)
@@ -245,14 +272,12 @@ by
   euclid_intros
   have : ¬(c.onLine BP) := by
     intro h
-    euclid_apply (equal_angles b p c a a BP AB)
     euclid_finish
   refine ⟨this, ?_⟩
   by_contra h
   by_cases p.onLine BC
   · euclid_finish
   · euclid_apply (triple_incidence_2 AB BC BP b a c p)
-    euclid_apply (sum_angles_onlyif b a p c AB BP)
     euclid_finish
 
 /-- The straight line `BP` of `inside_of_lt` cuts `ac` (the crossbar). -/
@@ -262,8 +287,6 @@ theorem crossbar : ∀ (a b c p : Point) (AB BC CA BP : Line),
 by
   euclid_intros
   euclid_apply (inside_of_lt a b c p AB BC BP)
-  euclid_apply (triple_incidence_1 AB BP BC b a p c)
-  euclid_apply (intersection_lines_opposing a c BP CA)
   euclid_apply (intersection_lines BP CA) as g
   use g
   euclid_finish
@@ -282,7 +305,6 @@ by
   euclid_apply (extend_point GA a g) as a'
   euclid_apply (Elements.Book1.proposition_13 b g a' a GB GA)
   euclid_apply (inside_of_lt b g a' h GB GA GH)
-  euclid_apply (triple_incidence_1 GB GH GA g b h a')
   have : b.sameSide h GA ∧ b.sameSide a GH := by
     constructor
     · euclid_finish
@@ -298,7 +320,6 @@ theorem parallel_meets : ∀ (p : Point) (L M N : Line),
 by
   euclid_intros
   by_contra
-  euclid_apply (parallel_line_unique p L M N)
   euclid_finish
 
 /-- On the line `DG` beyond `g`, `ge` equal to a given straight line `c₀c₁`
@@ -323,7 +344,6 @@ by
   euclid_intros
   euclid_apply (lay_beyond d x c₀ c₁ L) as y
   euclid_apply (line_from_points c₀ c₁) as C
-  euclid_assert |(d─y)| > |(c₀─c₁)|
   euclid_apply (Elements.Book1.proposition_3 d y c₀ c₁ L C) as g
   use g
   euclid_finish
@@ -335,91 +355,90 @@ theorem between_of_opposite : ∀ (x q o : Point) (L M : Line),
   between x q o :=
 by
   euclid_intros
-  have : x ≠ q := by
-    intro h
-    subst h
-    exact ‹¬(x.onLine L)› ‹_›
-  have : o ≠ q := by
-    intro h
-    subst h
-    exact ‹¬(o.onLine L)› ‹_›
-  have : x ≠ o := by
-    intro h
-    subst h
-    euclid_finish
-  euclid_apply (between_points x q o M)
-  rcases ‹between x q o ∨ between q x o ∨ between x o q› with h | h | h
-  · exact h
-  · exact absurd (pasch_2 q x o L ⟨h, ‹_›, ‹_›⟩) ‹¬(x.sameSide o L)›
-  · exact absurd (pasch_2 q o x L ⟨by euclid_finish, ‹_›, ‹_›⟩)
-      (fun h' => ‹¬(x.sameSide o L)› (by euclid_finish))
+  euclid_finish
+
+/-- On one ray from `b`, the end `h` of the lesser straight line is between `b` and the
+end `l` of the greater. -/
+theorem ray_between : ∀ (b h l : Point) (L : Line),
+  b.onLine L ∧ h.onLine L ∧ l.onLine L ∧ b ≠ h ∧ ¬(between h b l) ∧
+  |(b─h)| < |(b─l)| → between b h l :=
+by
+  euclid_intros
+  have : h ≠ l := by
+    intro e
+    subst e
+    linarith
+  euclid_apply (between_points b h l L)
+  rcases ‹between b h l ∨ between h b l ∨ between b l h› with e | e | e
+  · exact e
+  · exact absurd e ‹_›
+  · euclid_apply (between_if b l h)
+    have := segment_gte_zero (l─h)
+    linarith
+
+/-- On one ray from `b`, equal straight lines `bh`, `bl` end at one point. -/
+theorem ray_eq : ∀ (b h l : Point) (L : Line),
+  b.onLine L ∧ h.onLine L ∧ l.onLine L ∧ b ≠ h ∧ ¬(between h b l) ∧
+  |(b─h)| = |(b─l)| → h = l :=
+by
+  euclid_intros
+  by_contra
+  euclid_finish
 
 /--
-One more copy: on the line `L` beyond `g` (which is `c`, or beyond `c` from `b`), a point
-`e` with `ge` equal to `bc` [Prop. 1.3]; the triangle on `ge` with vertex `a` is equal to
+One more copy: on the line `L` beyond `g`, on the ray from `b` through `c`, a point `e`
+with `ge` equal to `bc` [Prop. 1.3]; the triangle on `ge` with vertex `a` is equal to
 that on `bc` [Prop. 1.38], so `△abe` is `△abg` and `△abc` together.
 -/
 theorem multiple_step : ∀ (a b c g : Point) (L : Line),
-  b.onLine L ∧ c.onLine L ∧ g.onLine L ∧ ¬(a.onLine L) ∧ b ≠ c ∧
-  (between b c g ∨ g = c) →
-  ∃ e : Point, e.onLine L ∧ between b c e ∧ between b g e ∧
+  b.onLine L ∧ c.onLine L ∧ g.onLine L ∧ ¬(a.onLine L) ∧ b ≠ c ∧ b ≠ g ∧
+  ¬(between g b c) →
+  ∃ e : Point, e.onLine L ∧ b ≠ e ∧ ¬(between e b c) ∧
   |(b─e)| = |(b─g)| + |(b─c)| ∧
   Triangle.area △a:b:e = Triangle.area △a:b:g + Triangle.area △a:b:c :=
 by
   euclid_intros
-  have : b ≠ g := by
-    rcases ‹between b c g ∨ g = c› with h | h
-    · euclid_finish
-    · subst h
-      euclid_finish
   euclid_apply (extend_point_longer L b g (b─c)) as x
   euclid_apply (Elements.Book1.proposition_3 g x b c L L) as e
-  euclid_assert between b g e
-  have hce : between b c e := by
-    rcases ‹between b c g ∨ g = c› with h | h
-    · euclid_finish
-    · subst h
-      euclid_finish
+  euclid_apply (ray_between b c e L)
   euclid_apply (Elements.Book1.proposition_31 a b c L) as AD
   euclid_apply (line_from_points a b) as AB
   euclid_apply (line_from_points a c) as AC
   euclid_apply (line_from_points a g) as AG
   euclid_apply (line_from_points a e) as AE
   euclid_apply (Elements.Book1.proposition_38 a b c a g e AD L AB AC AG AE)
-  euclid_apply (sum_areas_if b e g a L)
   use e
   euclid_finish
 
 /--
 `m` copies of `bc` laid off along `L` from `b`, by induction on `m`, each copy by
-`multiple_step`: a point `g` with `bg` the `m`-th multiple of `bc`, and the triangle
-`abg` the `m`-th multiple of `abc`, since the triangles on the copies are equal to it. The
-points between are those of the steps.
+`multiple_step`: a point `g` on the ray from `b` through `c`, with `bg` the `m`-th
+multiple of `bc`, and the triangle `abg` the `m`-th multiple of `abc`, since the triangles
+on the copies are equal to it. The points between are those of the steps.
 -/
 theorem multiple_on_line (m : ℕ+) {a b c : Point} {L : Line} (hb : b.onLine L)
     (hc : c.onLine L) (ha : ¬ a.onLine L) (hbc : 0 < size (b─c))
     (habc : 0 < size (△a:b:c)) :
     ∃ (g : Point) (hg : 0 < size (b─g)) (habg : 0 < size (△a:b:g)),
-      g.onLine L ∧ (between b c g ∨ g = c) ∧
+      g.onLine L ∧ ¬(between g b c) ∧
       mag (b─g) hg = m • mag (b─c) hbc ∧ mag (△a:b:g) habg = m • mag (△a:b:c) habc := by
+  have hbc' : b ≠ c := size_segment_pos.mp hbc
   induction m using PNat.recOn with
-  | one => exact ⟨c, hbc, habc, hc, Or.inr rfl, rfl, rfl⟩
+  | one => exact ⟨c, hbc, habc, hc, by euclid_finish, rfl, rfl⟩
   | succ m ih =>
     obtain ⟨g, hg, habg, hgL, hcg, hlen, harea⟩ := ih
-    have hbc' : b ≠ c := size_segment_pos.mp hbc
-    obtain ⟨e, heL, hce, hge, hbe, habe⟩ :=
-      multiple_step a b c g L ⟨hb, hc, hgL, ha, hbc', hcg⟩
-    have hbe' : b ≠ e := by euclid_finish
-    refine ⟨e, size_segment_pos.mpr hbe', size_triangle_pos' ⟨hb, heL, hbe'⟩ ha, heL,
-      Or.inl hce, ?_, ?_⟩
-    · rw [mult_succ, ← hlen, mag_add (r := (b─e)) hbe.symm]
-    · rw [mult_succ, ← harea, mag_add (r := △a:b:e) habe.symm]
+    obtain ⟨e, heL, hbe, hce, hlen', harea'⟩ :=
+      multiple_step a b c g L ⟨hb, hc, hgL, ha, hbc', size_segment_pos.mp hg, hcg⟩
+    refine ⟨e, size_segment_pos.mpr hbe, size_triangle_pos' ⟨hb, heL, hbe⟩ ha, heL, hce,
+      ?_, ?_⟩
+    · rw [mult_succ, ← hlen, mag_add (r := (b─e)) hlen'.symm]
+    · rw [mult_succ, ← harea, mag_add (r := △a:b:e) harea'.symm]
 
 /-- `m` copies of `bc` laid off along `L` from `b`: `bg` is the `m`-th multiple of
 `bc`. -/
 theorem multiple_on_line' (m : ℕ+) {b c : Point} {L : Line} (hb : b.onLine L)
     (hc : c.onLine L) (hbc : 0 < size (b─c)) :
-    ∃ (g : Point) (hg : 0 < size (b─g)), g.onLine L ∧ (between b c g ∨ g = c) ∧
+    ∃ (g : Point) (hg : 0 < size (b─g)), g.onLine L ∧ ¬(between g b c) ∧
       mag (b─g) hg = m • mag (b─c) hbc := by
   have hbc' : b ≠ c := size_segment_pos.mp hbc
   -- a point off `L` [Prop. 1.1]

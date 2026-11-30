@@ -69,6 +69,16 @@ def Wound (α : Circle) (g : Point) (θ A : ℝ) (n : ℕ) : Prop :=
       n * A = k * (α.circumference / 2) + α.arc u x g) ∨
      (n * θ = k * (∟ + ∟) ∧ n * A = k * (α.circumference / 2)))
 
+/-- `Wound`, from the figure and the count. -/
+theorem Wound.intro {α : Circle} {g : Point} {θ A : ℝ} {n : ℕ} (k : ℕ) (u v x : Point)
+    (L : Line)
+    (h : u.onCircle α ∧ v.onCircle α ∧ x.onCircle α ∧ distinctPointsOnLine u v L ∧
+      g.onLine L ∧ ¬(x.onLine L))
+    (h' : (n * θ = k * (∟ + ∟) + ∠ u:g:x ∧
+        n * A = k * (α.circumference / 2) + α.arc u x g) ∨
+      (n * θ = k * (∟ + ∟) ∧ n * A = k * (α.circumference / 2))) : Wound α g θ A n :=
+  ⟨k, u, v, x, L, h.1, h.2.1, h.2.2.1, h.2.2.2.1, h.2.2.2.2.1, h.2.2.2.2.2, h'⟩
+
 /-- No angle yet: the diameter through `b`. -/
 theorem wound_zero : ∀ (b c g : Point) (BC : Line) (α : Circle),
   g.isCentre α ∧ b.onCircle α ∧ c.onCircle α ∧ distinctPointsOnLine b c BC ∧
@@ -77,8 +87,7 @@ by
   euclid_intros
   euclid_apply (line_from_points g b) as GB
   euclid_apply (intersection_circle_line_extending_points α GB g b) as v
-  refine ⟨0, b, v, c, GB, by euclid_finish, by euclid_finish, by euclid_finish,
-    by euclid_finish, by euclid_finish, by euclid_finish, Or.inr ⟨by simp, by simp⟩⟩
+  exact .intro 0 b v c GB (by euclid_finish) (Or.inr ⟨by simp, by simp⟩)
 
 /--
 One more angle `xgy` equal to `bgc`, laid on from the last, `x`, away from `u`: it stays
@@ -106,29 +115,21 @@ by
         euclid_apply (circle_line_intersections g v y L α)
         euclid_finish
       subst this
-      refine ⟨k + 1, y, u, x, L, by euclid_finish, by euclid_finish, by euclid_finish,
-        by euclid_finish, by euclid_finish, by euclid_finish, Or.inr ⟨?_, ?_⟩⟩
-      · push_cast; ring_nf; ring_nf at h₁ ⊢; linarith
-      · push_cast; ring_nf; ring_nf at h₂ ⊢; linarith
+      refine .intro (k + 1) y u x L (by euclid_finish) (Or.inr ⟨?_, ?_⟩) <;>
+        (push_cast; linarith)
     · by_cases (y.sameSide x L)
       · -- within the semicircle: `ugy` is made of `ugx`, `xgy`
         euclid_apply (center_add g u x y L M α)
-        refine ⟨k, u, v, y, L, by euclid_finish, by euclid_finish, by euclid_finish,
-          by euclid_finish, by euclid_finish, by euclid_finish, Or.inl ⟨?_, ?_⟩⟩
-        · push_cast; ring_nf; ring_nf at h₁ ⊢; linarith
-        · push_cast; ring_nf; ring_nf at h₂ ⊢; linarith
+        refine .intro k u v y L (by euclid_finish) (Or.inl ⟨?_, ?_⟩) <;>
+          (push_cast; linarith)
       · -- past `v`: `xgy` is made of `xgv`, `vgy`
         euclid_apply (center_add g x v y M L α)
-        refine ⟨k + 1, v, u, y, L, by euclid_finish, by euclid_finish, by euclid_finish,
-          by euclid_finish, by euclid_finish, by euclid_finish, Or.inl ⟨?_, ?_⟩⟩
-        · push_cast; ring_nf; ring_nf at h₁ ⊢; linarith
-        · push_cast; ring_nf; ring_nf at h₂ ⊢; linarith
+        refine .intro (k + 1) v u y L (by euclid_finish) (Or.inl ⟨?_, ?_⟩) <;>
+          (push_cast; linarith)
   · -- from the diameter, on the side of `x`
     euclid_apply (lay_off b c g g u x BC L α α) as y
-    refine ⟨k, u, v, y, L, by euclid_finish, by euclid_finish, by euclid_finish,
-      by euclid_finish, by euclid_finish, by euclid_finish, Or.inl ⟨?_, ?_⟩⟩
-    · push_cast; ring_nf; ring_nf at h₁ ⊢; linarith
-    · push_cast; ring_nf; ring_nf at h₂ ⊢; linarith
+    refine .intro k u v y L (by euclid_finish) (Or.inl ⟨?_, ?_⟩) <;>
+      (push_cast; linarith)
 
 /-- Any number of angles equal to `bgc` laid round. -/
 theorem wound (n : ℕ) : ∀ (b c g : Point) (BC : Line) (α : Circle),
@@ -160,11 +161,7 @@ by
   euclid_apply (arc_pos u x g UX α)
   euclid_apply (arc_pos x v g XV α)
   euclid_apply (angle_range (Angle.ofPoints u g x))
-  have : ∠ u:g:x ≠ 0 := by
-    intro
-    euclid_apply (degenerated_angle_onlyif g u x L)
-    euclid_finish
-  have : 0 < ∠ u:g:x := lt_of_le_of_ne (by linarith) (Ne.symm this)
+  have := angle_pos_of_not_on_line g u x L (by euclid_finish)
   rcases h with ⟨h₁, h₂⟩ | ⟨h₁, h₂⟩
   · have : ∠ u:g:x ≠ ∟ + ∟ := by
       intro
@@ -188,21 +185,13 @@ by
     rcases r₂ with ⟨rfl, rfl⟩ | ⟨w, y, WY, hw, hy, hWY, hhWY, rfl, rfl⟩
   · exact ⟨fun h => absurd h (lt_irrefl 0), fun _ => rfl⟩
   · euclid_apply (arc_pos w y h WY β)
-    have : ∠ w:h:y ≠ 0 := by
-      intro
-      euclid_apply (line_from_points h w) as HW
-      euclid_apply (degenerated_angle_onlyif h w y HW)
-      euclid_finish
-    exact ⟨fun _ => ‹_›, fun h => absurd h.symm this⟩
-  · euclid_apply (angle_range (Angle.ofPoints u g x))
-    have : ∠ u:g:x ≠ 0 := by
-      intro
-      euclid_apply (line_from_points g u) as GU
-      euclid_apply (degenerated_angle_onlyif g u x GU)
-      euclid_finish
-    exact ⟨fun h => absurd h (not_lt.mpr ‹_›), fun h => absurd h this⟩
+    euclid_apply (line_from_points h w) as HW
+    have := angle_pos_of_not_on_line h w y HW (by euclid_finish)
+    exact ⟨fun _ => ‹_›, fun e => absurd e this.ne⟩
+  · euclid_apply (line_from_points g u) as GU
+    have := angle_pos_of_not_on_line g u x GU (by euclid_finish)
+    exact ⟨fun e => absurd e (lt_asymm this), fun e => absurd e this.ne'⟩
   · euclid_apply (point_on_circle_onlyif g p u α)
-    euclid_apply (point_on_circle_onlyif h q w β)
     refine ⟨fun _ => ?_, fun _ => ?_⟩
     · euclid_apply (proposition_27_lemma w y u x h g WY UX β α)
       euclid_finish
@@ -256,24 +245,17 @@ theorem proportion_of_val {a b c d : {x : ℝ // 0 < x}}
     (gt : ∀ m n : ℕ+, (n : ℝ) * b.val < m * a.val → (n : ℝ) * d.val < m * c.val)
     (eq : ∀ m n : ℕ+, (m : ℝ) * a.val = n * b.val → (m : ℝ) * c.val = n * d.val)
     (lt : ∀ m n : ℕ+, (m : ℝ) * a.val < n * b.val → (m : ℝ) * c.val < n * d.val) :
-    Elements.Book5.Proportion a b c d :=
-  Elements.Book5.Proportion.of_imp
-    (fun m n h => by
-      show (n • d).val < (m • c).val
-      have h : (n • b).val < (m • a).val := h
-      rw [Elements.Book5.Positive.mult_val, Elements.Book5.Positive.mult_val] at h ⊢
-      exact gt m n h)
-    (fun m n h => by
-      have h := congrArg Subtype.val h
-      rw [Elements.Book5.Positive.mult_val, Elements.Book5.Positive.mult_val] at h
-      apply Subtype.ext
-      rw [Elements.Book5.Positive.mult_val, Elements.Book5.Positive.mult_val]
-      exact eq m n h)
-    (fun m n h => by
-      show (m • c).val < (n • d).val
-      have h : (m • a).val < (n • b).val := h
-      rw [Elements.Book5.Positive.mult_val, Elements.Book5.Positive.mult_val] at h ⊢
-      exact lt m n h)
+    Elements.Book5.Proportion a b c d := by
+  have hlt : ∀ (m n : ℕ+) (x y : {x : ℝ // 0 < x}),
+      m • x < n • y ↔ (m : ℝ) * x.val < n * y.val := fun m n x y => by
+    show (m • x).val < (n • y).val ↔ _
+    rw [Elements.Book5.Positive.mult_val, Elements.Book5.Positive.mult_val]
+  have heq : ∀ (m n : ℕ+) (x y : {x : ℝ // 0 < x}),
+      m • x = n • y ↔ (m : ℝ) * x.val = n * y.val := fun m n x y => by
+    rw [Subtype.ext_iff, Elements.Book5.Positive.mult_val, Elements.Book5.Positive.mult_val]
+  exact .of_imp (fun m n h => (hlt ..).2 (gt m n ((hlt ..).1 h)))
+    (fun m n h => (heq ..).2 (eq m n ((heq ..).1 h)))
+    (fun m n h => (hlt ..).2 (lt m n ((hlt ..).1 h)))
 
 /--
 In equal circles, the angles `bgc`, `ehf` at the centers have the same ratio as the
@@ -288,20 +270,10 @@ by
   euclid_intros
   euclid_apply (line_from_points g b) as GB
   euclid_apply (line_from_points h e) as HE
-  euclid_apply (angle_range (Angle.ofPoints b g c))
-  euclid_apply (angle_range (Angle.ofPoints e h f))
-  have : ∠ b:g:c ≠ 0 := by
-    intro
-    euclid_apply (degenerated_angle_onlyif g b c GB)
-    euclid_finish
-  have : ∠ e:h:f ≠ 0 := by
-    intro
-    euclid_apply (degenerated_angle_onlyif h e f HE)
-    euclid_finish
+  have hθ₁ : 0 < size (∡b:g:c) := angle_pos_of_not_on_line g b c GB (by euclid_finish)
+  have hθ₂ : 0 < size (∡e:h:f) := angle_pos_of_not_on_line h e f HE (by euclid_finish)
   euclid_apply (arc_pos b c g BC α)
   euclid_apply (arc_pos e f h EF β)
-  have hθ₁ : 0 < size (∡b:g:c) := lt_of_le_of_ne ‹0 ≤ ∠ b:g:c› (Ne.symm ‹_›)
-  have hθ₂ : 0 < size (∡e:h:f) := lt_of_le_of_ne ‹0 ≤ ∠ e:h:f› (Ne.symm ‹_›)
   have hA₁ : 0 < size (⌒α:b:c:g) := ‹_›
   have hA₂ : 0 < size (⌒β:e:f:h) := ‹_›
   -- take any equal multiples of the angle `bgc` and the circumference `bc`, laying

@@ -25,8 +25,8 @@ by
   subst ‹AB = AE›
   have h₁ := proposition_1 b c a d CD (by euclid_finish)
   have h₂ := proposition_1 d e a b AB (by euclid_finish)
-  exact ⟨h₁.congr rfl rfl (by size_perm) (by size_perm),
-    h₂.congr rfl rfl (by size_perm) (by size_perm)⟩
+  exact ⟨h₁.congr,
+    h₂.congr⟩
 
 /-- Prop. 6.15 with the triangles laid down as Euclid lays them, `ca` straight-on to
 `ad`. -/
@@ -89,8 +89,7 @@ by
   -- let `CA` be laid down straight-on to `AD`; then `EA` is straight-on to `AB`
   euclid_apply (proposition_15_place a b c d e f AB BC CA DE EF FD) as (d', f', AF)
   have h := proposition_15_placed a b c d' f' AB CA AF (by euclid_finish)
-  exact h.congr rfl ‹|(a─d')| = |(d─e)|› (by rw [size_segment, size_segment,
-    segment_symmetric f' a, segment_symmetric f d]; exact ‹|(a─f')| = |(d─f)|›) rfl
+  exact h.congr
 
 /--
 Triangles `abc`, `def` with one angle equal to one angle, `bac` to `edf`, and the sides
@@ -102,10 +101,8 @@ theorem proposition_15' : ∀ (a b c d e f : Point) (AB BC CA DE EF FD : Line),
 by
   euclid_intros
   euclid_apply (proposition_15_place a b c d e f AB BC CA DE EF FD) as (d', f', AF)
-  have h : (c─a) ∶ (a─d') ∷ (f'─a) ∶ (a─b) :=
-    ‹(c─a) ∶ (d─e) ∷ (f─d) ∶ (a─b)›.congr rfl ‹|(a─d')| = |(d─e)|›.symm
-      (by rw [size_segment, size_segment, segment_symmetric f' a,
-        segment_symmetric f d]; exact ‹|(a─f')| = |(d─f)|›.symm) rfl
+  have h : (c─a) ∶ (a─d') ∷ (f'─a) ∶ (a─b) := ‹(c─a) ∶ (d─e) ∷ (f─d) ∶ (a─b)›.congr
+
   have := proposition_15_placed' a b c d' f' AB CA AF (by euclid_finish)
   linarith
 

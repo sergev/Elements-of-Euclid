@@ -1,8 +1,6 @@
 import SystemE
 import Elements.Book1.Prop37
 import Elements.Book1.Prop39
-import Elements.Book5.Prop07
-import Elements.Book5.Prop09
 import Elements.Book6.Prop01
 
 namespace Elements.Book6
@@ -22,8 +20,8 @@ by
     by euclid_finish⟩
   have h₂ := proposition_1 d c e a CA ⟨‹_›, by euclid_finish, ‹_›, by euclid_finish,
     by euclid_finish⟩
-  exact ⟨h₁.congr rfl rfl (by size_perm) (by size_perm),
-    h₂.congr rfl rfl (by size_perm) (by size_perm)⟩
+  exact ⟨h₁.congr, h₂.congr⟩
+
 
 /--
 A straight line `DE` parallel to the side `BC` of the triangle `abc` cuts the sides
@@ -40,15 +38,11 @@ by
   euclid_apply (line_from_points c d) as CD
   euclid_apply (Elements.Book1.proposition_37' b d e c AB DE BE CD CA BC)
   obtain ⟨h₁, h₂⟩ := proposition_2_ratios a b c d e AB BC CA ⟨by euclid_finish, ‹_›, ‹_›⟩
-  obtain ⟨hbd, hda, hbde, hade, h₁⟩ := h₁
-  obtain ⟨hce, hea, hcde, hade', h₂⟩ := h₂
   -- `BDE` and `CDE` have the same ratio to `ADE` [Prop. 5.7]
-  have h₃ := (Elements.Book5.proposition_7 (mag (△a:d:e) hade)
-    (mag_congr (hp := hbde) (hq := hcde) ‹_›)).1
+  have h₃ := Proportional.of_eq h₁.2.2.1 h₁.2.2.2.1 (q := △c:d:e) ‹_›
   -- `BD : DA :: BDE : ADE` and `CE : EA :: CDE : ADE` [Prop. 6.1]; so
   -- `BD : DA :: CE : EA` [Prop. 5.11]
-  exact ⟨hbd, hda, hce, hea,
-    Elements.Book5.proposition_11 (Elements.Book5.proposition_11 h₁ h₃) h₂.symm⟩
+  exact (h₁.trans h₃).trans h₂.symm
 
 /--
 If the sides `ab`, `ac` of the triangle `abc` are cut proportionally at `d` and `e`,
@@ -60,14 +54,9 @@ theorem proposition_2' : ∀ (a b c d e : Point) (AB BC CA DE : Line),
 by
   euclid_intros
   obtain ⟨h₁, h₂⟩ := proposition_2_ratios a b c d e AB BC CA ⟨by euclid_finish, ‹_›, ‹_›⟩
-  obtain ⟨hbd, hda, hbde, hade, h₁⟩ := h₁
-  obtain ⟨hce, hea, hcde, hade', h₂⟩ := h₂
-  -- `BDE : ADE :: CDE : ADE` [Props. 6.1, 5.11]
-  have h₃ := Elements.Book5.proposition_11 (Elements.Book5.proposition_11 h₁.symm
-    (‹(b─d) ∶ (d─a) ∷ (c─e) ∶ (e─a)›.elim hbd hda hce hea)) h₂
-  -- so `BDE` is equal to `CDE` [Prop. 5.9]
+  -- `BDE : ADE :: CDE : ADE` [Props. 6.1, 5.11], so `BDE` is equal to `CDE` [Prop. 5.9]
   have h₄ : Triangle.area △b:d:e = Triangle.area △c:d:e :=
-    mag_inj.mp (Elements.Book5.proposition_9 h₃)
+    ((h₁.symm.trans ‹(b─d) ∶ (d─a) ∷ (c─e) ∶ (e─a)›).trans h₂).eq_left rfl
   -- and they are on the same base `DE`: so between the same parallels [Prop. 1.39]
   euclid_apply (line_from_points b e) as BE
   euclid_apply (line_from_points c d) as CD

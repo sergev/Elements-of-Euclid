@@ -3,7 +3,6 @@ import Elements.Book1.Prop03
 import Elements.Book1.Prop04
 import Elements.Book1.Prop15
 import Elements.Book1.Prop17
-import Elements.Book1.Prop23
 import Elements.Book1.Prop27
 import Elements.Book1.Prop34
 import Elements.Book6.Prop02
@@ -42,8 +41,6 @@ by
   -- `ABC`, `ACB` are less than two right angles [Prop. 1.17], so `BA`, `XG` produced
   -- meet [Post. 5], at `f`
   euclid_apply (Elements.Book1.proposition_17 a b c AB BC CA)
-  euclid_apply (equal_angles b a a c x AB BC)
-  euclid_apply (equal_angles x c b g g BC XG)
   euclid_apply (lines_intersect a b x g AB BC XG) as f
   -- `BF` is parallel to `CG`, and `AC` to `FX` [Prop. 1.28]
   euclid_apply (parallel_of_corresponding a b c g x AB BC CG)
@@ -57,17 +54,13 @@ by
   -- `AB : BC :: GC : CX` [Prop. 5.16]
   have h₁ := proposition_2 b f x a c AB XG BC CA
     ⟨by euclid_finish, ‹_›, ‹_›, ‹_›, ‹_›, by euclid_finish⟩
-  have h₁ : (a─b) ∶ (b─c) ∷ (g─c) ∶ (c─x) :=
-    (h₁.inv.congr (by size_perm) (by rw [size_segment, size_segment]; euclid_finish)
-      (by size_perm) (by size_perm)).alt
+  have h₁ : (a─b) ∶ (b─c) ∷ (g─c) ∶ (c─x) := h₁.inv.congr.alt
   -- `CG` is parallel to the side `BF` of the triangle `XBF`: `BC : CX :: FG : GX`
   -- [Prop. 6.2], and `FG` is `AC`: `BC : CX :: AC : GX`; alternately,
   -- `BC : CA :: CX : XG` [Prop. 5.16]
   have h₂ := proposition_2 x b f c g BC AB XG CG
     ⟨by euclid_finish, by euclid_finish, ‹_›, ‹_›, ‹_›, by euclid_finish⟩
-  have h₂ : (b─c) ∶ (c─a) ∷ (c─x) ∶ (x─g) :=
-    (h₂.congr rfl rfl (by rw [size_segment, size_segment]; euclid_finish)
-      (by size_perm)).alt
+  have h₂ : (b─c) ∶ (c─a) ∷ (c─x) ∶ (x─g) := h₂.congr.alt
   exact ⟨h₁, h₂⟩
 
 /--
@@ -89,7 +82,6 @@ by
   euclid_apply (line_from_points c p) as CG
   euclid_apply (extend_point_longer CG c p (e─d)) as q
   euclid_apply (Elements.Book1.proposition_3 c q e d CG DE) as g
-  euclid_apply (equal_angles c p g x x CG BC)
   euclid_apply (line_from_points x g) as XG
   euclid_apply (Elements.Book1.proposition_4 c g x e d f CG XG BC DE FD EF)
   use g, x, CG, XG
@@ -109,12 +101,7 @@ by
   have ⟨h₁, h₂⟩ := proposition_4_placed a b c g x AB BC CA CG XG
     (by euclid_finish)
   -- via equality, `BA : AC :: CG : GX` [Prop. 5.22]
-  have h₃ := (h₁.exAequali h₂).inv
-  have e₁ : size (g─c) = size (d─e) := by
-    rw [size_segment, size_segment]; euclid_finish
-  have e₂ : size (c─x) = size (e─f) := ‹_›
-  have e₃ : size (x─g) = size (f─d) := ‹_›
-  refine ⟨⟨‹_›, ‹_›, ‹_›⟩, h₁.congr rfl rfl e₁ e₂, h₂.congr rfl rfl e₂ e₃,
-    h₃.congr (by size_perm) (by size_perm) e₃ e₁⟩
+  exact ⟨⟨‹_›, ‹_›, ‹_›⟩, h₁.congr, h₂.congr, (h₁.exAequali h₂).inv.congr⟩
+
 
 end Elements.Book6

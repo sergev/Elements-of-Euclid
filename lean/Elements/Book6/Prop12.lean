@@ -27,17 +27,12 @@ by
   -- join `GH`, and draw `EF` through `e` parallel to it [Prop. 1.31]
   euclid_apply (line_from_points a₂ h) as GH
   euclid_apply (Elements.Book1.proposition_31 e a₂ h GH) as EF
-  euclid_apply (parallel_meets h EF GH DF)
   euclid_apply (intersection_lines EF DF) as f
   -- `GH` is parallel to the side `EF` of the triangle `DEF`: `DG : GE :: DH : HF`
   -- [Prop. 6.2], that is, `A : B :: C : HF`
   have h₁ := proposition_2 a₁ e f a₂ h DE EF DF GH
     ⟨by euclid_finish, ‹_›, by euclid_finish, ‹_›, ‹_›, by euclid_finish⟩
-  have e₁ : size (e─a₂) = size (b₁─b₂) := by
-    rw [size_segment, size_segment, segment_symmetric e a₂]; euclid_finish
-  have e₂ : size (h─a₁) = size (c₁─c₂) := by
-    rw [size_segment, size_segment, segment_symmetric h a₁]; euclid_finish
-  exact ⟨h, f, h₁.inv.congr (by size_perm) e₁ e₂ (by size_perm)⟩
+  exact ⟨h, f, h₁.inv.congr⟩
 
 /--
 Prop. 5.18 for straight lines, composition: if `be : ea :: dg : ga`, with `e`, `g` on
@@ -62,6 +57,7 @@ by
     rw [e₁, e₂]
     exact ⟨mag (x─y) hxy, by rwa [mag_congr (hp := hx) (hq := hba) rfl] at hf⟩)
   rw [e₁, e₂] at h₁
-  exact Proportional.congr ⟨hba, hea, hda, hga, h₁⟩ rfl (by size_perm) rfl (by size_perm)
+  exact Proportional.congr ⟨hba, hea, hda, hga, h₁⟩
+
 
 end Elements.Book6
