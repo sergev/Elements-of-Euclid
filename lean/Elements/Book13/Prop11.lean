@@ -207,8 +207,10 @@ theorem proposition_11_figure : ∀ (a b c d e f : Point) (AB BC CD DE EA : Line
     have hw2 : 0 < |(c─m)| * |(c─m)| := mul_pos hw hw
     apply mul_right_cancel₀ (ne_of_gt hw2)
     linear_combination this
-  refine ⟨h, k, m, by euclid_finish, by euclid_finish, by euclid_finish, by euclid_finish,
-    by euclid_finish, by euclid_finish, q₃, by euclid_finish, by euclid_finish, r₅, ?_⟩
+  obtain ⟨n₁, n₂, n₃, n₄, n₅, d₁, d₂, d₃⟩ : b ≠ h ∧ b ≠ m ∧ m ≠ k ∧ k ≠ f ∧ b ≠ k ∧
+      |(b─h)| = |(f─a)| + |(f─a)| ∧ |(b─m)| + |(m─k)| = |(b─k)| ∧
+      |(b─k)| = |(f─a)| + |(f─k)| := by euclid_finish
+  refine ⟨h, k, m, n₁, n₂, n₃, n₄, n₅, d₁, q₃, d₂, d₃, r₅, ?_⟩
   have : |(b─a)| = |(a─b)| := segment_symmetric b a
   rw [this] at r₃
   linarith
