@@ -9,6 +9,10 @@
 // Books with Lean proofs; the Lean edition contains only these
 #let lean-books = (1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13)
 
+// Lean files longer than this are linked to the repository, not printed
+#let lean-url = "https://github.com/sergev/Elements-of-Euclid/blob/master"
+#let lean-print-max = 100
+
 // The books of an edition: all thirteen, or the Lean ones
 #let edition-books = if with-lean { lean-books } else { range(1, 14) }
 
@@ -122,11 +126,14 @@
   while lines.len() > 0 and lines.first().trim() == "" { lines.remove(0) }
   while lines.len() > 0 and lines.last().trim() == "" { let _ = lines.pop() }
   heading(depth: 3, outlined: false, title)
-  block(
+  if lines.len() > lean-print-max [
+    The Lean file, #lines.len() lines, is at
+    #link(lean-url + path, text(fill: rgb("#1a4f9c"), raw(path.slice(1)))).
+  ] else { block(
     width: 100%,
     breakable: true,
     inset: (x: 8pt, y: 6pt),
     fill: luma(245),
     raw(lines.join("\n"), block: true, lang: "lean"),
-  )
+  ) }
 }

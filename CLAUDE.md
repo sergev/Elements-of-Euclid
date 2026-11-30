@@ -18,7 +18,7 @@ typst watch Elements.typ   # rebuild on change
 
 There are no tests; verify by compiling and inspecting the PDF (`pdftoppm -f N -l N -png`).
 
-Editions: `--input greek=no` (English only) and `--input lean=yes` (Introduction, the primer `Book00/Lean.typ`, and the books in `lean-books` in `functions.typ`, each proposition followed by its Lean file). Both are made by the helpers in `functions.typ`; keep all Greek inside them. The PDF build never runs Lean.
+Editions: `--input greek=no` (English only) and `--input lean=yes` (Introduction, the primer `Book00/Lean.typ`, and the books in `lean-books` in `functions.typ`, each proposition followed by its Lean file; files over `lean-print-max` lines are a link to GitHub, not printed). Both are made by the helpers in `functions.typ`; keep all Greek inside them. The PDF build never runs Lean.
 
 ## Structure
 
