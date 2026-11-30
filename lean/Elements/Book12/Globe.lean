@@ -3134,37 +3134,30 @@ theorem lat_planes (c : ℕ) {τ₁ τ₂ : Space.Plane} (oτ₁ : o.onPlane τ�
   obtain ⟨b₁, b₂, b₃, b₄⟩ := lat_side E T RP hP (c + 1) l hl₁ hl₂ oτ₂ all₂ oΛ bΛ PΛ
   have KK : (K c).sameSide (K (c + 1)) Λ := Space.same_side_two (K c) P (K (c + 1)) Λ
     ⟨a₄, PΛ, b₄, fun h => a₃ (Space.same_side_symm _ _ Λ h), b₃⟩
-  refine ⟨PΛ, a₄, fun h => a₃ (Space.same_side_symm _ _ Λ h), ?_⟩
-  rintro j' (rfl | rfl) i hi
-  · refine ⟨fun h => ?_, fun h => ?_, fun h => ?_⟩
-    · rcases eq_or_lt_of_le h with rfl | h'
-      · exact Or.inl aΛ
-      rcases eq_or_lt_of_le hi with rfl | h''
-      · rw [hmn]; exact Or.inr (Space.same_side_refl P Λ PΛ)
-      · exact Or.inr (a₁ i h' h'')
-    · rcases eq_or_lt_of_le h with rfl | h'
-      · exact Or.inl aΛ
-      · exact Or.inr (a₂ i h')
-    · rcases lt_or_gt_of_ne h with h' | h'
-      · exact (Space.same_side_not_on _ _ Λ (a₂ i h')).1
-      · rcases eq_or_lt_of_le hi with rfl | h''
-        · rw [hmn]; exact PΛ
-        · exact (Space.same_side_not_on _ _ Λ (a₁ i h' h'')).1
-  · refine ⟨fun h => ?_, fun h => ?_, fun h => ?_⟩
-    · rcases eq_or_lt_of_le h with rfl | h'
-      · exact Or.inl bΛ
-      rcases eq_or_lt_of_le hi with rfl | h''
-      · rw [hmn]; exact Or.inr (Space.same_side_refl P Λ PΛ)
-      · exact Or.inr (b₁ i h' h'')
-    · rcases eq_or_lt_of_le h with rfl | h'
-      · exact Or.inl bΛ
-      · exact Or.inr (Space.same_side_trans _ (K (c + 1)) (K c) Λ
-          ⟨b₂ i h', Space.same_side_symm _ _ Λ KK⟩)
-    · rcases lt_or_gt_of_ne h with h' | h'
-      · exact (Space.same_side_not_on _ _ Λ (b₂ i h')).1
-      · rcases eq_or_lt_of_le hi with rfl | h''
-        · rw [hmn]; exact PΛ
-        · exact (Space.same_side_not_on _ _ Λ (b₁ i h' h'')).1
+  -- each meridian: the latitude in `Λ`, above on the side of `P`, below of `K c`
+  have gen : ∀ j', j' = c ∨ j' = c + 1 → (merid (2 ^ k) K P S j' l).onPlane Λ ∧
+      (∀ i, l < i → i < 2 ^ k → (merid (2 ^ k) K P S j' i).sameSide P Λ) ∧
+      ∀ i, i < l → (merid (2 ^ k) K P S j' i).sameSide (K c) Λ := by
+    rintro j' (rfl | rfl)
+    · exact ⟨aΛ, a₁, a₂⟩
+    · exact ⟨bΛ, b₁, fun i h => Space.same_side_trans _ (K (c + 1)) (K c) Λ
+        ⟨b₂ i h, Space.same_side_symm _ _ Λ KK⟩⟩
+  refine ⟨PΛ, a₄, fun h => a₃ (Space.same_side_symm _ _ Λ h), fun j' hj' i hi => ?_⟩
+  obtain ⟨onΛ, up, down⟩ := gen j' hj'
+  refine ⟨fun h => ?_, fun h => ?_, fun h => ?_⟩
+  · rcases eq_or_lt_of_le h with rfl | h'
+    · exact Or.inl onΛ
+    rcases eq_or_lt_of_le hi with rfl | h''
+    · rw [hmn]; exact Or.inr (Space.same_side_refl P Λ PΛ)
+    · exact Or.inr (up i h' h'')
+  · rcases eq_or_lt_of_le h with rfl | h'
+    · exact Or.inl onΛ
+    · exact Or.inr (down i h')
+  · rcases lt_or_gt_of_ne h with h' | h'
+    · exact (Space.same_side_not_on _ _ Λ (down i h')).1
+    · rcases eq_or_lt_of_le hi with rfl | h''
+      · rw [hmn]; exact PΛ
+      · exact (Space.same_side_not_on _ _ Λ (up i h' h'')).1
 
 /-- The pyramids of the column between the meridians through `v c`, `v (c + 1)`: on the
 faces of four sides `abc`, `acd`, and at the top on `ab` and the pole. -/
