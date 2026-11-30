@@ -28,90 +28,11 @@ theorem right_of_sq : ∀ (a b c : Space.Point) (L : Space.Line),
   euclid_apply line_from_points b' c' as BC'
   euclid_apply line_from_points a' c' as AC'
   have e : |(b'─c')| * |(b'─c')| = |(b'─a')| * |(b'─a')| + |(a'─c')| * |(a'─c')| := by
-    rw [← Space.over_dist π b' c' b c ⟨‹_›, ‹_›⟩, ← Space.over_dist π b' a' b a ⟨‹_›,
-        ‹_›⟩,
-      ← Space.over_dist π a' c' a c ⟨‹_›, ‹_›⟩]
+    rw [← Space.over_dist π b' c' b c ⟨‹_›, ‹_›⟩, ← Space.over_dist π b' a' b a ⟨‹_›, ‹_›⟩, ←
+      Space.over_dist π a' c' a c ⟨‹_›, ‹_›⟩]
     exact h
   have := Elements.Book1.proposition_48 a' b' c' L' BC' AC' ⟨by euclid_finish, e⟩
   rw [Space.over_angle π b' a' c' b a c ⟨‹_›, ‹_›, ‹_›⟩]
-  exact this
-
-/-- Perpendiculars `fp`, `f'p'` on opposite sides of `ff'`: the square on `pp'` is the
-squares on `ff'` and on `fp`, `f'p'` together [Props. 1.3, 1.33, 1.29, 1.47]. -/
-theorem perp_opp : ∀ (f f' p p' : Point) (L : Line),
-    distinctPointsOnLine f f' L ∧ p.opposingSides p' L ∧ ∠ p:f:f' = ∟ ∧ ∠ p':f':f = ∟ →
-    |(p─p')| * |(p─p')| =
-      |(f─f')| * |(f─f')| + (|(f─p)| + |(f'─p')|) * (|(f─p)| + |(f'─p')|) := by
-  euclid_intros
-  euclid_apply line_from_points f p as FP
-  euclid_apply line_from_points f' p' as FP'
-  euclid_apply Elements.Book6.lay_beyond p f f' p' FP as q
-  have hq₁ : ∠ q:f:f' = ∟ := right_angle_on_lines p f f' q f' FP L
-    ⟨by euclid_finish, by euclid_finish, by euclid_finish, by euclid_finish,
-      by euclid_finish,
-      by euclid_finish, by euclid_finish, by euclid_finish, by euclid_finish,
-        by euclid_finish,
-      by euclid_finish, ‹_›⟩
-  have hq₂ : q.sameSide p' L := by euclid_finish
-  have e₁ := perp_equal f f' q p' L ⟨by euclid_finish, hq₂, hq₁, ‹_›, by euclid_finish⟩
-  obtain ⟨par, s₁⟩ := perp_parallel f f' q p' L FP FP' (by euclid_finish)
-  euclid_apply line_from_points q p' as QP
-  have hpar : ¬ QP.intersectsLine L := by
-    obtain ⟨-, h, -⟩ := Elements.Book1.proposition_33 q f p' f' FP FP' QP L
-      (by euclid_finish)
-    exact h
-  have r := Elements.Book1.proposition_29_interior p' f' q f QP L FP
-    ⟨by euclid_finish, by euclid_finish, by euclid_finish, s₁, hpar⟩
-  have hr : ∠ p:q:p' = ∟ := by euclid_finish
-  euclid_apply line_from_points p p' as PP
-  have h47 := Elements.Book1.proposition_47 q p p' FP PP QP
-    ⟨by euclid_finish, hr⟩
-  have e₂ : |(p─q)| = |(f─p)| + |(f─q)| := by euclid_finish
-  have e₃ : |(f─q)| = |(f'─p')| := by euclid_finish
-  have e₄ : |(q─p')| = |(f─f')| := by euclid_finish
-  rw [h47, e₂, e₃, e₄]
-  ring
-
-/-- A segment through a plane `σ` joins opposite sides of the common section with any
-plane `π` through it. -/
-theorem pull_opposite : ∀ (p q a b : Space.Point) (L : Space.Line) (p' q' : Point)
-    (L' : Line) (π σ : Space.Plane),
-    π.over p' p ∧ π.over q' q ∧ π.overLine L' L ∧ L.inPlane σ ∧ a.onLine L ∧
-    b.onLine L ∧ a ≠ b ∧ ¬ p.onPlane σ ∧ ¬ q.onPlane σ ∧ ¬ p.sameSide q σ →
-    p'.opposingSides q' L' := by
-  rintro p q a b L p' q' L' π σ ⟨op, oq, oL, hLσ, ha, hb, hab, hp, hq, hpq⟩
-  obtain ⟨x, hxσ, hx⟩ := Space.cross_plane p q σ ⟨hp, hq, hpq⟩
-  have hLπ := Space.over_line_in_plane π L' L oL
-  have hpπ := Space.over_on_plane π p' p op
-  have hqπ := Space.over_on_plane π q' q oq
-  have hxπ := Space.between_on_plane p x q π ⟨hx, hpπ, hqπ⟩
-  have on := fun (y : Space.Point) (M : Space.Line) (π : Space.Plane) (h : y.onLine M)
-    (hM : M.inPlane π) => Space.on_plane_of_in_plane y M π ⟨h, hM⟩
-  have hxL : x.onLine L := by
-    by_contra h
-    have := Space.plane_unique a b x L π σ ⟨hab, ha, hb, h, on a L π ha hLπ,
-      on b L π hb hLπ, hxπ, on a L σ ha hLσ, on b L σ hb hLσ, hxσ⟩
-    exact hp (this ▸ hpπ)
-  obtain ⟨x', ox⟩ := Space.pull_point x π hxπ
-  have h₁ := op.pull_between ox oq hx
-  have h₂ := ox.pull_on oL hxL
-  have h₃ : ¬ p'.onLine L' := fun h => hp (on p L σ (op.push_on oL h) hLσ)
-  have h₄ : ¬ q'.onLine L' := fun h => hq (on q L σ (oq.push_on oL h) hLσ)
-  euclid_finish
-
-/-- `s`, `s'` above `f`, `f'` of `π` on opposite sides: the square on `ss'` is the squares
-on `ff'` and on the heights together [Props. 11.6, 1.47]. -/
-theorem above_opp {π : Space.Plane} {f f' s s' : Space.Point} (Rs : RightToPlane s f π)
-    (Rs' : RightToPlane s' f' π) (hss : ¬ s.sameSide s' π) (hff : f ≠ f') :
-    Space.dist s s' * Space.dist s s' = Space.dist f f' * Space.dist f f' +
-      (Space.dist s f + Space.dist s' f') * (Space.dist s f + Space.dist s' f') := by
-  obtain ⟨ρ, F, s₂, f₂, s₂', f₂', F₂, os, of, os', of', oF, hFπ, fF, f'F, hd, a₁, a₂⟩ :=
-    above_pull Rs Rs' hff
-  have sd := pull_opposite s s' f f' F s₂ s₂' F₂ ρ π
-    ⟨os, os', oF, hFπ, fF, f'F, hff, Rs.2.1, Rs'.2.1, hss⟩
-  have := perp_opp f₂ f₂' s₂ s₂' F₂ ⟨hd, sd, a₁, a₂⟩
-  rw [← os.dist os', ← of.dist of', ← of.dist os, ← of'.dist os'] at this
-  rw [Space.dist_symm s f, Space.dist_symm s' f']
   exact this
 
 /-- `x` with `ax`, `xb` together equal to `ab` is between `a` and `b`: off the straight
@@ -127,20 +48,16 @@ theorem between_of_sum : ∀ (a x b : Space.Point), a ≠ x ∧ x ≠ b ∧ a �
     euclid_apply Space.pull_point b π as b'
     euclid_apply Space.pull_line L π as L'
     have e : |(a'─x')| + |(x'─b')| = |(a'─b')| := by
-      rw [← Space.over_dist π a' x' a x ⟨‹_›, ‹_›⟩, ← Space.over_dist π x' b' x b ⟨‹_›,
-          ‹_›⟩,
-        ← Space.over_dist π a' b' a b ⟨‹_›, ‹_›⟩]
+      rw [← Space.over_dist π a' x' a x ⟨‹_›, ‹_›⟩, ← Space.over_dist π x' b' x b ⟨‹_›, ‹_›⟩, ←
+        Space.over_dist π a' b' a b ⟨‹_›, ‹_›⟩]
       exact h
     have n₁ : a' ≠ x' := fun e => hax (Space.over_unique π a' a x ⟨‹_›, e ▸ ‹_›⟩)
     have n₂ : x' ≠ b' := fun e => hxb (Space.over_unique π x' x b ⟨‹_›, e ▸ ‹_›⟩)
-    have n₃ : b' ≠ a' := fun e => hab (Space.over_unique π a' a b ⟨‹_›, e ▸ ‹_›⟩)
     have p₁ := length_pos_of_ne a' x' n₁
     have p₂ := length_pos_of_ne x' b' n₂
     have q₁ := segment_symmetric a' x'
-    have q₂ := segment_symmetric a' b'
     have q₃ := segment_symmetric x' b'
-    rcases between_points a' x' b' L' ⟨n₁, n₂, n₃, by euclid_finish, by euclid_finish,
-      by euclid_finish⟩ with h' | h' | h'
+    rcases between_points a' x' b' L' (by euclid_finish) with h' | h' | h'
     · exact Space.over_between π a' x' b' a x b ⟨‹_›, ‹_›, ‹_›, h'⟩
     · have := between_if x' a' b' h'
       linarith
@@ -163,17 +80,11 @@ theorem eq_of_between : ∀ (a b x y : Space.Point), Space.between a x b ∧
   euclid_apply Space.pull_point y π as y'
   euclid_apply Space.pull_line L π as L'
   have e : |(a'─x')| = |(a'─y')| := by
-    rw [← Space.over_dist π a' x' a x ⟨‹_›, ‹_›⟩, ← Space.over_dist π a' y' a y ⟨‹_›,
-        ‹_›⟩]
+    rw [← Space.over_dist π a' x' a x ⟨‹_›, ‹_›⟩, ← Space.over_dist π a' y' a y ⟨‹_›, ‹_›⟩]
     exact h
-  have h₁ : between a' x' b' := Space.over_between' π a' x' b' a x b ⟨‹_›, ‹_›, ‹_›, hx⟩
-  have h₂ : between a' y' b' := Space.over_between' π a' y' b' a y b ⟨‹_›, ‹_›, ‹_›, hy⟩
   have : x' = y' := by
     by_contra hne
-    have n₁ : a' ≠ x' := by euclid_finish
-    have n₂ : a' ≠ y' := by euclid_finish
-    rcases between_points a' x' y' L' ⟨n₁, hne, Ne.symm n₂, by euclid_finish,
-      by euclid_finish, by euclid_finish⟩ with h' | h' | h'
+    rcases between_points a' x' y' L' (by euclid_finish) with h' | h' | h'
     · have := between_if a' x' y' h'
       have := length_pos_of_ne x' y' hne
       linarith
@@ -219,9 +130,7 @@ theorem tri_of_lt : ∀ (a b c : Space.Point), a ≠ b ∧ b ≠ c ∧ c ≠ a �
     have q₁ := segment_symmetric c' a'
     have q₂ := segment_symmetric a' b'
     have q₃ := segment_symmetric b' c'
-    rcases between_points a' b' c' AB' ⟨by euclid_finish, by euclid_finish,
-        by euclid_finish,
-      by euclid_finish, by euclid_finish, by euclid_finish⟩ with h | h | h
+    rcases between_points a' b' c' AB' (by euclid_finish) with h | h | h
     · have := between_if a' b' c' h
       linarith
     · have := between_if b' a' c' h
@@ -290,8 +199,8 @@ theorem rect_side : ∀ (f f' p p' : Point) (L : Line),
   euclid_apply line_from_points p p' as PP
   euclid_apply line_from_points f p' as FQ
   euclid_apply line_from_points f' p as FQ'
-  have h₁ := sq_of_right f f' p' ⟨by euclid_finish, by euclid_finish, by euclid_finish⟩
-  have h₂ := sq_of_right f' f p ⟨by euclid_finish, by euclid_finish, by euclid_finish⟩
+  have h₁ := sq_of_right f f' p' (by euclid_finish)
+  have h₂ := sq_of_right f' f p (by euclid_finish)
   have r₁ := Elements.Book1.proposition_48 p f p' FP FQ PP
     ⟨by euclid_finish, by rw [h₁]; euclid_finish⟩
   have r₂ := Elements.Book1.proposition_48 p' f' p FP' FQ' PP
@@ -318,38 +227,27 @@ theorem square_frame : ∀ (a b c d n m p k r s : Point) (NM AB : Line) (h g : �
     |(r─s)| = g + g ∧ ∠ r:p:k = ∟ ∧
     |(p─d)| * |(p─d)| = h * h + h * h ∧ |(p─b)| * |(p─b)| = h * h + h * h ∧
     |(d─b)| * |(d─b)| = (h + h) * (h + h) + (h + h) * (h + h) := by
-  rintro a b c d n m p k r s NM AB h g ⟨ab, bc, cd, da, A, B, C, D, hh, hg, bn, en, bm,
-    em,
-    bp, ep, br, er, bs, es, bk, ek, nN, mN, aA, bA⟩
+  rintro a b c d n m p k r s NM AB h g ⟨ab, bc, cd, da, A, B, C, D, hh, hg, bn, en, bm, em, bp, ep,
+    br, er, bs, es, bk, ek, nN, mN, aA, bA⟩
   have l₁ := between_if d n a bn
   have l₂ := between_if b m c bm
-  have l₃ := between_if d k c bk
   have q₁ : |(n─a)| = h := by linarith [segment_symmetric d a]
   have q₂ : |(b─m)| = h := by linarith
-  have q₃ : |(d─k)| = h := by linarith [segment_symmetric c d]
   have ne : ∀ x y : Point, |(x─y)| = h + h → x ≠ y := fun x y e hxy => by
     have := zero_segment_onlyif x y hxy
     linarith
   have nab := ne a b ab
-  have nbc := ne b c bc
-  have ncd := ne c d cd
   have nda := ne d a da
   euclid_apply line_from_points d a as DA
   euclid_apply line_from_points b c as BC
   euclid_apply line_from_points c d as CD
   have A' : ∠ b:a:d = ∟ := by euclid_finish
-  have D' : ∠ a:d:c = ∟ := by euclid_finish
-  have o₁ := off_line_of_right d a b DA ⟨by euclid_finish, by euclid_finish, nda.symm,
-    nab.symm, A⟩
-  have o₂ := off_line_of_right a d c DA ⟨by euclid_finish, by euclid_finish, nda,
-    ncd, D'⟩
+  have o₂ := off_line_of_right a d c DA (by euclid_finish)
   have o₃ := off_line_of_right b a d AB ⟨aA, bA, nab, nda, A'⟩
-  have o₄ := off_line_of_right a b c AB ⟨bA, aA, nab.symm, nbc.symm, B⟩
   obtain ⟨p₁, s₁⟩ := perp_parallel a d b c DA AB CD (by euclid_finish)
   obtain ⟨p₂, s₂⟩ := perp_parallel a b d c AB DA BC (by euclid_finish)
   -- the rectangle `abmn`
-  obtain ⟨r₁, r₂, r₃⟩ := rect_side a b n m AB ⟨by euclid_finish, by euclid_finish,
-    by euclid_finish, by euclid_finish, by rw [segment_symmetric a n, q₁, q₂]⟩
+  obtain ⟨r₁, r₂, r₃⟩ := rect_side a b n m AB (by euclid_finish)
   -- the incidences, once
   obtain ⟨dD, aD, nD, bB, cB, mB, pN, rN, sN, hDN, hBN⟩ : d.onLine DA ∧ a.onLine DA ∧
       n.onLine DA ∧ b.onLine BC ∧ c.onLine BC ∧ m.onLine BC ∧ p.onLine NM ∧ r.onLine NM ∧
@@ -363,8 +261,7 @@ theorem square_frame : ∀ (a b c d n m p k r s : Point) (NM AB : Line) (h g : �
   have a₁ : ∠ d:n:p = ∟ := right_angle_on_lines a n m d p DA NM
     ⟨nD, aD, dD, nN, mN, pN, an, dn, mn, pn, hDN, r₂⟩
   -- the rectangle `dnpk`
-  obtain ⟨r₄, r₅, r₆⟩ := rect_side d n k p DA ⟨by euclid_finish, by euclid_finish,
-    by euclid_finish, by euclid_finish, by rw [q₃, q₄]⟩
+  obtain ⟨r₄, r₅, r₆⟩ := rect_side d n k p DA (by euclid_finish)
   have q₅ : |(k─p)| = h := by rw [r₄]; linarith
   have q₆ : |(n─r)| = h - g := by
     have := between_if n r p br
@@ -474,7 +371,6 @@ theorem ridge_frame : ∀ (a b c d n m p k r s : Space.Point) (τ : Space.Plane)
     intro e
     have a₁ := oa.pull_on oAB aA
     have b₁ := ob.pull_on oAB bA
-    have m₁ := om.pull_on oAB (e ▸ mN)
     have hbc : b ≠ c := fun e => by subst e; rw [Space.dist_self] at bc; linarith
     have n₁ : a' ≠ b' := oa.pull_ne ob hab
     have n₂ : c' ≠ b' := (ob.pull_ne oc hbc).symm

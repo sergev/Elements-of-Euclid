@@ -135,8 +135,7 @@ theorem proposition_13 : ∀ (a b : Space.Point), a ≠ b →
   have hkv : ∀ {q}, Space.dist k q = sd → Space.dist q k = sd := fun h => by
     rw [Space.dist_symm]; exact h
   refine ⟨v, sd, o, 3 / 2 * |(c'─b')|,
-    ⟨pos_of_sq hs₀ hs (by linarith [mul_pos hu hu]), fun F hF => ?_⟩, fun i hi => ?_, ?_,
-    ?_⟩
+    ⟨pos_of_sq hs₀ hs (by linarith [mul_pos hu hu]), fun F hF => ?_⟩, fun i hi => ?_, ?_, ?_⟩
   · simp only [pyramidFaces, List.mem_cons, List.not_mem_nil, or_false] at hF
     rcases hF with rfl | rfl | rfl | rfl
     · exact .of rfl fg ge

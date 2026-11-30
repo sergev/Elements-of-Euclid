@@ -169,12 +169,9 @@ theorem pentagon_equiangular : ∀ (a b c d e f : Point) (AB BC CD DE EA : Line)
     equiangularPentagon a b c d e := by
   rintro a b c d e f AB BC CD DE EA α ⟨hP, hf, hI, h₁, h₂, h₃, h₄⟩
   have t₁ := inscribed_angle_eq a b c d e f AB BC CD DE EA α ⟨hP, hf, hI, h₁, h₂⟩
-  have t₂ := inscribed_angle_eq b c d e a f BC CD DE EA AB α
-    ⟨by euclid_finish, hf, by euclid_finish, h₂, h₃⟩
-  have t₃ := inscribed_angle_eq c d e a b f CD DE EA AB BC α
-    ⟨by euclid_finish, hf, by euclid_finish, h₃, h₄⟩
-  have t₄ := inscribed_angle_eq e a b c d f EA AB BC CD DE α
-    ⟨by euclid_finish, hf, by euclid_finish, by euclid_finish, h₁⟩
+  have t₂ := inscribed_angle_eq b c d e a f BC CD DE EA AB α (by euclid_finish)
+  have t₃ := inscribed_angle_eq c d e a b f CD DE EA AB BC α (by euclid_finish)
+  have t₄ := inscribed_angle_eq e a b c d f EA AB BC CD DE α (by euclid_finish)
   exact ⟨t₄, t₁, t₂, t₃⟩
 
 /-- The circumferences on the sides of a pentagon inscribed in a circle, away from the
@@ -260,8 +257,6 @@ theorem on_sphere : ∀ (k p g o : Space.Point) (KG : Space.Line),
     Space.dist o p = Space.dist o k := by
   euclid_intros
   obtain ⟨σ, hk, hp, hg⟩ := Space.plane_from_points k p g
-  have hKG : KG.inPlane σ := Space.line_in_plane k g KG σ ⟨‹_›, ‹_›, ‹_›, hk, hg⟩
-  have ho : o.onPlane σ := Space.between_on_plane k o g σ ⟨‹_›, hk, hg⟩
   euclid_apply Space.pull_point k σ as k'
   euclid_apply Space.pull_point p σ as p'
   euclid_apply Space.pull_point g σ as g'
@@ -272,7 +267,6 @@ theorem on_sphere : ∀ (k p g o : Space.Point) (KG : Space.Line),
   have e₂ : Space.dist o k = |(o'─k')| := by euclid_finish
   have e₃ : |(o'─k')| = |(k'─o')| := segment_symmetric o' k'
   rw [e₁, e₂, e₃]
-  have e₄ : |(o'─p')| = |(p'─o')| := segment_symmetric o' p'
   linarith
 
 /-- The semicircle on `ab`, and the perpendicular `cd` from `c` on `ab` to it: the angle

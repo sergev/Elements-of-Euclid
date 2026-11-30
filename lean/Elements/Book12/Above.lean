@@ -206,6 +206,69 @@ theorem above_pair {π : Space.Plane} {f f' s s' : Space.Point} (Rs : RightToPla
   rw [Space.dist_symm s f, Space.dist_symm s' f']
   exact this
 
+/-- Perpendiculars `fp`, `f'p'` on opposite sides of `ff'`: the square on `pp'` is the
+squares on `ff'` and on `fp`, `f'p'` together [Props. 1.3, 1.33, 1.29, 1.47]. -/
+theorem perp_opp : ∀ (f f' p p' : Point) (L : Line),
+    distinctPointsOnLine f f' L ∧ p.opposingSides p' L ∧ ∠ p:f:f' = ∟ ∧ ∠ p':f':f = ∟ →
+    |(p─p')| * |(p─p')| =
+      |(f─f')| * |(f─f')| + (|(f─p)| + |(f'─p')|) * (|(f─p)| + |(f'─p')|) := by
+  euclid_intros
+  euclid_apply line_from_points f p as FP
+  euclid_apply line_from_points f' p' as FP'
+  euclid_apply Elements.Book6.lay_beyond p f f' p' FP as q
+  have hq₁ : ∠ q:f:f' = ∟ := right_angle_on_lines p f f' q f' FP L (by euclid_finish)
+  have e₁ := perp_equal f f' q p' L (by euclid_finish)
+  obtain ⟨par, s₁⟩ := perp_parallel f f' q p' L FP FP' (by euclid_finish)
+  euclid_apply line_from_points q p' as QP
+  have hpar : ¬ QP.intersectsLine L := by
+    obtain ⟨-, h, -⟩ := Elements.Book1.proposition_33 q f p' f' FP FP' QP L
+      (by euclid_finish)
+    exact h
+  have r := Elements.Book1.proposition_29_interior p' f' q f QP L FP (by euclid_finish)
+  have hr : ∠ p:q:p' = ∟ := by euclid_finish
+  euclid_apply line_from_points p p' as PP
+  have h47 := Elements.Book1.proposition_47 q p p' FP PP QP
+    ⟨by euclid_finish, hr⟩
+  have e₂ : |(p─q)| = |(f─p)| + |(f─q)| := by euclid_finish
+  have e₃ : |(f─q)| = |(f'─p')| := by euclid_finish
+  have e₄ : |(q─p')| = |(f─f')| := by euclid_finish
+  rw [h47, e₂, e₃, e₄]
+  ring
+
+/-- A segment through a plane `σ` joins opposite sides of the common section with any
+plane `π` through it. -/
+theorem pull_opposite : ∀ (p q a b : Space.Point) (L : Space.Line) (p' q' : Point)
+    (L' : Line) (π σ : Space.Plane),
+    π.over p' p ∧ π.over q' q ∧ π.overLine L' L ∧ L.inPlane σ ∧ a.onLine L ∧
+    b.onLine L ∧ a ≠ b ∧ ¬ p.onPlane σ ∧ ¬ q.onPlane σ ∧ ¬ p.sameSide q σ →
+    p'.opposingSides q' L' := by
+  rintro p q a b L p' q' L' π σ ⟨op, oq, oL, hLσ, ha, hb, hab, hp, hq, hpq⟩
+  obtain ⟨x, hxσ, hx⟩ := Space.cross_plane p q σ ⟨hp, hq, hpq⟩
+  have hLπ := Space.over_line_in_plane π L' L oL
+  have hpπ := Space.over_on_plane π p' p op
+  have hqπ := Space.over_on_plane π q' q oq
+  have hxπ := Space.between_on_plane p x q π ⟨hx, hpπ, hqπ⟩
+  have on := fun (y : Space.Point) (M : Space.Line) (π : Space.Plane) (h : y.onLine M)
+    (hM : M.inPlane π) => Space.on_plane_of_in_plane y M π ⟨h, hM⟩
+  obtain ⟨x', ox⟩ := Space.pull_point x π hxπ
+  have h₁ := op.pull_between ox oq hx
+  euclid_finish
+
+/-- `s`, `s'` above `f`, `f'` of `π` on opposite sides: the square on `ss'` is the squares
+on `ff'` and on the heights together [Props. 11.6, 1.47]. -/
+theorem above_opp {π : Space.Plane} {f f' s s' : Space.Point} (Rs : RightToPlane s f π)
+    (Rs' : RightToPlane s' f' π) (hss : ¬ s.sameSide s' π) (hff : f ≠ f') :
+    Space.dist s s' * Space.dist s s' = Space.dist f f' * Space.dist f f' +
+      (Space.dist s f + Space.dist s' f') * (Space.dist s f + Space.dist s' f') := by
+  obtain ⟨ρ, F, s₂, f₂, s₂', f₂', F₂, os, of, os', of', oF, hFπ, fF, f'F, hd, a₁, a₂⟩ :=
+    above_pull Rs Rs' hff
+  have sd := pull_opposite s s' f f' F s₂ s₂' F₂ ρ π
+    ⟨os, os', oF, hFπ, fF, f'F, hff, Rs.2.1, Rs'.2.1, hss⟩
+  have := perp_opp f₂ f₂' s₂ s₂' F₂ ⟨hd, sd, a₁, a₂⟩
+  rw [← os.dist os', ← of.dist of', ← of.dist os, ← of'.dist os'] at this
+  rw [Space.dist_symm s f, Space.dist_symm s' f']
+  exact this
+
 /-- Two points above distinct points of a plane are distinct [Prop. 1.47]. -/
 theorem above_ne {π : Space.Plane} {f f' s s' : Space.Point} (Rs : RightToPlane s f π)
     (Rs' : RightToPlane s' f' π) (hff : f ≠ f') : s ≠ s' := by

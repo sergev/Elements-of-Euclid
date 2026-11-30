@@ -63,8 +63,7 @@ theorem proposition_8 : ∀ (a b c d e h : Point) (AB BC CD DE EA : Line),
   obtain ⟨h₁, -, h₂⟩ :=
     proposition_8_one a b c d e h AB BC CD DE EA ⟨hP, hE, hQ, hac, hbe⟩
   -- similarly for `ac`
-  obtain ⟨h₃, -, h₄⟩ := proposition_8_one b a e d c h AB EA DE CD BC
-    ⟨by euclid_finish, by euclid_finish, by euclid_finish, hbe, hac⟩
+  obtain ⟨h₃, -, h₄⟩ := proposition_8_one b a e d c h AB EA DE CD BC (by euclid_finish)
   exact ⟨h₃, h₁, by rw [h₄]; euclid_finish, h₂⟩
 
 end Elements.Book13

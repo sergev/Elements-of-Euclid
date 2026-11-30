@@ -160,8 +160,8 @@ semicircle of 13.13–13.16 (`ab` cut at `c`, `cd` at right angles, `bd` a mean
 proportional, 6.8) is `semicircle_mean`.
 
 13.16's figure is built in two lemmas: `icosa_base` in the plane (the pentagon of 4.11,
-the middles of its circumferences, 13.9, 13.10; that the middles are a pentagon's side
-apart needs `bisector_side`, missed by Euclid), and `icosa_figure` in space, each of the
+the middles of its circumferences, 13.9, 13.10; `mid_chord` for the chords between the
+middles and the halves), and `icosa_figure` in space, each of the
 thirty sides one of three kinds (`edge_level`, `edge_slant`, `edge_apex` in `Space.lean`,
 by Book 12's `above_sq`, `above_dist`). Its sphere's centre is the middle of `VW`, Euclid's `a`.
 

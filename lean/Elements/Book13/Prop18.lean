@@ -152,8 +152,8 @@ theorem five_angles {α : Circle} {f : Point} {θ A : ℝ}
   have s := Elements.Book6.semicircle_add f u v x L α ⟨hf, hu', hv, hx, huv, hfL, hxL⟩
   obtain ⟨UX, uUX, xUX⟩ := line_from_points u x (by euclid_finish)
   obtain ⟨XV, xXV, vXV⟩ := line_from_points x v (by euclid_finish)
-  have p₁ := arc_pos u x f UX α ⟨hu', hx, ⟨uUX, xUX, by euclid_finish⟩, by euclid_finish⟩
-  have p₂ := arc_pos x v f XV α ⟨hx, hv, ⟨xXV, vXV, by euclid_finish⟩, by euclid_finish⟩
+  have p₁ := arc_pos u x f UX α (by euclid_finish)
+  have p₂ := arc_pos x v f XV α (by euclid_finish)
   push_cast at h
   rcases h with ⟨-, h₂⟩ | ⟨h₁, h₂⟩
   · -- the circle would be more than one semicircle and less than two
@@ -204,8 +204,7 @@ theorem proposition_18_lemma : ∀ (a b c d e : Point) (AB BC CD DE EA : Line),
   obtain ⟨FB, fFB, bFB⟩ := line_from_points f b (by euclid_finish)
   obtain ⟨FC, fFC, cFC⟩ := line_from_points f c (by euclid_finish)
   have t := Elements.Book6.triangle_angles a f b FA FB AB (by euclid_finish)
-  have i := Elements.Book1.proposition_5' f a b FA AB FB
-    ⟨by euclid_finish, by euclid_finish⟩
+  have i := Elements.Book1.proposition_5' f a b FA AB FB (by euclid_finish)
   -- `fb` cuts the angle at `b` in half [Prop. 1.8]
   have j := Elements.Book1.proposition_8 b a f b c f AB FA FB BC FC FB (by euclid_finish)
   have k := sum_angles_onlyif b a c f AB BC (by euclid_finish)

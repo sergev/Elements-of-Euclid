@@ -48,8 +48,7 @@ theorem right_sq : ∀ (a b c : Space.Point), b ≠ a ∧ c ≠ a ∧ Space.angl
   obtain ⟨BC, bBC, cBC⟩ := Space.line_from_points b c hbc
   exact proposition_1_47 a b c AB BC CA ⟨⟨aAB, bAB, Ne.symm hba, bBC, cBC, cCA, aCA,
     fun h => hc (h ▸ cBC), fun h => hc (by
-      have : CA = AB := Space.line_unique a b CA AB ⟨Ne.symm hba, aCA, h ▸ bBC,
-        aAB, bAB⟩
+      have : CA = AB := Space.line_unique a b CA AB ⟨Ne.symm hba, aCA, h ▸ bBC, aAB, bAB⟩
       exact this ▸ cCA), fun h => hc (h ▸ cCA)⟩, hR⟩
 
 /-- A distance read from the other end. -/
@@ -155,13 +154,6 @@ theorem between_rays : ∀ (z b y o x : Space.Point) (L : Space.Line),
   euclid_apply Space.pull_point o π as o'
   euclid_apply Space.pull_point x π as x'
   euclid_apply Space.pull_line L π as L'
-  have m₁ : between z' b' y' := Space.over_between' π z' b' y' z b y ⟨‹_›, ‹_›, ‹_›, hzby⟩
-  have m₂ : ¬ between o' b' z' := fun h => h₁ (Space.over_between π o' b' z' o b z
-    ⟨‹_›, ‹_›, ‹_›, h⟩)
-  have m₃ : ¬ between x' b' y' := fun h => h₂ (Space.over_between π x' b' y' x b y
-    ⟨‹_›, ‹_›, ‹_›, h⟩)
-  have m₄ : o' ≠ b' := fun h => hob (Space.over_unique π o' o b ⟨‹_›, h ▸ ‹_›⟩)
-  have m₅ : x' ≠ b' := fun h => hxb (Space.over_unique π x' x b ⟨‹_›, h ▸ ‹_›⟩)
   have : between o' b' x' := by euclid_finish
   exact Space.over_between π o' b' x' o b x ⟨‹_›, ‹_›, ‹_›, this⟩
 

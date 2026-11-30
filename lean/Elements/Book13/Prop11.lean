@@ -78,10 +78,8 @@ theorem diagonal_five : ∀ (a b c d e m : Point) (AB BC CD DE EA : Line),
   euclid_apply intersection_lines BE AC as p
   euclid_apply extend_point AC a c as z
   euclid_apply lay_on_ray c z c m AC as w
-  obtain ⟨hp, -, hcp, -⟩ := proposition_8 a b c d e p AB BC CD DE EA
-    ⟨by euclid_finish, by euclid_finish, by euclid_finish, by euclid_finish,
-      by euclid_finish⟩
-  have h₅ := proposition_1 c a p w ⟨hp, by euclid_finish, by euclid_finish⟩
+  obtain ⟨hp, -, hcp, -⟩ := proposition_8 a b c d e p AB BC CD DE EA (by euclid_finish)
+  have h₅ := proposition_1 c a p w (by euclid_finish)
   have r₁ : |(p─w)| = |(c─p)| + |(c─w)| := by
     have := between_if p c w (by euclid_finish)
     have : |(p─c)| = |(c─p)| := segment_symmetric p c
@@ -102,8 +100,7 @@ theorem order_on_diameter : ∀ (b m f k k₁ h : Point),
 /-- The figure of 13.11 as lengths: `bf` drawn across to `h`, `fk` a quarter of `fa` on
 `fh`, `bf` cutting `ac` at `m`. The square on `mk` is five times that on `kf`, and the
 square on `ab` is the rectangle on `hb`, `bm`. -/
-theorem proposition_11_figure : ∀ (a b c d e f : Point) (AB BC CD DE EA : Line)
-    (α : Circle),
+theorem proposition_11_figure : ∀ (a b c d e f : Point) (AB BC CD DE EA : Line) (α : Circle),
     f.isCentre α ∧ pentagon a b c d e AB BC CD DE EA ∧ inscribedPentagon a b c d e α ∧
     equilateralPentagon a b c d e →
     ∃ h k m : Point, b ≠ h ∧ b ≠ m ∧ m ≠ k ∧ k ≠ f ∧ b ≠ k ∧
@@ -119,12 +116,9 @@ theorem proposition_11_figure : ∀ (a b c d e f : Point) (AB BC CD DE EA : Line
   have : f'.isCentre α := Elements.Book3.proposition_9' a b c f' f α (by euclid_finish)
   obtain rfl : f = f' := centre_unique f f' α ⟨hf, this⟩
   -- `bf` cuts `ac` at right angles at its middle `m`, and so `ef` cuts `ad` at `m'`
-  obtain ⟨m, m₁, m₂, m₃, m₄, m₅⟩ := diagonal_foot a b c d e f AB BC CD DE EA
-    ⟨hP, hE, hQ, by euclid_finish, by euclid_finish, by euclid_finish, s₁, s₂, s₅⟩
+  obtain ⟨m, m₁, m₂, m₃, m₄, m₅⟩ := diagonal_foot a b c d e f AB BC CD DE EA (by euclid_finish)
   have h₅ := diagonal_five a b c d e m AB BC CD DE EA ⟨hP, hE, hQ, m₁, m₃⟩
-  obtain ⟨m', n₁, n₂, -, -, -⟩ := diagonal_foot a e d c b f EA DE CD BC AB
-    ⟨by euclid_finish, by euclid_finish, by euclid_finish, by euclid_finish,
-      by euclid_finish, by euclid_finish, s₅, by euclid_finish, s₁⟩
+  obtain ⟨m', n₁, n₂, -, -, -⟩ := diagonal_foot a e d c b f EA DE CD BC AB (by euclid_finish)
   euclid_apply line_from_points f a as FA
   euclid_apply line_from_points f b as FB
   euclid_apply line_from_points f c as FC

@@ -7,42 +7,10 @@ namespace Elements.Book13
 
 open Elements.Book1 Elements.Book3
 
-/-- The straight line `gh` at right angles to `ab` at its middle `h` does not separate `b`
-from `c`, when the angle `abc`, with `ab` equal to `bc`, is greater than a right angle:
-else it would cut `bc` at `x`, `xa` equal to `xb` [Prop. 1.4], and the triangle `abx`
-would have two angles equal to `abc` [Prop. 1.5], against Prop. 1.17. Missed by
-Euclid. -/
-theorem bisector_side : ∀ (a b c g h : Point) (AB BC GH : Line),
-    distinctPointsOnLine a b AB ∧ distinctPointsOnLine b c BC ∧ ¬ c.onLine AB ∧
-    between a h b ∧ |(a─h)| = |(h─b)| ∧ distinctPointsOnLine g h GH ∧ ∠ a:h:g = ∟ ∧
-    c.sameSide g AB ∧ ∟ < ∠ a:b:c → c.sameSide b GH := by
-  euclid_intros
-  by_contra hn
-  -- `gh` cuts `bc` at `x`, `b` excepted
-  have : ∃ x, x.onLine GH ∧ x.onLine BC ∧ (between b x c ∨ x = c) := by
-    by_cases hc : c.onLine GH
-    · exact ⟨c, hc, by euclid_finish, Or.inr rfl⟩
-    · euclid_apply intersection_lines_opposing b c GH BC
-      euclid_apply intersection_lines GH BC as x
-      exact ⟨x, by euclid_finish, by euclid_finish, Or.inl (by euclid_finish)⟩
-  obtain ⟨x, xGH, xBC, hx⟩ := this
-  euclid_apply line_from_points a x as AX
-  euclid_apply line_from_points h x as HX
-  -- `xa` is equal to `xb` [Prop. 1.4]
-  euclid_apply right_angle_on_lines a h g a x AB GH
-  euclid_apply right_angle_on_lines a h g b x AB GH
-  have r₁ : ∠ a:h:x = ∠ b:h:x := by euclid_finish
-  euclid_apply Elements.Book1.proposition_4 h a x h b x AB AX HX AB BC HX
-  -- the angles at `a`, `b` of `abx` are equal [Prop. 1.5], each equal to `abc`
-  have r₂ : ∠ a:b:x = ∠ a:b:c := by euclid_finish
-  euclid_apply Elements.Book1.proposition_17 x a b AX AB BC
-  have : ∠ x:a:b = ∠ a:b:x := by euclid_finish
-  linarith
-
 /-- The middles `m₁`, `m₂` of equal circumferences `ab`, `bc` about `g`, found by the
 perpendiculars `gh₁`, `gh₂` drawn across: the circumference `m₁m₂` is equal to `ab`
-[C.N. 2], and so the chord [Prop. 3.29]. `gb` separates `a` from `c`, and `gh₁` does not
-separate `b` from `c` (`diagonal_foot`, `bisector_side`). -/
+[C.N. 2], and so the chord [Prop. 3.29]. `gb` separates `a` from `c`, `gh₁` does not
+separate `b` from `c`; the halves `am₁`, `bm₂` are equal too. -/
 theorem mid_chord : ∀ (a b c g h₁ h₂ m₁ m₂ : Point) (AB BC GB GM : Line) (α : Circle),
     g.isCentre α ∧ a.onCircle α ∧ b.onCircle α ∧ c.onCircle α ∧ m₁.onCircle α ∧
     m₂.onCircle α ∧ distinctPointsOnLine a b AB ∧ distinctPointsOnLine b c BC ∧
@@ -70,8 +38,7 @@ theorem mid_chord : ∀ (a b c g h₁ h₂ m₁ m₂ : Point) (AB BC GB GM : Lin
 
 /-- `mid_chord` in a regular pentagon about `g`: the middles of the circumferences `ab`,
 `bc` are a side apart. -/
-theorem mid_chord_step : ∀ (a b c d e g h₁ h₂ m₁ m₂ : Point) (AB BC CD DE EA : Line)
-    (α : Circle),
+theorem mid_chord_step : ∀ (a b c d e g h₁ h₂ m₁ m₂ : Point) (AB BC CD DE EA : Line) (α : Circle),
     pentagon a b c d e AB BC CD DE EA ∧ equilateralPentagon a b c d e ∧
     equiangularPentagon a b c d e ∧ g.isCentre α ∧ inscribedPentagon a b c d e α ∧
     g.sameSide c AB ∧ g.sameSide a BC ∧ g.sameSide d EA ∧ m₁.onCircle α ∧
@@ -84,24 +51,10 @@ theorem mid_chord_step : ∀ (a b c d e g h₁ h₂ m₁ m₂ : Point) (AB BC CD
     |(m₁─m₂)| = |(a─b)| ∧ |(b─m₂)| = |(a─m₁)| := by
   rintro a b c d e g h₁ h₂ m₁ m₂ AB BC CD DE EA α ⟨hP, hE, hQ, hg, hI, s₁, s₂, s₅, hm₁,
     hm₂,     b₁, e₁, r₁, b₂, b₃, b₄, a₁, a₂, c₁, c₂, c₃, c₄, c₅⟩
-  have hθ := pentagon_angles a b c d e AB BC CD DE EA hP
-  obtain ⟨m, k₁, k₂, -, -, -⟩ := diagonal_foot a b c d e g AB BC CD DE EA
-    ⟨hP, hE, hQ, by euclid_finish, by euclid_finish, by euclid_finish, s₁, s₂, s₅⟩
-  have hR : (0 : ℝ) < ∟ := by
-    have : 0 < ∠ a:b:c := by euclid_finish
-    obtain ⟨q₁, q₂, q₃, q₄⟩ := hQ
-    linarith
-  have hθ' : ∟ < ∠ a:b:c := by
-    obtain ⟨q₁, q₂, q₃, q₄⟩ := hQ
-    linarith
+  obtain ⟨m, k₁, k₂, -, -, -⟩ := diagonal_foot a b c d e g AB BC CD DE EA (by euclid_finish)
   euclid_apply line_from_points g b as GB
   euclid_apply line_from_points g m₁ as GM
-  have hab := bisector_side a b c g h₁ AB BC GM ⟨by euclid_finish, by euclid_finish,
-    by euclid_finish, b₁, e₁, by euclid_finish, r₁, by euclid_finish, hθ'⟩
-  exact mid_chord a b c g h₁ h₂ m₁ m₂ AB BC GB GM α ⟨hg, by euclid_finish,
-    by euclid_finish, by euclid_finish, hm₁, hm₂, by euclid_finish, by euclid_finish,
-    by euclid_finish, by euclid_finish, by euclid_finish, b₁, b₂, b₃, b₄, a₁, a₂,
-    by euclid_finish, hab, c₁, c₂, c₃, c₄, c₅⟩
+  exact mid_chord a b c g h₁ h₂ m₁ m₂ AB BC GB GM α (by euclid_finish)
 
 /-- `z` on the ray from `m` beyond which `w` lies, `m` between `a`, `w`: `m` is between
 `a` and `z`. -/
@@ -139,38 +92,28 @@ theorem icosa_base : ∀ (g y : Point), g ≠ y →
   have : f'.isCentre α := proposition_9' a b c f' g α (by euclid_finish)
   obtain rfl : g = f' := centre_unique g f' α ⟨hg, this⟩
   -- the middles of the circumferences
-  obtain ⟨h₁, m₁, x₁, x₂, x₃, -, x₅, x₆, -, x₈, x₉, x₁₀, x₁₁⟩ := bisect_arc a b g AB α
-    ⟨hg, by euclid_finish, by euclid_finish, by euclid_finish, by euclid_finish⟩
-  obtain ⟨h₂, m₂, y₁, y₂, y₃, -, y₅, y₆, -, y₈, y₉, y₁₀, y₁₁⟩ := bisect_arc b c g BC α
-    ⟨hg, by euclid_finish, by euclid_finish, by euclid_finish, by euclid_finish⟩
-  obtain ⟨h₃, m₃, z₁, z₂, z₃, -, z₅, z₆, -, z₈, z₉, z₁₀, z₁₁⟩ := bisect_arc c d g CD α
-    ⟨hg, by euclid_finish, by euclid_finish, by euclid_finish, by euclid_finish⟩
-  obtain ⟨h₄, m₄, w₁, w₂, w₃, -, w₅, w₆, -, w₈, w₉, w₁₀, w₁₁⟩ := bisect_arc d e g DE α
-    ⟨hg, by euclid_finish, by euclid_finish, by euclid_finish, by euclid_finish⟩
-  obtain ⟨h₅, m₅, v₁, v₂, v₃, -, v₅, v₆, -, v₈, v₉, v₁₀, v₁₁⟩ := bisect_arc e a g EA α
-    ⟨hg, by euclid_finish, by euclid_finish, by euclid_finish, by euclid_finish⟩
+  obtain ⟨h₁, m₁, x₁, x₂, x₃, -, x₅, x₆, -, x₈, x₉, x₁₀, x₁₁⟩ :=
+    bisect_arc a b g AB α (by euclid_finish)
+  obtain ⟨h₂, m₂, y₁, y₂, y₃, -, y₅, y₆, -, y₈, y₉, y₁₀, y₁₁⟩ :=
+    bisect_arc b c g BC α (by euclid_finish)
+  obtain ⟨h₃, m₃, z₁, z₂, z₃, -, z₅, z₆, -, z₈, z₉, z₁₀, z₁₁⟩ :=
+    bisect_arc c d g CD α (by euclid_finish)
+  obtain ⟨h₄, m₄, w₁, w₂, w₃, -, w₅, w₆, -, w₈, w₉, w₁₀, w₁₁⟩ :=
+    bisect_arc d e g DE α (by euclid_finish)
+  obtain ⟨h₅, m₅, v₁, v₂, v₃, -, v₅, v₆, -, v₈, v₉, v₁₀, v₁₁⟩ :=
+    bisect_arc e a g EA α (by euclid_finish)
   -- the circumferences of the sides are equal [Prop. 3.28]
   have u₁ := proposition_28 a b b c g g AB BC α α (by euclid_finish)
   have u₂ := proposition_28 b c c d g g BC CD α α (by euclid_finish)
   have u₃ := proposition_28 c d d e g g CD DE α α (by euclid_finish)
   have u₄ := proposition_28 d e e a g g DE EA α α (by euclid_finish)
-  have u₅ := proposition_28 e a a b g g EA AB α α (by euclid_finish)
   -- the chords between the middles
   have k₁ := mid_chord_step a b c d e g h₁ h₂ m₁ m₂ AB BC CD DE EA α ⟨hP, hE, hQ, hg, hI,
     s₁, s₂, s₅, x₅, y₅, x₁, x₂, x₃, x₆, y₁, y₆, x₈, y₈, x₉, y₉, x₁₀, y₁₀, u₁⟩
-  have k₂ := mid_chord_step b c d e a g h₂ h₃ m₂ m₃ BC CD DE EA AB α ⟨by euclid_finish,
-    by euclid_finish, by euclid_finish, hg, by euclid_finish, by euclid_finish, s₃,
-    by euclid_finish, y₅, z₅, y₁, y₂, y₃, y₆, z₁, z₆, y₈, z₈, y₉, z₉, y₁₀, z₁₀, u₂⟩
-  have k₃ := mid_chord_step c d e a b g h₃ h₄ m₃ m₄ CD DE EA AB BC α ⟨by euclid_finish,
-    by euclid_finish, by euclid_finish, hg, by euclid_finish, by euclid_finish, s₄,
-    by euclid_finish, z₅, w₅, z₁, z₂, z₃, z₆, w₁, w₆, z₈, w₈, z₉, w₉, z₁₀, w₁₀, u₃⟩
-  have k₄ := mid_chord_step d e a b c g h₄ h₅ m₄ m₅ DE EA AB BC CD α ⟨by euclid_finish,
-    by euclid_finish, by euclid_finish, hg, by euclid_finish, by euclid_finish, s₅,
-    by euclid_finish, w₅, v₅, w₁, w₂, w₃, w₆, v₁, v₆, w₈, v₈, w₉, v₉, w₁₀, v₁₀, u₄⟩
-  have k₅ := mid_chord_step e a b c d g h₅ h₁ m₅ m₁ EA AB BC CD DE α ⟨by euclid_finish,
-    by euclid_finish, by euclid_finish, hg, by euclid_finish, by euclid_finish,
-    by euclid_finish, by euclid_finish, v₅, x₅, v₁, v₂, v₃, v₆, x₁, x₆, v₈, x₈, v₉, x₉,
-    v₁₀, x₁₀, u₅⟩
+  have k₂ := mid_chord_step b c d e a g h₂ h₃ m₂ m₃ BC CD DE EA AB α (by euclid_finish)
+  have k₃ := mid_chord_step c d e a b g h₃ h₄ m₃ m₄ CD DE EA AB BC α (by euclid_finish)
+  have k₄ := mid_chord_step d e a b c g h₄ h₅ m₄ m₅ DE EA AB BC CD α (by euclid_finish)
+  have k₅ := mid_chord_step e a b c d g h₅ h₁ m₅ m₁ EA AB BC CD DE α (by euclid_finish)
   -- the five circumferences make the circle: each half is a tenth
   have pa := pentagon_arcs a b c d e g AB BC CD DE EA α
     ⟨hP, hI, s₁, s₂, s₈, by euclid_finish, s₅⟩
@@ -191,8 +134,7 @@ theorem icosa_base : ∀ (g y : Point), g ≠ y →
   -- the hexagon's side `m₁z` laid down straight on with the decagon's `am₁`: the whole
   -- is cut in extreme and mean ratio [Prop. 13.9]
   obtain ⟨w, wAM, hw⟩ := extend_point AM a m₁ ⟨aAM, mAM, by euclid_finish⟩
-  obtain ⟨z, zAM, hzm, hz₁, hz₂⟩ := Elements.Book6.lay_on_ray m₁ w g a AM
-    ⟨⟨mAM, wAM, by euclid_finish⟩, by euclid_finish⟩
+  obtain ⟨z, zAM, hzm, hz₁, hz₂⟩ := Elements.Book6.lay_on_ray m₁ w g a AM (by euclid_finish)
   have hamz := between_on_ray a m₁ w z AM ⟨hw, aAM, mAM, zAM, hzm, hz₁⟩
   have h9 := proposition_9 a m₁ z g AM α ⟨hg, hD, hz₂, hamz⟩
   obtain ⟨⟨hb9, hp9⟩, -⟩ := h9
@@ -207,9 +149,8 @@ theorem icosa_base : ∀ (g y : Point), g ≠ y →
   have hwg : |(g─w')| + |(g─w')| = |(g─a)| := by
     have := between_if g w' a hw'
     linarith only [this, hw'']
-  refine ⟨a, b, c, d, e, m₁, m₂, m₃, m₄, m₅, z, w', AB, BC, CD, DE, EA, AM, α, hg, hP, hI,
-    hE,
-    by euclid_finish, x₅, y₅, z₅, w₅, v₅, c₁, c₂, c₃, c₄, c₅, c₆, c₇, c₈, c₉, j₁, j₂, j₃, j₄,
+  refine ⟨a, b, c, d, e, m₁, m₂, m₃, m₄, m₅, z, w', AB, BC, CD, DE, EA, AM, α, hg, hP, hI, hE, by
+    euclid_finish, x₅, y₅, z₅, w₅, v₅, c₁, c₂, c₃, c₄, c₅, c₆, c₇, c₈, c₉, j₁, j₂, j₃, j₄,
     j₅, hD, h10, ?_, hza, hwg⟩
   have := between_if z m₁ a hb9
   have q : |(z─m₁)| = |(m₁─z)| := segment_symmetric z m₁

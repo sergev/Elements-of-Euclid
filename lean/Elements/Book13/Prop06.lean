@@ -33,8 +33,7 @@ theorem proposition_6 : ∀ (ρ : Length) (a b c : Point) (hab : a ≠ b) (hac :
     show |(c─d)| * |(c─d)| = ((5 : ℕ+) : ℝ) * (|(d─a)| * |(d─a)|)
     rw [h₅]; push_cast; ring)
   -- `da` is rational, being half of the rational `ab`
-  have hDA : Rational ρ DA := Rational.of_comm hρ (Commensurable.of_measures ⟨2,
-    Model.ext (by
+  have hDA : Rational ρ DA := Rational.of_comm hρ (Commensurable.of_measures ⟨2, Model.ext (by
       rw [Model.val_mult]
       show |(a─b)| = ((2 : ℕ+) : ℝ) * |(d─a)|
       rw [q, ← hh]; push_cast; ring)⟩)

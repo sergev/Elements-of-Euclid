@@ -9,8 +9,7 @@ squares on the sides of the hexagon and the decagon inscribed in the same circle
 hexagon's side is the radius `fa` [Prop. 4.15 corr.], `pq` any decagon's side. Euclid
 finds that `gb` is double `bm` from `cg` equal to `gd`; here the five circumferences make
 the circle (`pentagon_arcs`), and the semicircle `abg` gives `bg`. -/
-theorem proposition_10 : ∀ (a b c d e f p q : Point) (AB BC CD DE EA PQ : Line)
-    (α : Circle),
+theorem proposition_10 : ∀ (a b c d e f p q : Point) (AB BC CD DE EA PQ : Line) (α : Circle),
     f.isCentre α ∧ pentagon a b c d e AB BC CD DE EA ∧ inscribedPentagon a b c d e α ∧
     equilateralPentagon a b c d e ∧ DecagonSide α f p q PQ →
     |(a─b)| * |(a─b)| = |(f─a)| * |(f─a)| + |(p─q)| * |(p─q)| := by
@@ -33,14 +32,14 @@ theorem proposition_10 : ∀ (a b c d e f p q : Point) (AB BC CD DE EA PQ : Line
     linarith
   -- `fh` perpendicular to `ab`, drawn across to `k`: the circumference `ab` is double
   -- `bk` [Props. 1.5, 1.26, 3.26], and `ak` is the side of the decagon
-  obtain ⟨h, k, h₁, h₂, h₃, h₄, h₅, h₆, h₇, h₈, h₉, h₁₀, h₁₁⟩ := bisect_arc a b f AB α
-    ⟨hf, by euclid_finish, by euclid_finish, by euclid_finish, by euclid_finish⟩
+  obtain ⟨h, k, h₁, h₂, h₃, h₄, h₅, h₆, h₇, h₈, h₉, h₁₀, h₁₁⟩ :=
+    bisect_arc a b f AB α (by euclid_finish)
   euclid_apply line_from_points a k as AK
   have hfAK : ¬ f.onLine AK := by euclid_finish
   have hK : 10 * α.arc a k f = α.circumference := by linarith
   -- `fl` perpendicular to `ak`, drawn across to `m`: `ak` is double `km`
   obtain ⟨l, m, l₁, l₂, l₃, l₄, l₅, l₆, l₇, l₈, l₉, l₁₀, l₁₁⟩ :=
-    bisect_arc a k f AK α ⟨hf, by euclid_finish, h₅, by euclid_finish, hfAK⟩
+    bisect_arc a k f AK α (by euclid_finish)
   euclid_apply line_from_points f b as FB
   euclid_apply line_from_points f k as FK
   euclid_apply line_from_points f l as FL
@@ -94,9 +93,7 @@ theorem proposition_10 : ∀ (a b c d e f p q : Point) (AB BC CD DE EA PQ : Line
   -- `bf` is the side of the hexagon [Prop. 4.15 corr.], `ak`, like `pq`, of the decagon
   -- [Prop. 3.29]
   have r₄ : α.arc a k f = α.arc p q f := by linarith only [hK, hD]
-  have r₅ := Elements.Book3.proposition_29 a k p q f f AK PQ α α
-    ⟨hf, hf, by euclid_finish, h₅, hp, hq, by euclid_finish, by euclid_finish,
-      by euclid_finish, hfAK, hfPQ, r₄⟩
+  have r₅ := Elements.Book3.proposition_29 a k p q f f AK PQ α α (by euclid_finish)
   obtain ⟨q₁, q₂⟩ : |(b─f)| = |(f─a)| ∧ |(f─b)| = |(f─a)| := by euclid_finish
   rw [q₁, q₂] at r₁
   rw [segment_symmetric k a, segment_symmetric n a] at r₂
