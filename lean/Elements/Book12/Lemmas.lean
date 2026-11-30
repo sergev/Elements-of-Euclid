@@ -58,6 +58,14 @@ theorem triangle_ray : ∀ (a b c p : Point) (AB BC CA : Line),
       euclid_finish
     exact ⟨y, Or.inr (Or.inr h₄), Or.inr h₅⟩
 
+/-- A straight line equal to one with distinct ends has distinct ends. -/
+theorem ne_of_seg_eq {a b c d : Point} (h : |(a─b)| = |(c─d)|) (hcd : c ≠ d) : a ≠ b := by
+  rintro rfl
+  have := zero_segment_onlyif a a rfl
+  have := size_segment_pos.mpr hcd
+  rw [size_segment] at this
+  linarith
+
 /-! Convex figures -/
 
 /-- A figure is convex: it contains the straight line joining any two of its points. -/

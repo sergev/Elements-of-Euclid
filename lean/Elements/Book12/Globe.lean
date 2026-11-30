@@ -2412,14 +2412,7 @@ theorem ray_order (o : Point) (x : ℕ → Point) (n : ℕ) (θ : ℝ) (hθ : 0 
     (∀ i, i ≤ n → i ≠ l → ¬ (x i).onLine Ml) ∧
     (∀ i, l < i → i < n → (x i).sameSide (x n) Ml) ∧
     (∀ i, 0 < i → i < l → (x i).sameSide (x 0) Ml) ∧ (x 0).opposingSides (x n) Ml := by
-  have hO : ∀ a, a ≤ n → x a ≠ o := by
-    intro a ha e
-    have := hr a ha
-    rw [e] at this
-    have : |(o─o)| = 0 := zero_segment_onlyif o o rfl
-    have : 0 < |(o─x 0)| := by
-      have := size_segment_pos.mpr ho.symm; rwa [size_segment] at this
-    linarith
+  have hO : ∀ a, a ≤ n → x a ≠ o := fun a ha => (ne_of_seg_eq (hr a ha) ho.symm).symm
   have hang : ∀ a b, a ≤ n → b ≤ n → a ≠ b → x a ≠ x b ∧ 0 < ∠ (x a):o:(x b) ∧
       ∠ (x a):o:(x b) < ∟ + ∟ := by
     intro a b ha hb hab
@@ -2499,27 +2492,9 @@ theorem sss_angle : ∀ (o p q o' p' q' : Point) (OP' PQ' QO' : Line),
   have t₁ := Elements.Book1.proposition_20 o' p' q' OP' PQ' QO' T
   have t₂ := Elements.Book1.proposition_20 p' q' o' PQ' QO' OP' (by euclid_finish)
   have t₃ := Elements.Book1.proposition_20 q' o' p' QO' OP' PQ' (by euclid_finish)
-  have hop : o ≠ p := fun e => by
-    subst e
-    have : |(o─o)| = 0 := zero_segment_onlyif o o rfl
-    have : 0 < |(o'─p')| := by
-      have := size_segment_pos.mpr (show o' ≠ p' by euclid_finish); rwa [size_segment]
-          at this
-    linarith
-  have hoq : o ≠ q := fun e => by
-    subst e
-    have : |(o─o)| = 0 := zero_segment_onlyif o o rfl
-    have : 0 < |(o'─q')| := by
-      have := size_segment_pos.mpr (show o' ≠ q' by euclid_finish); rwa [size_segment]
-          at this
-    linarith
-  have hpq : p ≠ q := fun e => by
-    subst e
-    have : |(p─p)| = 0 := zero_segment_onlyif p p rfl
-    have : 0 < |(p'─q')| := by
-      have := size_segment_pos.mpr (show p' ≠ q' by euclid_finish); rwa [size_segment]
-          at this
-    linarith
+  have hop := ne_of_seg_eq e₁ (by euclid_finish)
+  have hoq := ne_of_seg_eq e₂ (by euclid_finish)
+  have hpq := ne_of_seg_eq e₃ (by euclid_finish)
   have y₁ : |(q'─p')| = |(p'─q')| := by euclid_finish
   have y₂ : |(q'─o')| = |(o'─q')| := by euclid_finish
   have y₃ : |(p'─o')| = |(o'─p')| := by euclid_finish
@@ -2528,17 +2503,12 @@ theorem sss_angle : ∀ (o p q o' p' q' : Point) (OP' PQ' QO' : Line),
     intro h
     rcases between_points o p q OP ⟨hop, hpq, hoq.symm, hOP.1, hOP.2, h⟩ with b | b | b
     · have : |(o─q)| = |(o─p)| + |(p─q)| := by euclid_finish
-      have : |(q'─o')| = |(o'─q')| := by euclid_finish
-      have : |(o'─p')| = |(p'─o')| := by euclid_finish
       linarith
     · have : |(p─q)| = |(p─o)| + |(o─q)| := by euclid_finish
       have : |(p─o)| = |(o─p)| := by euclid_finish
-      have : |(p'─o')| = |(o'─p')| := by euclid_finish
-      have : |(q'─o')| = |(o'─q')| := by euclid_finish
       linarith
     · have : |(o─p)| = |(o─q)| + |(q─p)| := by euclid_finish
       have : |(q─p)| = |(p─q)| := by euclid_finish
-      have : |(q'─o')| = |(o'─q')| := by euclid_finish
       linarith
   obtain ⟨PQ, hPQ⟩ := line_from_points p q hpq
   obtain ⟨QO, hQO⟩ := line_from_points q o hoq.symm

@@ -330,11 +330,7 @@ theorem cut (S : Slice t o k π ψ) {o' : Point} {α : Circle} (C : Cone t o π 
     rw [← Space.over_dist ψ k' f' k e₁ ⟨ok, of⟩, ← Space.over_dist π o' e' o e ⟨oo, oe⟩,
       he₁]
   have hoe : o' ≠ e' := by euclid_finish
-  have hkf : k' ≠ f' := fun h => by
-    have h₁ : |(k'─f')| = 0 := zero_segment_onlyif k' f' h
-    have h₂ : 0 < size (o'─e') := size_segment_pos.mpr hoe
-    rw [size_segment] at h₂
-    linarith
+  have hkf := ne_of_seg_eq hr hoe
   obtain ⟨β, hβ⟩ := circle_from_points k' f' hkf
   have hk' : k'.isCentre β := hβ.1
   have hf' : f'.onCircle β := hβ.2

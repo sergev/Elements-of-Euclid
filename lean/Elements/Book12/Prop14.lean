@@ -73,11 +73,7 @@ theorem proposition_14 : ∀ (t o t₁ o₁ : Space.Point) (π ρ : Space.Plane)
     rw [← Space.over_dist ρ' n' q' n q ⟨on, oq⟩,
       ← Space.over_dist ρ p' f' o₁ f ⟨C₂.2.1, of⟩, hq]
   have hpf : p' ≠ f' := by have := C₂.1; euclid_finish
-  have hnq : n' ≠ q' := fun h => by
-    have h₁ : |(n'─q')| = 0 := zero_segment_onlyif n' q' h
-    have h₂ : 0 < size (p'─f') := size_segment_pos.mpr hpf
-    rw [size_segment] at h₂
-    linarith
+  have hnq := ne_of_seg_eq hr hpf
   obtain ⟨γ, hn', hq'⟩ := circle_from_points n' q' hnq
   have Cγ : Cone t₁ n ρ' n' γ := ⟨hn', on, Rt⟩
   -- the cylinder `t₁n` cut by `ρ`
