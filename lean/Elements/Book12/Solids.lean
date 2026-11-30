@@ -358,16 +358,8 @@ theorem perp_parallel : ∀ (c q f p : Point) (M FC PQ : Line),
     distinctPointsOnLine f c FC ∧ distinctPointsOnLine p q PQ →
     ¬ PQ.intersectsLine FC ∧ p.sameSide q FC := by
   rintro c q f p M FC PQ ⟨hc, hq, hcq, hf, hp, a₁, a₂, hFC, hPQ⟩
-  have par : ¬ PQ.intersectsLine FC := by
-    by_contra h
-    obtain ⟨x, hx⟩ := intersection_lines PQ FC h
-    have hxc : x ≠ c := by euclid_finish
-    have hxq : x ≠ q := by euclid_finish
-    have b₁ := right_angle_on_lines f c q x q FC M (by euclid_finish)
-    have b₂ := right_angle_on_lines p q c x c PQ M (by euclid_finish)
-    obtain ⟨XC, hXC⟩ := line_from_points x c hxc
-    have := Elements.Book1.proposition_17 x c q FC M PQ (by euclid_finish)
-    euclid_finish
+  have par : ¬ PQ.intersectsLine FC := fun h => parallel_of_right c q f p M FC PQ
+    ⟨⟨hc, hq, hcq⟩, by euclid_finish, by euclid_finish, a₁, a₂⟩ (intersection_symm _ _ h)
   exact ⟨par, by euclid_finish⟩
 
 /-- Two straight lines at right angles to `M` at one point `z` are one [Prop. 1.11]. -/
