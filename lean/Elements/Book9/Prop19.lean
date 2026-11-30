@@ -16,23 +16,11 @@ Euclid's case analysis is defective (Fitzpatrick's note). He takes four cases: `
   `3` have the fourth proportional `6`.
 - The other two cases: one can be found exactly when `a` measures `c * b`, by 7.19.
   Correct, and this is the criterion in every case.
-The statement is the criterion, proved as his last cases are.
+The statement is the criterion, proved as his last cases are (`fourth_proportional_iff`).
 -/
 theorem proposition_19 {a b c : ℕ} (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) :
-    (∃ e, 0 < e ∧ a ∶ b ∷ c ∶ e) ↔ a ∣ c * b := by
-  constructor
-  · -- if found, `a` multiplying `e` makes `c * b` [Prop. 7.19], so `a` measures it
-    rintro ⟨e, he, h⟩
-    rw [Elements.Book7.proposition_19 ha hb hc he] at h
-    exact ⟨e, by rw [← h, Elements.Book7.proposition_16 ha he]⟩
-  · -- if `a` measures `d = c * b` according to `e`, then `a` multiplying `e` makes what
-    -- `b` multiplying `c` makes, and as `a` is to `b`, so `c` is to `e` [Prop. 7.19]
-    rintro ⟨e, he⟩
-    have he0 : 0 < e := Nat.pos_of_ne_zero fun h => by
-      have := Nat.mul_pos hc hb; rw [he, h, Nat.mul_zero] at this; omega
-    refine ⟨e, he0, ?_⟩
-    rw [Elements.Book7.proposition_19 ha hb hc he0, Elements.Book7.proposition_16 ha he0,
-      he]
+    (∃ e, 0 < e ∧ a ∶ b ∷ c ∶ e) ↔ a ∣ c * b :=
+  fourth_proportional_iff ha hb hc
 
 /-- Euclid's second case is false: `2`, `4`, `3` are not continuously proportional, the
 outermost are prime to one another, and `6` is a fourth proportional. -/
@@ -41,10 +29,11 @@ theorem proposition_19_counterexample :
   refine ⟨fun h => ?_, fun d h2 h3 => ?_, ?_⟩
   · rw [Elements.Book7.proposition_19 (by omega) (by omega) (by omega) (by omega)] at h
     omega
-  · have := le_of_measures (by omega) h2
-    obtain ⟨k, hk⟩ := h3
-    obtain ⟨l, hl⟩ := h2
-    rcases (by omega : d = 0 ∨ d = 1 ∨ d = 2) with rfl | rfl | rfl <;> omega
+  · -- the dyad is prime, and does not measure `3`
+    rcases prime_two.2 d h2 with rfl | rfl
+    · rfl
+    · obtain ⟨k, hk⟩ := h3
+      omega
   · rw [Elements.Book7.proposition_19 (by omega) (by omega) (by omega) (by omega)]
 
 end Elements.Book9

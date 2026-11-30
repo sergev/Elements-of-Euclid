@@ -10,18 +10,11 @@ theorem proposition_30 {a h : ℕ} (ha : OddNumber a) (hh : 0 < h) (hab : a ∣ 
     a ∣ h := by
   -- let `a` measure `b` according to `c`
   obtain ⟨c, hc⟩ := hab
-  have hc0 : 0 < c := Nat.pos_of_ne_zero fun h0 => by rw [h0, Nat.mul_zero] at hc; omega
-  -- `c` is not odd: else `b` is made of odd numbers, an odd multitude, and is odd
-  -- [Prop. 9.23]
+  -- `c` is not odd: else `b` is made by odd numbers, and is odd [Prop. 9.29]
   have hce : EvenNumber c := by
-    rcases even_or_odd hc0 with h' | h'
+    rcases even_or_odd (pos_of_mul_right (by omega) hc) with h' | h'
     · exact h'
-    · exfalso
-      have hodd : OddNumber (a * c) := by
-        rw [mul_eq_sum a hc0]
-        exact proposition_23 (fun _ => ha) (by rwa [show c - 1 + 1 = c by omega])
-      rw [← hc] at hodd
-      exact hodd.2 ⟨h, hh, rfl⟩
+    · exact absurd ⟨h, hh, hc.symm⟩ (proposition_29 h' ha).2
   -- so `a` measures `b` an even number of times, and its half half as many
   obtain ⟨k, -, rfl⟩ := hce
   exact ⟨k, by rw [Nat.mul_add] at hc; omega⟩

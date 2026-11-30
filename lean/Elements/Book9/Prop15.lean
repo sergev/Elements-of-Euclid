@@ -1,4 +1,8 @@
-import Elements.Book9.Prop14
+import Elements.Book7.Prop22
+import Elements.Book7.Prop25
+import Elements.Book7.Prop28
+import Elements.Book8.Prop02
+import Elements.Book9.Lemmas
 
 namespace Elements.Book9
 
@@ -40,9 +44,9 @@ theorem proposition_15 {a b c : ℕ} (ha : 0 < a) (hb : 0 < b) (hc : 0 < c)
   -- makes `b`; `y` multiplying itself makes `c` [Prop. 8.2]
   obtain ⟨x, y, hx, hy, hxy, h⟩ :=
     eq_powers (three_pos ha hb hc) (three_continued ha hb hcon) hl
-  have hA : a = x * x := (congrFun h 0).trans (by show 1 * x * x = _; rw [Nat.one_mul])
+  have hA : a = x * x := (congrFun h 0).trans (powers_two x y).1
   have hB : b = y * x := (congrFun h 1).trans (by show 1 * y * x = _; rw [Nat.one_mul])
-  have hC : c = y * y := (congrFun h 2).trans (by show 1 * y * y = _; rw [Nat.one_mul])
+  have hC : c = y * y := (congrFun h 2).trans (powers_two x y).2
   subst hA hB hC
   -- `x`, `y` are prime to one another [Prop. 7.22], and `x + y` to each [Prop. 7.28]
   have hp := Elements.Book7.proposition_22 hx hy hxy

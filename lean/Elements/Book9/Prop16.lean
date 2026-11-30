@@ -1,4 +1,4 @@
-import Elements.Book9.Prop15
+import Elements.Book9.Lemmas
 
 namespace Elements.Book9
 

@@ -1,4 +1,4 @@
-import Elements.Book8
+import Elements.Book8.Definitions
 
 /-
 The notions of Book 9, over Book 7's numbers. Book 9 has no definitions of its own: these

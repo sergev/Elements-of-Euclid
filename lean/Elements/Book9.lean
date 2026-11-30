@@ -68,5 +68,6 @@ cited as their propositions; never Mathlib's `Even`, `Odd`, `Nat.Prime`, `Nat.gc
 `Nat.Perfect`; linear arithmetic is a common notion, associativity is marked
 `-- Missed by Euclid.`, and commutativity is Prop. 7.16.
 `Lemmas.lean`: Def. 7.7's second reading, the least number measured by any multitude
-(7.34–7.36 by induction), and sums of numbers doubled from the unit.
+(7.34–7.36 by induction), numbers from a unit, the numbers doubled from the unit, and
+sums. Each file imports only what it cites, so the book builds in parallel.
 -/

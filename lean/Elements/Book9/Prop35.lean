@@ -1,4 +1,6 @@
-import Elements.Book9.Prop34
+import Elements.Book7.Prop11
+import Elements.Book7.Prop12
+import Elements.Book9.Lemmas
 
 namespace Elements.Book9
 
@@ -28,16 +30,12 @@ theorem proposition_35 {n : ℕ} {a : Fin (n + 2) → ℕ} (ha : ∀ i, 0 < a i)
     exact Elements.Book7.proposition_13 hd (by omega) (ha _) (ha 0) h
   -- as one of the leading is to one of the following, so are all the leading to all the
   -- following [Prop. 7.12]
-  have h0 : a (Fin.succ 0) - a (Fin.castSucc 0) = a 1 - a 0 := by
-    rw [Fin.succ_zero_eq_one, Fin.castSucc_zero]
   have h12 := Elements.Book7.proposition_12
     (a := fun i : Fin (n + 1) => a i.succ - a i.castSucc)
     (b := fun i : Fin (n + 1) => a i.castSucc) (fun i => by have := hinc i; omega)
     (fun i => ha _) fun i => by
-      show _ ∶ _ ∷ a (Fin.succ 0) - a (Fin.castSucc 0) ∶ a (Fin.castSucc 0)
-      rw [h0, Fin.castSucc_zero]
-      exact hsep i
-  rw [h0, Fin.castSucc_zero] at h12
+      simpa only [Fin.succ_zero_eq_one, Fin.castSucc_zero] using hsep i
+  simp only [Fin.succ_zero_eq_one, Fin.castSucc_zero] at h12
   -- and all the excesses are the excess of the last
   have := sum_excess fun i => (hinc i).le
   rwa [show sum (fun i : Fin (n + 1) => a i.succ - a i.castSucc) =

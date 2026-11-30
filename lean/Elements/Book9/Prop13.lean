@@ -16,39 +16,29 @@ theorem measures_eq_of_prime {n : ℕ} {a : Fin (n + 1) → ℕ} (hcon : Continu
     rw [show (⟨0, by omega⟩ : Fin (n + 1)) = 0 from rfl, h0] at he
     exact ⟨0, le_rfl, (Nat.dvd_one.mp he).trans h0.symm⟩
   | succ k ih =>
-    have he0 : 0 < e := Nat.pos_of_ne_zero fun h => by
-      obtain ⟨c, hc⟩ := he; have := ha ⟨k + 1, by omega⟩; rw [hc, h, Nat.zero_mul] at this
-      omega
+    -- `e` measures `a (k + 1)` according to some `f`
+    obtain ⟨f, hf⟩ := he
+    have he0 := pos_of_mul_left (ha _) hf
     rcases Nat.eq_or_lt_of_le he0 with rfl | he1
     · exact ⟨0, by omega, h0.symm⟩
     -- `e` is prime, or measured by a prime [Prop. 7.32]; that prime measures `a (k + 1)`,
     -- so it measures the prime `a 1` [Prop. 9.12], and it is `a 1`: `a 1` measures `e`
     have h1e : a 1 ∣ e := by
-      obtain ⟨q, hq, hqe⟩ : ∃ q, PrimeNumber q ∧ q ∣ e := by
-        rcases Elements.Book7.proposition_32 he1 with h | h
-        · exact ⟨e, h, measures_self e⟩
-        · exact h
-      have hq1 := prime_measures_one hcon h0 h1 hq hk (by omega) (measures_trans hqe he)
+      obtain ⟨q, hq, hqe⟩ := exists_prime_measure he1
+      have hq1 := prime_measures_one hcon h0 h1 hq hk (by omega)
+        (measures_trans hqe ⟨f, hf⟩)
       rcases hp.2 q hq1 with h | h
       · have := hq.1; omega
       · exact h ▸ hqe
-    -- `e` measures `a (k + 1)` according to some `f`, and `a 1` according to `a k`
-    -- [Prop. 9.11 corollary]: as `a 1` is to `e`, so `f` is to `a k` [Prop. 7.19]
-    obtain ⟨f, hf⟩ := he
-    have hf0 : 0 < f := Nat.pos_of_ne_zero fun h => by
-      have := ha ⟨k + 1, by omega⟩; rw [hf, h, Nat.mul_zero] at this; omega
-    have h11 := proposition_11_corollary hcon h0 h1 (i := 1) (j := k + 1) (by omega) hk
-    rw [fin_one_eq (by omega), show (⟨k + 1 - 1, by omega⟩ : Fin (n + 1)) = ⟨k, by omega⟩
-      from Fin.ext (by simp only; omega), hf] at h11
-    have h19 := proportion_of_mul_eq (ha 1) (ha _) he0 hf0 h11.symm
-    -- `a 1` measures `e`, so `f` measures `a k` [Def. 7.20], and `f` is one of them
-    obtain ⟨i, hik, hfi⟩ :=
-      ih (by omega) (measures_of_proportion (ha 1) he0 hf0 (ha _) h19 h1e)
+    -- as `a 1` is to `e`, so `f` is to `a k` [Props. 9.11 corollary, 7.19]; `a 1`
+    -- measures `e`, so `f` measures `a k` [Def. 7.20], and `f` is one of them
+    obtain ⟨i, hik, hfi⟩ := ih (by omega) (measures_of_proportion (ha 1) he0
+      (pos_of_mul_right (ha _) hf) (ha _) (proportion_of_succ hcon h0 h1 hk hf) h1e)
     -- `a i` measures `a (k + 1)` according to `a (k + 1 - i)` [Prop. 9.11 corollary], and
     -- according to `e`; so `e` is `a (k + 1 - i)` [Prop. 7.16]
-    have h11' := proposition_11_corollary hcon h0 h1 (i := i) (j := k + 1) (by omega) hk
-    rw [hf, hfi, Elements.Book7.proposition_16 (ha _) he0] at h11'
-    exact ⟨k + 1 - i, by omega, Nat.eq_of_mul_eq_mul_left (ha _) h11'⟩
+    have h11 := proposition_11_corollary hcon h0 h1 (i := i) (j := k + 1) (by omega) hk
+    rw [hf, hfi, Elements.Book7.proposition_16 (ha _) he0] at h11
+    exact ⟨k + 1 - i, by omega, Nat.eq_of_mul_eq_mul_left (ha _) h11⟩
 
 /--
 If any multitude of numbers are continuously proportional from a unit, and the number

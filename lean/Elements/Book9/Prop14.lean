@@ -1,4 +1,5 @@
-import Elements.Book9.Prop13
+import Elements.Book7.Prop30
+import Elements.Book9.Lemmas
 
 namespace Elements.Book9
 
@@ -12,11 +13,10 @@ theorem proposition_14 {n : ℕ} {p : Fin (n + 1) → ℕ} {a q : ℕ}
   -- if possible, let `q` be none of them
   by_contra hne'
   have hne : ∀ i, q ≠ p i := fun i h => hne' ⟨i, h⟩
-  have hq0 : 0 < q := by have := hq.1; omega
   -- `q` measures `a` according to some `f`
   obtain ⟨f, hf⟩ := hqa
-  have hf0 : 0 < f := Nat.pos_of_ne_zero fun h => by
-    have := ha.1; rw [hf, h, Nat.mul_zero] at this; omega
+  have hq0 := pos_of_mul_left ha.1 hf
+  have hf0 := pos_of_mul_right ha.1 hf
   -- each `p i` measures `q * f`, so it measures `q` or `f` [Prop. 7.30]; not `q`, which
   -- is prime and none of them: so each measures `f`
   have hpf : ∀ i, p i ∣ f := fun i => by
