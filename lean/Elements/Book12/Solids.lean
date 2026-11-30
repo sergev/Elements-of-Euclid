@@ -1635,12 +1635,16 @@ theorem cross_mul {X Y Z W : Type} [Figure X Area] [Figure Y Area] [Figure Z Vol
   obtain ⟨hp, hq, hr, hs, H⟩ := h
   exact Elements.Book10.proportion_iff_mul.mp H
 
+/-- The pyramids with the apex `t` on the triangles of `π` are `κ` times their bases. -/
+abbrev PyramidsAs (t : Space.Point) (π : Space.Plane) (κ : ℝ) : Prop :=
+  ∀ (a' b' c' : Point) (L : Line) (a b c : Space.Point),
+    distinctPointsOnLine b' c' L → ¬ a'.onLine L → π.over a' a → π.over b' b →
+    π.over c' c → Space.volume a b c t = κ * Triangle.area △a':b':c'
+
 /-- The pyramids with the apex `t` on the triangles of `π` are to their bases in one
 ratio [Prop. 12.5]: `κ`, as a number. -/
 theorem pyramid_kappa {t : Space.Point} {π : Space.Plane} (ht : ¬ t.onPlane π) :
-    ∃ κ : ℝ, 0 < κ ∧ ∀ (a' b' c' : Point) (L : Line) (a b c : Space.Point),
-      distinctPointsOnLine b' c' L → ¬ a'.onLine L → π.over a' a → π.over b' b →
-      π.over c' c → Space.volume a b c t = κ * Triangle.area △a':b':c' := by
+    ∃ κ : ℝ, 0 < κ ∧ PyramidsAs t π κ := by
   obtain ⟨h, H⟩ := exists_height ht
   -- a triangle of the plane
   obtain ⟨b₀', -⟩ := arbitrary_point
@@ -1671,9 +1675,7 @@ variable {t : Space.Point} {π : Space.Plane} {κ : ℝ}
 of the figures: monotone (`volume_mono`), cut with them (`coneOver_cut`), and on a
 triangle the pyramid (`volume_pyramid`). -/
 theorem areaLike_cone (ht : ¬ t.onPlane π) (hκ : 0 < κ)
-    (K : ∀ (a' b' c' : Point) (L : Line) (a b c : Space.Point),
-      distinctPointsOnLine b' c' L → ¬ a'.onLine L → π.over a' a → π.over b' b →
-      π.over c' c → Space.volume a b c t = κ * Triangle.area △a':b':c') :
+    (K : PyramidsAs t π κ) :
     AreaLike fun R => volumeOf (coneOver t π R) / κ where
   mono S T hT h := by
     have := volume_mono _ _ (sbounded_coneOver hT t π) (coneOver_mono (t := t) (π := π) h)
@@ -1692,9 +1694,7 @@ theorem areaLike_cone (ht : ¬ t.onPlane π) (hκ : 0 < κ)
 
 /-- The pyramid on a polygon of `π` is to the polygon in the same ratio. -/
 theorem sfan_kappa
-    (K : ∀ (a' b' c' : Point) (L : Line) (a b c : Space.Point),
-      distinctPointsOnLine b' c' L → ¬ a'.onLine L → π.over a' a → π.over b' b →
-      π.over c' c → Space.volume a b c t = κ * Triangle.area △a':b':c')
+    (K : PyramidsAs t π κ)
     {n : ℕ} {v : ℕ → Point} {w : ℕ → Space.Point} {L : ℕ → Line}
     (hv : ConvexPolygon n v L) (ow : ∀ i, π.over (v i) (w i)) :
     size (pyramidOn t n w) = κ * size (polygon n v) := by
@@ -1718,34 +1718,42 @@ theorem sfan_kappa
 
 end
 
+/-- A measure `F` of the figures of the plane, `c` times one like their areas: the
+polygons of `4 · 2ᵏ` sides in the circle, `c` times, are less than it, and leave less than
+any given `e` [Prop. 10.1]. -/
+theorem scaled_stage {F : Set Point → ℝ} {c : ℝ} {o : Point} {α : Circle} (hc : 0 < c)
+    (har : AreaLike fun R => F R / c) (ho : o.isCentre α) :
+    (∀ k, c * size (polygon (gonN k) (stages ho k).v) < F (disc α)) ∧
+    ∀ e, 0 < e → ∃ k, F (disc α) - c * size (polygon (gonN k) (stages ho k).v) < e := by
+  refine ⟨fun k => ?_, fun e he => ?_⟩
+  · have := (lt_div_iff₀ hc).mp (stage_lt har ho k)
+    linarith
+  · obtain ⟨k, h⟩ := exhaust_stage har ho (e / c) (div_pos he hc)
+    refine ⟨k, ?_⟩
+    have := mul_lt_mul_of_pos_right h hc
+    rw [sub_mul, div_mul_cancel₀ _ hc.ne', div_mul_cancel₀ _ hc.ne'] at this
+    linarith
+
 /-- The pyramid on the `k`th polygon in the base of a cone is less than the cone. -/
 theorem cone_stage {t o : Space.Point} {π : Space.Plane} {o' : Point} {α : Circle}
     (C : Cone t o π o' α) (k : ℕ) (w : ℕ → Space.Point)
     (ow : ∀ i, π.over ((stages C.1 k).v i) (w i)) :
     size (pyramidOn t (gonN k) w) < volumeOf (cone t π α) := by
   obtain ⟨κ, hκ, K⟩ := pyramid_kappa C.2.2.2.1
-  have h₁ := (lt_div_iff₀ hκ).mp (stage_lt (areaLike_cone C.2.2.2.1 hκ K) C.1 k)
   rw [sfan_kappa K (Gon.inscribed (stages C.1 k).gon).1 ow]
-  show κ * _ < volumeOf (coneOver t π (disc α))
-  linarith
+  exact (scaled_stage hκ (areaLike_cone C.2.2.2.1 hκ K) C.1).1 k
 
 /-- Exhaustion of the cone: there is left about the pyramid on a polygon of `4 · 2ᵏ`
 sides in its base less than any given solid `e`. The pyramid on the square is more than
 half the cone, those on the triangles more than half the segments of the cone, and so
-on [Prop. 10.1]: `exhaust_stage`, of the cones on the figures of the base. -/
+on [Prop. 10.1]: `scaled_stage`, of the cones on the figures of the base. -/
 theorem exhaust_cone {t o : Space.Point} {π : Space.Plane} {o' : Point} {α : Circle}
     (C : Cone t o π o' α) (e : ℝ) (he : 0 < e) :
     ∃ k : ℕ, ∀ w : ℕ → Space.Point, (∀ i, π.over ((stages C.1 k).v i) (w i)) →
       volumeOf (cone t π α) - size (pyramidOn t (gonN k) w) < e := by
   obtain ⟨κ, hκ, K⟩ := pyramid_kappa C.2.2.2.1
-  obtain ⟨k, h₂⟩ :=
-    exhaust_stage (areaLike_cone C.2.2.2.1 hκ K) C.1 (e / κ) (div_pos he hκ)
-  refine ⟨k, fun w ow => ?_⟩
-  rw [sfan_kappa K (Gon.inscribed (stages C.1 k).gon).1 ow]
-  have h₂' := mul_lt_mul_of_pos_right h₂ hκ
-  rw [sub_mul, div_mul_cancel₀ _ (ne_of_gt hκ), div_mul_cancel₀ _ (ne_of_gt hκ)] at h₂'
-  show volumeOf (coneOver t π (disc α)) - κ * _ < e
-  linarith
+  obtain ⟨k, h⟩ := (scaled_stage hκ (areaLike_cone C.2.2.2.1 hκ K) C.1).2 e he
+  exact ⟨k, fun w ow => by rw [sfan_kappa K (Gon.inscribed (stages C.1 k).gon).1 ow]; exact h⟩
 
 /-! The upright solids on the figures of a plane -/
 
@@ -1851,9 +1859,7 @@ variable {t o : Space.Point} {π : Space.Plane} {κ : ℝ}
 `κ`, are as the areas of the figures: monotone, cut with them (`columnOver_cut`), and on
 a triangle the prism, three of the pyramid (`Upright.volume_eq`). -/
 theorem areaLike_column (R : RightToPlane t o π) (hκ : 0 < κ)
-    (K : ∀ (a' b' c' : Point) (L : Line) (a b c : Space.Point),
-      distinctPointsOnLine b' c' L → ¬ a'.onLine L → π.over a' a → π.over b' b →
-      π.over c' c → Space.volume a b c t = κ * Triangle.area △a':b':c') :
+    (K : PyramidsAs t π κ) :
     AreaLike fun S => volumeOf (columnOver π t (Space.dist t o) S) / (3 * κ) where
   mono S T hT h := by
     have := volume_mono _ _ (sbounded_columnOver hT π t (Space.dist t o))
@@ -1887,11 +1893,8 @@ theorem cylinder_stage {t o : Space.Point} {π : Space.Plane} {o' : Point} {α :
     (ow : ∀ i, π.over ((stages C.1 k).v i) (w i)) :
     3 * size (pyramidOn t (gonN k) w) < volumeOf (cylinder t o π α) := by
   obtain ⟨κ, hκ, K⟩ := pyramid_kappa C.2.2.2.1
-  have h3 : (0 : ℝ) < 3 * κ := by linarith
-  have h₁ := (lt_div_iff₀ h3).mp (stage_lt (areaLike_column C.2.2 hκ K) C.1 k)
-  rw [sfan_kappa K (Gon.inscribed (stages C.1 k).gon).1 ow]
-  show 3 * (κ * _) < volumeOf (columnOver π t (Space.dist t o) (disc α))
-  linarith
+  rw [sfan_kappa K (Gon.inscribed (stages C.1 k).gon).1 ow, ← mul_assoc]
+  exact (scaled_stage (by linarith) (areaLike_column C.2.2 hκ K) C.1).1 k
 
 /-- Exhaustion of the cylinder: there is left about the prism on a polygon of `4 · 2ᵏ`
 sides in its base less than any given solid `e`. -/
@@ -1900,15 +1903,9 @@ theorem exhaust_cylinder {t o : Space.Point} {π : Space.Plane} {o' : Point} {α
     ∃ k : ℕ, ∀ w : ℕ → Space.Point, (∀ i, π.over ((stages C.1 k).v i) (w i)) →
       volumeOf (cylinder t o π α) - 3 * size (pyramidOn t (gonN k) w) < e := by
   obtain ⟨κ, hκ, K⟩ := pyramid_kappa C.2.2.2.1
-  have h3 : (0 : ℝ) < 3 * κ := by linarith
-  obtain ⟨k, h₂⟩ :=
-    exhaust_stage (areaLike_column C.2.2 hκ K) C.1 (e / (3 * κ)) (div_pos he h3)
-  refine ⟨k, fun w ow => ?_⟩
-  rw [sfan_kappa K (Gon.inscribed (stages C.1 k).gon).1 ow]
-  have h₂' := mul_lt_mul_of_pos_right h₂ h3
-  rw [sub_mul, div_mul_cancel₀ _ (ne_of_gt h3), div_mul_cancel₀ _ (ne_of_gt h3)] at h₂'
-  show volumeOf (columnOver π t (Space.dist t o) (disc α)) - 3 * (κ * _) < e
-  linarith
+  obtain ⟨k, h⟩ := (scaled_stage (by linarith) (areaLike_column C.2.2 hκ K) C.1).2 e he
+  exact ⟨k, fun w ow => by
+    rw [sfan_kappa K (Gon.inscribed (stages C.1 k).gon).1 ow, ← mul_assoc]; exact h⟩
 
 /-- The polygon `v` of the plane, placed on `π`. -/
 theorem exists_lift (π : Space.Plane) (v : ℕ → Point) :
