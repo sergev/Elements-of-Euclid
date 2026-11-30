@@ -70,9 +70,8 @@ theorem proposition_10 : ∀ (a b c d e f p q : Point) (AB BC CD DE EA PQ : Line
   -- `abf` is equiangular to `bfn` [Prop. 1.32]: as `ab` to `bf`, so `fb` to `bn`
   -- [Prop. 6.4], and the rectangle on `ab`, `bn` is the square on `bf` [Prop. 6.17]
   euclid_apply proposition_32 f b n a FB AB FL
-  have t₁ : ∠ b:a:f = ∠ b:f:n := by euclid_finish
-  have t₂ : ∠ a:b:f = ∠ f:b:n := by euclid_finish
-  have t₃ : ∠ a:f:b = ∠ f:n:b := by euclid_finish
+  obtain ⟨t₁, t₂, t₃⟩ : ∠ b:a:f = ∠ b:f:n ∧ ∠ a:b:f = ∠ f:b:n ∧ ∠ a:f:b = ∠ f:n:b := by
+    euclid_finish
   euclid_apply Elements.Book6.proposition_4 a b f f b n AB FB FA FB AB FL
   have r₁ := proposition_16 a b b f f b b n ‹(a─b) ∶ (b─f) ∷ (f─b) ∶ (b─n)›
   -- `al` is equal to `lk`, `ln` common and at right angles: `kn` is equal to `an`, and
@@ -87,28 +86,23 @@ theorem proposition_10 : ∀ (a b c d e f p q : Point) (AB BC CD DE EA PQ : Line
   euclid_apply proposition_32 k a b x AK AB KB
   euclid_apply extend_point AK a k as y
   euclid_apply proposition_32 n a k y AB AK KN
-  have t₄ : ∠ b:a:k = ∠ k:a:n := by euclid_finish
-  have t₅ : ∠ a:b:k = ∠ a:k:n := by euclid_finish
-  have t₆ : ∠ a:k:b = ∠ a:n:k := by euclid_finish
+  obtain ⟨t₄, t₅, t₆⟩ : ∠ b:a:k = ∠ k:a:n ∧ ∠ a:b:k = ∠ a:k:n ∧ ∠ a:k:b = ∠ a:n:k := by
+    euclid_finish
   euclid_apply Elements.Book6.proposition_4 a b k a k n AB KB AK AK KN AB
   have r₂ := proposition_16 k a a b n a a k ‹(k─a) ∶ (a─b) ∷ (n─a) ∶ (a─k)›
   -- the rectangles on `ab`, `bn` and `ba`, `an` are the square on `ba` [Prop. 2.2]
   have r₃ := Elements.Book2.proposition_2 a b n hn'
   -- `bf` is the side of the hexagon [Prop. 4.15 corr.], `ak`, like `pq`, of the decagon
   -- [Prop. 3.29]
-  have r₄ : α.arc a k f = α.arc p q f := by linarith
+  have r₄ : α.arc a k f = α.arc p q f := by linarith only [hK, hD]
   have r₅ := Elements.Book3.proposition_29 a k p q f f AK PQ α α
     ⟨hf, hf, by euclid_finish, h₅, hp, hq, by euclid_finish, by euclid_finish,
       by euclid_finish, hfAK, hfPQ, r₄⟩
-  have q₁ : |(b─f)| = |(f─a)| := by euclid_finish
-  have q₂ : |(f─b)| = |(f─a)| := by euclid_finish
-  have q₃ : |(k─a)| = |(a─k)| := segment_symmetric k a
-  have q₄ : |(n─a)| = |(a─n)| := segment_symmetric n a
-  have q₅ : |(b─a)| = |(a─b)| := segment_symmetric b a
+  obtain ⟨q₁, q₂⟩ : |(b─f)| = |(f─a)| ∧ |(f─b)| = |(f─a)| := by euclid_finish
   rw [q₁, q₂] at r₁
-  rw [q₃, q₄] at r₂
-  rw [q₅] at r₃
+  rw [segment_symmetric k a, segment_symmetric n a] at r₂
+  rw [segment_symmetric b a] at r₃
   rw [← r₅]
-  linarith
+  linarith only [r₁, r₂, r₃]
 
 end Elements.Book13

@@ -155,9 +155,8 @@ theorem proposition_11_figure : ∀ (a b c d e f : Point) (AB BC CD DE EA : Line
   euclid_apply Elements.Book1.proposition_32 l c a x CD AC FA
   euclid_apply extend_point AC m a as y
   euclid_apply Elements.Book1.proposition_32 f m a y FB AC FA
-  have t₁ : ∠ c:a:l = ∠ f:a:m := by euclid_finish
-  have t₂ : ∠ a:c:l = ∠ a:f:m := by euclid_finish
-  have t₃ : ∠ a:l:c = ∠ a:m:f := by euclid_finish
+  obtain ⟨t₁, t₂, t₃⟩ : ∠ c:a:l = ∠ f:a:m ∧ ∠ a:c:l = ∠ a:f:m ∧ ∠ a:l:c = ∠ a:m:f := by
+    euclid_finish
   euclid_apply Elements.Book6.proposition_4 a c l a f m AC CD FA FA FB AC
   have r₁ := proposition_16 a c c l a f f m ‹(a─c) ∶ (c─l) ∷ (a─f) ∶ (f─m)›
   -- `bf` drawn across to `h`; `fk` the fourth part of `af` [Prop. 1.10]
@@ -171,24 +170,21 @@ theorem proposition_11_figure : ∀ (a b c d e f : Point) (AB BC CD DE EA : Line
   euclid_apply extend_point AB a b as v
   euclid_apply Elements.Book1.proposition_32 h a b v AH AB FB
   euclid_apply Elements.Book1.proposition_32 a b m f AB FB AC
-  have t₄ : ∠ h:b:a = ∠ a:b:m := by euclid_finish
-  have t₅ : ∠ b:a:h = ∠ b:m:a := by euclid_finish
-  have t₆ : ∠ b:h:a = ∠ b:a:m := by euclid_finish
+  obtain ⟨t₄, t₅, t₆⟩ : ∠ h:b:a = ∠ a:b:m ∧ ∠ b:a:h = ∠ b:m:a ∧ ∠ b:h:a = ∠ b:a:m := by
+    euclid_finish
   euclid_apply Elements.Book6.proposition_4 h b a a b m FB AB AH AB FB AC
   have r₃ := proposition_16 h b b a a b b m ‹(h─b) ∶ (b─a) ∷ (a─b) ∶ (b─m)›
   -- the lengths: `dc` is double `lc`, `ca` double `cm`, `fa` four times `fk`
-  have q₁ : |(c─l)| + |(c─l)| = |(a─b)| := by euclid_finish
-  have q₂ : |(a─c)| = |(c─m)| + |(c─m)| := by euclid_finish
-  have q₃ : |(f─k)| + |(f─k)| + |(f─k)| + |(f─k)| = |(f─a)| := by euclid_finish
-  obtain ⟨b₁, b₂⟩ := order_on_diameter b m f k k₁ h
-    ⟨m₂, by euclid_finish, by euclid_finish, by euclid_finish⟩
+  obtain ⟨b₁, b₂⟩ := order_on_diameter b m f k k₁ h (by euclid_finish)
+  obtain ⟨q₁, q₂, q₃, hw, n₁, n₂, n₃, n₄, n₅, d₁, d₂, d₃⟩ :
+      |(c─l)| + |(c─l)| = |(a─b)| ∧ |(a─c)| = |(c─m)| + |(c─m)| ∧
+      |(f─k)| + |(f─k)| + |(f─k)| + |(f─k)| = |(f─a)| ∧ 0 < |(c─m)| ∧
+      b ≠ h ∧ b ≠ m ∧ m ≠ k ∧ k ≠ f ∧ b ≠ k ∧ |(b─h)| = |(f─a)| + |(f─a)| ∧
+      |(b─m)| + |(m─k)| = |(b─k)| ∧ |(b─k)| = |(f─a)| + |(f─k)| := by euclid_finish
   have q₄ : |(m─k)| = |(f─m)| + |(f─k)| := by
-    have := between_if m f k b₁
-    have : |(m─f)| = |(f─m)| := segment_symmetric m f
-    linarith
+    linarith only [between_if m f k b₁, segment_symmetric m f]
   have q₅ : |(a─f)| = |(f─a)| := segment_symmetric a f
   have q₆ : |(k─f)| = |(f─k)| := segment_symmetric k f
-  have hw : 0 < |(c─m)| := by euclid_finish
   -- as `dc` to `cm`, so `mf` to `fk`; via composition, as `dc`, `cm` to `cm`, so `mk` to
   -- `kf` [Prop. 5.18], and so their squares: the square on `mk` is five times that on
   -- `kf`
@@ -198,7 +194,7 @@ theorem proposition_11_figure : ∀ (a b c d e f : Point) (AB BC CD DE EA : Line
       rw [← q₂]; rw [q₅] at r₁; rw [r₁, ← q₃]; ring
     have : |(c─m)| * |(f─m)| = |(a─b)| * |(f─k)| := by
       linear_combination (1 / 2 : ℝ) * e + |(f─k)| * q₁
-    linarith
+    linear_combination this
   have r₅ : |(m─k)| * |(m─k)| = 5 * (|(k─f)| * |(k─f)|) := by
     rw [q₆]
     have : (|(m─k)| * |(c─m)|) * (|(m─k)| * |(c─m)|) =
@@ -207,13 +203,9 @@ theorem proposition_11_figure : ∀ (a b c d e f : Point) (AB BC CD DE EA : Line
     have hw2 : 0 < |(c─m)| * |(c─m)| := mul_pos hw hw
     apply mul_right_cancel₀ (ne_of_gt hw2)
     linear_combination this
-  obtain ⟨n₁, n₂, n₃, n₄, n₅, d₁, d₂, d₃⟩ : b ≠ h ∧ b ≠ m ∧ m ≠ k ∧ k ≠ f ∧ b ≠ k ∧
-      |(b─h)| = |(f─a)| + |(f─a)| ∧ |(b─m)| + |(m─k)| = |(b─k)| ∧
-      |(b─k)| = |(f─a)| + |(f─k)| := by euclid_finish
   refine ⟨h, k, m, n₁, n₂, n₃, n₄, n₅, d₁, q₃, d₂, d₃, r₅, ?_⟩
-  have : |(b─a)| = |(a─b)| := segment_symmetric b a
-  rw [this] at r₃
-  linarith
+  rw [segment_symmetric b a] at r₃
+  linarith only [r₃]
 
 open Elements.Book5 Elements.Book10 in
 /-- If an equilateral pentagon is inscribed in a circle with a rational diameter, the side
