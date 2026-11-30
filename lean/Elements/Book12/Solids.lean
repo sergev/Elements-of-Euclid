@@ -754,25 +754,36 @@ theorem ray_to_wall : ∀ (c z f p q : Point) (M FZ : Line),
   · exact Or.inr ⟨right_angle_on_lines z₂ z c y c ZZ M (by euclid_finish),
       by euclid_finish, by euclid_finish⟩
 
+/-- The rectangle `abed` on `ab`: its sides, right angles at `a`, `b`, and `ad`, `be`
+equal on one side of `ab`. -/
+abbrev Rect (a b d e : Point) (AB BE ED DA : Line) : Prop :=
+  distinctPointsOnLine a b AB ∧ distinctPointsOnLine b e BE ∧
+  distinctPointsOnLine e d ED ∧ distinctPointsOnLine d a DA ∧ ¬ d.onLine AB ∧
+  ∠ d:a:b = ∟ ∧ ∠ e:b:a = ∟ ∧ d.sameSide e AB ∧ |(d─a)| = |(e─b)|
+
+/-- The opposite sides of a rectangle do not meet: `be`, `da` [Prop. 1.28], `ab`, `ed`
+[Prop. 1.33]. -/
+theorem rect_sides {a b d e : Point} {AB BE ED DA : Line} (R : Rect a b d e AB BE ED DA) :
+    ¬ e.onLine AB ∧ ¬ BE.intersectsLine DA ∧ e.sameSide b DA ∧ ¬ ED.intersectsLine AB := by
+  obtain ⟨hAB, hBE, hED, hDA, hd, a₁, a₂, hde, e₁⟩ := R
+  have he : ¬ e.onLine AB := by euclid_finish
+  obtain ⟨par, s₁⟩ := perp_parallel a b d e AB DA BE
+    ⟨hAB.1, hAB.2.1, hAB.2.2, hd, he, a₁, a₂, hDA, ⟨hBE.2.1, hBE.1, hBE.2.2.symm⟩⟩
+  have := (Elements.Book1.proposition_33 d a e b DA BE ED AB (by euclid_finish)).2.1
+  exact ⟨he, par, s₁, by euclid_finish⟩
+
 /-- A point `y` at `z` of the side `ab` of a rectangle `abed`, or above it no higher than
 `d`, is in the rectangle. -/
 theorem wall_mem : ∀ (a b d e z y : Point) (AB BE ED DA : Line),
-    distinctPointsOnLine a b AB ∧ distinctPointsOnLine b e BE ∧
-    distinctPointsOnLine e d ED ∧ distinctPointsOnLine d a DA ∧ ¬ d.onLine AB ∧
-    ∠ d:a:b = ∟ ∧ ∠ e:b:a = ∟ ∧ d.sameSide e AB ∧ |(d─a)| = |(e─b)| ∧
-    (z = a ∨ z = b ∨ between a z b) ∧
+    Rect a b d e AB BE ED DA ∧ (z = a ∨ z = b ∨ between a z b) ∧
     (y = z ∨ ((z ≠ a → ∠ y:z:a = ∟) ∧ (z ≠ b → ∠ y:z:b = ∟) ∧ y.sameSide d AB ∧
       |(y─z)| ≤ |(d─a)|)) →
     y ∈ quadrangle a b e d AB BE ED DA := by
-  rintro a b d e z y AB BE ED DA ⟨hAB, hBE, hED, hDA, hd, a₁, a₂, hde, e₁, hz, hy⟩
-  have he : ¬ e.onLine AB := by euclid_finish
-  have hzAB : z.onLine AB := by rcases hz with rfl | rfl | hz <;> euclid_finish
+  rintro a b d e z y AB BE ED DA ⟨R, hz, hy⟩
   -- the rectangle [Props. 1.28, 1.33]
-  obtain ⟨par, s₁⟩ := perp_parallel a b d e AB DA BE
-    ⟨hAB.1, hAB.2.1, hAB.2.2, hd, he, a₁, a₂, hDA, ⟨hBE.2.1, hBE.1, hBE.2.2.symm⟩⟩
-  have hNM : ¬ ED.intersectsLine AB := by
-    have := (Elements.Book1.proposition_33 d a e b DA BE ED AB (by euclid_finish)).2.1
-    euclid_finish
+  obtain ⟨he, par, s₁, hNM⟩ := rect_sides R
+  obtain ⟨hAB, hBE, hED, hDA, hd, a₁, a₂, hde, e₁⟩ := R
+  have hzAB : z.onLine AB := by rcases hz with rfl | rfl | hz <;> euclid_finish
   rcases hy with rfl | ⟨b₁, b₂, hs, hle⟩
   · -- on the side `ab`
     refine ⟨⟨⟨Or.inl hzAB, ?_⟩, Or.inr (by euclid_finish)⟩, ?_⟩
@@ -1123,9 +1134,7 @@ variable {σ : Space.Plane} {L : Space.Line} {a₂ b₂ d₂ e₂ : Point} {AB�
 /-- The rectangle `abed`, as System E's. -/
 theorem Upright.rect (U : Upright π s h a' b' c' AB BC CA a b c d e f)
     (W : Wall π σ L a b d e a₂ b₂ d₂ e₂ AB₂ BE₂ ED₂ DA₂) :
-    distinctPointsOnLine a₂ b₂ AB₂ ∧ distinctPointsOnLine b₂ e₂ BE₂ ∧
-    distinctPointsOnLine e₂ d₂ ED₂ ∧ distinctPointsOnLine d₂ a₂ DA₂ ∧ ¬ d₂.onLine AB₂ ∧
-    ∠ d₂:a₂:b₂ = ∟ ∧ ∠ e₂:b₂:a₂ = ∟ ∧ d₂.sameSide e₂ AB₂ ∧ |(d₂─a₂)| = |(e₂─b₂)| := by
+    Rect a₂ b₂ d₂ e₂ AB₂ BE₂ ED₂ DA₂ := by
   have hab := U.ne_ab
   refine ⟨W.hAB, W.hBE, W.hED, W.hDA,
     fun hd => U.Rd.2.1 (Space.on_plane_of_in_plane d L π
@@ -1166,9 +1175,8 @@ theorem Upright.wall_mem (U : Upright π s h a' b' c' AB BC CA a b c d e f)
     · exact (W.V y z Ry).mpr zL
   obtain ⟨z₂, oz₂⟩ := Space.pull_point z σ zσ
   obtain ⟨y₂, oy₂⟩ := Space.pull_point y σ yσ
-  obtain ⟨r₁, r₂, r₃, r₄, r₅, r₆, r₇, r₈, r₉⟩ := U.rect W
   refine ⟨y₂, Elements.Book12.wall_mem a₂ b₂ d₂ e₂ z₂ y₂ AB₂ BE₂ ED₂ DA₂
-    ⟨r₁, r₂, r₃, r₄, r₅, r₆, r₇, r₈, r₉, ?_, ?_⟩, oy₂⟩
+    ⟨U.rect W, ?_, ?_⟩, oy₂⟩
   · rcases hz with e | e | hb
     · exact Or.inl (Space.over_inj σ z₂ a₂ a ⟨e ▸ oz₂, W.oa⟩)
     · exact Or.inr (Or.inl (Space.over_inj σ z₂ b₂ b ⟨e ▸ oz₂, W.ob⟩))
@@ -1190,22 +1198,14 @@ theorem Upright.wall_mem (U : Upright π s h a' b' c' AB BC CA a b c d e f)
 /-- A point of a rectangle `abed` is at a point `z` of the side `ab`, or above it no
 higher than `d`: the converse of `wall_mem`. -/
 theorem wall_foot : ∀ (a b d e y : Point) (AB BE ED DA : Line),
-    distinctPointsOnLine a b AB ∧ distinctPointsOnLine b e BE ∧
-    distinctPointsOnLine e d ED ∧ distinctPointsOnLine d a DA ∧ ¬ d.onLine AB ∧
-    ∠ d:a:b = ∟ ∧ ∠ e:b:a = ∟ ∧ d.sameSide e AB ∧ |(d─a)| = |(e─b)| ∧
-    y ∈ quadrangle a b e d AB BE ED DA →
+    Rect a b d e AB BE ED DA ∧ y ∈ quadrangle a b e d AB BE ED DA →
     ∃ z : Point, (z = a ∨ z = b ∨ between a z b) ∧
       (y = z ∨ ((z ≠ a → ∠ y:z:a = ∟) ∧ (z ≠ b → ∠ y:z:b = ∟) ∧ y.sameSide d AB ∧
         |(y─z)| ≤ |(d─a)|)) := by
-  rintro a b d e y AB BE ED DA
-    ⟨hAB, hBE, hED, hDA, hd, a₁, a₂, hde, e₁, ⟨⟨h₁, h₂⟩, h₃⟩, h₄⟩
-  have he : ¬ e.onLine AB := by euclid_finish
+  rintro a b d e y AB BE ED DA ⟨R, ⟨⟨h₁, h₂⟩, h₃⟩, h₄⟩
+  obtain ⟨he, par, s₁, hNM⟩ := rect_sides R
+  obtain ⟨hAB, hBE, hED, hDA, hd, a₁, a₂, hde, e₁⟩ := R
   have hEB : distinctPointsOnLine e b BE := ⟨hBE.2.1, hBE.1, hBE.2.2.symm⟩
-  obtain ⟨par, s₁⟩ := perp_parallel a b d e AB DA BE
-    ⟨hAB.1, hAB.2.1, hAB.2.2, hd, he, a₁, a₂, hDA, hEB⟩
-  have hNM : ¬ ED.intersectsLine AB := by
-    have := (Elements.Book1.proposition_33 d a e b DA BE ED AB (by euclid_finish)).2.1
-    euclid_finish
   -- a point of `ab` on the side of `b` of `da` and of `a` of `be` is between them
   have mid : ∀ w : Point, w.onLine AB → w ≠ a → w ≠ b → w.sameSide b DA →
       w.sameSide a BE → between a w b := by
@@ -1302,18 +1302,11 @@ theorem bounded_quadrangle : ∀ (a b c d : Point) (AB BC CD DA : Line),
 
 /-- A rectangle is a quadrilateral, with its diagonals crossing. -/
 theorem rectangle_quad : ∀ (a b d e : Point) (AB BE ED DA : Line),
-    distinctPointsOnLine a b AB ∧ distinctPointsOnLine b e BE ∧
-    distinctPointsOnLine e d ED ∧ distinctPointsOnLine d a DA ∧ ¬ d.onLine AB ∧
-    ∠ d:a:b = ∟ ∧ ∠ e:b:a = ∟ ∧ d.sameSide e AB ∧ |(d─a)| = |(e─b)| →
+    Rect a b d e AB BE ED DA →
     quadrilateral a b e d AB BE ED DA ∧ ∃ o : Point, between a o e ∧ between b o d := by
-  rintro a b d e AB BE ED DA ⟨hAB, hBE, hED, hDA, hd, a₁, a₂, hde, e₁⟩
-  have he : ¬ e.onLine AB := by euclid_finish
-  have hEB : distinctPointsOnLine e b BE := ⟨hBE.2.1, hBE.1, hBE.2.2.symm⟩
-  obtain ⟨par, s₁⟩ := perp_parallel a b d e AB DA BE
-    ⟨hAB.1, hAB.2.1, hAB.2.2, hd, he, a₁, a₂, hDA, hEB⟩
-  have hNM : ¬ ED.intersectsLine AB := by
-    have := (Elements.Book1.proposition_33 d a e b DA BE ED AB (by euclid_finish)).2.1
-    euclid_finish
+  rintro a b d e AB BE ED DA R
+  obtain ⟨he, par, s₁, hNM⟩ := rect_sides R
+  obtain ⟨hAB, hBE, hED, hDA, hd, a₁, a₂, hde, e₁⟩ := R
   exact ⟨by euclid_finish, pgram_cross a b d e AB ED DA BE (by euclid_finish)⟩
 
 /-- A point of a triangle on its side `ab` is between `a` and `b`, or one of them. -/
@@ -1446,9 +1439,7 @@ theorem Upright.wall_in (U : Upright π s h a' b' c' AB BC CA a b c d e f)
   have dσ := Space.over_on_plane σ d₂ d W.od
   have yσ := Space.over_on_plane σ y₂ y oy₂
   obtain ⟨z₂, hz, hyz⟩ := wall_foot a₂ b₂ d₂ e₂ y₂ AB₂ BE₂ ED₂ DA₂
-    ⟨(U.rect W).1, (U.rect W).2.1, (U.rect W).2.2.1, (U.rect W).2.2.2.1,
-      (U.rect W).2.2.2.2.1, (U.rect W).2.2.2.2.2.1, (U.rect W).2.2.2.2.2.2.1,
-      (U.rect W).2.2.2.2.2.2.2.1, (U.rect W).2.2.2.2.2.2.2.2, hy₂⟩
+    ⟨U.rect W, hy₂⟩
   obtain ⟨z, oz₂⟩ := Space.push_point z₂ σ
   have zσ := Space.over_on_plane σ z₂ z oz₂
   have hzs : z = a ∨ z = b ∨ Space.between a z b := by
@@ -1735,19 +1726,6 @@ theorem raise {π : Space.Plane} {q s c₀ c₁ : Space.Point} (hq : q.onPlane �
       (Space.same_side_trans u s u₂ π ⟨h, Space.same_side_symm u₂ s π h'⟩)
   · exact mk u Ru uU h
 
-/-- The opposite sides `ab`, `ed` of a rectangle do not meet [Prop. 1.33]. -/
-theorem rectangle_par : ∀ (a b d e : Point) (AB BE ED DA : Line),
-    distinctPointsOnLine a b AB ∧ distinctPointsOnLine b e BE ∧
-    distinctPointsOnLine e d ED ∧ distinctPointsOnLine d a DA ∧ ¬ d.onLine AB ∧
-    ∠ d:a:b = ∟ ∧ ∠ e:b:a = ∟ ∧ d.sameSide e AB ∧ |(d─a)| = |(e─b)| →
-    ¬ AB.intersectsLine ED := by
-  rintro a b d e AB BE ED DA ⟨hAB, hBE, hED, hDA, hd, a₁, a₂, hde, e₁⟩
-  have he : ¬ e.onLine AB := by euclid_finish
-  obtain ⟨par, s₁⟩ := perp_parallel a b d e AB DA BE
-    ⟨hAB.1, hAB.2.1, hAB.2.2, hd, he, a₁, a₂, hDA, ⟨hBE.2.1, hBE.1, hBE.2.2.symm⟩⟩
-  have := (Elements.Book1.proposition_33 d a e b DA BE ED AB (by euclid_finish)).2.1
-  euclid_finish
-
 section
 variable {π : Space.Plane} {s : Space.Point} {h : ℝ} {a' b' c' : Point} {AB BC CA : Line}
   {a b c d e f : Space.Point}
@@ -1757,7 +1735,8 @@ theorem Upright.pgram (U : Upright π s h a' b' c' AB BC CA a b c d e f) :
     IsPgram a b e d := by
   obtain ⟨σ, L, a₂, b₂, d₂, e₂, AB₂, BE₂, ED₂, DA₂, oL, W⟩ := U.exists_wall
   have rect := U.rect W
-  have par := rectangle_par a₂ b₂ d₂ e₂ AB₂ BE₂ ED₂ DA₂ rect
+  have par : ¬ AB₂.intersectsLine ED₂ := fun h' =>
+    (rect_sides rect).2.2.2 (intersection_symm _ _ h')
   obtain ⟨DE, oDE⟩ := Space.push_line ED₂ σ
   have dDE := Space.over_on_line σ d₂ ED₂ d DE ⟨W.od, oDE, W.hED.2.1⟩
   have eDE := Space.over_on_line σ e₂ ED₂ e DE ⟨W.oe, oDE, W.hED.1⟩
