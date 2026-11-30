@@ -289,11 +289,11 @@ theorem height_unique : ∀ (p q : Space.Point) (π₁ π₂ : Space.Plane) (t :
     linarith [h₃.1]
 
 /-- Two sides and the angle between [Prop. 1.4], in space. -/
-theorem sas_dist : ∀ (x y z x' y' z' : Space.Point) (L L' : Space.Line),
+theorem sas : ∀ (x y z x' y' z' : Space.Point) (L L' : Space.Line),
     x.onLine L ∧ y.onLine L ∧ x ≠ y ∧ ¬ z.onLine L ∧ x'.onLine L' ∧ y'.onLine L' ∧
     x' ≠ y' ∧ ¬ z'.onLine L' ∧ Space.dist x y = Space.dist x' y' ∧
     Space.dist x z = Space.dist x' z' ∧ Space.angle y x z = Space.angle y' x' z' →
-    Space.dist y z = Space.dist y' z' := by
+    Space.dist y z = Space.dist y' z' ∧ Space.area x y z = Space.area x' y' z' := by
   rintro x y z x' y' z' L L' ⟨hx, hy, hxy, hz, hx', hy', hxy', hz', h₁, h₂, h₃⟩
   have hxz : x ≠ z := fun h => hz (h ▸ hx)
   have hyz : y ≠ z := fun h => hz (h ▸ hy)
@@ -303,8 +303,23 @@ theorem sas_dist : ∀ (x y z x' y' z' : Space.Point) (L L' : Space.Line),
   obtain ⟨YZ, yYZ, zYZ⟩ := Space.line_from_points y z hyz
   obtain ⟨XZ', xXZ', zXZ'⟩ := Space.line_from_points x' z' hxz'
   obtain ⟨YZ', yYZ', zYZ'⟩ := Space.line_from_points y' z' hyz'
-  exact (proposition_1_4 x y z x' y' z' L YZ XZ L' YZ' XZ' ⟨by euclid_finish,
-    by euclid_finish, h₁, h₂, h₃⟩).1
+  have h := proposition_1_4 x y z x' y' z' L YZ XZ L' YZ' XZ' ⟨by euclid_finish,
+    by euclid_finish, h₁, h₂, h₃⟩
+  exact ⟨h.1, h.2.2.2⟩
+
+theorem sas_dist : ∀ (x y z x' y' z' : Space.Point) (L L' : Space.Line),
+    x.onLine L ∧ y.onLine L ∧ x ≠ y ∧ ¬ z.onLine L ∧ x'.onLine L' ∧ y'.onLine L' ∧
+    x' ≠ y' ∧ ¬ z'.onLine L' ∧ Space.dist x y = Space.dist x' y' ∧
+    Space.dist x z = Space.dist x' z' ∧ Space.angle y x z = Space.angle y' x' z' →
+    Space.dist y z = Space.dist y' z' :=
+  fun x y z x' y' z' L L' h => (sas x y z x' y' z' L L' h).1
+
+theorem sas_area : ∀ (x y z x' y' z' : Space.Point) (L L' : Space.Line),
+    x.onLine L ∧ y.onLine L ∧ x ≠ y ∧ ¬ z.onLine L ∧ x'.onLine L' ∧ y'.onLine L' ∧
+    x' ≠ y' ∧ ¬ z'.onLine L' ∧ Space.dist x y = Space.dist x' y' ∧
+    Space.dist x z = Space.dist x' z' ∧ Space.angle y x z = Space.angle y' x' z' →
+    Space.area x y z = Space.area x' y' z' :=
+  fun x y z x' y' z' L L' h => (sas x y z x' y' z' L L' h).2
 
 /-- Def. 11.10 for parallelepipeds standing at right angles to their bases: with the sides
 `ab`, `ad` and the angle between them equal, and the same height, they are equal and
@@ -421,24 +436,6 @@ theorem right_congr : ∀ (a b c d e f g h a' b' c' d' e' f' g' h' : Space.Point
   have w₆ := vc a e h g a' e' h' g' ⟨hae, by linarith, dag, deh, deg, dhg⟩
   simp only [size_solid, size_prism]
   linarith
-
-/-- Two sides and the angle between [Prop. 1.4], in space: the triangles are equal. -/
-theorem sas_area : ∀ (x y z x' y' z' : Space.Point) (L L' : Space.Line),
-    x.onLine L ∧ y.onLine L ∧ x ≠ y ∧ ¬ z.onLine L ∧ x'.onLine L' ∧ y'.onLine L' ∧
-    x' ≠ y' ∧ ¬ z'.onLine L' ∧ Space.dist x y = Space.dist x' y' ∧
-    Space.dist x z = Space.dist x' z' ∧ Space.angle y x z = Space.angle y' x' z' →
-    Space.area x y z = Space.area x' y' z' := by
-  rintro x y z x' y' z' L L' ⟨hx, hy, hxy, hz, hx', hy', hxy', hz', h₁, h₂, h₃⟩
-  have hxz : x ≠ z := fun h => hz (h ▸ hx)
-  have hyz : y ≠ z := fun h => hz (h ▸ hy)
-  have hxz' : x' ≠ z' := fun h => hz' (h ▸ hx')
-  have hyz' : y' ≠ z' := fun h => hz' (h ▸ hy')
-  obtain ⟨XZ, xXZ, zXZ⟩ := Space.line_from_points x z hxz
-  obtain ⟨YZ, yYZ, zYZ⟩ := Space.line_from_points y z hyz
-  obtain ⟨XZ', xXZ', zXZ'⟩ := Space.line_from_points x' z' hxz'
-  obtain ⟨YZ', yYZ', zYZ'⟩ := Space.line_from_points y' z' hyz'
-  exact (proposition_1_4 x y z x' y' z' L YZ XZ L' YZ' XZ' ⟨by euclid_finish,
-    by euclid_finish, h₁, h₂, h₃⟩).2.2.2
 
 /-- Parallelograms with two sides and the angle between equal are equal: their triangles
 are [Props. 1.34, 1.4]. -/
