@@ -56,9 +56,7 @@ by
   -- ABCD is a quadrilateral in a circle: ABC and ADC make two right angles [Prop. 3.22].
   -- Missed by Euclid: its diagonals cut one another, at P inside the circle.
   euclid_apply (line_from_points b d) as BD
-  euclid_apply (intersection_lines_opposing b d AC BD)
   euclid_apply (intersection_lines AC BD) as p
-  euclid_apply (circle_points_between b d p α)
   euclid_apply (circle_line_intersections p a c AC α)
   euclid_apply (proposition_22_pair a b c d e AC BD α)
   euclid_finish

@@ -27,14 +27,12 @@ by
   -- AC = CB, CD common, and the angles at C right: AD = DB [Prop. 1.4]
   euclid_apply (line_from_points a d) as AD
   euclid_apply (line_from_points d b) as DB
-  euclid_apply (right_angle_on_lines a c p a d AB CD)
   euclid_apply (right_angle_on_lines a c p b d AB CD)
   euclid_apply (Elements.Book1.proposition_4 c a d c b d AB AD CD AB DB CD)
   -- equal straight lines cut off equal circumferences [Prop. 3.28]; AD and DB are each
   -- less than a semicircle. Missed by Euclid: the center O is on CD [Prop. 3.1
   -- corollary], on the side of C from D, so the circumferences AD, DB are away from O.
   euclid_apply (proposition_1_corollary a b p c o AB CD α)
-  euclid_assert ¬(between o d c)
   euclid_apply (proposition_28 a d d b o o AD DB α α)
   euclid_apply (arc_side a d o b AD α)
   euclid_apply (arc_side d b o a DB α)

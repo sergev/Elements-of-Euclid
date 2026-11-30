@@ -17,7 +17,6 @@ by
   euclid_intros
   by_cases (e = g)
   · have h0 : |(g─g)| * |(g─g)| = 0 := by rw [zero_segment_onlyif g g rfl, mul_zero]
-    euclid_assert |(a─g)| * |(g─c)| = |(g─c)| * |(g─c)|
     euclid_finish
   · by_cases (between g e c)
     · euclid_apply (Elements.Book2.proposition_5 a c g e)
@@ -30,10 +29,8 @@ by
         · exfalso
           euclid_finish
         · exfalso
-          euclid_apply (between_trans_in' a e c g)
           euclid_finish
       euclid_apply (Elements.Book2.proposition_5 c a g e)
-      euclid_assert |(c─e)| * |(e─a)| = |(a─e)| * |(e─c)|
       euclid_finish
 
 /--
@@ -48,8 +45,6 @@ by
   euclid_intros
   by_cases (f.onLine AC)
   · -- AC is through the center, cut in half at F
-    euclid_apply (circle_line_intersections f a c AC α)
-    euclid_apply (point_on_circle_onlyif f a c α)
     euclid_apply (proposition_35_halves a c e f)
     euclid_finish
   · -- FG perpendicular to AC cuts it in half [Prop. 3.3]: G is the midpoint of AC
@@ -64,17 +59,12 @@ by
     euclid_apply (line_from_points c f) as CF
     euclid_apply (right_angle_on_lines a g f c f AC GF)
     euclid_apply (Elements.Book1.proposition_47 g c f AC CF GF)
-    euclid_assert |(c─f)| * |(c─f)| = |(f─c)| * |(f─c)|
-    euclid_assert |(c─g)| * |(c─g)| = |(g─c)| * |(g─c)|
     by_cases (e = g)
     · have h0 : |(g─g)| * |(g─g)| = 0 := by rw [zero_segment_onlyif g g rfl, mul_zero]
-      euclid_assert |(f─g)| * |(f─g)| = |(g─f)| * |(g─f)|
       euclid_finish
     · euclid_apply (line_from_points e f) as EF
       euclid_apply (right_angle_on_lines a g f e f AC GF)
       euclid_apply (Elements.Book1.proposition_47 g e f AC EF GF)
-      euclid_assert |(e─f)| * |(e─f)| = |(f─e)| * |(f─e)|
-      euclid_assert |(e─g)| * |(e─g)| = |(g─e)| * |(g─e)|
       euclid_finish
 
 /--
@@ -92,8 +82,6 @@ by
   -- do the rectangle DE, EB and the square on FE
   euclid_apply (proposition_35_lemma a c e f AC α)
   euclid_apply (proposition_35_lemma d b e f BD α)
-  euclid_apply (point_on_circle_onlyif f c b α)
-  euclid_assert |(f─c)| * |(f─c)| = |(f─b)| * |(f─b)|
   euclid_finish
 
 end Elements.Book3

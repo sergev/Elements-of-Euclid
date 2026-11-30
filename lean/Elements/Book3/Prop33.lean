@@ -35,7 +35,6 @@ by
   -- to AB too, and AD would be AB. (When C is right, G is F; Euclid treats it apart.)
   have : AE.intersectsLine FG := by
     by_contra
-    euclid_assert ¬(e.onLine AB)
     have : ∃ a' : Point, a'.onLine AE ∧ a' ≠ a ∧ a'.opposingSides g' AB := by
       by_cases (e.sameSide g' AB)
       · euclid_apply (extend_point AE e a) as a'
@@ -45,8 +44,6 @@ by
         euclid_finish
     obtain ⟨a', _, _, _⟩ := this
     euclid_apply (Elements.Book1.proposition_29_alternate a' g' a f AE FG AB)
-    euclid_apply (right_angle_on_lines a f g' a g' AB FG)
-    euclid_apply (equal_angles a f b a' a' AB AE)
     euclid_apply (right_angle_on_lines e a d a' d AE AD)
     euclid_apply (perpendicular_unique a a' d b AE AB)
     euclid_finish
@@ -70,7 +67,6 @@ by
   euclid_apply (proposition_16_corollary a e' g d AD α)
   -- DAB is equal to the angle in the alternate segment [Prop. 3.32]. Missed by Euclid:
   -- the circle has points P, Q on FG, one on either side of AB.
-  euclid_apply (circle_points_between a b f α)
   euclid_apply (intersection_circle_line_extending_points α FG f g') as p
   euclid_apply (intersection_circle_line_extending_points α FG f p) as q
   euclid_apply (extend_point AD d a) as d'

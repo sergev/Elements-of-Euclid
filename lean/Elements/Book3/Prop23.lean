@@ -27,7 +27,6 @@ by
   euclid_apply (proposition_21 d a b y o AB β)
   -- the external angle ACB is greater than the internal ADB [Prop. 1.16]
   euclid_apply (Elements.Book1.proposition_16 b d c a BD AC BC)
-  euclid_apply (equal_angles d a c b b AC BD)
   euclid_finish
 
 /-- Two similar and unequal segments cannot be constructed on one side of a line `AB`. -/
@@ -43,8 +42,6 @@ by
   euclid_apply (Elements.Book1.proposition_11' a b m x AB) as p
   euclid_apply (line_from_points m p) as MP
   euclid_apply (extend_point MP p m) as q
-  euclid_apply (circle_points_between a b m α)
-  euclid_apply (circle_points_between a b m β)
   euclid_apply (intersection_circle_line_extending_points α MP m q) as c
   euclid_apply (intersection_circle_line_extending_points β MP m q) as d
   -- the angles in the segments are those at C and D [Prop. 3.21]
@@ -52,11 +49,7 @@ by
   euclid_apply (proposition_21 d a b y o₂ AB β)
   by_cases (c = d)
   · -- three points in common: the circles are one [Prop. 3.9]
-    euclid_apply (point_on_circle_onlyif o₂ a b β)
-    euclid_apply (point_on_circle_onlyif o₂ a c β)
     euclid_apply (proposition_9' a b c o₂ o₁ α)
-    euclid_apply (centre_unique o₁ o₂ α)
-    euclid_apply (equal_circles o₁ a a α β)
     euclid_finish
   · exfalso
     -- one of C, D is nearer to M, and inside the other circle

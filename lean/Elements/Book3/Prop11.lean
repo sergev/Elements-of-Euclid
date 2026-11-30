@@ -26,11 +26,7 @@ by
   -- AG and GF are greater than FA, that is FH [Prop. 1.20]; take FG from both:
   -- AG, that is GD, is greater than GH
   euclid_apply (Elements.Book1.proposition_20 g a f AG AF FG)
-  euclid_apply (point_on_circle_onlyif f a h α)
-  euclid_apply (point_on_circle_onlyif g a d β)
-  euclid_apply (between_if h g f)
   -- Missed by Euclid: then H is between G and D, inside β and so inside α; but H is on α.
-  euclid_assert between g h d
   euclid_apply (‹∀ x : Point, x.insideCircle β → x.insideCircle α› h)
   euclid_finish
 

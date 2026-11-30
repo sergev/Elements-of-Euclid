@@ -22,7 +22,6 @@ theorem half_chord_sq : ∀ (a b e f : Point) (AB : Line) (α : Circle),
 by
   euclid_intros
   euclid_apply (proposition_3_foot a b e f AB α)
-  euclid_apply (between_if a f b)
   euclid_apply (line_from_points a e) as AE
   euclid_apply (line_from_points f e) as FE
   euclid_apply (Elements.Book1.proposition_47 f a e AB AE FE)
@@ -40,11 +39,8 @@ by
   -- on AE = EC, as those on CG, GE [Prop. 1.47]
   euclid_apply (half_chord_sq a b e f AB α)
   euclid_apply (half_chord_sq c d e g CD α)
-  euclid_apply (point_on_circle_onlyif e a c α)
-  euclid_assert |(a─e)| = |(c─e)|
   euclid_assert |(a─f)| = |(c─g)|
   -- take away the equal squares on AF, CG: the squares on FE, EG are equal
-  euclid_assert |(f─e)| * |(f─e)| = |(g─e)| * |(g─e)|
   euclid_apply (length_eq_of_square_eq f e g e)
   euclid_finish
 
@@ -60,11 +56,7 @@ by
   -- square on AE = CE, as those on EG, GC [Prop. 1.47]
   euclid_apply (half_chord_sq a b e f AB α)
   euclid_apply (half_chord_sq c d e g CD α)
-  euclid_apply (point_on_circle_onlyif e a c α)
-  euclid_assert |(a─e)| = |(c─e)|
-  euclid_assert |(f─e)| = |(g─e)|
   -- take away the equal squares on EF, EG: the squares on AF, CG are equal
-  euclid_assert |(a─f)| * |(a─f)| = |(c─g)| * |(c─g)|
   euclid_apply (length_eq_of_square_eq a f c g)
   euclid_finish
 

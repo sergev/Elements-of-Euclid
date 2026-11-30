@@ -19,7 +19,6 @@ by
   euclid_apply (line_from_points e a) as EA
   euclid_apply (line_from_points e b) as EB
   euclid_apply (line_from_points e f) as EF
-  euclid_apply (point_on_circle_onlyif e a b α)
   -- AF = FB, FE common, EA = EB: the angles at F are equal [Prop. 1.8], so right
   euclid_apply (Elements.Book1.proposition_8 f a e f b e AB EA EF AB EB EF)
   euclid_apply (perpendicular_if a b f e AB)
@@ -34,11 +33,8 @@ by
   euclid_apply (line_from_points e a) as EA
   euclid_apply (line_from_points e b) as EB
   euclid_apply (line_from_points e f) as EF
-  euclid_apply (point_on_circle_onlyif e a b α)
   -- EA = EB, so the angles EAF, EBF are equal [Prop. 1.5]
   euclid_apply (Elements.Book1.proposition_5' e a b EA AB EB)
-  euclid_apply (equal_angles a e e b f EA AB)
-  euclid_apply (equal_angles b e e a f EB AB)
   -- the angles at F are right
   euclid_apply (perpendicular_onlyif a b f e AB)
   -- two angles and the side EA = EB [Prop. 1.26]

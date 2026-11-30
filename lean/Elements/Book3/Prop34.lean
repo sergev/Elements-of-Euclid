@@ -24,7 +24,6 @@ by
   euclid_apply (Elements.Book1.proposition_11_end b o OB) as f
   euclid_apply (line_from_points b f) as EF
   euclid_apply (intersection_circle_line_extending_points α OB o b) as b'
-  euclid_apply (right_angle_on_lines o b f b' f OB EF)
   euclid_apply (proposition_16_corollary b b' o f EF α)
   -- the angle FBC equal to D [Prop. 1.23]; BC cuts the circle again at C [Prop. 3.16]
   euclid_apply (Elements.Book1.proposition_23_side b f d d₁ d₂ o EF DD₁ DD₂) as c'
@@ -37,11 +36,9 @@ by
       euclid_finish
     · use p
   obtain ⟨c, _, _, _⟩ := this
-  euclid_apply (equal_angles b c' c f f BC EF)
   -- FBC is equal to the angle in the alternate segment BAC [Prop. 3.32]. Missed by
   -- Euclid: the segments on either side of BC have points X, Y.
   euclid_apply (Elements.Book1.proposition_10 b c BC) as m
-  euclid_apply (circle_points_between b c m α)
   euclid_apply (line_from_points m f) as MF
   euclid_apply (intersection_circle_line_extending_points α MF m f) as x
   euclid_apply (intersection_circle_line_extending_points α MF m x) as y

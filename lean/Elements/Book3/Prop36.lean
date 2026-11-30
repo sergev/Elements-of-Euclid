@@ -19,11 +19,7 @@ by
   euclid_intros
   by_cases (f.onLine AC)
   · -- DCA is through the center, and AC is cut in half at F [Prop. 2.6]
-    euclid_apply (circle_line_intersections f a c AC α)
-    euclid_apply (point_on_circle_onlyif f a c α)
     euclid_apply (Elements.Book2.proposition_6 a c f d)
-    euclid_assert |(c─f)| * |(c─f)| = |(f─c)| * |(f─c)|
-    euclid_assert |(d─f)| * |(d─f)| = |(f─d)| * |(f─d)|
     euclid_finish
   · -- FG perpendicular to AC cuts it in half [Prop. 3.3]: G is the midpoint of AC
     -- [Prop. 1.10]
@@ -37,14 +33,9 @@ by
     -- FD [Prop. 1.47]
     euclid_apply (line_from_points c f) as CF
     euclid_apply (line_from_points d f) as DF
-    euclid_apply (right_angle_on_lines a g f c f AC GF)
     euclid_apply (right_angle_on_lines a g f d f AC GF)
     euclid_apply (Elements.Book1.proposition_47 g c f AC CF GF)
     euclid_apply (Elements.Book1.proposition_47 g d f AC DF GF)
-    euclid_assert |(c─f)| * |(c─f)| = |(f─c)| * |(f─c)|
-    euclid_assert |(d─f)| * |(d─f)| = |(f─d)| * |(f─d)|
-    euclid_assert |(c─g)| * |(c─g)| = |(g─c)| * |(g─c)|
-    euclid_assert |(d─g)| * |(d─g)| = |(g─d)| * |(g─d)|
     euclid_finish
 
 /--
@@ -64,10 +55,6 @@ by
   euclid_apply (line_from_points b f) as BF
   euclid_apply (line_from_points d f) as DF
   euclid_apply (Elements.Book1.proposition_47 b d f DB DF BF)
-  euclid_apply (point_on_circle_onlyif f c b α)
-  euclid_assert |(f─c)| * |(f─c)| = |(b─f)| * |(b─f)|
-  euclid_assert |(d─f)| * |(d─f)| = |(f─d)| * |(f─d)|
-  euclid_assert |(b─d)| * |(b─d)| = |(d─b)| * |(d─b)|
   euclid_finish
 
 end Elements.Book3

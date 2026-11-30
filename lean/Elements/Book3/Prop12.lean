@@ -15,11 +15,9 @@ by
   · -- a point P on FG near F is inside both
     euclid_apply (exists_distinct_point_on_circle α f) as r
     euclid_apply (point_between_points_shorter_than FG f g (f─r)) as p
-    euclid_apply (point_in_circle_if f r p α)
     euclid_apply (‹∀ x : Point, x.insideCircle α → ¬x.insideCircle β› p)
     euclid_finish
   · -- F is outside β, and C on α inside it: the circles cut
-    euclid_apply (intersection_circle_circle_1 c f α β)
     euclid_finish
 
 /-- Circles touching externally at `A`: the line joining the centers goes through `A`. -/
@@ -44,9 +42,6 @@ by
   · euclid_apply (proposition_12_lemma a g f g FG α β)
     euclid_finish
   · euclid_apply (intersection_circle_line_between_points α FG f g) as c
-    euclid_apply (point_on_circle_onlyif f a c α)
-    euclid_apply (between_if f c g)
-    euclid_apply (point_in_circle_if g a c β)
     euclid_apply (proposition_12_lemma a c f g FG α β)
     euclid_finish
 

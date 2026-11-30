@@ -25,7 +25,6 @@ by
   -- the center is on BA, at right angles to EF [Prop. 3.19]: BA is a diameter
   euclid_apply (line_from_points a b) as BA
   euclid_apply (proposition_18 b f o EF α)
-  euclid_apply (equal_angles b o a f f BA EF)
   -- ADB, in a semicircle, is right [Prop. 3.31]; BAD and ABD make a right angle
   -- [Prop. 1.32]
   euclid_apply (proposition_31 d a b o BA α)
@@ -41,7 +40,6 @@ by
   euclid_apply (line_from_points a y) as AY
   euclid_apply (intersection_lines_opposing a y BD AY)
   euclid_apply (intersection_lines BD AY) as p
-  euclid_apply (circle_points_between a y p α)
   euclid_apply (circle_line_intersections p b d BD α)
   euclid_apply (proposition_22_pair b a d y o BD AY α)
   euclid_apply (Elements.Book1.proposition_13 d b f e BD EF)
@@ -64,11 +62,8 @@ by
   -- Missed by Euclid: A may be on either side of BD, or at D.
   by_cases (a.onLine BD)
   · -- BD is a diameter: each angle is right [Props. 3.18, 3.31]
-    euclid_assert a = d
     euclid_apply (proposition_18 b f o EF α)
     euclid_apply (proposition_18 b e o EF α)
-    euclid_apply (equal_angles b o d f f BD EF)
-    euclid_apply (equal_angles b o d e e BD EF)
     euclid_apply (proposition_31 x b d o BD α)
     euclid_apply (proposition_31 y b d o BD α)
     euclid_finish

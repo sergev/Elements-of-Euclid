@@ -21,8 +21,6 @@ by
   euclid_apply (line_from_points k b) as KB
   euclid_apply (line_from_points l d) as LD
   euclid_apply (line_from_points l e) as LE
-  euclid_apply (point_on_circle_onlyif k a b α)
-  euclid_apply (point_on_circle_onlyif l d e β)
   euclid_apply (Elements.Book1.proposition_8 k a b l d e KA AB KB LD DE LE)
   -- equal angles at the centers stand on equal circumferences [Prop. 3.26]
   euclid_apply (proposition_26' a b d e k l AB DE α β)

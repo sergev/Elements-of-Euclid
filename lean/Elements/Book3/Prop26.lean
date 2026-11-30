@@ -18,8 +18,6 @@ theorem proposition_26_chord : ∀ (a b c d e f g h : Point) (BC EF : Line) (α 
   ¬(d.onLine EF) ∧ ∠ b:a:c = ∠ e:d:f → |(b─c)| = |(e─f)| :=
 by
   euclid_intros
-  euclid_apply (point_on_circle_onlyif g b c α)
-  euclid_apply (point_on_circle_onlyif h e f β)
   euclid_apply (line_from_points g b) as GB
   euclid_apply (line_from_points g c) as GC
   euclid_apply (line_from_points h e) as HE
@@ -35,10 +33,6 @@ by
     euclid_apply (Elements.Book1.proposition_4 g b c h e f GB BC GC HE EF HF)
     euclid_finish
   · -- both chords are diameters
-    euclid_apply (circle_line_intersections g b c BC α)
-    euclid_apply (circle_line_intersections h e f EF β)
-    euclid_apply (between_if b g c)
-    euclid_apply (between_if e h f)
     euclid_finish
   · -- the angles at the centers are what those at A and D leave of four right angles
     euclid_apply (Elements.Book1.proposition_4 g b c h e f GB BC GC HE EF HF)

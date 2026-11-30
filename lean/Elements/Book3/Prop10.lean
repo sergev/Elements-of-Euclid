@@ -13,8 +13,6 @@ by
   euclid_intros
   -- the perpendiculars bisecting BH and BG meet at the center P of α; so, similarly,
   -- P is the center of β [Props. 3.1 corollary, 3.9]
-  euclid_apply (point_on_circle_onlyif p b g α)
-  euclid_apply (point_on_circle_onlyif p g h α)
   euclid_apply (proposition_9' b g h p q β)
   -- two circles cutting one another have the same center P [Prop. 3.5]
   euclid_apply (proposition_5 p α β)

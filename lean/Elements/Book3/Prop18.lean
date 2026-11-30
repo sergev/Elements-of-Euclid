@@ -24,8 +24,6 @@ by
         euclid_finish
       · euclid_apply (right_angle_on_lines d g f c f DE FG)
         euclid_finish
-  euclid_assert ¬(f.onLine DE)
-  euclid_assert ¬(g.onLine FC)
   -- the angle FGC is right, so FCG is acute [Prop. 1.17], and FC is greater than FG
   -- [Prop. 1.19]; but FC = FB, the lesser than the greater
   euclid_apply (Elements.Book1.proposition_17 f g c FG DE FC)

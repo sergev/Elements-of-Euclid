@@ -28,7 +28,6 @@ by
   euclid_apply (line_from_points e c) as EC
   euclid_apply (line_from_points f c) as FC
   -- BE = CE, EF common, and the angle BEF greater than CEF [Prop. 1.24]
-  euclid_apply (point_on_circle_onlyif e b c α)
   euclid_apply (Elements.Book1.proposition_24 e b f e c f EB FB AD EC FC AD)
   euclid_finish
 
@@ -46,10 +45,8 @@ by
   euclid_apply (line_from_points e h') as EH
   euclid_apply (extend_point EH h' e) as h''
   euclid_apply (intersection_circle_line_extending_points α EH e h'') as h
-  euclid_apply (equal_angles e f f h' h AD EH)
   euclid_apply (line_from_points f h) as FH
   -- GE = EH, EF common, and the angles at E equal: FG = FH [Prop. 1.4]
-  euclid_apply (point_on_circle_onlyif e g h α)
   euclid_apply (Elements.Book1.proposition_4 e g f e h f EG FG AD EH FH AD)
   use h
   euclid_finish
@@ -67,8 +64,6 @@ by
     euclid_finish
   · -- Missed by Euclid: with equal angles at E, K is on EG, and EK = EG.
     euclid_apply (line_from_points e g) as EG
-    euclid_apply (on_line_of_eq_angle k EG e g f AD)
-    euclid_apply (point_on_circle_onlyif e g k α)
     euclid_apply (eq_of_same_ray k g e EG)
     euclid_finish
   · euclid_apply (proposition_7_nearer k g e f AD α)
@@ -84,14 +79,10 @@ by
   euclid_intros
   euclid_apply (line_from_points e b) as EB
   euclid_apply (line_from_points f b) as FB
-  euclid_apply (point_on_circle_onlyif e a b α)
-  euclid_apply (point_on_circle_onlyif e d b α)
   -- EB and EF are greater than BF [Prop. 1.20], and AE = BE; so AF is greater than BF
   euclid_apply (Elements.Book1.proposition_20 e b f EB FB AD)
-  euclid_apply (between_if a e f)
   -- BF and FE are greater than EB = ED [Prop. 1.20]; take away EF: BF is greater than FD
   euclid_apply (Elements.Book1.proposition_20 f b e FB EB AD)
-  euclid_apply (between_if e f d)
   euclid_finish
 
 /-- No other line from `F` is equal to `FG`: the nearer would equal the further. -/

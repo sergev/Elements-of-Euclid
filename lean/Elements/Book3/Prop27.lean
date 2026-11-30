@@ -21,14 +21,8 @@ by
   euclid_apply (line_from_points u x) as UX
   euclid_apply (line_from_points x y) as XY
   -- `GX` cuts `UY` at `p`, inside the circle; `x` is beyond `p`
-  euclid_apply (intersection_lines_opposing u y GX UY)
   euclid_apply (intersection_lines GX UY) as p
-  euclid_apply (circle_points_between u y p α)
   euclid_apply (point_in_circle_onlyif g u p α)
-  euclid_apply (point_on_circle_onlyif g u x α)
-  euclid_assert p.sameSide x GU
-  euclid_assert p ≠ g
-  euclid_assert p ≠ x
   have : between g p x := by
     rcases between_points g p x GX (by euclid_finish) with _ | _ | _
     · assumption
@@ -36,7 +30,6 @@ by
     · exfalso
       euclid_apply (between_if g x p)
       euclid_finish
-  euclid_apply (sum_angles_onlyif g u y x GU GY)
   euclid_apply (arc_add u y x g UY α)
   euclid_apply (arc_side u x y g UX α)
   euclid_apply (arc_side x y u g XY α)
@@ -61,7 +54,6 @@ by
   euclid_apply (line_from_points g k) as GK
   euclid_apply (extend_point GK k g) as w
   euclid_apply (intersection_circle_line_extending_points α GK g w) as y
-  euclid_apply (equal_angles g x x k y GX GK)
   euclid_apply (line_from_points x y) as XY
   euclid_apply (proposition_26' x y b c g h XY BC α β)
   use y
@@ -88,11 +80,9 @@ by
   have : b.opposingSides c GK := by
     by_cases (c.onLine GK)
     · exfalso
-      euclid_apply (equal_angles g b b k c GB GK)
       euclid_finish
     · by_cases (b.sameSide c GK)
       · exfalso
-        euclid_apply (sum_angles_onlyif g b k c GB GK)
         euclid_finish
       · euclid_finish
   euclid_apply (center_add g b k c GB GK α)

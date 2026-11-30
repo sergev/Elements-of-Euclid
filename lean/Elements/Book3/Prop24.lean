@@ -22,9 +22,7 @@ theorem proposition_24_apply :
 by
   euclid_intros
   -- the circle γ with center O' through C passes through D
-  euclid_apply (point_on_circle_onlyif o a b α)
   euclid_apply (circle_from_points o' c) as γ
-  euclid_apply (point_on_circle_if o' c d γ)
   euclid_apply (Elements.Book1.proposition_10 c d CD) as m
   euclid_apply (line_from_points m o') as MO
   -- a point Y' of γ beyond O' from M: the angle in its segment is half of CO'D, as AXB
@@ -34,7 +32,6 @@ by
   euclid_apply (proposition_20 y' c d o' CD γ)
   -- γ and β have similar segments on CD: they are one circle [Prop. 3.23]
   euclid_apply (proposition_23 c d y' y o' p CD γ β)
-  euclid_apply (centre_unique o' p β)
   euclid_finish
 
 /-- The same, with the centers across the chords from `X` and `Y`. -/
@@ -45,9 +42,7 @@ theorem proposition_24_apply' :
   o.opposingSides x AB ∧ o'.opposingSides y CD → |(o─a)| = |(p─c)| :=
 by
   euclid_intros
-  euclid_apply (point_on_circle_onlyif o a b α)
   euclid_apply (circle_from_points o' c) as γ
-  euclid_apply (point_on_circle_if o' c d γ)
   euclid_apply (Elements.Book1.proposition_10 c d CD) as m
   euclid_apply (line_from_points m o') as MO
   -- a point Y' of γ beyond M from O' [Prop. 3.20, in the other position]
@@ -56,7 +51,6 @@ by
   euclid_apply (proposition_20' x a b o AB α)
   euclid_apply (proposition_20' y' c d o' CD γ)
   euclid_apply (proposition_23 c d y' y o' p CD γ β)
-  euclid_apply (centre_unique o' p β)
   euclid_finish
 
 /-- Similar segments `AEB`, `CFD` on equal straight lines `AB`, `CD` are equal. -/
@@ -74,11 +68,6 @@ by
       ⟨_, _, _⟩ | ⟨_, _⟩ | ⟨_, _, _⟩
     · exfalso; linarith
     · euclid_apply (circle_line_intersections o a b AB α)
-      euclid_apply (circle_line_intersections p c d CD β)
-      euclid_apply (point_on_circle_onlyif o a b α)
-      euclid_apply (point_on_circle_onlyif p c d β)
-      euclid_apply (between_if a o b)
-      euclid_apply (between_if c p d)
       euclid_finish
     · exfalso; linarith
   · -- apply AB to CD, the center to the side of the segment CFD as it is to AEB
@@ -86,13 +75,11 @@ by
     euclid_apply (line_from_points o a) as OA
     by_cases (o.sameSide x AB)
     · euclid_apply (superposition a b o c d y AB BO OA CD) as (b', o', BO', CO')
-      euclid_apply (point_on_circle_onlyif o a b α)
       euclid_apply (eq_of_same_ray b' d c CD)
       euclid_apply (proposition_24_apply a b c d x y o o' p AB CD α β)
       euclid_finish
     · euclid_apply (exists_point_opposite CD y) as y'
       euclid_apply (superposition a b o c d y' AB BO OA CD) as (b', o', BO', CO')
-      euclid_apply (point_on_circle_onlyif o a b α)
       euclid_apply (eq_of_same_ray b' d c CD)
       euclid_apply (proposition_24_apply' a b c d x y o o' p AB CD α β)
       euclid_finish

@@ -19,14 +19,11 @@ by
   euclid_intros
   by_cases (o.onLine AB)
   · -- Missed by Euclid: a center on AB is D.
-    euclid_apply (point_on_circle_onlyif o a b α)
-    euclid_apply (between_of_eq_dist a o b AB)
     euclid_assert o = d
     euclid_finish
   · euclid_apply (line_from_points o d) as DG
     euclid_apply (line_from_points o a) as GA
     euclid_apply (line_from_points o b) as GB
-    euclid_apply (point_on_circle_onlyif o a b α)
     -- AD = DB, DG common, GA = GB: the angles at D are equal [Prop. 1.8]
     euclid_apply (Elements.Book1.proposition_8 d a o d b o AB GA DG AB GB DG)
     euclid_apply (perpendicular_if a b d o AB)
@@ -46,14 +43,11 @@ by
   euclid_apply (Elements.Book1.proposition_11 a b d AB) as c'
   euclid_apply (line_from_points d c') as CE
   -- Missed by Euclid: DC meets the circle at C and E, since D is inside it.
-  euclid_apply (intersection_circle_line_2 d α CE)
   euclid_apply (intersections_circle_line α CE) as (c, e)
   euclid_apply (Elements.Book1.proposition_10 c e CE) as f
   use f
   -- a center G is on CE, and bisects it: it is F
   euclid_apply (proposition_1_corollary a b c' d o AB CE α)
-  euclid_apply (point_on_circle_onlyif o c e α)
-  euclid_apply (between_of_eq_dist c o e CE)
   euclid_assert o = f
   euclid_finish
 

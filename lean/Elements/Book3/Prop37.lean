@@ -19,8 +19,6 @@ theorem proposition_37_lemma : ∀ (b d e f : Point) (DB DE : Line) (α : Circle
 by
   euclid_intros
   euclid_apply (intersection_circle_line_extending_points α DB f b) as b₂
-  euclid_assert e ≠ b
-  euclid_assert e ≠ b₂
   euclid_apply (between_points d b f DB)
   rcases ‹_ ∨ _ ∨ _› with _ | _ | _
   · euclid_apply (proposition_8 b₂ d e b f DB α)
@@ -59,14 +57,11 @@ by
   euclid_apply (line_from_points e f) as EF
   euclid_apply (line_from_points b f) as BF
   euclid_apply (line_from_points d f) as DF
-  euclid_apply (point_on_circle_onlyif f e b α)
   euclid_apply (Elements.Book1.proposition_8 e d f b d f DE DF EF DB DF BF)
   euclid_apply (proposition_18 e d f DE α)
-  euclid_apply (angle_symm f e d)
   -- FB produced is a diameter; DB is at right angles to it at its end: DB touches the
   -- circle [Prop. 3.16 corollary]
   euclid_apply (intersection_circle_line_extending_points α BF f b) as b'
-  euclid_apply (right_angle_on_lines f b d b' d BF DB)
   euclid_apply (proposition_16_corollary b b' f d DB α)
   euclid_finish
 

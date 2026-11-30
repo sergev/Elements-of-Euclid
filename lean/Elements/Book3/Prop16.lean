@@ -29,7 +29,6 @@ by
   -- Missed by Euclid: B is off AE, the angle BAE being right.
   euclid_apply (off_line_of_right a e b AE)
   -- DA = DC, so the angles DAC, ACD are equal [Prop. 1.5]; and DAC is right
-  euclid_apply (point_on_circle_onlyif d a c α)
   euclid_apply (right_angle_on_lines b a e d c AB AE)
   euclid_apply (Elements.Book1.proposition_5' d a c AB AE DC)
   -- so the triangle ACD has two right angles [Prop. 1.17]
@@ -86,7 +85,6 @@ by
       euclid_apply (Elements.Book1.proposition_17 d g a GD AF AB)
       euclid_apply (Elements.Book1.proposition_19 d g a GD AF AB)
       -- so G is inside the circle, and AF cuts it
-      euclid_apply (point_in_circle_if d a g α)
       euclid_apply (intersection_circle_line_2 g α AF)
       euclid_finish
 

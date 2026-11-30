@@ -22,8 +22,6 @@ by
   euclid_apply (line_from_points k c) as KC
   euclid_apply (line_from_points l e) as LE
   euclid_apply (line_from_points l f) as LF
-  euclid_apply (point_on_circle_onlyif k b c α)
-  euclid_apply (point_on_circle_onlyif l e f β)
   euclid_apply (Elements.Book1.proposition_4 k b c l e f KB BC KC LE EF LF)
   euclid_finish
 

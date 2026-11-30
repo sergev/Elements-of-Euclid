@@ -57,9 +57,16 @@ they *cut*, at two points. Book 3's definitions are in `SystemE/Book3.lean`:
   on `AB` toward `x` and of `β` on `CD` toward `y` admit equal angles, `∠ a:x:b = ∠ c:y:d`;
   by Prop. 3.21 one point of each segment is enough.
 
+Shared arguments. `Elements/Book3/Lemmas.lean`: two perpendiculars at a point are one line
+(`perpendicular_unique`), and facts of squares. "Nearer" and "equal" of Prop. 3.7 are stated
+for any point of a line through the center, and serve 3.8. `half_chord_sq` (3.14) is the
+figure of 3.14 and 3.15 for one chord.
+
 Prop. 3.20 is proved in the position Euclid treats, the center on the side of the angle
 at the circumference, and in those he leaves out (`proposition_20'`, `proposition_20''`);
-Prop. 3.21 needs them for segments not greater than a semicircle.
+Prop. 3.21 needs them for segments not greater than a semicircle. `proposition_20_position`
+gives the three together, with the angle less than, equal to or greater than a right
+angle (3.24, 3.26). The last position is Prop. 3.31, which cites it.
 
 Props. 3.23–3.24. Unequal segments on one straight line are on different circles, so 3.23
 concludes that the circles are the same. In 3.24 Euclid applies one segment to the

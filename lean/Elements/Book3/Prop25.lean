@@ -18,7 +18,6 @@ by
   euclid_intros
   euclid_apply (line_from_points a b) as AB
   euclid_apply (line_from_points d b) as DB
-  euclid_apply (line_from_points c b) as CB
   by_cases (∠ a:b:d = ∠ b:a:d)
   · -- Missed by Euclid: if ABD is equal to BAD, then DA = DB [Prop. 1.6], and D is the
     -- center
@@ -40,7 +39,6 @@ by
     euclid_apply (Elements.Book1.proposition_6 e a b AE AB DB)
     -- Missed by Euclid: E is not D, ABD and BAD being unequal.
     euclid_assert e ≠ d
-    euclid_assert ¬(e.onLine AC)
     -- AD = DC, DE common, and the angles at D right: AE = CE [Prop. 1.4]
     euclid_apply (line_from_points c e) as CE
     euclid_apply (right_angle_on_lines a d b a e AC DB)

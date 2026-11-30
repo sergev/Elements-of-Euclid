@@ -18,12 +18,6 @@ by
   euclid_apply (proposition_11 d g h GH α β)
   euclid_apply (proposition_11 b g h GH α β)
   -- BG = GD and BH = HD, with G and H both between B and D: G and H coincide
-  euclid_apply (circle_line_intersections g b d GH α)
-  euclid_apply (circle_line_intersections h b d GH β)
-  euclid_apply (point_on_circle_onlyif g b d α)
-  euclid_apply (point_on_circle_onlyif h b d β)
-  euclid_apply (between_if b g d)
-  euclid_apply (between_if b h d)
   euclid_apply (eq_of_same_ray g h b GH)
   euclid_finish
 

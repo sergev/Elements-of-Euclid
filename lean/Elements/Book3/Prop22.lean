@@ -17,7 +17,6 @@ by
   euclid_apply (line_from_points a b) as AB
   euclid_apply (line_from_points b c) as BC
   -- Missed by Euclid: the diagonals cut at E, which places A, B, C, D.
-  euclid_apply (intersection_lines_opposing a c BD AC)
   euclid_apply (intersection_lines BD AC) as e
   -- the three angles of ABC make two right angles [Prop. 1.32]
   euclid_apply (extend_point BC b c) as x
@@ -28,7 +27,6 @@ by
   -- ADB and BDC make ADC
   euclid_apply (line_from_points d a) as DA
   euclid_apply (line_from_points d c) as DC
-  euclid_apply (sum_angles_onlyif d a c b DA DC)
   euclid_finish
 
 /-- The opposite angles of a quadrilateral `ABCD` in a circle make two right angles. -/

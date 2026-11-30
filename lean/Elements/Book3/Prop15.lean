@@ -2,7 +2,6 @@ import SystemE
 import Elements.Book1.Prop03
 import Elements.Book1.Prop11
 import Elements.Book1.Prop20
-import Elements.Book1.Prop47
 import Elements.Book3.Lemmas
 import Elements.Book3.Prop14
 
@@ -19,9 +18,6 @@ by
   euclid_apply (line_from_points e b) as EB
   euclid_apply (line_from_points e c) as EC
   euclid_apply (Elements.Book1.proposition_20 e b c EB BC EC)
-  euclid_apply (point_on_circle_onlyif e a b α)
-  euclid_apply (point_on_circle_onlyif e d c α)
-  euclid_apply (between_if a e d)
   euclid_finish
 
 /--
@@ -43,14 +39,10 @@ by
   euclid_apply (Elements.Book1.proposition_11 e k l EK) as x
   euclid_apply (line_from_points l x) as MN
   -- Missed by Euclid: L is inside the circle, so MN meets it at M and N.
-  euclid_apply (circle_points_between b c h α)
   euclid_apply (point_in_circle_onlyif e b h α)
   euclid_apply (point_in_circle_if e b l α)
-  euclid_apply (intersection_circle_line_2 l α MN)
   euclid_apply (intersections_circle_line α MN) as (m, n)
   euclid_apply (right_angle_on_lines e l x e m EK MN)
-  euclid_apply (right_angle_on_lines e l x k m EK MN)
-  euclid_apply (angle_symm m l e)
   -- EL = EH, so MN = BC [Prop. 3.14]
   euclid_apply (proposition_14' m n b c e l h MN BC α)
   -- Euclid has the angle MEN greater than FEG from the figure, so MN greater than FG
@@ -58,10 +50,7 @@ by
   -- greater than FK.
   euclid_apply (half_chord_sq m n e l MN α)
   euclid_apply (half_chord_sq f g e k FG α)
-  euclid_apply (point_on_circle_onlyif e m f α)
-  euclid_assert |(m─e)| = |(f─e)|
   euclid_apply (square_lt_of_lt l e k e)
-  euclid_assert |(f─k)| * |(f─k)| < |(m─l)| * |(m─l)|
   euclid_apply (lt_of_square_lt f k m l)
   euclid_finish
 

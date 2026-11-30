@@ -26,15 +26,10 @@ by
   euclid_intros
   euclid_apply (line_from_points m e) as ME
   euclid_apply (line_from_points d e) as DE
-  euclid_apply (point_on_circle_onlyif m a e α)
-  euclid_apply (point_on_circle_onlyif m g e α)
   -- AD = EM + MD, greater than ED [Prop. 1.20]
   euclid_apply (Elements.Book1.proposition_20 m e d ME DE AD)
-  euclid_apply (between_if g m a)
-  euclid_apply (between_if d m a)
   -- MK and KD are greater than MD, and MG = MK: KD is greater than GD [Prop. 1.20]
   euclid_apply (Elements.Book1.proposition_20 e m d ME AD DE)
-  euclid_apply (between_if d g m)
   euclid_finish
 
 /-- Of two lines `DE`, `DF`, the one nearer to `DA` (by the angle at `M`) is greater. -/
