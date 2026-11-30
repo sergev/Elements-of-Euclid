@@ -4,6 +4,7 @@ import Elements.Book1.Prop10
 import Elements.Book1.Prop11
 import Elements.Book1.Prop23
 import Elements.Book1.Prop29
+import Elements.Book3.Lemmas
 import Elements.Book3.Prop16
 import Elements.Book3.Prop32
 
@@ -47,13 +48,8 @@ by
     euclid_apply (right_angle_on_lines a f g' a g' AB FG)
     euclid_apply (equal_angles a f b a' a' AB AE)
     euclid_apply (right_angle_on_lines e a d a' d AE AD)
-    by_cases (d.sameSide b AE)
-    · euclid_apply (on_line_of_eq_angle d AB a b a' AE)
-      euclid_finish
-    · euclid_apply (extend_point AB b a) as b'
-      euclid_apply (right_angle_on_lines a' a b a' b' AE AB)
-      euclid_apply (on_line_of_eq_angle d AB a b' a' AE)
-      euclid_finish
+    euclid_apply (perpendicular_unique a a' d b AE AB)
+    euclid_finish
   euclid_apply (intersection_lines AE FG) as g
   -- AF = FB, FG common, and the angles at F right: AG = BG [Prop. 1.4]
   have : |(g─a)| = |(g─b)| := by

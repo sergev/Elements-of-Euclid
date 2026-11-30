@@ -133,4 +133,34 @@ by
   euclid_apply (sum_angles_onlyif a b c e AB AC)
   euclid_finish
 
+/--
+Missed by Euclid: the three positions together, with what the angle `BAC` at the
+circumference is in each. The center `E` is on the side of `A`, and `BAC` is less than a
+right angle; or on `BC`, and it is right; or across `BC`, and it is greater.
+-/
+theorem proposition_20_position : ∀ (a b c e : Point) (BC : Line) (α : Circle),
+  a.onCircle α ∧ b.onCircle α ∧ c.onCircle α ∧ distinctPointsOnLine b c BC ∧
+  e.isCentre α ∧ ¬(a.onLine BC) →
+  (∠ b:a:c < ∟ ∧ e.sameSide a BC ∧ ∠ b:e:c = ∠ b:a:c + ∠ b:a:c) ∨
+  (∠ b:a:c = ∟ ∧ e.onLine BC) ∨
+  (∠ b:a:c > ∟ ∧ e.opposingSides a BC ∧ ∠ b:a:c + ∠ b:a:c + ∠ b:e:c = 4 * ∟) :=
+by
+  euclid_intros
+  by_cases (e.onLine BC)
+  · euclid_apply (proposition_20'' a b c e BC α)
+    refine Or.inr (Or.inl ?_)
+    euclid_finish
+  · -- E is off BC: the angle BEC is less than two right angles
+    have := (angle_range (Angle.ofPoints b e c)).2
+    have : ∠ b:e:c ≠ ∟ + ∟ := by
+      intro
+      euclid_apply (flat_angle_if b e c)
+      euclid_finish
+    have : ∠ b:e:c < ∟ + ∟ := lt_of_le_of_ne ‹_ ≤ _› ‹_ ≠ _›
+    by_cases (e.sameSide a BC)
+    · euclid_apply (proposition_20 a b c e BC α)
+      exact Or.inl ⟨by linarith, ‹_›, ‹_›⟩
+    · euclid_apply (proposition_20' a b c e BC α)
+      exact Or.inr (Or.inr ⟨by linarith, by euclid_finish, ‹_›⟩)
+
 end Elements.Book3

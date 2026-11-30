@@ -20,58 +20,29 @@ by
   euclid_intros
   euclid_apply (point_on_circle_onlyif g b c α)
   euclid_apply (point_on_circle_onlyif h e f β)
-  euclid_apply (angle_range (Angle.ofPoints b g c))
-  euclid_apply (angle_range (Angle.ofPoints e h f))
-  by_cases (g.onLine BC)
-  · euclid_apply (proposition_20'' a b c g BC α)
-    by_cases (h.onLine EF)
-    · -- both chords are diameters
-      euclid_apply (circle_line_intersections g b c BC α)
-      euclid_apply (circle_line_intersections h e f EF β)
-      euclid_apply (between_if b g c)
-      euclid_apply (between_if e h f)
-      euclid_finish
-    · exfalso
-      by_cases (h.sameSide d EF)
-      · euclid_apply (proposition_20 d e f h EF β)
-        euclid_apply (flat_angle_if e h f)
-        euclid_finish
-      · euclid_apply (proposition_20' d e f h EF β)
-        euclid_apply (flat_angle_if e h f)
-        euclid_finish
-  · euclid_apply (line_from_points g b) as GB
-    euclid_apply (line_from_points g c) as GC
-    euclid_apply (line_from_points h e) as HE
-    euclid_apply (line_from_points h f) as HF
-    by_cases (g.sameSide a BC)
-    · euclid_apply (proposition_20 a b c g BC α)
-      by_cases (h.onLine EF)
-      · exfalso
-        euclid_apply (proposition_20'' d e f h EF β)
-        euclid_apply (flat_angle_if b g c)
-        euclid_finish
-      · by_cases (h.sameSide d EF)
-        · euclid_apply (proposition_20 d e f h EF β)
-          euclid_apply (Elements.Book1.proposition_4 g b c h e f GB BC GC HE EF HF)
-          euclid_finish
-        · exfalso
-          euclid_apply (proposition_20' d e f h EF β)
-          euclid_apply (flat_angle_if b g c)
-          euclid_finish
-    · euclid_apply (proposition_20' a b c g BC α)
-      by_cases (h.onLine EF)
-      · exfalso
-        euclid_apply (proposition_20'' d e f h EF β)
-        euclid_apply (flat_angle_if b g c)
-        euclid_finish
-      · by_cases (h.sameSide d EF)
-        · exfalso
-          euclid_apply (proposition_20 d e f h EF β)
-          euclid_apply (flat_angle_if e h f)
-          euclid_finish
-        · euclid_apply (proposition_20' d e f h EF β)
-          euclid_apply (Elements.Book1.proposition_4 g b c h e f GB BC GC HE EF HF)
-          euclid_finish
+  euclid_apply (line_from_points g b) as GB
+  euclid_apply (line_from_points g c) as GC
+  euclid_apply (line_from_points h e) as HE
+  euclid_apply (line_from_points h f) as HF
+  -- Missed by Euclid: the angles at A and D being equal, the centers are placed alike
+  -- [Prop. 3.20, in its three positions]
+  rcases proposition_20_position a b c g BC α (by euclid_finish) with
+    ⟨_, _, _⟩ | ⟨_, _⟩ | ⟨_, _, _⟩ <;>
+  rcases proposition_20_position d e f h EF β (by euclid_finish) with
+    ⟨_, _, _⟩ | ⟨_, _⟩ | ⟨_, _, _⟩ <;>
+  try (exfalso; linarith)
+  · -- the angles at the centers, double those at A and D, are equal
+    euclid_apply (Elements.Book1.proposition_4 g b c h e f GB BC GC HE EF HF)
+    euclid_finish
+  · -- both chords are diameters
+    euclid_apply (circle_line_intersections g b c BC α)
+    euclid_apply (circle_line_intersections h e f EF β)
+    euclid_apply (between_if b g c)
+    euclid_apply (between_if e h f)
+    euclid_finish
+  · -- the angles at the centers are what those at A and D leave of four right angles
+    euclid_apply (Elements.Book1.proposition_4 g b c h e f GB BC GC HE EF HF)
+    euclid_finish
 
 /--
 In equal circles, equal angles `BAC`, `EDF` at the circumference stand on equal

@@ -1,7 +1,5 @@
 import SystemE
-import Elements.Book1.Prop05
 import Elements.Book1.Prop17
-import Elements.Book1.Prop32
 import Elements.Book3.Prop21
 import Elements.Book3.Prop22
 
@@ -14,31 +12,17 @@ are about angles contained by a curve, which System E does not have; they are le
 as in Prop. 3.16.
 -/
 
-/-- The angle `BAC` in a semicircle, on the diameter `BC`, is right. -/
+/--
+The angle `BAC` in a semicircle, on the diameter `BC`, is right. Euclid's argument, from
+`EA = EB = EC` [Prop. 1.5] and the exterior angles at `E` [Prop. 1.32], is that of
+Prop. 3.20 with the center on the base, where 3.21 already needs it.
+-/
 theorem proposition_31 : ∀ (a b c e : Point) (BC : Line) (α : Circle),
   a.onCircle α ∧ b.onCircle α ∧ c.onCircle α ∧ e.isCentre α ∧
   distinctPointsOnLine b c BC ∧ e.onLine BC ∧ ¬(a.onLine BC) → ∠ b:a:c = ∟ :=
 by
   euclid_intros
-  -- join AE, and draw BA through to F
-  euclid_apply (circle_line_intersections e b c BC α)
-  euclid_apply (line_from_points a e) as AE
-  euclid_apply (line_from_points a b) as AB
-  euclid_apply (line_from_points a c) as AC
-  euclid_apply (extend_point AB b a) as f
-  -- BE = EA and CE = EA: ABE = BAE, and ACE = CAE [Prop. 1.5]
-  euclid_apply (point_on_circle_onlyif e a b α)
-  euclid_apply (point_on_circle_onlyif e a c α)
-  euclid_apply (Elements.Book1.proposition_5' e b a BC AB AE)
-  euclid_apply (Elements.Book1.proposition_5' e c a BC AC AE)
-  euclid_apply (equal_angles b e c a a BC AB)
-  euclid_apply (equal_angles c e b a a BC AC)
-  -- so BAC is equal to ABC and ACB together
-  euclid_apply (sum_angles_onlyif a b c e AB AC)
-  -- and FAC, external to ABC, is also equal to them [Prop. 1.32]
-  euclid_apply (Elements.Book1.proposition_32 c b a f BC AB AC)
-  -- so BAC = FAC, and each is right [Def. 1.10]
-  euclid_apply (perpendicular_if b f a c AB)
+  euclid_apply (proposition_20'' a b c e BC α)
   euclid_finish
 
 /-- The angle `ABC` in a segment greater than a semicircle (the center `E` within it) is
