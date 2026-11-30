@@ -4,7 +4,6 @@ import Elements.Book1.Prop10
 import Elements.Book1.Prop11
 import Elements.Book1.Prop12
 import Elements.Book1.Prop13
-import Elements.Book1.Prop23
 import Elements.Book1.Prop27
 import Elements.Book1.Prop29
 import Elements.Book1.Prop32
@@ -227,16 +226,11 @@ by
     · exfalso
       have : AB.intersectsLine M := by
         by_contra
-        euclid_apply (parallel_line_unique d M AB L)
         euclid_finish
       euclid_apply (intersection_lines AB M) as p
-      euclid_assert p ≠ d
       euclid_apply (point_on_line_same_side AB M x) as q
-      euclid_assert p ≠ q
       euclid_apply (Elements.Book1.proposition_29_interior x q d p L M AB)
       euclid_apply (right_angle_on_lines a d x p x AB L)
-      euclid_assert p ≠ a
-      euclid_assert p ≠ e
       euclid_apply (right_angle_on_lines d p q a e AB M)
       euclid_apply (right_angle_on_lines a e y a p AC M)
       euclid_apply (extend_point AC a e) as z
@@ -280,7 +274,6 @@ theorem quadrilateral_of_circle : ∀ (a b c d : Point) (AB BC CD DA AC : Line)
 by
   euclid_intros
   euclid_apply (line_from_points b d) as BD
-  euclid_apply (intersection_lines_opposing b d AC BD)
   euclid_apply (intersection_lines AC BD) as p
   euclid_apply (circle_points_between b d p α)
   euclid_apply (circle_line_intersections p a c AC α)
@@ -341,7 +334,6 @@ by
   euclid_apply (circle_points_between a d p α)
   euclid_apply (intersection_circle_line_extending_points α CX p c) as e
   euclid_apply (equal_angles c x e a a CX AC)
-  euclid_apply (equal_angles c x e d d CX CD)
   use e
   euclid_finish
 
@@ -365,7 +357,6 @@ by
   · exfalso
     euclid_finish
   · exfalso
-    euclid_apply (between_symm a b e)
     euclid_finish
 
 /-- Two diameters `AC`, `BD` at right angles to one another [Props. 3.1, 1.11]. -/
@@ -386,11 +377,9 @@ by
   euclid_apply (intersection_circle_line_extending_points α BD e b) as d
   euclid_apply (point_on_circle_onlyif e a b α)
   euclid_apply (point_on_circle_onlyif e a c α)
-  euclid_apply (point_on_circle_onlyif e a d α)
   euclid_apply (right_angle_on_lines a e x a b AC BD)
   euclid_apply (right_angle_on_lines a e x c b AC BD)
   euclid_apply (right_angle_on_lines a e x c d AC BD)
-  euclid_apply (right_angle_on_lines a e x a d AC BD)
   use a, b, c, d, AC, BD
   euclid_finish
 
@@ -403,7 +392,6 @@ theorem chord_arc : ∀ (a b c d k s t : Point) (AB CD : Line) (α : Circle),
   α.arc a b s = α.arc c d t ∧ α.arc a b s = α.arc d c t :=
 by
   euclid_intros
-  euclid_apply (point_on_circle_onlyif k a c α)
   euclid_apply (Elements.Book3.proposition_28 a b c d k k AB CD α α)
   euclid_apply (Elements.Book3.arc_side a b s k AB α)
   euclid_apply (Elements.Book3.arc_side c d t k CD α)

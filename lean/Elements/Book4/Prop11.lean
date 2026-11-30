@@ -5,7 +5,6 @@ import Elements.Book3.Prop21
 import Elements.Book3.Prop22
 import Elements.Book3.Prop26
 import Elements.Book3.Prop27
-import Elements.Book3.Prop28
 import Elements.Book3.Prop29
 import Elements.Book4.Lemmas
 import Elements.Book4.Prop02
@@ -37,14 +36,10 @@ by
   -- ABXC and DEYF are quadrilaterals in circles [Prop. 3.22]
   euclid_apply (line_from_points a x) as AX
   euclid_apply (line_from_points d y) as DY
-  euclid_apply (intersection_lines_opposing a x BC AX)
   euclid_apply (intersection_lines BC AX) as p
   euclid_apply (circle_points_between a x p α)
-  euclid_apply (circle_line_intersections p b c BC α)
-  euclid_apply (intersection_lines_opposing d y EF DY)
   euclid_apply (intersection_lines EF DY) as q
   euclid_apply (circle_points_between d y q β)
-  euclid_apply (circle_line_intersections q e f EF β)
   euclid_apply (Elements.Book3.proposition_22_pair b a c x g BC AX α)
   euclid_apply (Elements.Book3.proposition_22_pair e d f y h EF DY β)
   euclid_finish
@@ -74,7 +69,6 @@ by
   euclid_apply (Elements.Book3.arc_side b d a e BD α)
   have := Elements.Book3.arc_symm b d e α
   -- AED stands on ABD, and BAE on EDB [Prop. 3.27]
-  euclid_apply (point_on_circle_onlyif k a e α)
   euclid_apply (proposition_11_greater e a d a e b k k AD BE α α)
   euclid_finish
 
@@ -92,7 +86,6 @@ by
   euclid_intros
   euclid_apply (centre_same_side_of_acute b c k a BC α)
   euclid_apply (centre_same_side_of_acute e f k d EF α)
-  euclid_apply (point_on_circle_onlyif k b e α)
   euclid_apply (Elements.Book3.proposition_26 a b c d e f k k BC EF α α)
   euclid_apply (Elements.Book3.arc_side b c a k BC α)
   euclid_apply (Elements.Book3.arc_side e f d k EF α)
@@ -162,10 +155,9 @@ by
   euclid_apply (proposition_11_side c e d a d c k DE CD α)
   euclid_apply (proposition_11_side d c b a d c k BC CD α)
   euclid_apply (proposition_11_side d b a a d c k AB CD α)
-  euclid_assert equilateralPentagon a b c d e
   -- Missed by Euclid: the center is across each diagonal from the vertex it cuts off,
   -- the angles at the other vertices on that diagonal being less than right angles
-  -- [Props. 3.21, 3.31''].
+  -- [Props. 3.21, 3.20].
   euclid_apply (line_from_points b d) as BD
   euclid_apply (line_from_points b e) as BE
   euclid_apply (line_from_points c e) as CE
@@ -174,9 +166,6 @@ by
   euclid_apply (Elements.Book3.proposition_21 d a e c k EA α)
   euclid_apply (Elements.Book3.proposition_21 a c b d k BC α)
   euclid_apply (Elements.Book3.proposition_21 a e d c k DE α)
-  euclid_apply (sum_angles_onlyif d b e a BD DE)
-  euclid_apply (sum_angles_onlyif a d b c AD AB)
-  euclid_apply (sum_angles_onlyif a e c d EA AC)
   euclid_apply (centre_same_side_of_acute b e k d BE α)
   euclid_apply (centre_same_side_of_acute d b k a BD α)
   euclid_apply (centre_same_side_of_acute e c k a CE α)

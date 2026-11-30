@@ -38,7 +38,6 @@ by
   -- Missed by Euclid: F is not A, being on DX, off AB.
   have : f ≠ a := by
     intro
-    euclid_apply (right_angle_on_lines a d x a f AB DX)
     euclid_finish
   euclid_apply (circle_from_points f a) as α
   euclid_apply (point_on_circle_if f a b α)

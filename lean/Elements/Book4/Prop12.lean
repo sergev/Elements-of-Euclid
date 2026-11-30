@@ -31,7 +31,6 @@ by
   -- the square on FK is equal to the squares on FB, BK, and on FC, CK [Prop. 1.47]
   euclid_apply (Elements.Book1.proposition_47 b f k FB FK TB)
   euclid_apply (Elements.Book1.proposition_47 c f k FC FK TC)
-  euclid_apply (point_on_circle_onlyif f b c α)
   euclid_apply (Elements.Book3.length_eq_of_square_eq b k c k)
   -- FB = FC, FK common, BK = CK [Prop. 1.8]
   euclid_apply (Elements.Book1.proposition_8 f b k f c k FB TB FK FC TC FK)
@@ -47,8 +46,6 @@ by
   euclid_intros
   euclid_apply (centre_same_side_of_touches b c f HK α)
   euclid_apply (centre_same_side_of_touches c b f KL α)
-  euclid_apply (sum_angles_onlyif k b c f HK KL)
-  euclid_apply (equal_angles k b h c l HK KL)
   euclid_finish
 
 /--
@@ -84,7 +81,6 @@ theorem proposition_12_convex : ∀ (b d e f m : Point) (TB TD BD DE DF BF : Lin
 by
   euclid_intros
   euclid_apply (tangents_meet b d f TB TD BD BF DF α) as p
-  euclid_apply (triple_incidence_1 BD DF DE d b f e)
   euclid_apply (centre_same_side_of_touches b d f TB α)
   euclid_finish
 
@@ -128,9 +124,6 @@ by
   euclid_apply (proposition_12_side c d e f l m LM FD α)
   euclid_apply (proposition_12_side d e a f m g MG FE α)
   -- KL is double KC, and HK double BK: HK = KL; and so the other sides
-  euclid_apply (between_if g a h)
-  euclid_apply (between_if h b k)
-  euclid_apply (between_if k c l)
   euclid_apply (between_if l d m)
   euclid_apply (between_if m e g)
   -- HKL is double FKC, and KLM double FLC: they are equal; and so the other angles
@@ -139,11 +132,6 @@ by
   euclid_apply (proposition_12_double c d f k l m KL LM α)
   euclid_apply (proposition_12_double d e f l m g LM MG α)
   euclid_apply (proposition_12_double e a f m g h MG GH α)
-  euclid_assert ∠ f:h:a = ∠ f:h:b
-  euclid_assert ∠ f:k:b = ∠ f:k:c
-  euclid_assert ∠ f:l:c = ∠ f:l:d
-  euclid_assert ∠ f:m:d = ∠ f:m:e
-  euclid_assert ∠ f:g:e = ∠ f:g:a
   have : |(l─m)| = |(m─g)| := by linarith
   euclid_finish
 
@@ -201,10 +189,6 @@ by
   euclid_assert between m e g
   -- the circumferences AB, BC, CD, DE, EA are equal [Prop. 3.28], and so are the angles
   -- AFB, BFC, CFD, DFE, EFA on them [Prop. 3.27]
-  euclid_apply (point_on_circle_onlyif f a b α)
-  euclid_apply (point_on_circle_onlyif f a c α)
-  euclid_apply (point_on_circle_onlyif f a d α)
-  euclid_apply (point_on_circle_onlyif f a e α)
   euclid_apply (Elements.Book3.proposition_28 a b b c f f AB BC α α)
   euclid_apply (Elements.Book3.proposition_28 b c c d f f BC CD α α)
   euclid_apply (Elements.Book3.proposition_28 c d d e f f CD DE α α)

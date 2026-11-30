@@ -27,14 +27,11 @@ by
   have : f.sameSide c AB := by
     by_cases (f.onLine AB)
     · exfalso
-      euclid_apply (equal_angles b a f c c AB BC)
       euclid_finish
     · by_cases (f.sameSide c AB)
       · assumption
       · exfalso
-        euclid_apply (sum_angles_onlyif b c f a BC BF)
         euclid_finish
-  euclid_apply (sum_angles_onlyif b a c f AB BC)
   euclid_finish
 
 /--
@@ -59,17 +56,9 @@ by
   euclid_apply (Elements.Book1.proposition_9 d c e CD DE) as y
   euclid_apply (line_from_points c x) as CF
   euclid_apply (line_from_points d y) as DF
-  euclid_apply (sum_angles_onlyif c b d x BC CD)
-  euclid_apply (sum_angles_onlyif d c e y CD DE)
   euclid_apply (angle_lt_flat b c d CD)
   euclid_apply (angle_lt_flat e d c CD)
-  euclid_assert b.sameSide e CD
-  euclid_assert x.sameSide y CD
   euclid_apply (lines_intersect x c d y CF CD DF) as f
-  euclid_apply (equal_angles c x f b b CF BC)
-  euclid_apply (equal_angles c x f d d CF CD)
-  euclid_apply (equal_angles d y f c c DF CD)
-  euclid_apply (equal_angles d y f e e DF DE)
   euclid_apply (sum_angles_onlyif c b d f BC CD)
   euclid_apply (sum_angles_onlyif d c e f CD DE)
   -- FB, FA, FE cut the angles at B, A, E in half

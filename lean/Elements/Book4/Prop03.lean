@@ -28,10 +28,8 @@ by
   euclid_apply (extend_point BK k b) as y
   euclid_apply (Elements.Book1.proposition_32 m k a x KM AK TA)
   euclid_apply (Elements.Book1.proposition_32 m k b y KM BK TB)
-  euclid_apply (sum_angles_onlyif k a b m AK BK)
   euclid_apply (centre_same_side_of_touches a b k TA α)
   euclid_apply (centre_same_side_of_touches b a k TB α)
-  euclid_apply (sum_angles_onlyif m a b k TA TB)
   euclid_finish
 
 /-- Rays `KA`, `KB`, `KC` with `A`, `C` on either side of `KB` and the angles at `K` from
@@ -53,7 +51,6 @@ by
       euclid_finish
   · by_cases (b.sameSide c AK)
     · exfalso
-      euclid_apply (triple_incidence_2 AK KB CK k a b c)
       euclid_apply (sum_angles_onlyif k a c b AK CK)
       have := (angle_range (Angle.ofPoints a k c)).2
       linarith
@@ -83,17 +80,11 @@ by
   euclid_apply (extend_point CK c' k) as c₀
   euclid_apply (intersection_circle_line_extending_points α AK k a₀) as a
   euclid_apply (intersection_circle_line_extending_points α CK k c₀) as c
-  euclid_apply (equal_angles k a' a b b AK KB)
-  euclid_apply (equal_angles k c' c b b CK KB)
   euclid_apply (Elements.Book1.proposition_13 d e f g DE EF)
   euclid_apply (Elements.Book1.proposition_13 d f e h FD EF)
   euclid_apply (Elements.Book1.proposition_32 d e f h DE EF FD)
-  euclid_assert a.opposingSides c KB
-  euclid_assert ¬(b.onLine AK)
-  euclid_assert ¬(b.onLine CK)
   -- Missed by Euclid: B and C are on either side of KA, and A and B of KC, since the
   -- angles BKA, BKC are together greater than two right angles.
-  euclid_apply (point_on_circle_onlyif k a c α)
   euclid_apply (proposition_3_sides a b c k AK KB CK)
   euclid_apply (proposition_3_sides c b a k CK KB AK)
   -- LAM, MBN, NCL touching the circle at A, B, C; missed by Euclid: they meet
@@ -112,10 +103,7 @@ by
   euclid_apply (proposition_3_lemma a b k m LM MN AK KB α)
   euclid_apply (proposition_3_lemma b c k n MN NL KB CK α)
   euclid_assert between l a m
-  euclid_assert between m b n
   euclid_assert between n c l
-  euclid_apply (equal_angles m a l b n LM MN)
-  euclid_apply (equal_angles n b m c l MN NL)
   -- the remaining MLN is equal to EDF [Prop. 1.32]
   euclid_apply (extend_point MN m n) as z
   euclid_apply (Elements.Book1.proposition_32 l m n z LM MN NL)

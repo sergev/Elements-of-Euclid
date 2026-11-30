@@ -24,7 +24,6 @@ by
   euclid_intros
   euclid_apply (Elements.Book2.proposition_11 a b AB) as c
   euclid_apply (circle_from_points a b) as BDE
-  euclid_apply (between_if a c b)
   euclid_apply (proposition_1 a b a c BDE) as d
   euclid_apply (point_on_circle_onlyif a b d BDE)
   -- Missed by Euclid: D is off AB, BD being neither nothing nor the diameter.
@@ -73,11 +72,9 @@ by
   -- BDA is equal to DBA, since AD = AB [Prop. 1.5]
   euclid_apply (Elements.Book1.proposition_5' a b d AB BD DA)
   -- DBC is equal to BCD: BD = DC [Prop. 1.6]; so CA = CD, and CDA = DAC [Prop. 1.5]
-  euclid_apply (equal_angles b a c d d AB BD)
   euclid_apply (Elements.Book1.proposition_6 d b c BD AB DC)
   euclid_apply (Elements.Book1.proposition_5' c d a DC DA AB)
   -- BCD, equal to CDA and DAC, is double CAD; and BDA, DBA are equal to BCD
-  euclid_apply (equal_angles a c b d d AB DA)
   use d, BD, DA
   euclid_finish
 

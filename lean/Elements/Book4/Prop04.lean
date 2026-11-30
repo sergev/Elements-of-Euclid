@@ -18,8 +18,6 @@ by
   euclid_apply (line_from_points e d) as ED
   euclid_apply (line_from_points f d) as FD
   euclid_apply (line_from_points b d) as BD
-  euclid_apply (equal_angles b a e d d AB BD)
-  euclid_apply (equal_angles b c f d d BC BD)
   euclid_apply (Elements.Book1.proposition_26 d b e d b f BD AB ED BD BC FD)
   euclid_finish
 
@@ -57,7 +55,6 @@ by
   -- angles would make a straight line BAC.
   have : e ≠ g := by
     intro
-    euclid_apply (sum_angles_onlyif a b c d AB CA)
     euclid_apply (flat_angle_if b a c)
     euclid_finish
   euclid_apply (centre_same_side_of_touches g e d CA α)
@@ -91,13 +88,6 @@ by
   euclid_apply (extend_point BC b c) as z
   euclid_apply (Elements.Book1.proposition_32 a b c z AB BC CA)
   euclid_apply (lines_intersect x b c y BD BC CD) as d
-  euclid_assert d.sameSide c AB
-  euclid_assert d.sameSide b CA
-  euclid_assert d.sameSide a BC
-  euclid_apply (equal_angles b x d a a BD AB)
-  euclid_apply (equal_angles b x d c c BD BC)
-  euclid_apply (equal_angles c y d a a CD CA)
-  euclid_apply (equal_angles c y d b b CD BC)
   euclid_apply (proposition_4_lemma a b c d AB BC CA) as (e, f, g, α)
   use d, e, f, g, α
 

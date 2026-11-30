@@ -16,8 +16,6 @@ by
   -- let a diameter BC be drawn
   euclid_apply (line_from_points o c) as BC
   euclid_apply (intersection_circle_line_extending_points α BC o c) as b
-  euclid_apply (between_if b o c)
-  euclid_apply (point_on_circle_onlyif o c b α)
   by_cases (|(b─c)| = |(d₀─d₁)|)
   · -- BC, equal to D, is inserted into the circle
     use b
@@ -27,11 +25,8 @@ by
     euclid_apply (Elements.Book1.proposition_3 c b d₀ d₁ BC D) as e
     -- the circle EAF, with center C and radius CE, meets the circle at A
     euclid_apply (circle_from_points c e) as EAF
-    euclid_apply (circle_points_between b c e α)
-    euclid_apply (intersection_circle_circle_2 c e α EAF)
     euclid_apply (intersection_circles α EAF) as a
     -- CA = CE, and CE = D: CA = D
-    euclid_apply (point_on_circle_onlyif c e a EAF)
     use a
     euclid_finish
 

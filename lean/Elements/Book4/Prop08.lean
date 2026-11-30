@@ -30,15 +30,12 @@ by
   euclid_apply (Elements.Book1.proposition_30 FK BC DA)
   have : EH.intersectsLine BC := by
     by_contra
-    euclid_apply (parallel_line_unique b EH AB BC)
     euclid_finish
   have : FK.intersectsLine CD := by
     by_contra
-    euclid_apply (parallel_line_unique d FK DA CD)
     euclid_finish
   have : EH.intersectsLine FK := by
     by_contra
-    euclid_apply (parallel_line_unique f EH AB FK)
     euclid_finish
   euclid_apply (intersection_lines EH BC) as h
   euclid_apply (intersection_lines FK CD) as k
@@ -52,12 +49,7 @@ by
   euclid_apply (Elements.Book1.proposition_34' a f e g AB EH DA FK)
   euclid_apply (Elements.Book1.proposition_34' f b g h AB EH FK BC)
   euclid_apply (Elements.Book1.proposition_34' e g d k EH CD DA FK)
-  euclid_apply (between_if a e d)
-  euclid_apply (between_if a f b)
   -- the angles at E, F, H, K are right [Prop. 1.29]
-  euclid_apply (equal_angles a d e b f DA AB)
-  euclid_apply (equal_angles b a f c h AB BC)
-  euclid_apply (equal_angles d a e c k DA CD)
   euclid_apply (Elements.Book1.proposition_29_interior e g a f DA FK AB)
   euclid_apply (Elements.Book1.proposition_29_interior f g a e AB EH DA)
   euclid_apply (Elements.Book1.proposition_29_interior f g b h AB EH BC)

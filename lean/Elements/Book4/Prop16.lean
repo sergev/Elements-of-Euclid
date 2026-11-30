@@ -27,16 +27,9 @@ by
   euclid_apply (line_from_points a b) as AB
   euclid_apply (line_from_points b c) as BC
   -- KB cuts AC at P, within the circle, and B is beyond P
-  euclid_apply (triple_incidence_1 AK KB KC k a b c)
-  euclid_apply (intersection_lines_opposing a c KB AC)
   euclid_apply (intersection_lines KB AC) as p
   euclid_apply (circle_points_between a c p α)
-  euclid_apply (intersection_circle_line_extending_points α KB k b) as b'
-  euclid_apply (circle_line_intersections p b b' KB α)
-  euclid_assert between k p b
   euclid_apply (Elements.Book3.arc_add a c b k AC α)
-  euclid_assert c.sameSide k AB
-  euclid_assert a.sameSide k BC
   euclid_apply (Elements.Book3.arc_side a b c k AB α)
   euclid_apply (Elements.Book3.arc_side b c a k BC α)
   euclid_finish
@@ -68,8 +61,6 @@ by
   euclid_apply (centre_same_side_of_acute p q k r PQ α)
   euclid_apply (centre_same_side_of_acute q r k p QR α)
   euclid_apply (centre_same_side_of_acute r p k q RP α)
-  euclid_apply (point_on_circle_onlyif k p q α)
-  euclid_apply (point_on_circle_onlyif k p r α)
   euclid_apply (Elements.Book3.proposition_26 r p q p q r k k PQ QR α α)
   euclid_apply (Elements.Book3.proposition_26 r p q q r p k k PQ RP α α)
   -- the three make the whole circle
@@ -126,18 +117,10 @@ by
   euclid_apply (line_from_points k p) as KP
   euclid_apply (line_from_points k q) as KQ
   euclid_apply (Elements.Book1.proposition_20 k p q KP PQ KQ)
-  euclid_apply (point_on_circle_onlyif k a p α)
-  euclid_apply (point_on_circle_onlyif k a q α)
-  euclid_apply (point_on_circle_onlyif k a a' α)
-  euclid_apply (between_if a' k a)
   euclid_apply (Elements.Book1.proposition_3 a a' p q AK PQ) as m
   euclid_apply (circle_from_points a m) as β
-  euclid_apply (circle_points_between a a' m α)
-  euclid_apply (intersection_circle_circle_2 a m α β)
   euclid_apply (intersection_same_side α β b k a AK) as c
-  euclid_apply (point_on_circle_onlyif a m c β)
   euclid_apply (line_from_points a c) as AC
-  euclid_apply (point_on_circle_onlyif k a c α)
   euclid_apply (Elements.Book3.proposition_28 a c p q k k AC PQ α α)
   -- the circumference ABC, a third, is made of five fifteenths, and AB of three: the
   -- remainder BC of two. Missed by Euclid: B is within the angle AKC, the fifth AB
@@ -153,7 +136,6 @@ by
       · assumption
       · exfalso
         euclid_apply (line_from_points k b) as KB
-        euclid_apply (triple_incidence_2 AK KC KB k a c b)
         euclid_apply (proposition_16_between a c b k AK KB α)
         euclid_apply (line_from_points c b) as CB
         euclid_apply (Elements.Book3.arc_pos c b k CB α)

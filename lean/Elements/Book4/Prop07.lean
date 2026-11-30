@@ -57,25 +57,9 @@ by
   euclid_apply (proposition_7_lemma b c e h BD AC GH HK)
   euclid_apply (proposition_7_lemma c d e k AC BD HK KF)
   euclid_apply (proposition_7_lemma d a e f BD AC KF FG)
-  -- Missed by Euclid: A, B, C, D are between the vertices, and the figure is convex.
-  euclid_assert between f a g
-  euclid_assert between g b h
-  euclid_assert between h c k
-  euclid_assert between k d f
-  euclid_apply (between_if f a g)
-  euclid_apply (between_if g b h)
-  euclid_apply (between_if h c k)
-  euclid_apply (between_if k d f)
-  euclid_apply (equal_angles g a f b h FG GH)
-  euclid_apply (equal_angles h b g c k GH HK)
-  euclid_apply (equal_angles k c h d f HK KF)
-  euclid_apply (equal_angles f d k a g KF FG)
-  euclid_assert h.sameSide k FG
-  euclid_assert k.sameSide f GH
-  euclid_assert f.sameSide g HK
-  euclid_assert g.sameSide h KF
   -- the sides are each equal to the diameter: FGHK is equilateral, and right-angled,
-  -- a square [Def. 1.22]
+  -- a square [Def. 1.22]. Missed by Euclid: A, B, C, D are between the vertices, and
+  -- the figure is convex.
   use f, g, h, k, a, b, c, d, FG, GH, HK, KF
   euclid_finish
 

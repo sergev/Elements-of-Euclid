@@ -25,7 +25,6 @@ by
   euclid_apply (line_from_points a h) as GH
   euclid_apply (extend_point GH h a) as g
   euclid_apply (intersection_circle_line_extending_points α OA o a) as a'
-  euclid_apply (right_angle_on_lines o a h a' h OA GH)
   euclid_apply (Elements.Book3.proposition_16_corollary a a' o h GH α)
   -- HAC equal to DEF, and GAB equal to DFE [Prop. 1.23], toward the circle
   euclid_apply (Elements.Book1.proposition_23_side a h e d f o GH DE EF) as c'
@@ -37,8 +36,6 @@ by
   euclid_apply (Elements.Book3.proposition_16' a a' o h GH AB α)
   euclid_apply (other_intersection a CA α) as c
   euclid_apply (other_intersection a AB α) as b
-  euclid_apply (equal_angles a c' c h h CA GH)
-  euclid_apply (equal_angles a b' b g g AB GH)
   -- Missed by Euclid: B falls within the angle GAC, since GAB and HAC, being equal
   -- to DFE and DEF, are less than two right angles [Props. 1.13, 1.32].
   euclid_apply (extend_point EF e f) as x

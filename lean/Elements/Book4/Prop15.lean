@@ -59,7 +59,6 @@ by
   euclid_apply (line_from_points a g) as AD
   euclid_apply (intersection_circle_line_extending_points α AD g a) as d
   euclid_apply (circle_from_points d g) as EGCH
-  euclid_apply (intersection_circle_circle_2 d g α EGCH)
   euclid_apply (Elements.Book1.proposition_11 a d g AD) as x
   euclid_apply (intersection_same_side α EGCH x g d AD) as e
   euclid_apply (intersection_opposite_side α EGCH x g d AD) as c
@@ -70,11 +69,6 @@ by
   euclid_apply (intersection_circle_line_extending_points α CF g c) as f
   -- GE = GD and DE = DG: EGD is equilateral, and its angles are each a third of two
   -- right angles [Props. 1.5, 1.32]; and so DGC
-  euclid_apply (point_on_circle_onlyif g a d α)
-  euclid_apply (point_on_circle_onlyif g a e α)
-  euclid_apply (point_on_circle_onlyif g a c α)
-  euclid_apply (point_on_circle_onlyif d g e EGCH)
-  euclid_apply (point_on_circle_onlyif d g c EGCH)
   euclid_apply (line_from_points d e) as DE
   euclid_apply (line_from_points c d) as CD
   euclid_apply (Elements.Book1.proposition_5' g e d BE DE AD)
@@ -92,8 +86,6 @@ by
     · exfalso
       euclid_apply (Elements.Book1.proposition_13 e g d a BE AD)
       euclid_apply (Elements.Book1.proposition_13 c g d a CF AD)
-      euclid_apply (triple_incidence_2 CF AD BE g c a e)
-      euclid_apply (sum_angles_onlyif g e c a BE CF)
       have := (angle_range (Angle.ofPoints e g c)).2
       euclid_finish
   -- CG standing on EB makes EGC, CGB equal to two right angles [Prop. 1.13]: CGB is a
@@ -110,8 +102,6 @@ by
   euclid_apply (line_from_points b c) as BC
   euclid_apply (line_from_points e f) as EF
   euclid_apply (line_from_points f a) as FA
-  euclid_apply (point_on_circle_onlyif g a b α)
-  euclid_apply (point_on_circle_onlyif g a f α)
   euclid_apply (Elements.Book3.proposition_26' a b d e g g AB DE α α)
   euclid_apply (Elements.Book3.proposition_26' b c d e g g BC DE α α)
   euclid_apply (Elements.Book3.proposition_26' c d d e g g CD DE α α)
