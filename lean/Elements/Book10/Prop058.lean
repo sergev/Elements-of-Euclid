@@ -1,3 +1,9 @@
+import Elements.Book10.Lemmas
+import Elements.Book10.Model
+import Elements.Book10.Prop012
+import Elements.Book10.Prop018
+import Elements.Book10.Prop019
+import Elements.Book10.Prop054
 import Elements.Book10.Prop057
 
 namespace Elements.Book10
@@ -24,12 +30,12 @@ theorem proposition_58_terms {r x y : Length} (hr : Rational ρ r)
   -- `x` is incommensurable with `r` [Prop. 10.13]: the squares on `m`, `n`, the rectangle
   -- contained by `r`, `x`, are medial [Prop. 10.21]
   have hxr : ¬ Commensurable x r := fun h' => hxy.2
-    (proposition_12 Length.divisible h' hyr)
+    (proposition_12 h' hyr)
   have hs : MedialArea ρ (sq m + sq n) := hsum ▸ medial_rect hr hx hxr
   -- `f` is commensurable with `y`, so with `r`: the rectangle contained by `m`, `n`, that
   -- contained by `r`, `f`, is rational [Prop. 10.19]
   have hfr : Commensurable f r :=
-    proposition_12 Length.divisible (hf ▸ (double_commensurable f).symm) hyr.symm
+    proposition_12 (hf ▸ (double_commensurable f).symm) hyr.symm
   have hrect : RationalArea ρ (rect m n) := hmn ▸ proposition_19 hr
     (hr.of_comm hfr) hfr.symm
   exact ⟨m, n, ⟨construction_incomm_sq h₁ hm hn, hs, hrect, hnm⟩, hsum, htwice⟩

@@ -1,3 +1,9 @@
+import Elements.Book10.Lemmas
+import Elements.Book10.Model
+import Elements.Book10.Prop015
+import Elements.Book10.Prop019
+import Elements.Book10.Prop026
+import Elements.Book10.Prop036
 import Elements.Book10.Prop041
 
 namespace Elements.Book10
@@ -23,10 +29,21 @@ theorem rational_add_medial_eq {S S' A A' : Area} (hS : RationalArea ρ S)
     have : A + D = A' := add_left_cancel (a := S') (by
       rw [← h, ← hD, add_assoc, add_comm D A, ← add_assoc])
     exact proposition_26 hA' hA this hDr
-  rcases lt_trichotomy S' S with hlt | heq | hlt
-  · exact absurd hlt (key hS hS' hA hA' h)
-  · exact heq.symm
-  · exact absurd hlt (key hS' hS hA' hA h.symm)
+  exact le_antisymm (not_lt.mp (key hS hS' hA hA' h)) (not_lt.mp (key hS' hS hA' hA h.symm))
+
+/-- And the medial areas are equal. -/
+theorem medial_add_rational_eq {S S' A A' : Area} (hA : MedialArea ρ A)
+    (hA' : MedialArea ρ A') (hS : RationalArea ρ S) (hS' : RationalArea ρ S')
+    (h : A + S = A' + S') : A = A' := by
+  rw [add_comm A, add_comm A'] at h
+  obtain rfl := rational_add_medial_eq hS hS' hA hA' h
+  exact add_left_cancel h
+
+/-- At two divisions of a line, the squares on the pieces with twice the rectangle are
+equal: both are the square on the whole [Prop. 2.4]. -/
+theorem squares_add_eq {x y x' y' : Length} (he : x + y = x' + y') :
+    sq x + sq y + (2 : ℕ+) • rect x y = sq x' + sq y' + (2 : ℕ+) • rect x' y' := by
+  rw [← sq_add, ← sq_add, he]
 
 /-- Terms `x > y` and `x' > y'` with the same sum and the same sum of squares are the
 same: else the cuts are unequally far from the middle, and the squares are greater for the
@@ -47,13 +64,8 @@ theorem proposition_42 {x y x' y' : Length} (h : BinomialTerms ρ x y)
   -- the squares and twice the rectangle at each division make the square on the whole
   -- [Prop. 2.4]; the squares are rational, twice the rectangles medial [Prop. 10.21]: so
   -- the squares are equal [Prop. 10.26]
-  have h₁ :
-      sq x + sq y + (2 : ℕ+) • rect x y = sq x' + sq y' + (2 : ℕ+) • rect x' y' := by
-    rw [← sq_add, ← sq_add, he]
-  have h₂ := rational_add_medial_eq (hx.sq_rational.of_comm (proposition_15.1 hxy.1).1)
-    (hx'.sq_rational.of_comm (proposition_15.1 hxy'.1).1)
-    (MedialArea.twice ⟨x, y, hx, hy, hxy, rfl⟩)
-      (MedialArea.twice ⟨x', y', hx', hy', hxy', rfl⟩) h₁
-  exact eq_of_squares_eq hyx hyx' he h₂
+  exact eq_of_squares_eq hyx hyx' he (rational_add_medial_eq (hx.squares hxy.1)
+    (hx'.squares hxy'.1) (MedialArea.twice ⟨x, y, hx, hy, hxy, rfl⟩)
+    (MedialArea.twice ⟨x', y', hx', hy', hxy', rfl⟩) (squares_add_eq he))
 
 end Elements.Book10

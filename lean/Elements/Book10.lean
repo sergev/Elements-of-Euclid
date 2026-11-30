@@ -2,6 +2,7 @@ import Elements.Book10.Definitions
 import Elements.Book10.Definitions2
 import Elements.Book10.Definitions3
 import Elements.Book10.Lemmas
+import Elements.Book10.Model
 import Elements.Book10.Prop001
 import Elements.Book10.Prop002
 import Elements.Book10.Prop003

@@ -1,3 +1,10 @@
+import Elements.Book10.Lemmas
+import Elements.Book10.Model
+import Elements.Book10.Prop013
+import Elements.Book10.Prop015
+import Elements.Book10.Prop017
+import Elements.Book10.Prop019
+import Elements.Book10.Prop054
 import Elements.Book10.Prop055
 
 namespace Elements.Book10
@@ -31,7 +38,7 @@ theorem proposition_56_terms {r x y : Length} (hr : Rational ρ r)
   -- [Prop. 10.21]
   have hfy : Commensurable f y := hf ▸ (double_commensurable f).symm
   have hrect : MedialArea ρ (rect m n) := hmn ▸ medial_rect hr (hy.of_comm hfy)
-    (proposition_13 Length.divisible hfy.symm hyr)
+    (proposition_13 hfy.symm hyr)
   exact ⟨m, n, ⟨construction_medial hr hx h₁x hxr hm, construction_medial hr
     hx h₂x hxr hn,
     ⟨hsq, construction_incomm hxy.2 h₁x hf hm hmn⟩, hrect, hnm⟩, hsum, htwice⟩

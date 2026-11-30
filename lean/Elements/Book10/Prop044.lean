@@ -1,4 +1,10 @@
-import Elements.Book10.Prop043
+import Elements.Book10.Lemmas
+import Elements.Book10.Model
+import Elements.Book10.Prop011
+import Elements.Book10.Prop019
+import Elements.Book10.Prop022
+import Elements.Book10.Prop036
+import Elements.Book10.Prop042
 
 namespace Elements.Book10
 
@@ -19,14 +25,13 @@ theorem twice_rect_lt_squares {x y : Length} (h : y < x) :
 breadths rational lines commensurable in square only [Props. 10.22, 6.1, 10.11]. -/
 theorem medial_breadths {S T : Area} {a b : Length} (hS : MedialArea ρ S)
     (hT : MedialArea ρ T) (h : ¬ Commensurable S T) (ha : rect ρ a = S)
-      (hb : rect ρ b = T) :
-    Rational ρ a ∧ Rational ρ b ∧ InSquareOnly a b := by
+    (hb : rect ρ b = T) : Rational ρ a ∧ Rational ρ b ∧ InSquareOnly a b := by
   obtain ⟨har, -⟩ := proposition_22' hS (Rational.self ρ) ha
   obtain ⟨hbr, -⟩ := proposition_22' hT (Rational.self ρ) hb
   have h₁ := rect_proportion' a b ρ
   rw [ha, hb] at h₁
   exact ⟨har, hbr, har.inSquare_of hbr,
-    (proposition_11 h₁ Area.divisible Length.divisible).2 h⟩
+    (proposition_11 h₁).2 h⟩
 
 /--
 If two medial areas `S`, `A`, incommensurable, the first greater, make the same sum as two
@@ -38,8 +43,7 @@ is the same, and it is divided at one point only [Prop. 10.42]. The argument of 
 theorem medial_add_medial_eq {S S' A A' : Area} (hS : MedialArea ρ S)
     (hS' : MedialArea ρ S') (hA : MedialArea ρ A) (hA' : MedialArea ρ A')
     (hi : ¬ Commensurable S A) (hi' : ¬ Commensurable S' A') (hlt : A < S)
-      (hlt' : A' < S')
-    (h : S + A = S' + A') : S = S' := by
+    (hlt' : A' < S') (h : S + A = S' + A') : S = S' := by
   -- let `S`, `A` be applied to the rational line, making `a`, `b` as breadths, and `S'`,
   -- `A'`, making `a'`, `b'` [Prop. 1.44]
   obtain ⟨a, ha⟩ := Area.apply ρ S
@@ -65,13 +69,9 @@ theorem proposition_44 {x y x' y' : Length} (h : SecondBimedialTerms ρ x y)
   -- the squares are medial, twice the rectangles medial, and incommensurable with them
   -- [Props. 10.21 lem., 10.11, 10.15, 10.6, 10.13]; the squares exceed twice the
   -- rectangles [Prop. 10.59 lem.]
-  have h₁ :
-      sq x + sq y + (2 : ℕ+) • rect x y = sq x' + sq y' + (2 : ℕ+) • rect x' y' := by
-    rw [← sq_add, ← sq_add, he]
-  have h₂ := medial_add_medial_eq (proposition_23_corollary hx (proposition_15.1 hxy.1).1)
-    (proposition_23_corollary hx' (proposition_15.1 hxy'.1).1) hr.twice hr'.twice
-    hxy.squares_twice_rect hxy'.squares_twice_rect (twice_rect_lt_squares hyx)
-    (twice_rect_lt_squares hyx') h₁
-  exact eq_of_squares_eq hyx hyx' he h₂
+  exact eq_of_squares_eq hyx hyx' he (medial_add_medial_eq (hx.squares hxy.1)
+    (hx'.squares hxy'.1) hr.twice hr'.twice hxy.squares_twice_rect
+    hxy'.squares_twice_rect (twice_rect_lt_squares hyx) (twice_rect_lt_squares hyx')
+    (squares_add_eq he))
 
 end Elements.Book10

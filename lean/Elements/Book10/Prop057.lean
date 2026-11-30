@@ -1,4 +1,10 @@
-import Elements.Book10.Prop056
+import Elements.Book10.Lemmas
+import Elements.Book10.Model
+import Elements.Book10.Prop012
+import Elements.Book10.Prop013
+import Elements.Book10.Prop018
+import Elements.Book10.Prop019
+import Elements.Book10.Prop054
 
 namespace Elements.Book10
 
@@ -34,10 +40,10 @@ theorem proposition_57_terms {r x y : Length} (hr : Rational ρ r)
   -- `y` is incommensurable with `r` [Prop. 10.13], and so `f`: the rectangle contained by
   -- `m`, `n`, that contained by `r`, `f`, is medial [Prop. 10.21]
   have hyr : ¬ Commensurable y r := fun h' => hxy.2
-    (proposition_12 Length.divisible hxr h')
+    (proposition_12 hxr h')
   have hfy : Commensurable f y := hf ▸ (double_commensurable f).symm
   have hrect : MedialArea ρ (rect m n) := hmn ▸ medial_rect hr (hy.of_comm hfy)
-    (proposition_13 Length.divisible hfy.symm hyr)
+    (proposition_13 hfy.symm hyr)
   exact ⟨m, n, ⟨construction_incomm_sq h₁ hm hn, hs, hrect, hnm⟩, hsum, htwice⟩
 
 /-- If an area is contained by a rational line `r` and a fourth binomial, the square root

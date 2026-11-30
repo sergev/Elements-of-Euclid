@@ -1,4 +1,11 @@
-import Elements.Book10.Prop058
+import Elements.Book10.Lemmas
+import Elements.Book10.Model
+import Elements.Book10.Prop012
+import Elements.Book10.Prop013
+import Elements.Book10.Prop018
+import Elements.Book10.Prop019
+import Elements.Book10.Prop054
+import Elements.Book10.Prop057
 
 namespace Elements.Book10
 
@@ -26,11 +33,11 @@ theorem proposition_59_terms {r x y : Length} (hr : Rational ρ r)
   have hs : MedialArea ρ (sq m + sq n) := hsum ▸ medial_rect hr hx hxr
   have hfy : Commensurable f y := hf ▸ (double_commensurable f).symm
   have hrect : MedialArea ρ (rect m n) := hmn ▸ medial_rect hr (hy.of_comm hfy)
-    (proposition_13 Length.divisible hfy.symm hyr)
+    (proposition_13 hfy.symm hyr)
   -- `x` is incommensurable with `y`, so with `f` [Prop. 10.13]: the rectangles on `r`
   -- are incommensurable [Props. 6.1, 10.11]
   have hxf : ¬ Commensurable x f := fun h' => hxy.2
-    (proposition_12 Length.divisible h' hfy.symm)
+    (proposition_12 h' hfy.symm)
   have hi : ¬ Commensurable (sq m + sq n) (rect m n) := by
     rw [hsum, hmn, rect_commensurable_iff]; exact hxf
   exact ⟨m, n, ⟨construction_incomm_sq h₁ hm hn, hs, hrect, hi, hnm⟩, hsum, htwice⟩

@@ -1,4 +1,13 @@
-import Elements.Book10.Prop025
+import Elements.Book10.Lemmas
+import Elements.Book10.Model
+import Elements.Book10.Prop011
+import Elements.Book10.Prop013
+import Elements.Book10.Prop015
+import Elements.Book10.Prop016
+import Elements.Book10.Prop019
+import Elements.Book10.Prop020
+import Elements.Book10.Prop021
+import Elements.Book10.Prop022
 
 namespace Elements.Book10
 
@@ -27,20 +36,19 @@ theorem proposition_26 {A B C : Area} (hA : MedialArea ρ A) (hB : MedialArea ρ
   obtain ⟨hkr, hkρ⟩ := proposition_20 (Rational.self ρ) hC hkC
   -- so `g` is incommensurable in length with `k` [Prop. 10.13]
   have h₁ : ¬ Commensurable g k :=
-    fun hc => proposition_13 Length.divisible hkρ.symm (fun h' => hgρ h'.symm) hc.symm
+    fun hc => proposition_13 hkρ.symm (fun h' => hgρ h'.symm) hc.symm
   -- as `g` is to `k`, so the square on `g` to the rectangle: they are incommensurable
   -- [Props. 10.21 lemma, 10.11]
-  have h₂ := (proposition_11 (proposition_21_lemma g k).1 Length.divisible
-    Area.divisible).2 h₁
+  have h₂ := (proposition_11 (proposition_21_lemma g k).1).2 h₁
   -- the squares on `g` and `k` are commensurable with the square on `g`, both rational
   -- [Prop. 10.15]; twice the rectangle with the rectangle [Prop. 10.6]
   have h₃ := (proposition_15.1 (hgr.sq_rational.comm hkr.sq_rational)).1
   have h₄ : Commensurable ((2 : ℕ+) • rect g k) (rect g k) := by
-    rw [show (2 : ℕ+) = 1 + 1 from rfl, mult_succ, one_mult]
+    rw [two_mult]
     exact double_commensurable _
   -- so the squares are incommensurable with twice the rectangle [Prop. 10.13]
-  have h₅ := proposition_13 Area.divisible h₃.symm h₂
-  have h₆ := proposition_13 Area.divisible h₄.symm (fun h' => h₅ h'.symm)
+  have h₅ := proposition_13 h₃.symm h₂
+  have h₆ := proposition_13 h₄.symm (fun h' => h₅ h'.symm)
   -- and so the squares with twice the rectangle, the square on `e` [Prop. 2.4], with the
   -- squares [Prop. 10.16]
   have h₇ := (proposition_16.1 (fun h' => h₆ h'.symm)).1

@@ -1,4 +1,15 @@
-import Elements.Book10.Prop031
+import Elements.Book10.Lemmas
+import Elements.Book10.Model
+import Elements.Book10.Prop006
+import Elements.Book10.Prop010
+import Elements.Book10.Prop012
+import Elements.Book10.Prop014
+import Elements.Book10.Prop019
+import Elements.Book10.Prop021
+import Elements.Book10.Prop023
+import Elements.Book10.Prop027
+import Elements.Book10.Prop029
+import Elements.Book10.Prop030
 
 namespace Elements.Book10
 
@@ -13,25 +24,20 @@ is incommensurable in length with `c`, for they are so with one another: their s
 as `6` to `9` [Props. 10.9, 10.12]. -/
 theorem exists_inSquareOnly_both {a c : Length} (ha : Rational ρ a) (hc : Rational ρ c) :
     ∃ b, Rational ρ b ∧ InSquareOnly a b ∧ InSquareOnly b c := by
-  have sq4 : SquareNumber ((4 : ℕ+) : ℕ) := ⟨2, by decide, rfl⟩
-  have sq9 : SquareNumber ((9 : ℕ+) : ℕ) := ⟨3, by decide, rfl⟩
   obtain ⟨-, b₂, -, h₂⟩ := proposition_6_corollary 4 2 a
   obtain ⟨-, b₃, -, h₃⟩ := proposition_6_corollary 4 3 a
-  have hab₂ := inSquareOnly_of_ratio h₂ (not_square_ratio_of (Or.inl ⟨sq4, by decide,
-    not_square_of_between (k := 1) (by decide) (by decide)⟩))
-  have hab₃ := inSquareOnly_of_ratio h₃ (not_square_ratio_of (Or.inl ⟨sq4, by decide,
-    not_square_of_between (k := 1) (by decide) (by decide)⟩))
+  have hab₂ := inSquareOnly_of_ratio h₂ (not_square_ratio_left 2 1)
+  have hab₃ := inSquareOnly_of_ratio h₃ (not_square_ratio_left 2 1)
   have hb₂ : Rational ρ b₂ := ha.of_inSquare hab₂.1.symm
   have hb₃ : Rational ρ b₃ := ha.of_inSquare hab₃.1.symm
   -- the squares on `b₂` and `b₃` are as `2` to `3` [Prop. 5.22], that is, as `6` to `9`
   have h₄ : Proportion ((6 : ℕ+) : Number) ((9 : ℕ+) : Number) (sq b₂) (sq b₃) :=
-    Elements.Book5.proposition_11 (number_proportion (by decide))
+    Elements.Book5.proposition_11 number_proportion
       (Elements.Book5.proposition_22' (Elements.Book5.proposition_7_corollary h₂) h₃)
-  have hb₂₃ := inSquareOnly_of_ratio h₄ (not_square_ratio_of (Or.inr ⟨sq9, by decide,
-    not_square_of_between (k := 2) (by decide) (by decide)⟩))
+  have hb₂₃ := inSquareOnly_of_ratio h₄ (not_square_ratio_right 3 2)
   by_cases h : Commensurable b₂ c
   · exact ⟨b₃, hb₃, hab₃, hb₃.inSquare_of hc,
-      fun h' => hb₂₃.2 (proposition_12 Length.divisible h h')⟩
+      fun h' => hb₂₃.2 (proposition_12 h h')⟩
   · exact ⟨b₂, hb₂, hab₂, hb₂.inSquare_of hc, h⟩
 
 /-- The construction of 10.32: from rational `a`, `c` commensurable in square only, and

@@ -1,16 +1,11 @@
-import Elements.Book10.Prop016
+import Elements.Book10.Lemmas
+import Elements.Book10.Model
+import Elements.Book10.Prop012
+import Elements.Book10.Prop015
 
 namespace Elements.Book10
 
 open Elements.Book5 Elements.Book5.Magnitude
-
-/-- A magnitude and its double are commensurable [Prop. 10.6]: they are as `2` to the
-unit. -/
-theorem double_commensurable {M : Type*} [Magnitude M] (a : M) :
-    Commensurable (a + a) a := by
-  have h := proportion_parts 2 1 a
-  rw [show (2 : ℕ+) = 1 + 1 from rfl, mult_succ, one_mult] at h
-  exact proposition_6 h ⟨a, by rw [mult_succ, one_mult]⟩
 
 /--
 To apply to the greater `l` of two unequal lines a rectangle equal to the fourth part of
@@ -22,7 +17,7 @@ theorem exists_application {a l : Length} (hal : a < l) :
     ∃ h x y : Length, h + h = a ∧ x + y = l ∧ rect x y = sq h := by
   obtain ⟨h, hh⟩ := Length.part a 2
   obtain ⟨e, he⟩ := Length.part l 2
-  rw [show (2 : ℕ+) = 1 + 1 from rfl, mult_succ, one_mult] at hh he
+  rw [two_mult] at hh he
   have hlt : h < e := by
     by_contra hge
     exact absurd (hh ▸ he ▸ add_le_add (not_lt.mp hge) (not_lt.mp hge)) (not_le.mpr hal)
@@ -35,13 +30,12 @@ unequally into `x` and `y`, the lesser `y`; `e + t = x`. Laying off `t` again fr
 half, `y` is left, and `l` is `y + y` and `t + t`, the line `D F`. And the square on `l`
 exceeds the square on `a` by the square on `D F`.
 -/
-theorem proposition_17_construction {a l h x y : Length} (hh : h + h = a) (hxy : x + y =
-    l)
-    (hr : rect x y = sq h) (hyx : y < x) :
+theorem proposition_17_construction {a l h x y : Length} (hh : h + h = a)
+    (hxy : x + y = l) (hr : rect x y = sq h) (hyx : y < x) :
     ∃ t, (y + y) + (t + t) = l ∧ sq a + sq (t + t) = sq l := by
   -- let `l` be cut in half at `e` [Prop. 1.10]
   obtain ⟨e, he⟩ := Length.part l 2
-  rw [show (2 : ℕ+) = 1 + 1 from rfl, mult_succ, one_mult] at he
+  rw [two_mult] at he
   -- `x` is greater than the half: `e + t = x`; and `y + t = e`
   have hex : e < x := by
     by_contra hxe
@@ -87,7 +81,7 @@ theorem proposition_17 {a l h x y : Length} (hal : a < l) (hh : h + h = a)
     -- `l` is commensurable with `y` [Prop. 10.15], and `y + y` with `y` [Prop. 10.6]; so
     -- `l` with `y + y` [Prop. 10.12], and with the remainder `t + t` [Prop. 10.15]
     have h₁ : Commensurable l y := hxy ▸ (proposition_15.1 hc).2
-    have h₂ := proposition_12 Length.divisible h₁ hyy
+    have h₂ := proposition_12 h₁ hyy
     rw [← hl] at h₂
     have h₃ := (proposition_15.1 (proposition_15.2 h₂)).2
     rw [hl] at h₃
@@ -102,7 +96,7 @@ theorem proposition_17 {a l h x y : Length} (hal : a < l) (hh : h + h = a)
     rw [← hl, add_comm (y + y)] at hzl
     have h₁ := (proposition_15.1 (proposition_15.2 hzl.symm)).2
     rw [add_comm, hl] at h₁
-    have h₂ := proposition_12 Length.divisible h₁ hyy.symm
+    have h₂ := proposition_12 h₁ hyy.symm
     rw [← hxy, add_comm] at h₂
     exact (proposition_15.2 h₂).symm
 

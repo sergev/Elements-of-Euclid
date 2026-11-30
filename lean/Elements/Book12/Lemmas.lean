@@ -1,3 +1,4 @@
+import Elements.Book10.Model
 import Elements.Book10.Prop001
 import Elements.Book11.Lemmas
 import Elements.Book12.Axioms

@@ -1,4 +1,6 @@
-import Elements.Book10.Prop020
+import Elements.Book10.Model
+import Elements.Book10.Prop011
+import Elements.Book10.Prop019
 
 namespace Elements.Book10
 
@@ -17,7 +19,7 @@ theorem proposition_21 {x y : Length} (hx : Rational ρ x) (_hy : Rational ρ y)
   -- incommensurable [Prop. 10.11]
   have h₁ : Proportion (sq x) (rect y x) x y := rect_proportion x y x
   rw [rect_comm] at h₁
-  have h₂ := (proposition_11 h₁.symm Length.divisible Area.divisible).2 h.2
+  have h₂ := (proposition_11 h₁.symm).2 h.2
   -- the square on `x` is rational, so the rectangle is irrational [Def. 10.4]
   have h₃ := hx.sq_rational.not_of_not_comm h₂
   -- and its square root is irrational [Def. 10.4]

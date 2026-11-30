@@ -1,3 +1,8 @@
+import Elements.Book10.Lemmas
+import Elements.Book10.Prop006
+import Elements.Book10.Prop009
+import Elements.Book10.Prop010
+import Elements.Book10.Prop019
 import Elements.Book10.Prop048
 
 namespace Elements.Book10
@@ -16,8 +21,7 @@ theorem proposition_49 {r : Length} (hr : Rational ρ r) : ∃ l, SecondBinomial
   have hf' := Elements.Book5.proposition_7_corollary hf
   -- `f`, `r` are rational, commensurable in square only, `f` the greater, and `f`, `g`
   -- commensurable in length, as in 10.48
-  obtain ⟨hfr, hrf, g, hg, h₂⟩ := terms_of_ratio hf' (not_square_ratio_of (Or.inl ⟨sq_16,
-    by decide, not_square_of_between (k := 3) (by decide) (by decide)⟩))
+  obtain ⟨hfr, hrf, g, hg, h₂⟩ := terms_of_ratio hf' (not_square_ratio_left 4 3)
   have hfg : Commensurable f g := proposition_9.mpr ⟨4, 2, h₂.symm⟩
   exact ⟨f + r, f, r, ⟨⟨hr.of_inSquare hfr.1, hr, hfr, hrf⟩, ⟨g, hg, hfg.symm⟩,
     .refl r⟩, rfl⟩

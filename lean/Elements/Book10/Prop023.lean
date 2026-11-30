@@ -1,3 +1,8 @@
+import Elements.Book10.Lemmas
+import Elements.Book10.Model
+import Elements.Book10.Prop011
+import Elements.Book10.Prop013
+import Elements.Book10.Prop019
 import Elements.Book10.Prop022
 
 namespace Elements.Book10
@@ -20,11 +25,11 @@ theorem proposition_23 {a b : Length} (ha : Medial ρ a) (h : CommensurableInSqu
   -- the squares are commensurable, and as the one rectangle is to the other, so `e` to
   -- `f` [Prop. 6.1]: `e` is commensurable in length with `f` [Prop. 10.11]
   have h₁ : Commensurable (rect ρ e) (rect ρ f) := by rw [he, hf]; exact h.symm
-  have h₂ := (proposition_11 (rect_proportion' e f ρ) Area.divisible Length.divisible).1
+  have h₂ := (proposition_11 (rect_proportion' e f ρ)).1
     h₁
   -- so `f` is rational [Def. 10.3], and incommensurable in length with `ρ` [Prop. 10.13]
   have hfr : Rational ρ f := her.of_comm h₂.symm
-  have hfρ : ¬ Commensurable f ρ := proposition_13 Length.divisible h₂ heρ
+  have hfρ : ¬ Commensurable f ρ := proposition_13 h₂ heρ
   -- `ρ` and `f` are rational, commensurable in square only: the square root of the
   -- rectangle contained by them is medial [Prop. 10.21], and it is `b`
   exact ⟨ρ, f, Rational.self ρ, hfr,

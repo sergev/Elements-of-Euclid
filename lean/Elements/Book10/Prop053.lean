@@ -1,4 +1,11 @@
-import Elements.Book10.Prop052
+import Elements.Book10.Lemmas
+import Elements.Book10.Model
+import Elements.Book10.Prop006
+import Elements.Book10.Prop010
+import Elements.Book10.Prop019
+import Elements.Book10.Prop021
+import Elements.Book10.Prop048
+import Elements.Book10.Prop051
 
 namespace Elements.Book10
 
@@ -10,12 +17,9 @@ variable {ρ : Length}
 10.51, and `2`, not square, and not to `9` nor to `7` as a square number to a square
 number. -/
 theorem proposition_53 {r : Length} (hr : Rational ρ r) : ∃ l, SixthBinomial ρ r l := by
-  have h2 : ¬ SquareNumber ((2 : ℕ+) : ℕ) := not_square_of_between (k := 1) (by decide)
-    (by decide)
   -- as `2` is to `9`, so the square on `r` to the square on `a` [Prop. 10.6 corr.]
   obtain ⟨-, a, -, ha⟩ := proposition_6_corollary 2 (2 + 7) r
-  have hra := inSquareOnly_of_ratio ha
-    (not_square_ratio_of (Or.inr ⟨sq_9, by decide, h2⟩))
+  have hra := inSquareOnly_of_ratio ha (not_square_ratio_right 3 1)
   have har : Rational ρ a := hr.of_inSquare hra.1.symm
   -- as `9` is to `7`, so the square on `a` to the square on `b` [Prop. 10.6 corr.]
   obtain ⟨-, b, -, hb⟩ := proposition_6_corollary (2 + 7) 7 a
@@ -24,9 +28,8 @@ theorem proposition_53 {r : Length} (hr : Rational ρ r) : ∃ l, SixthBinomial 
   -- via equality, as `2` is to `7`, so the square on `r` to the square on `b` [Prop.
   -- 5.22]; `2` is to `7` as `4` to `14`, not as a square number to a square number
   have hrb := inSquareOnly_of_ratio (Elements.Book5.proposition_22' ha hb)
-    (not_square_ratio_of_proportion (c := 4) (d := 14) (number_proportion (by decide))
-      (not_square_ratio_of (Or.inl ⟨sq_4, by decide,
-        not_square_of_between (k := 3) (by decide) (by decide)⟩)))
+    (not_square_ratio_of_proportion (c := 4) (d := 14) number_proportion
+      (not_square_ratio_left 2 3))
   exact ⟨a + b, a, b, ⟨⟨har, har.of_inSquare hab.1.symm, hab, hba⟩,
     ⟨g, hg, fun h => hag h.symm⟩, fun h => hra.2 h.symm, fun h => hrb.2 h.symm⟩, rfl⟩
 

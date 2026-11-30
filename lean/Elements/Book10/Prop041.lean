@@ -1,4 +1,8 @@
-import Elements.Book10.Prop040
+import Elements.Book10.Lemmas
+import Elements.Book10.Model
+import Elements.Book10.Prop019
+import Elements.Book10.Prop036
+import Elements.Book10.Prop038
 
 namespace Elements.Book10
 
@@ -16,9 +20,7 @@ theorem proposition_41 {x y : Length} (_h : ¬ CommensurableInSquare x y)
   -- the squares and twice the rectangle, both medial and incommensurable, applied to a
   -- rational line, make a binomial as breadth; so the square on the whole is irrational
   -- [Props. 2.4, 10.22, 10.36, 10.20], and the whole [Def. 10.4]
-  have h₁ : ¬ Commensurable (sq x + sq y) ((2 : ℕ+) • rect x y) :=
-    fun h' => hi (proposition_12 Area.divisible h' (twice_commensurable _).symm)
-  have h₂ := medial_add_medial hs hr.twice h₁
+  have h₂ := medial_add_medial hs hr.twice (incomm_twice hi)
   rw [← sq_add] at h₂
   exact fun h' => h₂ h'.sq_rational
 
@@ -30,15 +32,15 @@ theorem proposition_41 {x y : Length} (_h : ¬ CommensurableInSquare x y)
 theorem proposition_41_lemma {x y x' y' : Length} (hl : x + y = x' + y') (hxx : x' < x)
     (hyx : y' < x) : sq x' + sq y' < sq x + sq y := by
   -- of sums equal, the one with the lesser part has the greater other part
-  have key : ∀ {M : Type} [Magnitude M] {a b a' b' : M}, a + b = a' + b' → b <
-    b' → a' < a :=
+  have key : ∀ {M : Type} [Magnitude M] {a b a' b' : M},
+      a + b = a' + b' → b < b' → a' < a :=
     fun {M} _ {a b a' b'} h hb => lt_of_not_ge fun h' =>
       absurd h (ne_of_lt (add_lt_add_of_le_of_lt h' hb))
   -- `A D` is greater than `C B`, `D C` being taken from both
   have hxy : y < x' := key (show x' + y' = y + x by rw [← hl, add_comm]) hyx
   -- let the line be cut in half at `E`, `e` the half; `A C` is greater than it
   obtain ⟨e, he⟩ := Length.part (x + y) 2
-  rw [show (2 : ℕ+) = 1 + 1 from rfl, mult_succ, one_mult] at he
+  rw [two_mult] at he
   have hex : e < x := lt_of_not_ge fun h' =>
     absurd (hl.symm.trans he) (ne_of_lt (add_lt_add (lt_of_lt_of_le hxx h')
       (lt_of_lt_of_le hyx h')))

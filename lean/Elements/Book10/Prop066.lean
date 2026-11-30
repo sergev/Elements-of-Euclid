@@ -1,4 +1,11 @@
-import Elements.Book10.Prop065
+import Elements.Book10.Lemmas
+import Elements.Book10.Model
+import Elements.Book10.Prop011
+import Elements.Book10.Prop012
+import Elements.Book10.Prop013
+import Elements.Book10.Prop014
+import Elements.Book10.Prop019
+import Elements.Book10.Prop027
 
 namespace Elements.Book10
 
@@ -21,8 +28,8 @@ theorem comm_terms {l l' x y : Length} (h : Commensurable l l') (hl : x + y = l)
   have h₁ : Proportion y y' l l' := by
     rw [← hl, ← hy'] at hx' ⊢
     exact Elements.Book5.proposition_19 hx'
-  have h₂ := (proposition_11 hx' Length.divisible Length.divisible).1 h
-  have h₃ := (proposition_11 h₁.symm Length.divisible Length.divisible).1 h
+  have h₂ := (proposition_11 hx').1 h
+  have h₃ := (proposition_11 h₁.symm).1 h
   exact ⟨x', y', hy', Elements.Book5.proposition_16
     (Elements.Book5.proposition_11 hx'.symm h₁.symm), h₂, h₃⟩
 
@@ -48,52 +55,33 @@ theorem binomialTerms_transfers : Transfers (BinomialTerms ρ) :=
     ⟨hx.of_comm hxx.symm, hy.of_comm hyy.symm, hxy.of_proportion hp,
       lt_of_proportion hp hyx⟩
 
-theorem exceedsComm_transfers {x y x' y' : Length} (hp : Proportion x y x' y') :
-    ExceedsComm x y → ExceedsComm x' y' := (proposition_14' hp).1
-
-theorem exceedsIncomm_transfers {x y x' y' : Length} (hp : Proportion x y x' y') :
-    ExceedsIncomm x y → ExceedsIncomm x' y' := (proposition_14' hp).2
-
-theorem comm_of_comm {a a' r : Length} (ha : Commensurable a a') (h : Commensurable a r) :
-    Commensurable a' r :=
-  proposition_12 Length.divisible ha.symm h.symm
-
-theorem incomm_of_comm {a a' r : Length} (ha : Commensurable a a')
-    (h : ¬ Commensurable a r) :
-    ¬ Commensurable a' r :=
-  proposition_13 Length.divisible ha h
-
 /-- The terms of the six binomials carry over (and of the six apotomes): the square on the
 greater term exceeds that on the lesser by the square on a line commensurable or
 incommensurable with it, as before [Prop. 10.14], and the terms are commensurable with
 `r`, or not, as before [Props. 10.12, 10.13]. -/
 theorem firstTerms_transfers {r : Length} : Transfers (FirstTerms ρ r) :=
-  fun ⟨h₁, h₂, h₃⟩ hp hx hy =>
-    ⟨binomialTerms_transfers h₁ hp hx hy, exceedsComm_transfers hp h₂, comm_of_comm hx h₃⟩
+  fun ⟨h₁, h₂, h₃⟩ hp hx hy => ⟨binomialTerms_transfers h₁ hp hx hy,
+    (proposition_14' hp).1 h₂, proposition_12 hx.symm h₃.symm⟩
 
 theorem secondTerms_transfers {r : Length} : Transfers (SecondTerms ρ r) :=
-  fun ⟨h₁, h₂, h₃⟩ hp hx hy =>
-    ⟨binomialTerms_transfers h₁ hp hx hy, exceedsComm_transfers hp h₂, comm_of_comm hy h₃⟩
+  fun ⟨h₁, h₂, h₃⟩ hp hx hy => ⟨binomialTerms_transfers h₁ hp hx hy,
+    (proposition_14' hp).1 h₂, proposition_12 hy.symm h₃.symm⟩
 
 theorem thirdTerms_transfers {r : Length} : Transfers (ThirdTerms ρ r) :=
-  fun ⟨h₁, h₂, h₃, h₄⟩ hp hx hy =>
-    ⟨binomialTerms_transfers h₁ hp hx hy, exceedsComm_transfers hp h₂,
-      incomm_of_comm hx h₃, incomm_of_comm hy h₄⟩
+  fun ⟨h₁, h₂, h₃, h₄⟩ hp hx hy => ⟨binomialTerms_transfers h₁ hp hx hy,
+    (proposition_14' hp).1 h₂, proposition_13 hx h₃, proposition_13 hy h₄⟩
 
 theorem fourthTerms_transfers {r : Length} : Transfers (FourthTerms ρ r) :=
-  fun ⟨h₁, h₂, h₃⟩ hp hx hy =>
-    ⟨binomialTerms_transfers h₁ hp hx hy, exceedsIncomm_transfers hp h₂,
-      comm_of_comm hx h₃⟩
+  fun ⟨h₁, h₂, h₃⟩ hp hx hy => ⟨binomialTerms_transfers h₁ hp hx hy,
+    (proposition_14' hp).2 h₂, proposition_12 hx.symm h₃.symm⟩
 
 theorem fifthTerms_transfers {r : Length} : Transfers (FifthTerms ρ r) :=
-  fun ⟨h₁, h₂, h₃⟩ hp hx hy =>
-    ⟨binomialTerms_transfers h₁ hp hx hy, exceedsIncomm_transfers hp h₂,
-      comm_of_comm hy h₃⟩
+  fun ⟨h₁, h₂, h₃⟩ hp hx hy => ⟨binomialTerms_transfers h₁ hp hx hy,
+    (proposition_14' hp).2 h₂, proposition_12 hy.symm h₃.symm⟩
 
 theorem sixthTerms_transfers {r : Length} : Transfers (SixthTerms ρ r) :=
-  fun ⟨h₁, h₂, h₃, h₄⟩ hp hx hy =>
-    ⟨binomialTerms_transfers h₁ hp hx hy, exceedsIncomm_transfers hp h₂,
-      incomm_of_comm hx h₃, incomm_of_comm hy h₄⟩
+  fun ⟨h₁, h₂, h₃, h₄⟩ hp hx hy => ⟨binomialTerms_transfers h₁ hp hx hy,
+    (proposition_14' hp).2 h₂, proposition_13 hx h₃, proposition_13 hy h₄⟩
 
 /-- A line commensurable in length with a binomial is a binomial, and of the same order.
 -/

@@ -1,4 +1,14 @@
-import Elements.Book10.Prop113
+import Elements.Book10.Lemmas
+import Elements.Book10.Model
+import Elements.Book10.Prop011
+import Elements.Book10.Prop012
+import Elements.Book10.Prop019
+import Elements.Book10.Prop029
+import Elements.Book10.Prop036
+import Elements.Book10.Prop054
+import Elements.Book10.Prop073
+import Elements.Book10.Prop111
+import Elements.Book10.Prop112
 
 namespace Elements.Book10
 
@@ -10,10 +20,9 @@ variable {ρ : Length}
 with terms `x'`, `y'` commensurable with those of the apotome and in the same ratio, the
 square root `z` of the area is rational. -/
 theorem proposition_114 {l m x y x' y' z : Length} (_h : BinomialTerms ρ x y)
-    (hl : l + y = x)
-    (h' : BinomialTerms ρ x' y') (hm : m = x' + y') (hx : Commensurable x x')
-    (_hy : Commensurable y y') (hp : Proportion x y x' y') (hz : sq z = rect l m) :
-    Rational ρ z := by
+    (hl : l + y = x) (h' : BinomialTerms ρ x' y') (hm : m = x' + y')
+    (hx : Commensurable x x') (_hy : Commensurable y y') (hp : Proportion x y x' y')
+    (hz : sq z = rect l m) : Rational ρ z := by
   -- let the square on the rational `ρ` be applied to `m`, making `k` as breadth: an
   -- apotome whose terms `x''`, `y''` are commensurable with those of `m`, in the same
   -- ratio [Prop. 10.112]
@@ -29,8 +38,8 @@ theorem proposition_114 {l m x y x' y' z : Length} (_h : BinomialTerms ρ x y)
   -- `x` is commensurable with `x''` [Prop. 10.12], so `l` with `k` [Prop. 10.11], and the
   -- rectangles contained by `m` and them [Props. 6.1, 10.11]; that with `k` is the square
   -- on `ρ`, rational: so the square on `z`, and `z` [Def. 10.3]
-  have hxx := proposition_12 Length.divisible hx hx'.symm
-  have hlk := (proposition_11 h₂.symm Length.divisible Length.divisible).1 hxx
+  have hxx := proposition_12 hx hx'.symm
+  have hlk := (proposition_11 h₂.symm).1 hxx
   have h₃ := (rect_commensurable_iff (x' + y')).mpr hlk
   rw [hk, ← rect_comm, ← hz] at h₃
   exact Rational.of_sq ((Rational.self ρ).sq_rational.of_comm h₃)

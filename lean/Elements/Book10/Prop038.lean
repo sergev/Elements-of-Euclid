@@ -1,4 +1,10 @@
-import Elements.Book10.Prop037
+import Elements.Book10.Lemmas
+import Elements.Book10.Model
+import Elements.Book10.Prop011
+import Elements.Book10.Prop019
+import Elements.Book10.Prop020
+import Elements.Book10.Prop022
+import Elements.Book10.Prop036
 
 namespace Elements.Book10
 
@@ -22,7 +28,7 @@ theorem medial_add_medial {S T : Area} (hS : MedialArea ρ S) (hT : MedialArea �
   have hab : ¬ Commensurable a b := by
     have h₁ := rect_proportion' a b ρ
     rw [ha, hb] at h₁
-    exact (proposition_11 h₁ Area.divisible Length.divisible).2 h
+    exact (proposition_11 h₁).2 h
   have h₁ := proposition_36 har hbr ⟨har.inSquare_of hbr, hab⟩
   rw [← ha, ← hb, ← rect_add]
   exact fun h' => h₁ (proposition_20 (Rational.self ρ) h' rfl).1
@@ -33,8 +39,7 @@ together, the whole is irrational: let it be called a second bimedial
 theorem proposition_38 {x y : Length} (hx : Medial ρ x) (_hy : Medial ρ y)
     (h : InSquareOnly x y) (hr : MedialArea ρ (rect x y)) : ¬ Rational ρ (x + y) := by
   -- the squares are medial [Props. 10.15, 10.23 corr.], and twice the rectangle
-  have h₁ : MedialArea ρ (sq x + sq y) := proposition_23_corollary hx
-    (proposition_15.1 h.1).1
+  have h₁ : MedialArea ρ (sq x + sq y) := hx.squares h.1
   -- they are incommensurable [Props. 10.21 lem., 10.11, 10.15, 10.6, 10.13]
   have h₂ := h.squares_twice_rect
   -- the square on the whole is irrational, and so the whole [Prop. 2.4, Def. 10.4]

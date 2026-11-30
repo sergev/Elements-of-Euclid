@@ -1,3 +1,7 @@
+import Elements.Book10.Lemmas
+import Elements.Book10.Prop018
+import Elements.Book10.Prop019
+import Elements.Book10.Prop031
 import Elements.Book10.Prop033
 
 namespace Elements.Book10
@@ -23,12 +27,8 @@ theorem proposition_34 : ∃ x y, RationalMedialTerms ρ x y := by
   -- rational, and so is that contained by `l`, `h` [Prop. 10.6, Def. 10.4], which is that
   -- contained by `u`, `v` [Prop. 10.32 lem.]
   have h₃ : RationalArea ρ (rect u v) := hrect ▸ hr.of_comm (figure_33_double hh).symm
-  refine exists_ordered (P := fun x y => ¬ CommensurableInSquare x y ∧
-    MedialArea ρ (sq x + sq y) ∧ RationalArea ρ (rect x y)) ?_ ⟨h₁, h₂, h₃⟩ ?_ |>.imp
-    fun x ⟨y, h, hyx⟩ => ⟨y, h.1, h.2.1, h.2.2, hyx⟩
-  · rintro x y ⟨h₁, h₂, h₃⟩
-    exact ⟨fun h => h₁ h.symm, add_comm (sq x) _ ▸ h₂, rect_comm x y ▸ h₃⟩
-  · rintro rfl
-    exact h₁ (Commensurable.refl _)
+  obtain ⟨x, y, h, ⟨h₂, h₃⟩, hyx⟩ :=
+    exists_ordered h₁ (P := fun S R => MedialArea ρ S ∧ RationalArea ρ R) ⟨h₂, h₃⟩
+  exact ⟨x, y, h, h₂, h₃, hyx⟩
 
 end Elements.Book10

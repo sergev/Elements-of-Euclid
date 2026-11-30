@@ -1,4 +1,8 @@
-import Elements.Book10.Prop050
+import Elements.Book10.Lemmas
+import Elements.Book10.Prop006
+import Elements.Book10.Prop010
+import Elements.Book10.Prop019
+import Elements.Book10.Prop048
 
 namespace Elements.Book10
 
@@ -8,19 +12,11 @@ variable {ρ : Length}
 
 /-- The numbers of 10.51–10.53: `2` and `7`, their sum `9` not to `2` nor to `7` as a
 square number to a square number. -/
-theorem not_square_ratio_9_7 :
-    ¬ ∃ c d : ℕ+, Proportion ((2 + 7 : ℕ+) : Number) ((7 : ℕ+) : Number)
-      ((c : Number) * c)
-      ((d : Number) * d) :=
-  not_square_ratio_of (Or.inl ⟨sq_9, by decide,
-    not_square_of_between (k := 2) (by decide) (by decide)⟩)
+theorem not_square_ratio_9_7 : ¬ SquareRatio ((2 + 7 : ℕ+) : Number) ((7 : ℕ+) : Number) :=
+  not_square_ratio_left 3 2
 
-theorem not_square_ratio_9_2 :
-    ¬ ∃ c d : ℕ+, Proportion ((2 + 7 : ℕ+) : Number) ((2 : ℕ+) : Number)
-      ((c : Number) * c)
-      ((d : Number) * d) :=
-  not_square_ratio_of (Or.inl ⟨sq_9, by decide,
-    not_square_of_between (k := 1) (by decide) (by decide)⟩)
+theorem not_square_ratio_9_2 : ¬ SquareRatio ((2 + 7 : ℕ+) : Number) ((2 : ℕ+) : Number) :=
+  not_square_ratio_left 3 1
 
 /-- To find a fourth binomial, relative to a rational line `r` laid out: the numbers `2`,
 `7`, their sum `9` not to either as a square number to a square number. -/

@@ -1,3 +1,5 @@
+import Elements.Book10.Prop019
+import Elements.Book10.Prop036
 import Elements.Book10.Prop073
 
 namespace Elements.Book10
@@ -16,7 +18,7 @@ theorem proposition_74 {l x y : Length} (hx : Medial ρ x) (_hy : Medial ρ y)
   -- twice the rectangle with the remaining square on `l` [Props. 2.7, 10.16]; it is
   -- rational, so the square on `l` is irrational, and `l` [Def. 10.4]
   have h₁ : ¬ Commensurable (sq x + sq y) ((2 : ℕ+) • rect x y) := fun h' =>
-    (proposition_23_corollary hx (proposition_15.1 h.1).1).not_rational
+    (hx.squares h.1).not_rational
       (hr.twice.of_comm h')
   exact fun h' => hr.twice.not_of_not_comm (twice_rect_incomm_sq_sub hl h₁) h'.sq_rational
 

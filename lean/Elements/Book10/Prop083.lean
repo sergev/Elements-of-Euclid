@@ -1,4 +1,6 @@
-import Elements.Book10.Prop082
+import Elements.Book10.Prop036
+import Elements.Book10.Prop042
+import Elements.Book10.Prop079
 
 namespace Elements.Book10
 
@@ -14,12 +16,7 @@ theorem proposition_83 {l x y x' y' : Length} (h : RationalMedialTerms ρ x y)
     x = x' ∧ y = y' := by
   obtain ⟨-, hs, hr, -⟩ := h
   obtain ⟨-, hs', hr', -⟩ := h'
-  have h₁ := squares_sub_eq hl hl'
-  have h₁' : (2 : ℕ+) • rect x y + (sq x' + sq y') =
-      (2 : ℕ+) • rect x' y' + (sq x + sq y) := by
-    rw [add_comm, ← h₁, add_comm]
-  have h₂ := rational_add_medial_eq hr.twice hr'.twice hs' hs h₁'
-  rw [h₂] at h₁'
-  exact eq_of_squares_eq_sub hl hl' (add_left_cancel h₁').symm
+  exact eq_of_squares_eq_sub hl hl'
+    (medial_add_rational_eq hs hs' hr'.twice hr.twice (squares_sub_eq hl hl'))
 
 end Elements.Book10

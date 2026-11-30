@@ -1,4 +1,12 @@
-import Elements.Book10.Prop034
+import Elements.Book10.Lemmas
+import Elements.Book10.Model
+import Elements.Book10.Prop011
+import Elements.Book10.Prop013
+import Elements.Book10.Prop018
+import Elements.Book10.Prop021
+import Elements.Book10.Prop023
+import Elements.Book10.Prop032
+import Elements.Book10.Prop033
 
 namespace Elements.Book10
 
@@ -29,20 +37,13 @@ theorem proposition_35 : ∃ x y, TwoMedialTerms ρ x y := by
   -- `h` [Prop. 10.11]; that is, the squares on `u`, `v` with the rectangle contained by
   -- them
   have h₄ : ¬ Commensurable l h :=
-    proposition_13 Length.divisible (hh ▸ double_commensurable h)
+    proposition_13 (hh ▸ double_commensurable h)
       (fun h' => hla.2 h'.symm)
       |> fun h' h'' => h' h''.symm
-  have h₅ := (proposition_11 (proposition_21_lemma l h).1 Length.divisible
-    Area.divisible).2 h₄
+  have h₅ := (proposition_11 (proposition_21_lemma l h).1).2 h₄
   rw [← hsq, hrect] at h₅
-  refine exists_ordered (P := fun x y => ¬ CommensurableInSquare x y ∧
-    MedialArea ρ (sq x + sq y) ∧ MedialArea ρ (rect x y) ∧
-      ¬ Commensurable (sq x + sq y) (rect x y)) ?_ ⟨h₁, h₂, h₃, h₅⟩ ?_ |>.imp
-    fun x ⟨y, h, hyx⟩ => ⟨y, h.1, h.2.1, h.2.2.1, h.2.2.2, hyx⟩
-  · rintro x y ⟨h₁, h₂, h₃, h₄⟩
-    exact ⟨fun h => h₁ h.symm, add_comm (sq x) _ ▸ h₂, rect_comm x y ▸ h₃,
-      add_comm (sq x) (sq y) ▸ rect_comm x y ▸ h₄⟩
-  · rintro rfl
-    exact h₁ (Commensurable.refl _)
+  obtain ⟨x, y, h, ⟨h₂, h₃, h₅⟩, hyx⟩ := exists_ordered h₁
+    (P := fun S R => MedialArea ρ S ∧ MedialArea ρ R ∧ ¬ Commensurable S R) ⟨h₂, h₃, h₅⟩
+  exact ⟨x, y, h, h₂, h₃, h₅, hyx⟩
 
 end Elements.Book10

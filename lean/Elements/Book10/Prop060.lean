@@ -1,3 +1,13 @@
+import Elements.Book10.Lemmas
+import Elements.Book10.Model
+import Elements.Book10.Prop012
+import Elements.Book10.Prop017
+import Elements.Book10.Prop019
+import Elements.Book10.Prop020
+import Elements.Book10.Prop022
+import Elements.Book10.Prop036
+import Elements.Book10.Prop053
+import Elements.Book10.Prop054
 import Elements.Book10.Prop059
 
 namespace Elements.Book10
@@ -22,7 +32,7 @@ theorem proposition_60_construction (r : Length) {x y : Length} (hyx : y < x) :
   obtain ⟨k₂, h₂⟩ := Area.apply r (sq y)
   obtain ⟨h, h₃⟩ := Area.apply r (rect x y)
   have h₄ : rect r (h + h) = (2 : ℕ+) • rect x y := by
-    rw [rect_add, h₃, show (2 : ℕ+) = 1 + 1 from rfl, mult_succ, one_mult]
+    rw [rect_add, h₃, two_mult]
   have h₅ := (proposition_53_lemma x y).1
   rw [← h₁, ← h₂, ← h₃] at h₅
   have h₆ : Proportion k₁ h h k₂ := Elements.Book5.proposition_11
@@ -50,13 +60,13 @@ theorem proposition_60_terms {r x y : Length} (hr : Rational ρ r)
   -- the squares on `x`, `y` are rational [Prop. 10.15]: `k₁ + k₂` is rational,
   -- commensurable in length with `r` [Prop. 10.20]
   obtain ⟨her, heρ⟩ := proposition_20 hr
-    (hx.sq_rational.of_comm (proposition_15.1 hxy.1).1) hs
+    (hx.squares hxy.1) hs
   -- twice the rectangle is medial [Prop. 10.21]: `h + h` is rational, incommensurable in
   -- length with `r` [Prop. 10.22]
   obtain ⟨hdr, hdρ⟩ := proposition_22' (MedialArea.twice ⟨x, y, hx, hy, hxy, rfl⟩) hr h2
   -- so `k₁ + k₂`, `h + h` are incommensurable in length [Prop. 10.13]
   have hed : ¬ Commensurable (k₁ + k₂) (h + h) :=
-    fun h' => hdρ (proposition_12 Length.divisible h'.symm heρ.symm)
+    fun h' => hdρ (proposition_12 h'.symm heρ.symm)
   -- `k₁`, `k₂` are commensurable, the squares being so [Props. 6.1, 10.11]: so the square
   -- on `k₁ + k₂` exceeds that on `h + h` by the square on a line commensurable with it
   -- [Prop. 10.17]

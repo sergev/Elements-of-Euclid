@@ -1,3 +1,12 @@
+import Elements.Book10.Lemmas
+import Elements.Book10.Model
+import Elements.Book10.Prop011
+import Elements.Book10.Prop012
+import Elements.Book10.Prop015
+import Elements.Book10.Prop019
+import Elements.Book10.Prop020
+import Elements.Book10.Prop027
+import Elements.Book10.Prop111
 import Elements.Book10.Prop112
 
 namespace Elements.Book10
@@ -45,14 +54,13 @@ theorem proposition_113 {a l x y f : Length} (ha : Rational ρ a) (h : BinomialT
   have hct : c = t := Elements.Book5.proposition_9'
     (Elements.Book5.proposition_11 hc₁.symm h₇)
   subst hct
-  have h₈ := (proposition_11 hc₂ Area.divisible Length.divisible).1 hgs.1
+  have h₈ := (proposition_11 hc₂).1 hgs.1
   have h₉ : Commensurable (g + c) g := by
     rw [add_comm g c] at h₈ ⊢; exact (proposition_15.1 (proposition_15.2 h₈)).2
   -- so `g + t` is rational, commensurable with `x` [Prop. 10.12]; alternately, `s` with
   -- `y` [Props. 5.16, 10.11]
-  have hxg : Commensurable x (g + c) := proposition_12 Length.divisible hgx.symm h₉
-  have hys := (proposition_11 (Elements.Book5.proposition_16 h₆) Length.divisible
-    Length.divisible).1 hxg
+  have hxg : Commensurable x (g + c) := proposition_12 hgx.symm h₉
+  have hys := (proposition_11 (Elements.Book5.proposition_16 h₆)).1 hxg
   have hcr : Rational ρ (g + c) := hx.of_comm hxg.symm
   refine ⟨g + c, s, ?_, ⟨hcr, hcr.of_inSquare hgs.1.symm, hgs, lt_of_proportion h₆ hyx⟩,
     hxg, hys, h₆, fun r k hk => OrderTerms.transfers hk h₆ hxg hys⟩

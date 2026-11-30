@@ -1,3 +1,5 @@
+import Elements.Book10.Lemmas
+import Elements.Book10.Model
 import Elements.Book10.Prop012
 
 namespace Elements.Book10
@@ -8,11 +10,11 @@ variable {M : Type*} [Magnitude M]
 
 /-- If two magnitudes are commensurable, and one of them is incommensurable with some
 magnitude, the other is incommensurable with it. Through 10.12. -/
-theorem proposition_13 (hM : Divisible M) {a b c : M} (hab : Commensurable a b)
+theorem proposition_13 [Divisible M] {a b c : M} (hab : Commensurable a b)
     (hac : ¬ Commensurable a c) : ¬ Commensurable b c :=
   -- if `b` is commensurable with `c`, `a`, commensurable with `b`, is commensurable with
   -- `c` [Prop. 10.12]
-  fun hbc => hac (proposition_12 hM hab hbc.symm)
+  fun hbc => hac (proposition_12 hab hbc.symm)
 
 /--
 10.13, lemma: for two unequal lines, to find the line by whose square the square on the
@@ -25,5 +27,15 @@ whose square is the squares on two lines [Prop. 1.47]. Constructions of the mode
 theorem proposition_13_lemma {a b : Length} (h : b < a) :
     (∃ c, sq b + sq c = sq a) ∧ ∃ c, sq a + sq b = sq c :=
   ⟨Length.exceeds h, Length.hypotenuse a b⟩
+
+/-- The line by whose square the square on the greater exceeds that on the lesser is one
+line: incommensurable with the greater exactly when not commensurable with it. -/
+theorem exceedsIncomm_iff {x y : Length} (h : y < x) :
+    ExceedsIncomm x y ↔ ¬ ExceedsComm x y := by
+  constructor
+  · rintro ⟨z, hz, hzx⟩ ⟨z', hz', hz'x⟩
+    exact hzx (sq_inj (add_left_cancel (hz.trans hz'.symm)) ▸ hz'x)
+  · obtain ⟨z, hz⟩ := Length.exceeds h
+    exact fun hn => ⟨z, hz, fun hc => hn ⟨z, hz, hc⟩⟩
 
 end Elements.Book10

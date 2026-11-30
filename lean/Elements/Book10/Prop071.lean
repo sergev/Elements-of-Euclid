@@ -1,4 +1,14 @@
-import Elements.Book10.Prop070
+import Elements.Book10.Lemmas
+import Elements.Book10.Model
+import Elements.Book10.Prop013
+import Elements.Book10.Prop019
+import Elements.Book10.Prop020
+import Elements.Book10.Prop022
+import Elements.Book10.Prop036
+import Elements.Book10.Prop054
+import Elements.Book10.Prop055
+import Elements.Book10.Prop057
+import Elements.Book10.Prop058
 
 namespace Elements.Book10
 
@@ -9,12 +19,8 @@ variable {ρ : Length}
 /-- The square on the greater of two unequal lines exceeds that on the lesser by the
 square on a line commensurable or incommensurable in length with the greater [Prop. 10.13
 lem.]. -/
-theorem exceeds_cases {x y : Length} (h : y < x) : ExceedsComm x y ∨
-    ExceedsIncomm x y := by
-  obtain ⟨z, hz⟩ := Length.exceeds h
-  by_cases hc : Commensurable z x
-  · exact Or.inl ⟨z, hz, hc⟩
-  · exact Or.inr ⟨z, hz, hc⟩
+theorem exceeds_cases {x y : Length} (h : y < x) : ExceedsComm x y ∨ ExceedsIncomm x y :=
+  (em _).imp_right (exceedsIncomm_iff h).mpr
 
 /-- When a rational and a medial area are added together, the square root `z` of the whole
 is a binomial, or a first bimedial, or a major line, or the square root of a rational plus

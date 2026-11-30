@@ -1,4 +1,7 @@
-import Elements.Book10.Prop080
+import Elements.Book10.Model
+import Elements.Book10.Prop036
+import Elements.Book10.Prop044
+import Elements.Book10.Prop079
 
 namespace Elements.Book10
 
@@ -14,8 +17,7 @@ apotome; only one line can be attached to it [Prop. 10.79]. The argument of 10.8
 theorem medial_sub_medial_eq {S S' A A' : Area} (hS : MedialArea ρ S)
     (hS' : MedialArea ρ S') (hA : MedialArea ρ A) (hA' : MedialArea ρ A')
     (hi : ¬ Commensurable S A) (hi' : ¬ Commensurable S' A') (hlt : A < S)
-      (hlt' : A' < S')
-    (h : S + A' = S' + A) : S = S' := by
+    (hlt' : A' < S') (h : S + A' = S' + A) : S = S' := by
   obtain ⟨a, ha⟩ := Area.apply ρ S
   obtain ⟨b, hb⟩ := Area.apply ρ A
   obtain ⟨a', ha'⟩ := Area.apply ρ S'
@@ -47,8 +49,8 @@ theorem proposition_81 {l x y x' y' : Length} (h : SecondBimedialTerms ρ x y)
   obtain ⟨hx', -, hxy', hr', hyx'⟩ := h'
   -- the squares and twice the rectangles, medial and incommensurable, applied to a
   -- rational line, leave the same apotome as breadth [Props. 2.7, 10.22, 10.73, 10.79]
-  have h₂ := medial_sub_medial_eq (proposition_23_corollary hx (proposition_15.1 hxy.1).1)
-    (proposition_23_corollary hx' (proposition_15.1 hxy'.1).1) hr.twice hr'.twice
+  have h₂ := medial_sub_medial_eq (hx.squares hxy.1)
+    (hx'.squares hxy'.1) hr.twice hr'.twice
     hxy.squares_twice_rect hxy'.squares_twice_rect (twice_rect_lt_squares hyx)
     (twice_rect_lt_squares hyx') (squares_sub_eq hl hl')
   exact eq_of_squares_eq_sub hl hl' h₂

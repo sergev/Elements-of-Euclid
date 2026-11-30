@@ -1,4 +1,8 @@
-import Elements.Book10.Prop018
+import Elements.Book10.Lemmas
+import Elements.Book10.Model
+import Elements.Book10.Prop009
+import Elements.Book10.Prop011
+import Elements.Book10.Prop012
 
 namespace Elements.Book10
 
@@ -23,13 +27,13 @@ theorem Rational.of_sq {x : Length} (h : RationalArea ρ (sq x)) : Rational ρ x
 /-- Rational areas are commensurable [Prop. 10.12]. -/
 theorem RationalArea.comm {A B : Area} (hA : RationalArea ρ A) (hB : RationalArea ρ B) :
     Commensurable A B :=
-  proposition_12 Area.divisible hA hB
+  proposition_12 hA hB
 
 /-- An area commensurable with a rational area is rational [Def. 10.4, Prop. 10.12]. -/
 theorem RationalArea.of_comm {A B : Area} (hA : RationalArea ρ A) (h : Commensurable B A)
     :
     RationalArea ρ B :=
-  proposition_12 Area.divisible h hA.symm
+  proposition_12 h hA.symm
 
 /-- An area incommensurable with a rational area is irrational [Def. 10.4]. -/
 theorem RationalArea.not_of_not_comm {A B : Area} (hA : RationalArea ρ A)
@@ -45,15 +49,15 @@ theorem Rational.inSquare_of {x y : Length} (hx : Rational ρ x) (hy : Rational 
 10.9 corr., 10.12]. -/
 theorem Rational.of_comm {x y : Length} (hx : Rational ρ x) (h : Commensurable y x) :
     Rational ρ y :=
-  hx.elim (fun hxρ => Or.inl (proposition_12 Length.divisible h hxρ.symm))
-    (fun hxρ => Or.inr (proposition_12 Area.divisible (proposition_9_corollary h)
+  hx.elim (fun hxρ => Or.inl (proposition_12 h hxρ.symm))
+    (fun hxρ => Or.inr (proposition_12 (proposition_9_corollary h)
       hxρ.symm))
 
 /-- A line commensurable in square with a rational line is rational [Def. 10.3, Prop.
 10.12]. -/
 theorem Rational.of_inSquare {x y : Length} (hx : Rational ρ x)
     (h : CommensurableInSquare y x) : Rational ρ y :=
-  Or.inr (proposition_12 Area.divisible h hx.sq_rational.symm)
+  Or.inr (proposition_12 h hx.sq_rational.symm)
 
 /-- The rectangle contained by rational lines commensurable in length is rational. -/
 theorem proposition_19 {x y : Length} (hx : Rational ρ x) (_hy : Rational ρ y)
@@ -63,7 +67,7 @@ theorem proposition_19 {x y : Length} (hx : Rational ρ x) (_hy : Rational ρ y)
   -- 10.11]
   have h₁ : Proportion (sq x) (rect y x) x y := rect_proportion x y x
   rw [rect_comm] at h₁
-  have h₂ := (proposition_11 h₁.symm Length.divisible Area.divisible).1 h
+  have h₂ := (proposition_11 h₁.symm).1 h
   exact hx.sq_rational.of_comm h₂.symm
 
 end Elements.Book10

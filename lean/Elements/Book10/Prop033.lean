@@ -1,3 +1,11 @@
+import Elements.Book10.Lemmas
+import Elements.Book10.Model
+import Elements.Book10.Prop011
+import Elements.Book10.Prop017
+import Elements.Book10.Prop018
+import Elements.Book10.Prop019
+import Elements.Book10.Prop023
+import Elements.Book10.Prop030
 import Elements.Book10.Prop032
 
 namespace Elements.Book10
@@ -26,22 +34,23 @@ theorem figure_33 {l a : Length} (hal : a < l) :
   subst hp
   exact ⟨p, x, y, u, v, hh, hxy, hr, h₁, h₂, hl, h₄⟩
 
-/-- Of two unequal lines with conditions that do not depend on their order, the greater
-can be named first. -/
-theorem exists_ordered {P : Length → Length → Prop} (hP : ∀ {x y}, P x y → P y x)
-    {u v : Length} (h : P u v) (hne : u ≠ v) : ∃ x y, P x y ∧ y < x := by
-  rcases lt_or_gt_of_ne hne with hlt | hlt
-  · exact ⟨v, u, hP h, hlt⟩
-  · exact ⟨u, v, h, hlt⟩
+/-- Lines incommensurable in square are unequal, and the greater can be named first: a
+condition on the sum of their squares and their rectangle does not depend on the order. -/
+theorem exists_ordered {P : Area → Area → Prop} {u v : Length}
+    (h : ¬ CommensurableInSquare u v) (hP : P (sq u + sq v) (rect u v)) :
+    ∃ x y, ¬ CommensurableInSquare x y ∧ P (sq x + sq y) (rect x y) ∧ y < x := by
+  rcases lt_trichotomy v u with hlt | rfl | hlt
+  · exact ⟨u, v, h, hP, hlt⟩
+  · exact absurd (Commensurable.refl _) h
+  · exact ⟨v, u, fun h' => h h'.symm, by rwa [add_comm, rect_comm], hlt⟩
 
 /-- In the figure, if `x` and `y` are incommensurable in length, the squares on `u` and
 `v` are incommensurable [Props. 6.1, 10.11]. -/
 theorem figure_33_incomm {l x y u v : Length} (hu : rect l x = sq u)
-    (hv : rect l y = sq v)
-    (hxy : ¬ Commensurable x y) : ¬ CommensurableInSquare u v := by
+    (hv : rect l y = sq v) (hxy : ¬ Commensurable x y) : ¬ CommensurableInSquare u v := by
   have h := rect_proportion' x y l
   rw [hu, hv] at h
-  exact (proposition_11 h.symm Length.divisible Area.divisible).2 hxy
+  exact (proposition_11 h.symm).2 hxy
 
 /-- In the figure, the rectangle contained by `l` and `a` is double that contained by `l`
 and `h`, and commensurable with it [Props. 2.1, 10.6]. -/
@@ -66,12 +75,8 @@ theorem proposition_33 : ∃ x y, MajorTerms ρ x y := by
   -- `l`, `h` [Prop. 10.23 corr.], which is that contained by `u`, `v` [Prop. 10.32 lem.]
   have h₃ : MedialArea ρ (rect u v) :=
     hrect ▸ proposition_23_corollary ⟨l, a, hl, ha, hla, rfl⟩ (figure_33_double hh).symm
-  refine exists_ordered (P := fun x y => ¬ CommensurableInSquare x y ∧
-    RationalArea ρ (sq x + sq y) ∧ MedialArea ρ (rect x y)) ?_ ⟨h₁, h₂, h₃⟩ ?_ |>.imp
-    fun x ⟨y, h, hyx⟩ => ⟨y, h.1, h.2.1, h.2.2, hyx⟩
-  · rintro x y ⟨h₁, h₂, h₃⟩
-    exact ⟨fun h => h₁ h.symm, add_comm (sq x) _ ▸ h₂, rect_comm x y ▸ h₃⟩
-  · rintro rfl
-    exact h₁ (Commensurable.refl _)
+  obtain ⟨x, y, h, ⟨h₂, h₃⟩, hyx⟩ :=
+    exists_ordered h₁ (P := fun S R => RationalArea ρ S ∧ MedialArea ρ R) ⟨h₂, h₃⟩
+  exact ⟨x, y, h, h₂, h₃, hyx⟩
 
 end Elements.Book10

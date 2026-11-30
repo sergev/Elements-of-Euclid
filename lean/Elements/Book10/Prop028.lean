@@ -1,5 +1,12 @@
+import Elements.Book7.Definitions
 import Elements.Book9.Prop01
 import Elements.Book9.Prop02
+import Elements.Book10.Lemmas
+import Elements.Book10.Model
+import Elements.Book10.Prop006
+import Elements.Book10.Prop010
+import Elements.Book10.Prop019
+import Elements.Book10.Prop023
 import Elements.Book10.Prop027
 
 namespace Elements.Book10
@@ -8,47 +15,6 @@ open Elements.Book5 Elements.Book7 Number
 
 variable {ρ : Length}
 
-/-- A number between the squares on `k` and `k + 1` is not square: the side would fall
-between `k` and `k + 1`, and the unit would be divided. -/
-theorem not_square_of_between {a k : ℕ} (h₁ : k * k < a) (h₂ : a < (k + 1) * (k + 1)) :
-    ¬ SquareNumber a := by
-  rintro ⟨p, -, rfl⟩
-  rcases Nat.lt_or_ge k p with h | h
-  · exact absurd (Nat.mul_le_mul h h) (not_le.mpr h₂)
-  · exact absurd (Nat.mul_le_mul h h) (not_le.mpr h₁)
-
-/-- Numbers `a`, `b`, one square and the other not, do not have the ratio of a square
-number to a square number [Prop. 8.24]. -/
-theorem not_square_ratio_of {a b : ℕ+}
-    (h : (SquareNumber a ∧ 1 < (b : ℕ) ∧ ¬ SquareNumber b) ∨
-    (SquareNumber b ∧ 1 < (a : ℕ) ∧ ¬ SquareNumber a)) :
-    ¬ ∃ c d : ℕ+, Proportion (a : Number) (b : Number) ((c : Number) * c)
-      ((d : Number) * d) := by
-  rintro ⟨c, d, h'⟩
-  have h'' := number_proportion_iff.mp h'
-  simp only [val_coe, val_mul] at h''
-  rcases h with ⟨ha, hb, hnb⟩ | ⟨hb, ha, hna⟩
-  · exact hnb (Elements.Book8.proposition_24 c.pos d.pos hb h'' ha)
-  · exact hna (Elements.Book8.proposition_24 d.pos c.pos ha h''.inv hb)
-
-/-- Numbers are proportional when the product of the outer is the product of the middle,
-checked by multiplying. -/
-theorem number_proportion {a b c d : ℕ+} (h : (a : ℕ) * d = b * c) :
-    Proportion (a : Number) (b : Number) (c : Number) (d : Number) :=
-  proportion_iff_mul.mpr (by
-    show ((a : ℕ) : ℝ) * (d : ℕ) = (b : ℕ) * (c : ℕ)
-    exact_mod_cast h)
-
-/-- Lines whose squares are as two numbers not as a square number to a square number are
-commensurable in square only [Props. 10.6, 10.9]. -/
-theorem inSquareOnly_of_ratio {a b : Length} {m n : ℕ+}
-    (h : Proportion (m : Number) (n : Number) (sq a) (sq b))
-    (hns : ¬ ∃ c d : ℕ+, Proportion (m : Number) (n : Number) ((c : Number) * c)
-      ((d : Number) * d)) : InSquareOnly a b :=
-  ⟨proposition_6 h.symm (Area.divisible _ _), fun hc => hns (by
-    obtain ⟨c, d, h'⟩ := proposition_9.mp hc
-    exact ⟨c, d, Elements.Book5.proposition_11 h h'⟩)⟩
-
 /-- Three rational lines commensurable in square only, `ρ` and two others: their squares
 as `16`, `12`, `6` [Prop. 10.6 corr.]. Euclid lays them down without saying how. -/
 theorem exists_three_inSquareOnly (ρ : Length) :
@@ -56,21 +22,16 @@ theorem exists_three_inSquareOnly (ρ : Length) :
       InSquareOnly ρ c := by
   obtain ⟨-, b, -, hb⟩ := proposition_6_corollary 4 3 ρ
   obtain ⟨-, c, -, hc⟩ := proposition_6_corollary 4 2 b
-  have sq4 : SquareNumber ((4 : ℕ+) : ℕ) := ⟨2, by decide, rfl⟩
-  have sq16 : SquareNumber ((16 : ℕ+) : ℕ) := ⟨4, by decide, rfl⟩
-  have hab := inSquareOnly_of_ratio hb (not_square_ratio_of (Or.inl ⟨sq4, by decide,
-    not_square_of_between (k := 1) (by decide) (by decide)⟩))
-  have hbc := inSquareOnly_of_ratio hc (not_square_ratio_of (Or.inl ⟨sq4, by decide,
-    not_square_of_between (k := 1) (by decide) (by decide)⟩))
+  have hab := inSquareOnly_of_ratio hb (not_square_ratio_left 2 1)
+  have hbc := inSquareOnly_of_ratio hc (not_square_ratio_left 2 1)
   -- as `16` to `12`, so `4` to `3`, and as `12` to `6`, so `4` to `2`: via equality
   -- [Prop. 5.22]
   have h₁ : Proportion ((16 : ℕ+) : Number) ((12 : ℕ+) : Number) (sq ρ) (sq b) :=
-    Elements.Book5.proposition_11 (number_proportion (by decide)) hb
+    Elements.Book5.proposition_11 number_proportion hb
   have h₂ : Proportion ((12 : ℕ+) : Number) ((6 : ℕ+) : Number) (sq b) (sq c) :=
-    Elements.Book5.proposition_11 (number_proportion (by decide)) hc
+    Elements.Book5.proposition_11 number_proportion hc
   have hac := inSquareOnly_of_ratio (Elements.Book5.proposition_22' h₁ h₂)
-    (not_square_ratio_of (Or.inl ⟨sq16, by decide,
-      not_square_of_between (k := 2) (by decide) (by decide)⟩))
+    (not_square_ratio_left 4 2)
   have hbr : Rational ρ b := Rational.of_inSquare (Rational.self ρ) hab.1.symm
   exact ⟨b, c, hbr, Rational.of_inSquare hbr hbc.1.symm, hab, hbc, hac⟩
 

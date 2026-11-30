@@ -1,4 +1,11 @@
-import Elements.Book10.Prop010
+import Elements.Book7.Definitions
+import Elements.Book7.Lemmas
+import Elements.Book8.Definitions
+import Elements.Book8.Prop04
+import Elements.Book10.Lemmas
+import Elements.Book10.Model
+import Elements.Book10.Prop005
+import Elements.Book10.Prop006
 
 namespace Elements.Book10
 
@@ -29,7 +36,7 @@ variable {M : Type*} [Magnitude M]
 
 /-- Magnitudes commensurable with the same magnitude are commensurable with one another.
 Through 10.6, the magnitudes divided into equal parts. -/
-theorem proposition_12 (hM : Divisible M) {a b c : M} (ha : Commensurable a c)
+theorem proposition_12 [Divisible M] {a b c : M} (ha : Commensurable a c)
     (hb : Commensurable b c) : Commensurable a b := by
   -- `a` has to `c` the ratio of a number `D` to a number `E`, and `c` to `b` that of `F`
   -- to `G` [Prop. 10.5]
@@ -42,6 +49,6 @@ theorem proposition_12 (hM : Divisible M) {a b c : M} (ha : Commensurable a c)
   have h₄ := Elements.Book5.proposition_11 h₂ hKL
   -- via equality, as `a` is to `b`, so `H` to `L` [Prop. 5.22]: they are commensurable
   -- [Prop. 10.6]
-  exact proposition_6 (Elements.Book5.proposition_22' h₃ h₄) (hM a H)
+  exact proposition_6 (Elements.Book5.proposition_22' h₃ h₄)
 
 end Elements.Book10

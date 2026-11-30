@@ -1,3 +1,11 @@
+import Elements.Book10.Lemmas
+import Elements.Book10.Model
+import Elements.Book10.Prop009
+import Elements.Book10.Prop011
+import Elements.Book10.Prop019
+import Elements.Book10.Prop021
+import Elements.Book10.Prop023
+import Elements.Book10.Prop027
 import Elements.Book10.Prop066
 
 namespace Elements.Book10
@@ -14,8 +22,7 @@ theorem rect_comm_of_terms {x y x' y' : Length} (hp : Proportion x y x' y')
     (hx : Commensurable x x') : Commensurable (rect x y) (rect x' y') := by
   have h₁ := Elements.Book5.proposition_11 (proposition_21_lemma x y).1.symm
     (Elements.Book5.proposition_11 hp (proposition_21_lemma x' y').1)
-  exact (proposition_11 (Elements.Book5.proposition_16 h₁) Area.divisible
-    Area.divisible).1 (proposition_9_corollary hx)
+  exact (proposition_11 (Elements.Book5.proposition_16 h₁)).1 (proposition_9_corollary hx)
 
 theorem medial_of_comm {a a' : Length} (ha : Medial ρ a) (h : Commensurable a a') :
     Medial ρ a' :=

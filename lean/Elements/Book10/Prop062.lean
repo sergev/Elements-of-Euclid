@@ -1,4 +1,9 @@
-import Elements.Book10.Prop061
+import Elements.Book10.Prop017
+import Elements.Book10.Prop019
+import Elements.Book10.Prop022
+import Elements.Book10.Prop036
+import Elements.Book10.Prop054
+import Elements.Book10.Prop060
 
 namespace Elements.Book10
 
@@ -18,7 +23,7 @@ theorem proposition_62_terms {r x y : Length} (hr : Rational ρ r)
   -- the squares and twice the rectangle are medial: `k₁ + k₂` and `h + h` are rational,
   -- incommensurable in length with `r` [Prop. 10.22]
   obtain ⟨her, heρ⟩ :=
-    proposition_22' (proposition_23_corollary hx (proposition_15.1 hxy.1).1) hr hs
+    proposition_22' (hx.squares hxy.1) hr hs
   obtain ⟨hdr, hdρ⟩ := proposition_22' hR.twice hr h2
   -- the squares are incommensurable with twice the rectangle [Prop. 10.36], so the
   -- breadths [Props. 6.1, 10.11]

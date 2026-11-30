@@ -1,5 +1,4 @@
 import Elements.Book5.Plane
-import Elements.Book7.Definitions
 
 /-
 Defs. 10.1–10.4, and the medial line of Prop. 10.21: commensurable, commensurable in
@@ -77,8 +76,6 @@ theorem val_pos (a : Number) : 0 < val a := PNat.pos _
 
 theorem val_lt {a b : Number} : val a < val b ↔ a < b := PNat.coe_lt_coe _ _
 
-theorem val_le {a b : Number} : val a ≤ val b ↔ a ≤ b := PNat.coe_le_coe _ _
-
 theorem ext {a b : Number} (h : val a = val b) : a = b := toPNat_injective (PNat.eq h)
 
 theorem val_inj {a b : Number} : val a = val b ↔ a = b := ⟨ext, congrArg val⟩
@@ -111,6 +108,11 @@ theorem mult_val (m : ℕ+) (n : Number) : val (m • n) = m * val n := by
 theorem mult_unit (m : ℕ+) : m • unit = m := ext (by rw [mult_val]; exact Nat.mul_one _)
 
 end Number
+
+/-- "The ratio which a square number has to a square number" (10.9): `a` is to `b` as
+the square of some number to the square of some number. -/
+def SquareRatio (a b : M) : Prop :=
+  ∃ c d : ℕ+, Proportion a b ((c : Number) * c) ((d : Number) * d)
 
 /-! Lines and areas: positive reals (`Elements/Book5/Plane.lean`). -/
 

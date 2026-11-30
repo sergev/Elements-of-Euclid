@@ -1,4 +1,9 @@
-import Elements.Book10.Prop064
+import Elements.Book10.Prop018
+import Elements.Book10.Prop019
+import Elements.Book10.Prop022
+import Elements.Book10.Prop036
+import Elements.Book10.Prop054
+import Elements.Book10.Prop060
 
 namespace Elements.Book10
 
@@ -22,7 +27,7 @@ theorem proposition_65_terms {r x y : Length} (hr : Rational ρ r)
   obtain ⟨hdr, hdρ⟩ := proposition_22' hR.twice hr h2
   have hed : ¬ Commensurable (k₁ + k₂) (h + h) := by
     rw [← rect_commensurable_iff r, hs, h2]
-    exact fun h' => hi (proposition_12 Area.divisible h' (twice_commensurable _).symm)
+    exact incomm_twice hi
   have hk₁₂ : ¬ Commensurable k₁ k₂ := by
     rw [← rect_commensurable_iff r, h₁, h₂]; exact hxy
   exact ⟨k₁ + k₂, h + h, ⟨⟨her, hdr, ⟨her.inSquare_of hdr, hed⟩, hlt⟩,

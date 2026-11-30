@@ -1,3 +1,10 @@
+import Elements.Book10.Lemmas
+import Elements.Book10.Model
+import Elements.Book10.Prop012
+import Elements.Book10.Prop013
+import Elements.Book10.Prop015
+import Elements.Book10.Prop017
+import Elements.Book10.Prop019
 import Elements.Book10.Prop054
 
 namespace Elements.Book10
@@ -13,7 +20,7 @@ theorem construction_medial {r x x₁ m : Length} (hr : Rational ρ r) (hx : Rat
     (h₁x : Commensurable x₁ x) (hxr : ¬ Commensurable x r) (hm : sq m = rect r x₁) :
     Medial ρ m := show MedialArea ρ (sq m) by
   rw [hm]; exact medial_rect hr (hx.of_comm h₁x)
-    (proposition_13 Length.divisible h₁x.symm hxr)
+    (proposition_13 h₁x.symm hxr)
 
 /-- The terms of 10.55: the terms `x > y` of a second binomial, applied to a rational line
 `r`, give terms `m > n` of a first bimedial, the squares on them the rectangle contained
@@ -34,7 +41,7 @@ theorem proposition_55_terms {r x y : Length} (hr : Rational ρ r)
   have h₁x : Commensurable x₁ x := hx₁₂ ▸ (proposition_15.1 h₁).1.symm
   have h₂x : Commensurable x₂ x := hx₁₂ ▸ (proposition_15.1 h₁).2.symm
   have hxr : ¬ Commensurable x r := fun h' => hxy.2
-    (proposition_12 Length.divisible h' hyr)
+    (proposition_12 h' hyr)
   -- so the rectangles contained by `r` and `x₁`, `x₂`, the squares on `m`, `n`, are
   -- medial [Prop. 10.21]: `m`, `n` are medial
   have hmm := construction_medial hr hx h₁x hxr hm
@@ -45,7 +52,7 @@ theorem proposition_55_terms {r x y : Length} (hr : Rational ρ r)
   -- `f` is commensurable with `y`, so with `r`, and rational: the rectangle contained by
   -- `m`, `n`, that contained by `r`, `f`, is rational [Prop. 10.19]
   have hfr : Commensurable f r :=
-    proposition_12 Length.divisible (hf ▸ (double_commensurable f).symm) hyr.symm
+    proposition_12 (hf ▸ (double_commensurable f).symm) hyr.symm
   have hrect : RationalArea ρ (rect m n) := hmn ▸ proposition_19 hr
     (hr.of_comm hfr) hfr.symm
   -- `m`, `n` are incommensurable in length, as in 10.54: `m + n` is a first bimedial

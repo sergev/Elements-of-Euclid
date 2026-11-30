@@ -1,4 +1,10 @@
-import Elements.Book10.Prop074
+import Elements.Book10.Lemmas
+import Elements.Book10.Model
+import Elements.Book10.Prop019
+import Elements.Book10.Prop020
+import Elements.Book10.Prop036
+import Elements.Book10.Prop044
+import Elements.Book10.Prop073
 
 namespace Elements.Book10
 
@@ -36,7 +42,7 @@ theorem proposition_75 {l x y : Length} (hx : Medial ρ x) (_hy : Medial ρ y)
   -- the squares are medial, and twice the rectangle, and they are incommensurable: twice
   -- the rectangle taken from the squares leaves the square on `l` [Prop. 2.7], irrational
   have h₁ : MedialArea ρ (sq x + sq y) :=
-    proposition_23_corollary hx (proposition_15.1 h.1).1
+    hx.squares h.1
   have h₂ := medial_sub_medial h₁ hr.twice h.squares_twice_rect (sq_add_sq_of_sub hl).symm
   exact fun h' => h₂ h'.sq_rational
 

@@ -1,4 +1,10 @@
-import Elements.Book10.Prop069
+import Elements.Book10.Lemmas
+import Elements.Book10.Model
+import Elements.Book10.Prop012
+import Elements.Book10.Prop023
+import Elements.Book10.Prop066
+import Elements.Book10.Prop067
+import Elements.Book10.Prop068
 
 namespace Elements.Book10
 
@@ -15,7 +21,7 @@ theorem twoMedialTerms_transfers : Transfers (TwoMedialTerms ρ) :=
     have hr := rect_comm_of_terms hp hx
     refine ⟨notInSquare_of_terms hp h₁, proposition_23_corollary h₂ hs.symm,
       proposition_23_corollary h₃ hr.symm, fun h' => h₄ ?_, lt_of_proportion hp h₅⟩
-    exact proposition_12 Area.divisible (proposition_12 Area.divisible hs h'.symm) hr
+    exact proposition_12 (proposition_12 hs h'.symm) hr
 
 /-- A line commensurable in length with the square root of two medial areas is the square
 root of two medial areas. -/

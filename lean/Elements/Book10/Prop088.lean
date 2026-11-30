@@ -1,4 +1,4 @@
-import Elements.Book10.Prop087
+import Elements.Book10.Prop051
 
 namespace Elements.Book10
 

@@ -1,4 +1,9 @@
-import Elements.Book10.Prop026
+import Elements.Book10.Lemmas
+import Elements.Book10.Model
+import Elements.Book10.Prop010
+import Elements.Book10.Prop011
+import Elements.Book10.Prop019
+import Elements.Book10.Prop023
 
 namespace Elements.Book10
 
@@ -10,12 +15,11 @@ variable {ρ : Length}
 so are the last two [Props. 6.22, 10.11]. -/
 theorem InSquareOnly.of_proportion {a b c d : Length} (h : Proportion a b c d)
     (hab : InSquareOnly a b) : InSquareOnly c d :=
-  ⟨(proposition_11 (proportion_sq.mp h) Area.divisible Area.divisible).1 hab.1,
-    (proposition_11 h Length.divisible Length.divisible).2 hab.2⟩
+  ⟨(proposition_11 (proportion_sq.mp h)).1 hab.1,
+    (proposition_11 h).2 hab.2⟩
 
 /-- Rational lines commensurable in square only, `ρ` and another [Prop. 10.10]. -/
-theorem exists_inSquareOnly (ρ : Length) :
-    ∃ b, Rational ρ b ∧ InSquareOnly ρ b := by
+theorem exists_inSquareOnly (ρ : Length) : ∃ b, Rational ρ b ∧ InSquareOnly ρ b := by
   obtain ⟨b, -, hb, -⟩ := proposition_10 ρ
   exact ⟨b, Or.inr hb.1.symm, hb⟩
 

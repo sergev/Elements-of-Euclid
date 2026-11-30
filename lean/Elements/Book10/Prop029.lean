@@ -1,3 +1,10 @@
+import Elements.Book7.Definitions
+import Elements.Book10.Lemmas
+import Elements.Book10.Model
+import Elements.Book10.Prop006
+import Elements.Book10.Prop009
+import Elements.Book10.Prop010
+import Elements.Book10.Prop019
 import Elements.Book10.Prop028
 
 namespace Elements.Book10
@@ -38,16 +45,14 @@ the greater. -/
 theorem proposition_29 : ∃ x y, BinomialTerms ρ x y ∧ ExceedsComm x y := by
   -- two square numbers `16` and `4`, their difference `12` not square [Prop. 10.28 lem.
   -- I, with `6` and `2`, not similar plane numbers]
-  have h₁ := (proposition_28_lemma_1 (a := 6) (b := 2) (d := 2) rfl).1
-  have h12 : ¬ SquareNumber 12 := not_square_of_between (k := 3) (by decide) (by decide)
   -- let the rational `a` be laid down, and let it be contrived that as `16` is to `12`,
   -- so the square on `a` to the square on `f` [Prop. 10.6 corr.]
   obtain ⟨-, f, -, hf⟩ := proposition_6_corollary (4 + 12) 12 ρ
   -- the squares are commensurable [Prop. 10.6], so `f` is rational; `16` is not to `12`
   -- as a square number to a square number, so `a`, `f` are incommensurable in length
   -- [Prop. 10.9]
-  have haf := inSquareOnly_of_ratio hf (not_square_ratio_of (Or.inl
-    ⟨⟨4, by decide, by rw [← h₁]; rfl⟩, by decide, h12⟩))
+  have haf := inSquareOnly_of_ratio hf (not_square_ratio_left 4 3
+    (ha := (proposition_28_lemma_1 (a := 6) (b := 2) (d := 2) rfl).1))
   have hfr : Rational ρ f := Rational.of_inSquare (Rational.self ρ) haf.1.symm
   -- via conversion, as `16` is to `4`, so the square on `a` to the square on `g`, the
   -- line by which the square on `a` exceeds the square on `f` [Props. 5.19 corr., 3.31,

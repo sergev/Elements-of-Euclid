@@ -1,4 +1,13 @@
-import Elements.Book10.Prop062
+import Elements.Book10.Lemmas
+import Elements.Book10.Model
+import Elements.Book10.Prop012
+import Elements.Book10.Prop018
+import Elements.Book10.Prop019
+import Elements.Book10.Prop020
+import Elements.Book10.Prop022
+import Elements.Book10.Prop036
+import Elements.Book10.Prop054
+import Elements.Book10.Prop060
 
 namespace Elements.Book10
 
@@ -20,7 +29,7 @@ theorem proposition_63_terms {r x y : Length} (hr : Rational ρ r) (h : MajorTer
   obtain ⟨her, heρ⟩ := proposition_20 hr hS hs
   obtain ⟨hdr, hdρ⟩ := proposition_22' hR.twice hr h2
   have hed : ¬ Commensurable (k₁ + k₂) (h + h) :=
-    fun h' => hdρ (proposition_12 Length.divisible h'.symm heρ.symm)
+    fun h' => hdρ (proposition_12 h'.symm heρ.symm)
   -- `k₁`, `k₂` are incommensurable, as the squares [Props. 6.1, 10.11]: the square on
   -- `k₁ + k₂` exceeds that on `h + h` by the square on a line incommensurable with it
   -- [Prop. 10.18]

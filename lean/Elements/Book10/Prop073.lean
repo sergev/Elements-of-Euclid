@@ -1,4 +1,7 @@
-import Elements.Book10.Prop072
+import Elements.Book10.Model
+import Elements.Book10.Prop016
+import Elements.Book10.Prop019
+import Elements.Book10.Prop036
 
 namespace Elements.Book10
 
@@ -33,7 +36,7 @@ theorem proposition_73 {l x y : Length} (hx : Rational ρ x) (_hy : Rational ρ 
   -- remaining square on `l` [Props. 2.7, 10.13, 10.16]; they are rational, so the square
   -- on `l` is irrational, and `l` [Def. 10.4]
   have h₁ := squares_incomm_sq_sub hl h.squares_twice_rect
-  exact fun h' => (hx.sq_rational.of_comm (proposition_15.1 h.1).1).not_of_not_comm h₁
+  exact fun h' => (hx.squares h.1).not_of_not_comm h₁
     h'.sq_rational
 
 end Elements.Book10

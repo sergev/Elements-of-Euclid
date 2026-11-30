@@ -1,3 +1,5 @@
+import Elements.Book10.Lemmas
+import Elements.Book10.Model
 import Elements.Book10.Prop005
 
 namespace Elements.Book10
@@ -18,13 +20,13 @@ theorem proportion_parts (m n : ℕ+) (c : M) :
 /--
 If two magnitudes have to one another the ratio which a number has to a number, they are
 commensurable. Euclid divides `a` into as many equal parts as there are units in `m`: for
-lines, Prop. 6.9 (`Length.part`); for magnitudes of any kind, a hypothesis.
+lines, Prop. 6.9 (`Length.part`); for magnitudes of any kind, the hypothesis `Divisible`.
 -/
-theorem proposition_6 {a b : M} {m n : ℕ+} (h : Proportion a b (m : Number) (n : Number))
-    (hpart : ∃ c, a = m • c) : Commensurable a b := by
+theorem proposition_6 [Divisible M] {a b : M} {m n : ℕ+}
+    (h : Proportion a b (m : Number) (n : Number)) : Commensurable a b := by
   -- let `a` be divided into `m` equal parts, `c` one of them, and `f` be `c` taken `n`
   -- times
-  obtain ⟨c, rfl⟩ := hpart
+  obtain ⟨c, rfl⟩ := Divisible.part a m
   -- via equality, as `a` is to `f`, so `m` to `n` [Prop. 5.22]
   have h₁ := proportion_parts m n c
   -- so as `a` is to `b`, so to `f` [Prop. 5.11]: `b` is equal to `f` [Prop. 5.9]

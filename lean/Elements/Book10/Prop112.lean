@@ -1,3 +1,12 @@
+import Elements.Book10.Lemmas
+import Elements.Book10.Model
+import Elements.Book10.Prop011
+import Elements.Book10.Prop012
+import Elements.Book10.Prop015
+import Elements.Book10.Prop019
+import Elements.Book10.Prop020
+import Elements.Book10.Prop027
+import Elements.Book10.Prop066
 import Elements.Book10.Prop111
 
 namespace Elements.Book10
@@ -49,26 +58,24 @@ theorem proposition_112 {a x y f : Length} (ha : Rational ρ a) (h : BinomialTer
   -- 10.11]; and as the square on `h + p` is to that on `p`, so `h + p` to `q` [Def. 5.9]:
   -- `h + p` is commensurable with `q` [Prop. 10.11], and so `g = h + f` with `q` [Prop.
   -- 10.15]
-  have h₅ := (proposition_11 (proportion_sq.mp (Elements.Book5.proposition_11 h₃ h₄.symm))
-    Area.divisible Area.divisible).1 hxy.1
+  have h₅ := (proposition_11 (proportion_sq.mp (Elements.Book5.proposition_11 h₃ h₄.symm))).1 hxy.1
   obtain ⟨e, he₁, he₂⟩ := squaredRatio_sq (h + (f + q)) (f + q)
   have hqe : e = q := Elements.Book5.proposition_9'
     (Elements.Book5.proposition_11 he₁.symm h₄)
   subst hqe
-  have h₆ := (proposition_11 he₂ Area.divisible Length.divisible).1 h₅
+  have h₆ := (proposition_11 he₂).1 h₅
   rw [← add_assoc, add_comm (h + f) e] at h₆
   have hqg : Commensurable e (h + f) := proposition_15.2 h₆
   -- the rectangle contained by `y`, `g` is rational, so `g` is rational, commensurable
   -- with `y` [Prop. 10.20]; and so `q` [Def. 10.3, Prop. 10.12]
   rw [add_comm h f, hh] at hqg
   obtain ⟨hgr, hgy⟩ := proposition_20 hy ha.sq_rational hg
-  have hqy : Commensurable e y := proposition_12 Length.divisible hqg hgy.symm
+  have hqy : Commensurable e y := proposition_12 hqg hgy.symm
   have hqr : Rational ρ e := hy.of_comm hqy
   -- as `x` is to `y`, so `p` to `q`: they are commensurable in square only [Prop. 10.11],
   -- `p` is rational; and `x` is commensurable with `p` [Props. 5.16, 10.11]
   have hpq := hxy.of_proportion h₃
-  have hxp := (proposition_11 (Elements.Book5.proposition_16 h₃).symm Length.divisible
-    Length.divisible).1 hqy.symm
+  have hxp := (proposition_11 (Elements.Book5.proposition_16 h₃).symm).1 hqy.symm
   -- `f` is the apotome of `p`, `q`, of the same order as the binomial [Props. 10.14,
   -- 10.12, 10.13]
   refine ⟨f + e, e, rfl, ⟨hqr.of_inSquare hpq.1, hqr, hpq, Magnitude.lt_add' f e⟩,

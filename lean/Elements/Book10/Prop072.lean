@@ -1,3 +1,10 @@
+import Elements.Book10.Lemmas
+import Elements.Book10.Model
+import Elements.Book10.Prop019
+import Elements.Book10.Prop022
+import Elements.Book10.Prop054
+import Elements.Book10.Prop056
+import Elements.Book10.Prop059
 import Elements.Book10.Prop071
 
 namespace Elements.Book10
@@ -9,8 +16,7 @@ variable {ρ : Length}
 /-- When two medial areas incommensurable with one another are added together, the square
 root `z` of the whole is a second bimedial, or the square root of two medial areas. -/
 theorem proposition_72 {A B : Area} {z : Length} (hA : MedialArea ρ A)
-    (hB : MedialArea ρ B)
-    (hi : ¬ Commensurable A B) (hz : sq z = A + B) :
+    (hB : MedialArea ρ B) (hi : ¬ Commensurable A B) (hz : sq z = A + B) :
     SecondBimedial ρ z ∨ SideTwoMedials ρ z := by
   -- let `A` be the greater; similarly if it is the less
   wlog hBA : B < A generalizing A B

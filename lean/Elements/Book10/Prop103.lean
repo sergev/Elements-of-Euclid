@@ -1,4 +1,7 @@
-import Elements.Book10.Prop102
+import Elements.Book10.Lemmas
+import Elements.Book10.Model
+import Elements.Book10.Prop011
+import Elements.Book10.Prop066
 
 namespace Elements.Book10
 
@@ -16,8 +19,8 @@ theorem comm_terms_sub {l l' x y : Length} (h : Commensurable l l') (hl : l + y 
   obtain ⟨y', hy'⟩ := Length.fourth' l l' y
   have h₁ := proportion_add hy'
   rw [hl] at h₁
-  have h₂ := (proposition_11 h₁ Length.divisible Length.divisible).1 h
-  have h₃ := (proposition_11 hy' Length.divisible Length.divisible).1 h
+  have h₂ := (proposition_11 h₁).1 h
+  have h₃ := (proposition_11 hy').1 h
   exact ⟨l' + y', y', rfl, Elements.Book5.proposition_16
     (Elements.Book5.proposition_11 h₁.symm hy'), h₂, h₃⟩
 

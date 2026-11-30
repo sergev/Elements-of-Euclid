@@ -1,4 +1,9 @@
-import Elements.Book10.Prop024
+import Elements.Book10.Lemmas
+import Elements.Book10.Model
+import Elements.Book10.Prop011
+import Elements.Book10.Prop019
+import Elements.Book10.Prop021
+import Elements.Book10.Prop022
 
 namespace Elements.Book10
 
@@ -21,7 +26,7 @@ theorem proposition_25 {x y : Length} (hx : Medial ρ x) (hy : Medial ρ y)
   -- the squares are commensurable, and as the one applied area to the other, so `f` to
   -- `l` [Prop. 6.1]: `f` is commensurable in length with `l` [Prop. 10.11]
   have h₁ : Commensurable (rect ρ f) (rect ρ l) := by rw [hf, hl]; exact h.1
-  have h₂ := (proposition_11 (rect_proportion' f l ρ) Area.divisible Length.divisible).1
+  have h₂ := (proposition_11 (rect_proportion' f l ρ)).1
     h₁
   -- so the rectangle contained by `f` and `l` is rational [Prop. 10.19]
   have h₃ := proposition_19 hfr hlr h₂

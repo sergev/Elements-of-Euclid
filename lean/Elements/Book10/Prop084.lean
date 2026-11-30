@@ -1,4 +1,7 @@
-import Elements.Book10.Prop083
+import Elements.Book10.Prop036
+import Elements.Book10.Prop044
+import Elements.Book10.Prop079
+import Elements.Book10.Prop081
 
 namespace Elements.Book10
 
@@ -14,11 +17,8 @@ theorem proposition_84 {l x y x' y' : Length} (h : TwoMedialTerms ρ x y)
     x = x' ∧ y = y' := by
   obtain ⟨-, hs, hr, hi, hyx⟩ := h
   obtain ⟨-, hs', hr', hi', hyx'⟩ := h'
-  have hi₂ : ∀ {x y : Length}, ¬ Commensurable (sq x + sq y) (rect x y) →
-      ¬ Commensurable (sq x + sq y) ((2 : ℕ+) • rect x y) :=
-    fun hi h' => hi (proposition_12 Area.divisible h' (twice_commensurable _).symm)
-  have h₂ := medial_sub_medial_eq hs hs' hr.twice hr'.twice (hi₂ hi) (hi₂ hi')
-    (twice_rect_lt_squares hyx) (twice_rect_lt_squares hyx') (squares_sub_eq hl hl')
-  exact eq_of_squares_eq_sub hl hl' h₂
+  exact eq_of_squares_eq_sub hl hl' (medial_sub_medial_eq hs hs' hr.twice hr'.twice
+    (incomm_twice hi) (incomm_twice hi') (twice_rect_lt_squares hyx)
+    (twice_rect_lt_squares hyx') (squares_sub_eq hl hl'))
 
 end Elements.Book10

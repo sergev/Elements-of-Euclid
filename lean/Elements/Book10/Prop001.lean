@@ -32,6 +32,17 @@ theorem proposition_1_step {c : M} {x : ℕ → M}
       exact add_le_add hge (hc.trans (hge.trans hle))
     exact absurd h' (not_lt.mpr this)
 
+/-- 10.1, the part taken not less than the remainder: `c`, multiplied, will sometime be
+greater than `a` [Def. 5.4]; when the divisions in `a` are as many as those in that
+multiple, the last remainder is less than `c`. -/
+theorem proposition_1_le {a c : M} (x : ℕ → M) (hx : x 0 = a)
+    (hstep : ∀ n, ∃ t, x (n + 1) + t = x n ∧ x (n + 1) ≤ t) : ∃ n, x n < c := by
+  obtain ⟨m, hm⟩ := archimedes c a
+  refine ⟨m.natPred, ?_⟩
+  have := proposition_1_step hstep m.natPred 1 m
+    (by have := m.pos; simp [PNat.natPred]; omega) (hx ▸ hm)
+  rwa [one_mult] at this
+
 /--
 If from the greater `a` of two unequal magnitudes more than half is taken, and from the
 remainder more than half, and so on continually, some remainder is less than the lesser
@@ -39,25 +50,13 @@ remainder more than half, and so on continually, some remainder is less than the
 greater than the remainder `x (n + 1)`.
 -/
 theorem proposition_1 {a c : M} (_h : c < a) (x : ℕ → M) (hx : x 0 = a)
-    (hstep : ∀ n, ∃ t, x (n + 1) + t = x n ∧ x (n + 1) < t) : ∃ n, x n < c := by
-  -- `c`, multiplied, will sometime be greater than `a` [Def. 5.4]: let `D E` be such a
-  -- multiple of `c`, divided into parts equal to `c`
-  obtain ⟨m, hm⟩ := archimedes c a
-  -- take from `a` more than half, and so on, until the divisions in `a` are as many as
-  -- those in `D E`: the last remainder is less than `c`
-  refine ⟨m.natPred, ?_⟩
-  have := proposition_1_step (fun n => (hstep n).imp fun _ h => ⟨h.1, h.2.le⟩)
-    m.natPred 1 m (by have := m.pos; simp [PNat.natPred]; omega) (hx ▸ hm)
-  rwa [one_mult] at this
+    (hstep : ∀ n, ∃ t, x (n + 1) + t = x n ∧ x (n + 1) < t) : ∃ n, x n < c :=
+  proposition_1_le x hx fun n => (hstep n).imp fun _ h => ⟨h.1, h.2.le⟩
 
 /-- 10.1, Euclid's closing remark: the same if halves are taken, the part taken equal to
 the remainder. -/
 theorem proposition_1' {a c : M} (_h : c < a) (x : ℕ → M) (hx : x 0 = a)
-    (hstep : ∀ n, x (n + 1) + x (n + 1) = x n) : ∃ n, x n < c := by
-  obtain ⟨m, hm⟩ := archimedes c a
-  refine ⟨m.natPred, ?_⟩
-  have := proposition_1_step (fun n => ⟨x (n + 1), hstep n, le_rfl⟩)
-    m.natPred 1 m (by have := m.pos; simp [PNat.natPred]; omega) (hx ▸ hm)
-  rwa [one_mult] at this
+    (hstep : ∀ n, x (n + 1) + x (n + 1) = x n) : ∃ n, x n < c :=
+  proposition_1_le x hx fun n => ⟨x (n + 1), hstep n, le_rfl⟩
 
 end Elements.Book10

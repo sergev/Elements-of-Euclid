@@ -1,4 +1,7 @@
-import Elements.Book10.Prop075
+import Elements.Book10.Lemmas
+import Elements.Book10.Prop019
+import Elements.Book10.Prop036
+import Elements.Book10.Prop073
 
 namespace Elements.Book10
 

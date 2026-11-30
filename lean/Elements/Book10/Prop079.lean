@@ -1,4 +1,6 @@
-import Elements.Book10.Prop078
+import Elements.Book10.Model
+import Elements.Book10.Prop036
+import Elements.Book10.Prop042
 
 namespace Elements.Book10
 
@@ -32,14 +34,14 @@ theorem squares_sub_eq {l x y x' y' : Length} (hl : l + y = x) (hl' : l + y' = x
 /-- Only one rational line, commensurable in square only with the whole, can be attached
 to an apotome: if `y` and `y'` are so attached to `l`, they are the same. -/
 theorem proposition_79 {l x y x' y' : Length} (h : BinomialTerms ρ x y)
-    (h' : BinomialTerms ρ x' y') (hl : l + y = x) (hl' : l + y' = x') : x =
-      x' ∧ y = y' := by
+    (h' : BinomialTerms ρ x' y') (hl : l + y = x) (hl' : l + y' = x') :
+    x = x' ∧ y = y' := by
   obtain ⟨hx, hy, hxy, -⟩ := h
   obtain ⟨hx', hy', hxy', -⟩ := h'
   -- by whatever the squares exceed the other squares, twice the one rectangle exceeds the
   -- other [Prop. 2.7], by a rational area, both being medial: impossible [Prop. 10.26]
-  have h₂ := rational_add_medial_eq (hx.sq_rational.of_comm (proposition_15.1 hxy.1).1)
-    (hx'.sq_rational.of_comm (proposition_15.1 hxy'.1).1)
+  have h₂ := rational_add_medial_eq (hx.squares hxy.1)
+    (hx'.squares hxy'.1)
     (MedialArea.twice ⟨x', y', hx', hy', hxy', rfl⟩)
     (MedialArea.twice ⟨x, y, hx, hy, hxy, rfl⟩) (squares_sub_eq hl hl')
   exact eq_of_squares_eq_sub hl hl' h₂

@@ -1,3 +1,10 @@
+import Elements.Book7.Definitions
+import Elements.Book10.Lemmas
+import Elements.Book10.Prop006
+import Elements.Book10.Prop009
+import Elements.Book10.Prop010
+import Elements.Book10.Prop019
+import Elements.Book10.Prop028
 import Elements.Book10.Prop029
 
 namespace Elements.Book10
@@ -15,14 +22,12 @@ theorem proposition_30 : ∃ x y, BinomialTerms ρ x y ∧ ExceedsIncomm x y := 
   have h89 : ¬ SquareNumber ((25 + 64 : ℕ+) : ℕ) :=
     proposition_28_lemma_2 (a := 16) (b := 4) (d := 6) rfl (by decide) (by decide)
       ⟨8, by decide, rfl⟩
-  have sq64 : SquareNumber ((64 : ℕ+) : ℕ) := ⟨8, by decide, rfl⟩
-  have sq25 : SquareNumber ((25 : ℕ+) : ℕ) := ⟨5, by decide, rfl⟩
   -- let it be contrived that as `89` is to `64`, so the square on `a` to the square on
   -- `f` [Prop. 10.6 corr.]: as before, `a`, `f` are rational, commensurable in square
   -- only
   obtain ⟨-, f, -, hf⟩ := proposition_6_corollary (25 + 64) 64 ρ
   have haf := inSquareOnly_of_ratio hf (not_square_ratio_of (Or.inr
-    ⟨sq64, by decide, h89⟩))
+    ⟨⟨8, by decide, rfl⟩, by decide, h89⟩))
   have hfr : Rational ρ f := Rational.of_inSquare (Rational.self ρ) haf.1.symm
   -- via conversion, as `89` is to `25`, so the square on `a` to the square on `g` [Props.
   -- 5.19 corr., 3.31, 1.47]
@@ -30,9 +35,7 @@ theorem proposition_30 : ∃ x y, BinomialTerms ρ x y ∧ ExceedsIncomm x y := 
   -- `89` is not to `25` as a square number to a square number: `a`, `g` are
   -- incommensurable in length [Prop. 10.9]
   have hag : ¬ Commensurable ρ g := fun h => not_square_ratio_of (Or.inr
-    ⟨sq25, by decide, h89⟩) (by
-      obtain ⟨c, d, h'⟩ := proposition_9.mp h
-      exact ⟨c, d, Elements.Book5.proposition_11 h₂ h'⟩)
+    ⟨⟨5, by decide, rfl⟩, by decide, h89⟩) ((proposition_9.mp h).of_proportion h₂)
   exact ⟨ρ, f, ⟨Rational.self ρ, hfr, haf, hfa⟩, g, hg, fun h => hag h.symm⟩
 
 end Elements.Book10

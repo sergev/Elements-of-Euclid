@@ -1,4 +1,26 @@
-import Elements.Book10.Prop110
+import Elements.Book10.Lemmas
+import Elements.Book10.Model
+import Elements.Book10.Prop012
+import Elements.Book10.Prop013
+import Elements.Book10.Prop015
+import Elements.Book10.Prop019
+import Elements.Book10.Prop022
+import Elements.Book10.Prop036
+import Elements.Book10.Prop042
+import Elements.Book10.Prop060
+import Elements.Book10.Prop061
+import Elements.Book10.Prop062
+import Elements.Book10.Prop063
+import Elements.Book10.Prop064
+import Elements.Book10.Prop065
+import Elements.Book10.Prop073
+import Elements.Book10.Prop079
+import Elements.Book10.Prop097
+import Elements.Book10.Prop098
+import Elements.Book10.Prop099
+import Elements.Book10.Prop100
+import Elements.Book10.Prop101
+import Elements.Book10.Prop102
 
 namespace Elements.Book10
 
@@ -18,7 +40,7 @@ theorem proposition_111 {l : Length} (ha : Apotome ρ l) : ¬ Binomial ρ l := b
     (Rational.self ρ) hg
   -- `x` is commensurable with `x'` [Prop. 10.12], so with the remainder `w`, from the end
   -- of `x'` to that of `x` [Prop. 10.15]
-  have hxx' : Commensurable x x' := proposition_12 Length.divisible hxρ hx'ρ
+  have hxx' : Commensurable x x' := proposition_12 hxρ hx'ρ
   have hw : x' + (y' + y) = x := by rw [← add_assoc]; exact hgx
   rw [← hw] at hxx'
   have hxw : Commensurable x (y' + y) := hw ▸ (proposition_15.1 (proposition_15.2 hxx')).2
@@ -26,7 +48,7 @@ theorem proposition_111 {l : Length} (ha : Apotome ρ l) : ¬ Binomial ρ l := b
   -- commensurable in square only, and `y'`, their difference, is an apotome [Prop.
   -- 10.73]; but it is rational, which is impossible
   have hwr : Rational ρ (y' + y) := hx.of_comm hxw.symm
-  have hwy : ¬ Commensurable (y' + y) y := proposition_13 Length.divisible hxw hxy.2
+  have hwy : ¬ Commensurable (y' + y) y := proposition_13 hxw hxy.2
   exact proposition_73 hwr hy ⟨hwr.inSquare_of hy, hwy⟩ rfl hy'
 
 /-! The thirteen irrational lines, and the corollary to 10.111. -/
@@ -64,28 +86,20 @@ theorem OrderTerms.data {r x y : Length} {k : Fin 6} (h : OrderTerms ρ r k x y)
   | ⟨5, _⟩, ⟨h₁, h₂, h₃⟩ =>
     exact ⟨h₁, by simp, fun _ => h₂, by simp, by simp, fun _ => h₃⟩
 
-/-- The square on the greater term does not exceed that on the lesser both by the square
-on a line commensurable with it and by one incommensurable: it is the same line. -/
-theorem not_exceeds_both {x y : Length} (h : ExceedsComm x y) (h' : ExceedsIncomm x y) :
-    False := by
-  obtain ⟨z, hz, hzx⟩ := h
-  obtain ⟨z', hz', hz'x⟩ := h'
-  exact hz'x (sq_inj (add_left_cancel (hz'.trans hz.symm)) ▸ hzx)
-
 /-- A binomial or an apotome has one order only: the terms are of one order only. -/
 theorem OrderTerms.unique {r x y : Length} {i j : Fin 6} (hi : OrderTerms ρ r i x y)
     (hj : OrderTerms ρ r j x y) : i = j := by
-  obtain ⟨⟨-, -, hxy, -⟩, hci, hii, hi₀, hi₁, hi₂⟩ := hi.data
+  obtain ⟨⟨-, -, hxy, hyx⟩, hci, hii, hi₀, hi₁, hi₂⟩ := hi.data
   obtain ⟨-, hcj, hij, hj₀, hj₁, hj₂⟩ := hj.data
-  -- of the same excess
+  -- of the same excess, which is one line [Prop. 10.13 lem.]
   have h₁ : (i.val < 3 ↔ j.val < 3) := by
     constructor <;> intro h <;> by_contra h' <;> push Not at h'
-    · exact not_exceeds_both (hci h) (hij h')
-    · exact not_exceeds_both (hcj h) (hii h')
+    · exact (exceedsIncomm_iff hyx).mp (hij h') (hci h)
+    · exact (exceedsIncomm_iff hyx).mp (hii h') (hcj h)
   -- and the same term commensurable with `r`: not both, the terms being incommensurable
   -- [Prop. 10.12]
   have both : Commensurable x r → Commensurable y r → False :=
-    fun hx hy => hxy.2 (proposition_12 Length.divisible hx hy)
+    fun hx hy => hxy.2 (proposition_12 hx hy)
   have h₂ : i.val % 3 = j.val % 3 := by
     have : i.val % 3 < 3 := Nat.mod_lt _ (by decide)
     have : j.val % 3 < 3 := Nat.mod_lt _ (by decide)

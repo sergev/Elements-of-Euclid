@@ -1,3 +1,8 @@
+import Elements.Book10.Lemmas
+import Elements.Book10.Model
+import Elements.Book10.Prop013
+import Elements.Book10.Prop016
+import Elements.Book10.Prop019
 import Elements.Book10.Prop036
 
 namespace Elements.Book10
@@ -16,7 +21,7 @@ theorem proposition_37 {x y : Length} (_hx : Medial ρ x) (_hy : Medial ρ y)
   -- rectangle [Props. 10.6, 10.13]
   have h₁ := (proposition_16.1 h.squares_twice_rect).2
   rw [← sq_add] at h₁
-  have h₂ := proposition_13 Area.divisible (twice_commensurable (rect x y))
+  have h₂ := proposition_13 (twice_commensurable (rect x y))
     (fun h' => h₁ h'.symm)
   -- the rectangle is rational: so the square on the whole is irrational, and the whole
   -- [Def. 10.4]

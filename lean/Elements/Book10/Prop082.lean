@@ -1,4 +1,6 @@
-import Elements.Book10.Prop081
+import Elements.Book10.Prop036
+import Elements.Book10.Prop042
+import Elements.Book10.Prop079
 
 namespace Elements.Book10
 
@@ -10,8 +12,7 @@ variable {ρ : Length}
 rational and twice the rectangle medial, can be attached to a minor line. The mirror of
 10.45 (Fitzpatrick: 10.45 with minus signs). -/
 theorem proposition_82 {l x y x' y' : Length} (h : MajorTerms ρ x y)
-    (h' : MajorTerms ρ x' y')
-    (hl : l + y = x) (hl' : l + y' = x') : x = x' ∧ y = y' := by
+    (h' : MajorTerms ρ x' y') (hl : l + y = x) (hl' : l + y' = x') : x = x' ∧ y = y' := by
   obtain ⟨-, hs, hr, -⟩ := h
   obtain ⟨-, hs', hr', -⟩ := h'
   exact eq_of_squares_eq_sub hl hl'

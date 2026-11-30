@@ -1,3 +1,12 @@
+import Elements.Book10.Lemmas
+import Elements.Book10.Model
+import Elements.Book10.Prop012
+import Elements.Book10.Prop019
+import Elements.Book10.Prop020
+import Elements.Book10.Prop022
+import Elements.Book10.Prop071
+import Elements.Book10.Prop092
+import Elements.Book10.Prop095
 import Elements.Book10.Prop108
 
 namespace Elements.Book10
@@ -18,7 +27,7 @@ theorem proposition_109 {A B C : Area} {z : Length} (hA : MedialArea ρ A)
   obtain ⟨k, hk⟩ := Area.apply ρ B
   obtain ⟨her, heρ⟩ := proposition_22' hA (Rational.self ρ) he
   obtain ⟨hkr, hkρ⟩ := proposition_20 (Rational.self ρ) hB hk
-  have hek : ¬ Commensurable e k := fun h' => heρ (comm_of_comm h'.symm hkρ)
+  have hek : ¬ Commensurable e k := fun h' => heρ (proposition_12 h' hkρ.symm)
   obtain ⟨hke, c, hc, hcC⟩ := breadth_sub he hk hC
   have ht : BinomialTerms ρ e k := ⟨her, hkr, ⟨her.inSquare_of hkr, hek⟩, hke⟩
   rw [← hcC] at hz

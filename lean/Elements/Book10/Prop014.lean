@@ -1,4 +1,6 @@
-import Elements.Book10.Prop013
+import Elements.Book10.Lemmas
+import Elements.Book10.Model
+import Elements.Book10.Prop011
 
 namespace Elements.Book10
 
@@ -26,7 +28,7 @@ theorem proposition_14 {a b c d e f : Length} (h : Proportion a b c d)
   -- via equality, as `a` is to `e`, so `c` to `f` [Prop. 5.22]
   have h₄ := Elements.Book5.proposition_22' h h₃
   -- [Prop. 10.11]
-  exact proposition_11 h₄ Length.divisible Length.divisible
+  exact proposition_11 h₄
 
 /-- 10.14, with the excess as in Defs. II: if `a ∶ b ∷ c ∶ d`, and the square on `a`
 exceeds the square on `b` by the square on a line commensurable (incommensurable) with

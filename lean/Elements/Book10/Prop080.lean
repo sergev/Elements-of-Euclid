@@ -1,3 +1,5 @@
+import Elements.Book10.Prop036
+import Elements.Book10.Prop042
 import Elements.Book10.Prop079
 
 namespace Elements.Book10
@@ -16,14 +18,7 @@ theorem proposition_80 {l x y x' y' : Length} (h : FirstBimedialTerms ρ x y)
   obtain ⟨hx', -, hxy', hr', -⟩ := h'
   -- by whatever twice the one rectangle exceeds the other, the squares exceed the other
   -- squares [Prop. 2.7], by a rational area, both being medial [Prop. 10.26]
-  have h₁ := squares_sub_eq hl hl'
-  have h₁' : (2 : ℕ+) • rect x y + (sq x' + sq y') =
-      (2 : ℕ+) • rect x' y' + (sq x + sq y) := by
-    rw [add_comm, ← h₁, add_comm]
-  have h₂ := rational_add_medial_eq hr.twice hr'.twice
-    (proposition_23_corollary hx' (proposition_15.1 hxy'.1).1)
-    (proposition_23_corollary hx (proposition_15.1 hxy.1).1) h₁'
-  rw [h₂] at h₁'
-  exact eq_of_squares_eq_sub hl hl' (add_left_cancel h₁').symm
+  exact eq_of_squares_eq_sub hl hl' (medial_add_rational_eq (hx.squares hxy.1)
+    (hx'.squares hxy'.1) hr'.twice hr.twice (squares_sub_eq hl hl'))
 
 end Elements.Book10

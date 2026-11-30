@@ -1,3 +1,11 @@
+import Elements.Book10.Lemmas
+import Elements.Book10.Model
+import Elements.Book10.Prop011
+import Elements.Book10.Prop012
+import Elements.Book10.Prop015
+import Elements.Book10.Prop017
+import Elements.Book10.Prop019
+import Elements.Book10.Prop021
 import Elements.Book10.Prop053
 
 namespace Elements.Book10
@@ -10,8 +18,8 @@ variable {ρ : Length}
 [Props. 6.1, 10.11]. -/
 theorem rect_commensurable_iff (r : Length) {a b : Length} :
     Commensurable (rect r a) (rect r b) ↔ Commensurable a b :=
-  ⟨(proposition_11 (rect_proportion' a b r) Area.divisible Length.divisible).1,
-    (proposition_11 (rect_proportion' a b r).symm Length.divisible Area.divisible).1⟩
+  ⟨(proposition_11 (rect_proportion' a b r)).1,
+    (proposition_11 (rect_proportion' a b r).symm).1⟩
 
 /-- The rectangle contained by rational lines commensurable in square only is medial
 [Prop. 10.21]. -/
@@ -56,7 +64,7 @@ theorem proposition_54_construction (r : Length) {x y : Length} (hyx : y < x) :
   have hnm : n < m := sq_lt_sq.mp (by rw [hm, hn]; exact rect_lt_rect.mpr h₂₁)
   refine ⟨x₁, x₂, f, m, n, hf, hx, hr, h₂₁, hm, hn, hmn, hnm, ?_, ?_⟩
   · rw [hm, hn, ← rect_add, hx]
-  · rw [hmn, ← hf, rect_add, show (2 : ℕ+) = 1 + 1 from rfl, mult_succ, one_mult]
+  · rw [hmn, ← hf, rect_add, two_mult]
 
 /-- The square on `m + n` is the rectangle contained by `r` and `x + y` [Prop. 2.4]:
 `m + n` is the square root of the area [Prop. 10.53 lem.]. -/
@@ -72,12 +80,12 @@ theorem construction_incomm {r x y x₁ f m n : Length} (hxy : ¬ Commensurable 
     (h₁x : Commensurable x₁ x) (hf : f + f = y) (hm : sq m = rect r x₁)
     (hmn : rect m n = rect r f) : ¬ Commensurable m n := by
   have hfy : Commensurable f y := hf ▸ (double_commensurable f).symm
-  have h₃ : ¬ Commensurable x₁ f := fun h' => hxy (proposition_12 Length.divisible
-    (proposition_12 Length.divisible h₁x.symm h'.symm) hfy.symm)
+  have h₃ : ¬ Commensurable x₁ f := fun h' => hxy (proposition_12
+    (proposition_12 h₁x.symm h'.symm) hfy.symm)
   have h₄ : ¬ Commensurable (sq m) (rect m n) := by
     rw [hm, hmn, rect_commensurable_iff]; exact h₃
   exact fun h' => h₄
-    ((proposition_11 (proposition_21_lemma m n).1 Length.divisible Area.divisible).1 h')
+    ((proposition_11 (proposition_21_lemma m n).1).1 h')
 
 /-- The terms of 10.54: the terms `x > y` of a first binomial, applied to a rational
 line `r`, give terms `m > n` of a binomial, the squares on them the rectangle contained by
@@ -97,8 +105,8 @@ theorem proposition_54_terms {r x y : Length} (hr : Rational ρ r)
   have h₁ := (proposition_17 hyx hf hx₁₂ hr₁₂).mpr hexc
   have h₁x : Commensurable x₁ x := hx₁₂ ▸ (proposition_15.1 h₁).1.symm
   have h₂x : Commensurable x₂ x := hx₁₂ ▸ (proposition_15.1 h₁).2.symm
-  have h₁r := proposition_12 Length.divisible h₁x hxr.symm
-  have h₂r := proposition_12 Length.divisible h₂x hxr.symm
+  have h₁r := proposition_12 h₁x hxr.symm
+  have h₂r := proposition_12 h₂x hxr.symm
   -- so the rectangles contained by `r` and them are rational [Prop. 10.19], and so the
   -- squares on `m`, `n`, and `m`, `n` are rational
   have hmr : Rational ρ m := Rational.of_sq

@@ -1,5 +1,9 @@
-import Elements.Book8
-import Elements.Book10.Prop008
+import Elements.Book7.Definitions
+import Elements.Book8.Definitions
+import Elements.Book8.Prop11
+import Elements.Book10.Model
+import Elements.Book10.Prop005
+import Elements.Book10.Prop006
 
 namespace Elements.Book10
 
@@ -41,9 +45,7 @@ number has to a square number; and squares having that ratio have sides commensu
 length. Euclid's third and fourth parts, for lines incommensurable in length, are the
 negations of both sides (`not_congr`).
 -/
-theorem proposition_9 {a b : Length} :
-    Commensurable a b ↔ ∃ c d : ℕ+,
-      Proportion (sq a) (sq b) ((c : Number) * c) ((d : Number) * d) := by
+theorem proposition_9 {a b : Length} : Commensurable a b ↔ SquareRatio (sq a) (sq b) := by
   constructor
   · -- `a` has to `b` the ratio which a number has to a number [Prop. 10.5]
     intro h
@@ -61,7 +63,7 @@ theorem proposition_9 {a b : Length} :
       sq_inj (Elements.Book5.proposition_9' (Elements.Book5.proposition_11 h₁ h.symm))
     subst hfb
     -- `a` is commensurable in length with `b` [Prop. 10.6]
-    exact proposition_6 hf.symm (Length.divisible a c)
+    exact proposition_6 hf.symm
 
 /-- 10.9, corollary: lines commensurable in length are always commensurable in square (but
 not conversely: 10.10). -/
@@ -71,6 +73,6 @@ theorem proposition_9_corollary {a b : Length} (h : Commensurable a b) :
   -- ratio of a number to a number: they are commensurable [Prop. 10.6]
   obtain ⟨c, d, h⟩ := proposition_9.mp h
   have h' : Proportion (sq a) (sq b) ((c * c : ℕ+) : Number) ((d * d : ℕ+) : Number) := h
-  exact proposition_6 h' (Area.divisible _ _)
+  exact proposition_6 h'
 
 end Elements.Book10
