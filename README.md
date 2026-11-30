@@ -5,11 +5,11 @@ famous mathematics book ever written, about 2300 years old.
 
 ## Download
 
-Get the free PDF books from the [latest release](https://github.com/sergev/Elements-of-Euclid/releases/latest):
+Get the free PDF books from the [releases](https://github.com/sergev/Elements-of-Euclid/releases):
 
-- [ElementsEnglish.pdf](https://github.com/sergev/Elements-of-Euclid/releases/latest/download/ElementsEnglish.pdf) — in English
-- [ElementsGreekEnglish.pdf](https://github.com/sergev/Elements-of-Euclid/releases/latest/download/ElementsGreekEnglish.pdf) — the original Greek and the English side by side, with a small Greek–English dictionary
 - [LeanElementsOfEuclid.pdf](https://github.com/sergev/Elements-of-Euclid/releases/latest/download/LeanElementsOfEuclid.pdf) — Books 1–13 in English, each proposition followed by its proof in the [Lean](https://lean-lang.org/) proof assistant
+- [ElementsGreekEnglish.pdf](https://github.com/sergev/Elements-of-Euclid/releases/download/v1.0/ElementsGreekEnglish.pdf) — the original Greek and the English side by side, with a small Greek–English dictionary
+- [ElementsEnglish.pdf](https://github.com/sergev/Elements-of-Euclid/releases/download/v1.0/ElementsEnglish.pdf) — in English
 
 ## What's inside
 
