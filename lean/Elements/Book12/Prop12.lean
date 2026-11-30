@@ -230,7 +230,7 @@ theorem proposition_12 : ∀ (t o t₁ o₁ : Space.Point) (π ρ : Space.Plane)
       have sim' : SimilarCones t₁ o₁ f h t o b d := Proportional.symm sim
       exact absurd hTlt (proposition_12_less C₂ C₁ hf hh hfh hb hd hbd sim' T
         (cubed_congr (cubed_inv hS) hT'))
-  refine ⟨cones, cubed_congr cones (Proportional.of_triple hc₁ hc₂ ?_ ?_)⟩
+  refine ⟨cones, cubed_congr cones (Proportional.of_mul 3 hc₁ hc₂ ?_ ?_)⟩
   · exact proposition_10 t o π o' α C₁
   · exact proposition_10 t₁ o₁ ρ p' β C₂
 

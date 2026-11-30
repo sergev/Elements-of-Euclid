@@ -132,9 +132,9 @@ theorem push_same_side (oL : π.overLine L' L) (hσ : L.inPlane σ) (hne : π �
     (h : p'.sameSide q' L') : p.sameSide q σ := by
   have pπ := Space.over_on_plane π p' p op
   have qπ := Space.over_on_plane π q' q oq
-  have hp : ¬ p.onPlane σ := fun hp => off_of_sameSide p' q' L' h
+  have hp : ¬ p.onPlane σ := fun hp => same_side_not_on_line p' q' L' h
     (Space.over_on_line' π p' L' p L ⟨op, oL, on_section oL hσ hne pπ hp⟩)
-  have hq : ¬ q.onPlane σ := fun hq => off_of_sameSide q' p' L' (by euclid_finish)
+  have hq : ¬ q.onPlane σ := fun hq => same_side_not_on_line q' p' L' (by euclid_finish)
     (Space.over_on_line' π q' L' q L ⟨oq, oL, on_section oL hσ hne qπ hq⟩)
   by_contra hs
   obtain ⟨x, xσ, hx⟩ := Space.cross_plane p q σ ⟨hp, hq, hs⟩
@@ -1727,13 +1727,13 @@ theorem sfan_kappa
       intro hk
       show 0 + Space.volume _ _ _ _ = κ * (0 + Triangle.area _)
       rw [K (v 0) (v 1) (v 2) (L 1) (w 0) (w 1) (w 2) (hv.2.2.1 1)
-        (off_of_sameSide _ _ _ (hv.side₁ hk)) (ow 0) (ow 1) (ow 2)]
+        (same_side_not_on_line _ _ _ (hv.side₁ hk)) (ow 0) (ow 1) (ow 2)]
       ring
     | succ k ih =>
       intro hk
       show sfan t w (k + 1) + Space.volume _ _ _ _ = κ * (fan v (k + 1) + Triangle.area _)
       rw [ih (by omega), K (v 0) (v (k + 2)) (v (k + 3)) (L (k + 2)) (w 0) (w (k + 2))
-        (w (k + 3)) (hv.2.2.1 (k + 2)) (off_of_sameSide _ _ _ (hv.side₁ hk)) (ow 0)
+        (w (k + 3)) (hv.2.2.1 (k + 2)) (same_side_not_on_line _ _ _ (hv.side₁ hk)) (ow 0)
         (ow (k + 2)) (ow (k + 3))]
       ring
   exact key n le_rfl

@@ -5,10 +5,6 @@ namespace Elements.Book12
 
 open Elements.Book5 Elements.Book6 Elements.Book11
 
-theorem off_of_sameSide : ∀ (a b : Point) (L : Line), a.sameSide b L → ¬ a.onLine L := by
-  intro a b L h
-  euclid_finish
-
 /-- A triangle `a'b'c'` placed on the plane `π`, and a point `g` off the plane: the
 pyramid on it with the apex `g`. -/
 theorem base_triangle {π : Space.Plane} {a' b' c' : Point} {L : Line}
@@ -67,7 +63,7 @@ theorem fan_ratio {π ρ : Space.Plane} {n : ℕ} {v : ℕ → Space.Point} {v' 
     intro k hk
     have hs := P.1.side₁ hk
     obtain ⟨S₁, a₁, b₁, c₁, -⟩ := base_triangle (P.1.2.2.1 (k + 1))
-      (off_of_sameSide _ _ _ hs) (P.2 0) (P.2 (k + 1)) (P.2 (k + 2)) hg
+      (same_side_not_on_line _ _ _ hs) (P.2 0) (P.2 (k + 1)) (P.2 (k + 2)) hg
     exact proposition_5 _ _ _ g d e f h π ρ t ⟨S₁, S, a₁, b₁, c₁, hd, he, hf, H, H'⟩
   have A : ∀ k, k ≤ n → Triangle.area △ v' 0 : v' (k + 1) : v' (k + 2) =
       Space.area (v 0) (v (k + 1)) (v (k + 2)) := fun k _ =>
@@ -103,7 +99,7 @@ theorem proposition_6 : ∀ (n m : ℕ) (v w : ℕ → Space.Point) (v' w' : ℕ
   -- the first triangle of `w`, and the pyramid on it
   obtain ⟨q, R, -⟩ := id H'
   obtain ⟨S, a₁, b₁, c₁, -⟩ := base_triangle (Q.1.2.2.1 1)
-    (off_of_sameSide _ _ _ (Q.1.side₁ (Nat.zero_le m))) (Q.2 0) (Q.2 1) (Q.2 2) R.2.1
+    (same_side_not_on_line _ _ _ (Q.1.side₁ (Nat.zero_le m))) (Q.2 0) (Q.2 1) (Q.2 2) R.2.1
   have r₁ := fan_ratio P H S a₁ b₁ c₁ H' n le_rfl
   have r₂ := fan_ratio Q H' S a₁ b₁ c₁ H' m le_rfl
   exact Proportional.of_size (r₁.exAequali r₂.inv) rfl rfl rfl rfl

@@ -682,7 +682,7 @@ theorem face0 {w : ℕ → Space.Point} {h g : ℝ} (RG : Ridged w h g)
   have nUX : w 12 ≠ X := ne_of_dist ux g0
   obtain ⟨UX, UUX, XUX⟩ := Space.line_from_points (w 12) X nUX
   obtain ⟨RP, RRP, PRP⟩ := Space.line_from_points R P nRP
-  obtain ⟨ρ, h₁, h₂, h₃⟩ := above_parallel F₂.Ru RX (ss _ _ τ XU) nRP
+  obtain ⟨⟨ρ, h₁, h₂, h₃⟩, -⟩ := above_parallel F₂.Ru RX (ss _ _ τ XU) nRP
     (by rw [sy X P, PX, sy, F₂.eu]) UX RP UUX XUX RRP PRP
   have RU : RightToPlane (w 12) X σ := Elements.Book11.proposition_8 R P (w 12) X RP UX σ
     ⟨⟨ρ, h₂, h₁, fun y hy hy' => h₃ y hy' hy⟩, RR, RRP, PRP, UUX, XUX, Xσ, nUX⟩

@@ -86,23 +86,6 @@ theorem proposition_11_less (C₁ : Cone t o π o' α) (C₂ : Cone t₁ o₁ ρ
 
 end
 
-section
-variable {X Y X' Y' : Type} {K : Type} [Magnitude K] [Kind K] [Figure X K] [Figure Y K]
-  [Figure X' K] [Figure Y' K]
-
-/-- Parts have the same ratio as their triples [Prop. 5.15]. -/
-theorem Proportional.of_triple {p : X} {q : Y} {p' : X'} {q' : Y'} (hp : 0 < size p)
-    (hq : 0 < size q) (h₁ : size p' = 3 * size p) (h₂ : size q' = 3 * size q) :
-    p ∶ q ∷ p' ∶ q' := by
-  have r₁ : p ∶ q ∷ (⟨size p + size p⟩ : Sized K) ∶ (⟨size q + size q⟩ : Sized K) :=
-    Proportional.of_double hp hq rfl rfl
-  refine (Proportional.add r₁.symm (Proportional.refl hp hq) ?_ ?_).symm
-  · show size p' = (size p + size p) + size p
-    linarith
-  · show size q' = (size q + size q) + size q
-    linarith
-
-end
 
 /--
 Cones and cylinders having the same height are to one another as their bases. The cones
@@ -140,7 +123,7 @@ theorem proposition_11 : ∀ (t o t₁ o₁ : Space.Point) (π ρ : Space.Plane)
       have hTlt : size T < size (cone t π α) :=
         (Elements.Book5.proposition_14 hT).1 (show mag (cone t₁ ρ β) hc₂ < S from hgt)
       exact absurd hTlt (proposition_11_less C₂ C₁ hh.symm T (hprop.inv.trans hT'))
-  refine ⟨cones, cones.trans (Proportional.of_triple hc₁ hc₂ ?_ ?_)⟩
+  refine ⟨cones, cones.trans (Proportional.of_mul 3 hc₁ hc₂ ?_ ?_)⟩
   · exact proposition_10 t o π o' α C₁
   · exact proposition_10 t₁ o₁ ρ p' β C₂
 

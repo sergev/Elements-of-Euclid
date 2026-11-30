@@ -1,4 +1,5 @@
 import Elements.Book10.Prop001
+import Elements.Book11.Lemmas
 import Elements.Book12.Axioms
 
 /-
@@ -1060,6 +1061,12 @@ theorem caps_apart : ∀ (a b c d x o : Point) (AB CD : Line) (α : Circle),
     · exact hd' h'
     · euclid_finish
 
+/-- A figure of the kind `K` of a given size. -/
+structure Sized (K : Type) where
+  val : ℝ
+
+instance {K : Type} [Magnitude K] [Kind K] : Figure (Sized K) K := ⟨Sized.val⟩
+
 /-! Ratios -/
 
 section
@@ -1093,6 +1100,24 @@ theorem Proportional.of_equals {p : X} {q : Y} {r : U} {s : V} (hp : 0 < size p)
   rw [mag_congr (hp := hpq ▸ hp) (hq := hp) hpq.symm,
     mag_congr (hp := hrs ▸ hr) (hq := hr) hrs.symm]
   exact Elements.Book5.proposition_16 (Proportion.refl _ _)
+
+/-- Parts have the same ratio as their equimultiples [Prop. 5.15]. -/
+theorem Proportional.of_mul (n : ℕ) [NeZero n] {p : X} {q : Y} {p' : X'} {q' : Y'}
+    (hp : 0 < size p) (hq : 0 < size q) (h₁ : size p' = n * size p)
+    (h₂ : size q' = n * size q) : p ∶ q ∷ p' ∶ q' := by
+  let S (m : ℕ) (x : ℝ) : Sized K := ⟨(m : ℝ) * x⟩
+  have : ∀ m : ℕ, p ∶ q ∷ S (m + 1) (size p) ∶ S (m + 1) (size q) := by
+    intro m
+    induction m with
+    | zero =>
+      have e : ∀ x, x = size (S (0 + 1) x) := fun x => by simp [S, size]
+      exact Proportional.of_size (Proportional.refl hp hq) rfl rfl (e _) (e _)
+    | succ m ih =>
+      have e : ∀ x, size (S (m + 1 + 1) x) = size (S (m + 1) x) + x := fun x => by
+        simp only [S, size]; push_cast; ring
+      exact (Proportional.add ih.symm (Proportional.refl hp hq) (e _) (e _)).symm
+  obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (NeZero.ne n)
+  exact Proportional.of_size (this m) rfl rfl h₁.symm h₂.symm
 
 end
 
@@ -1194,10 +1219,8 @@ theorem sameSide_of_centre : ∀ (x y o : Point) (K : Line),
   intro x y o K h₁ h₂
   euclid_finish
 
-theorem not_on_of_sameSide : ∀ (x o : Point) (K : Line),
-    x.sameSide o K → ¬ o.onLine K := by
-  intro x o K h₁
-  euclid_finish
+theorem not_on_of_sameSide (x o : Point) (K : Line) (h : x.sameSide o K) : ¬ o.onLine K :=
+  same_side_not_on_line o x K (same_side_symm x o K h)
 
 section
 variable {α β : Circle} {o p : Point} {n : ℕ} {θ : ℝ} {v w : ℕ → Point} {L M : ℕ → Line}

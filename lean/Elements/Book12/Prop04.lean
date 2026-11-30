@@ -375,12 +375,6 @@ abbrev prisms (n : ℕ) (a b c d : Space.Point) : Prisms := ⟨n, a, b, c, d⟩
 
 noncomputable instance : Figure Prisms Volume := ⟨fun p => prismsIn p.n p.a p.b p.c p.d⟩
 
-/-- A magnitude of a given size, as a figure: for the sums of Prop. 5.12. -/
-structure Sized (K : Type) where
-  val : ℝ
-
-instance {K : Type} [Magnitude K] [Kind K] : Figure (Sized K) K := ⟨Sized.val⟩
-
 /--
 Lemma to 12.4: for two pyramids of the same height cut as in 12.3, as base is to base, so
 are the two prisms of one to the two prisms of the other. The prisms of each are a
@@ -437,23 +431,6 @@ theorem proposition_4_lemma : ∀ (a b c d a' b' c' d' : Space.Point) (π π' : 
   have r := Proportional.of_double h₃₂.1 h₃₂.2.1 har har'
   exact Proportional.of_size (r.symm.trans h₃₂) rfl rfl hsz hsz'
 
-section
-variable {X Y X' Y' : Type} {K : Type} [Magnitude K] [Kind K] [Figure X K] [Figure Y K]
-  [Figure X' K] [Figure Y' K]
-
-/-- Parts have the same ratio as their quadruples [Prop. 5.15]. -/
-theorem Proportional.of_quadruple {p : X} {q : Y} {p' : X'} {q' : Y'} (hp : 0 < size p)
-    (hq : 0 < size q) (h₁ : size p' = size p + size p + size p + size p)
-    (h₂ : size q' = size q + size q + size q + size q) : p ∶ q ∷ p' ∶ q' := by
-  have r₁ : p ∶ q ∷ (⟨size p + size p⟩ : Sized K) ∶ (⟨size q + size q⟩ : Sized K) :=
-    Proportional.of_double hp hq rfl rfl
-  have r₂ : (⟨size p + size p⟩ : Sized K) ∶ (⟨size q + size q⟩ : Sized K) ∷ p' ∶ q' :=
-    Proportional.of_double r₁.2.2.1 r₁.2.2.2.1
-      (by show size p' = (size p + size p) + (size p + size p); linarith)
-      (by show size q' = (size q + size q) + (size q + size q); linarith)
-  exact r₁.trans r₂
-
-end
 
 /--
 If there are two pyramids of the same height, with triangles as bases, and each is
@@ -502,10 +479,11 @@ theorem proposition_4 : ∀ (n : ℕ) (a b c d a' b' c' d' : Space.Point)
     have pos' : 0 < Space.area a' b' c' := base.2.1
     have fourth : tri a (mid a b) (mid a c) ∶ tri a' (mid a' b') (mid a' c') ∷
         tri a b c ∶ tri a' b' c' :=
-      Proportional.of_quadruple
+      Proportional.of_mul 4
         (by show 0 < Space.area a (mid a b) (mid a c); linarith)
         (by show 0 < Space.area a' (mid a' b') (mid a' c'); linarith)
-        (by simp only [size_tri]; linarith) (by simp only [size_tri]; linarith)
+        (by simp only [size_tri]; push_cast; linarith)
+        (by simp only [size_tri]; push_cast; linarith)
     have c₁ := fourth.symm.trans corner
     -- all the prisms: those of the first cut, and those of the two pyramids left
     have s₁ : tri a b c ∶ tri a' b' c' ∷

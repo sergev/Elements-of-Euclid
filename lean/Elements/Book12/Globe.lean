@@ -271,45 +271,6 @@ theorem above_pair {π : Space.Plane} {f f' s s' : Space.Point} (Rs : RightToPla
   rw [Space.dist_symm s f, Space.dist_symm s' f']
   exact this
 
-/-- `s`, `s'` above `f`, `f'` of `π` on one side at equal heights: `ss'` is `ff'`. -/
-theorem above_equal {π : Space.Plane} {f f' s s' : Space.Point} (Rs : RightToPlane s f π)
-    (Rs' : RightToPlane s' f' π) (hss : s.sameSide s' π) (hff : f ≠ f')
-    (he : Space.dist s' f' = Space.dist s f) : Space.dist s s' = Space.dist f f' := by
-  have hsf : s ≠ f := fun e => Rs.2.1 (e ▸ Rs.1)
-  have hsf' : s' ≠ f' := fun e => Rs'.2.1 (e ▸ Rs'.1)
-  obtain ⟨S, sS, fS⟩ := Space.line_from_points s f hsf
-  obtain ⟨S', sS', fS'⟩ := Space.line_from_points s' f' hsf'
-  obtain ⟨ρ, hSρ, hS'ρ, -⟩ := Elements.Book11.proposition_6 s f s' f' S S' π
-    ⟨Rs, Rs', hff, sS, fS, sS', fS'⟩
-  have on := fun (x : Space.Point) (X : Space.Line) (hx : x.onLine X)
-      (hX : X.inPlane ρ) => Space.on_plane_of_in_plane x X ρ ⟨hx, hX⟩
-  obtain ⟨F, fF, f'F⟩ := Space.line_from_points f f' hff
-  have hFρ := Space.line_in_plane f f' F ρ
-    ⟨hff, fF, f'F, on f S fS hSρ, on f' S' fS' hS'ρ⟩
-  have hFπ := Space.line_in_plane f f' F π ⟨hff, fF, f'F, Rs.1, Rs'.1⟩
-  obtain ⟨s₂, os⟩ := Space.pull_point s ρ (on s S sS hSρ)
-  obtain ⟨f₂, of⟩ := Space.pull_point f ρ (on f S fS hSρ)
-  obtain ⟨s₂', os'⟩ := Space.pull_point s' ρ (on s' S' sS' hS'ρ)
-  obtain ⟨f₂', of'⟩ := Space.pull_point f' ρ (on f' S' fS' hS'ρ)
-  obtain ⟨F₂, oF⟩ := Space.pull_line F ρ hFρ
-  have a₁ : ∠ s₂:f₂:f₂' = ∟ := by
-    rw [← Space.over_angle ρ s₂ f₂ f₂' s f f' ⟨os, of, of'⟩]
-    exact Rs.2.2 f' Rs'.1 hff.symm
-  have a₂ : ∠ s₂':f₂':f₂ = ∟ := by
-    rw [← Space.over_angle ρ s₂' f₂' f₂ s' f' f ⟨os', of', of⟩]
-    exact Rs'.2.2 f Rs.1 hff
-  have sd := pull_same_side s s' F s₂ s₂' F₂ ρ π ⟨os, os', oF, hFπ, hss⟩
-  have := perp_equal f₂ f₂' s₂ s₂' F₂ ⟨⟨Space.over_on_line' ρ f₂ F₂ f F ⟨of, oF, fF⟩,
-    Space.over_on_line' ρ f₂' F₂ f' F ⟨of', oF, f'F⟩,
-    fun e => hff (Space.over_unique ρ f₂ f f' ⟨of, e ▸ of'⟩)⟩, sd, a₁, a₂, by
-      rw [← Space.over_dist ρ f₂' s₂' f' s' ⟨of', os'⟩,
-        ← Space.over_dist ρ f₂ s₂ f s ⟨of, os⟩, Space.dist_symm f' s',
-        Space.dist_symm f s]
-      exact he.symm⟩
-  rw [← Space.over_dist ρ s₂ s₂' s s' ⟨os, os'⟩,
-    ← Space.over_dist ρ f₂ f₂' f f' ⟨of, of'⟩] at this
-  exact this
-
 /-- The polygon of `4 · 2ᵏ` sides. -/
 theorem gonN_add (k : ℕ) : gonN k + 3 = 4 * 2 ^ k := by
   induction k with
@@ -522,6 +483,44 @@ theorem above_dist {π : Space.Plane} {s f x : Space.Point} (Rs : RightToPlane s
 theorem sq_inj {x y : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y) (h : x * x = y * y) : x = y := by
   nlinarith [sq_nonneg (x - y), sq_nonneg (x + y)]
 
+
+/-- Two points above distinct points of a plane are distinct [Prop. 1.47]. -/
+theorem above_ne {π : Space.Plane} {f f' s s' : Space.Point} (Rs : RightToPlane s f π)
+    (Rs' : RightToPlane s' f' π) (hff : f ≠ f') : s ≠ s' := by
+  rintro rfl
+  have d₁ := above_dist Rs Rs'.1 hff.symm
+  have d₂ := above_dist Rs' Rs.1 hff
+  have : Space.dist f' f = Space.dist f f' := Space.dist_symm _ _
+  exact hff (Space.dist_zero f f' (by nlinarith [Space.dist_nonneg f f']))
+
+/-- `s`, `s'` above `f`, `f'` of `π` on one side at equal heights: `ss'` is equal and
+parallel to `ff'` [Props. 11.6, 1.33]. -/
+theorem above_parallel {π : Space.Plane} {f f' s s' : Space.Point}
+    (Rs : RightToPlane s f π) (Rs' : RightToPlane s' f' π) (hss : s.sameSide s' π)
+    (hff : f ≠ f')
+    (he : Space.dist s' f' = Space.dist s f) (SS FF : Space.Line) (sS : s.onLine SS)
+    (s'S : s'.onLine SS) (fF : f.onLine FF) (f'F : f'.onLine FF) :
+    Parallel SS FF ∧ Space.dist s s' = Space.dist f f' := by
+  obtain ⟨S, sS₁, fS⟩ := Space.line_from_points s f fun e => Rs.2.1 (e ▸ Rs.1)
+  obtain ⟨S', sS', fS'⟩ := Space.line_from_points s' f' fun e => Rs'.2.1 (e ▸ Rs'.1)
+  obtain ⟨ρ, hSρ, hS'ρ, ap⟩ := Elements.Book11.proposition_6 s f s' f' S S' π
+    ⟨Rs, Rs', hff, sS₁, fS, sS', fS'⟩
+  have on := fun (x : Space.Point) (X : Space.Line) (hx : x.onLine X)
+      (hX : X.inPlane ρ) => Space.on_plane_of_in_plane x X ρ ⟨hx, hX⟩
+  obtain ⟨ap', e⟩ := Elements.Book11.proposition_1_33 s f s' f' S S' SS FF ρ π
+    ⟨sS₁, fS, sS', fS', sS, s'S, fF, f'F, fun e => Rs.2.1 (e ▸ Rs.1), hff, hSρ, hS'ρ,
+      Space.line_in_plane f f' FF π ⟨hff, fF, f'F, Rs.1, Rs'.1⟩, hss, he.symm⟩ ap
+  exact ⟨⟨ρ, Space.line_in_plane s s' SS ρ ⟨above_ne Rs Rs' hff, sS, s'S,
+    on s S sS₁ hSρ, on s' S' sS' hS'ρ⟩, Space.line_in_plane f f' FF ρ
+    ⟨hff, fF, f'F, on f S fS hSρ, on f' S' fS' hS'ρ⟩, ap'⟩, e⟩
+
+/-- `s`, `s'` above `f`, `f'` of `π` on one side at equal heights: `ss'` is `ff'`. -/
+theorem above_equal {π : Space.Plane} {f f' s s' : Space.Point} (Rs : RightToPlane s f π)
+    (Rs' : RightToPlane s' f' π) (hss : s.sameSide s' π) (hff : f ≠ f')
+    (he : Space.dist s' f' = Space.dist s f) : Space.dist s s' = Space.dist f f' := by
+  obtain ⟨SS, sS, s'S⟩ := Space.line_from_points s s' (above_ne Rs Rs' hff)
+  obtain ⟨FF, fF, f'F⟩ := Space.line_from_points f f' hff
+  exact (above_parallel Rs Rs' hss hff he SS FF sS s'S fF f'F).2
 /-- Points `x`, `x'` of `π` at right angles to `M` at `a`, `a'`, on one side, turned up
 to `s`, `s'` above `a`, `a'` at the same heights, on one side of `π`: `ss'` is `xx'`
 (`perp_pair`, `above_pair`). -/
@@ -1155,70 +1154,6 @@ theorem feet_chord (E : Equator π o o' α k v L K) (T : Turned π o' v P (2 ^ k
 end
 
 /-! Parallels of the faces -/
-/-- `s`, `s'` above `f`, `f'` of `π` on one side at equal heights: `ss'` is parallel to
-`ff'` [Props. 11.6, 1.33]. -/
-theorem above_parallel {π : Space.Plane} {f f' s s' : Space.Point}
-    (Rs : RightToPlane s f π) (Rs' : RightToPlane s' f' π) (hss : s.sameSide s' π)
-    (hff : f ≠ f')
-    (he : Space.dist s' f' = Space.dist s f) (SS FF : Space.Line) (sS : s.onLine SS)
-    (s'S : s'.onLine SS) (fF : f.onLine FF) (f'F : f'.onLine FF) :
-    ∃ ρ : Space.Plane, SS.inPlane ρ ∧ FF.inPlane ρ ∧
-      ∀ p : Space.Point, p.onLine SS → ¬ p.onLine FF := by
-  have hsf : s ≠ f := fun e => Rs.2.1 (e ▸ Rs.1)
-  have hsf' : s' ≠ f' := fun e => Rs'.2.1 (e ▸ Rs'.1)
-  obtain ⟨S, sS₁, fS⟩ := Space.line_from_points s f hsf
-  obtain ⟨S', sS', fS'⟩ := Space.line_from_points s' f' hsf'
-  obtain ⟨ρ, hSρ, hS'ρ, -⟩ := Elements.Book11.proposition_6 s f s' f' S S' π
-    ⟨Rs, Rs', hff, sS₁, fS, sS', fS'⟩
-  have on := fun (x : Space.Point) (X : Space.Line) (hx : x.onLine X)
-      (hX : X.inPlane ρ) => Space.on_plane_of_in_plane x X ρ ⟨hx, hX⟩
-  have sρ := on s S sS₁ hSρ
-  have fρ := on f S fS hSρ
-  have s'ρ := on s' S' sS' hS'ρ
-  have f'ρ := on f' S' fS' hS'ρ
-  have hss' : s ≠ s' := by
-    intro e
-    rw [← e] at Rs'
-    have d₁ := above_dist Rs Rs'.1 hff.symm
-    have d₂ := above_dist Rs' Rs.1 hff
-    have : Space.dist f' f = Space.dist f f' := Space.dist_symm _ _
-    have : Space.dist f f' = 0 := by nlinarith [Space.dist_nonneg f f']
-    exact hff (Space.dist_zero f f' this)
-  have hFρ := Space.line_in_plane f f' FF ρ ⟨hff, fF, f'F, fρ, f'ρ⟩
-  have hSSρ := Space.line_in_plane s s' SS ρ ⟨hss', sS, s'S, sρ, s'ρ⟩
-  have hFπ := Space.line_in_plane f f' FF π ⟨hff, fF, f'F, Rs.1, Rs'.1⟩
-  obtain ⟨s₂, os⟩ := Space.pull_point s ρ sρ
-  obtain ⟨f₂, of⟩ := Space.pull_point f ρ fρ
-  obtain ⟨s₂', os'⟩ := Space.pull_point s' ρ s'ρ
-  obtain ⟨f₂', of'⟩ := Space.pull_point f' ρ f'ρ
-  obtain ⟨F₂, oF⟩ := Space.pull_line FF ρ hFρ
-  obtain ⟨S₂, oS⟩ := Space.pull_line SS ρ hSSρ
-  have a₁ : ∠ s₂:f₂:f₂' = ∟ := by
-    rw [← Space.over_angle ρ s₂ f₂ f₂' s f f' ⟨os, of, of'⟩]
-    exact Rs.2.2 f' Rs'.1 hff.symm
-  have a₂ : ∠ s₂':f₂':f₂ = ∟ := by
-    rw [← Space.over_angle ρ s₂' f₂' f₂ s' f' f ⟨os', of', of⟩]
-    exact Rs'.2.2 f Rs.1 hff
-  have sd := pull_same_side s s' FF s₂ s₂' F₂ ρ π ⟨os, os', oF, hFπ, hss⟩
-  have hf₂ : f₂ ≠ f₂' := fun e => hff (Space.over_unique ρ f₂ f f' ⟨of, e ▸ of'⟩)
-  have hs₂ : s₂ ≠ s₂' := fun e => hss' (Space.over_unique ρ s₂ s s' ⟨os, e ▸ os'⟩)
-  have f₂F := Space.over_on_line' ρ f₂ F₂ f FF ⟨of, oF, fF⟩
-  have f₂'F := Space.over_on_line' ρ f₂' F₂ f' FF ⟨of', oF, f'F⟩
-  have s₂S := Space.over_on_line' ρ s₂ S₂ s SS ⟨os, oS, sS⟩
-  have s₂'S := Space.over_on_line' ρ s₂' S₂ s' SS ⟨os', oS, s'S⟩
-  have e₂ : |(f₂─s₂)| = |(f₂'─s₂')| := by
-    rw [← Space.over_dist ρ f₂ s₂ f s ⟨of, os⟩,
-      ← Space.over_dist ρ f₂' s₂' f' s' ⟨of', os'⟩,
-      Space.dist_symm f s, Space.dist_symm f' s', he]
-  obtain ⟨PF, hPF⟩ := line_from_points s₂ f₂ (fun e => Rs.2.1 (by
-    rw [Space.over_unique ρ s₂ s f ⟨os, e ▸ of⟩]; exact Rs.1))
-  obtain ⟨PF', hPF'⟩ := line_from_points s₂' f₂' (fun e => Rs'.2.1 (by
-    rw [Space.over_unique ρ s₂' s' f' ⟨os', e ▸ of'⟩]; exact Rs'.1))
-  obtain ⟨par, -⟩ := perp_parallel f₂ f₂' s₂ s₂' F₂ PF PF' (by euclid_finish)
-  obtain ⟨-, h, -⟩ := Elements.Book1.proposition_33 s₂ f₂ s₂' f₂' PF PF' S₂ F₂
-    (by euclid_finish)
-  have hSF : SS ≠ FF := fun e => Rs.2.1 (Space.on_plane_of_in_plane s FF π ⟨e ▸ sS, hFπ⟩)
-  exact ⟨ρ, hSSρ, hFρ, push_parallel SS FF S₂ F₂ ρ ⟨oS, oF, hSF, h⟩⟩
 
 section
 variable {π : Space.Plane} {o : Space.Point} {o' : Point} {α : Circle} {k : ℕ}
@@ -1405,9 +1340,7 @@ theorem lat_chord (E : Equator π o o' α k v L K) (T : Turned π o' v P (2 ^ k)
     S j i ≠ S (j + 1) i ∧ F j i ≠ F (j + 1) i ∧
     Space.dist (S j i) (S (j + 1) i) = |(f j i─f (j + 1) i)| ∧
     ∀ (SS FF : Space.Line), (S j i).onLine SS → (S (j + 1) i).onLine SS →
-      (F j i).onLine FF → (F (j + 1) i).onLine FF →
-      ∃ ρ : Space.Plane, SS.inPlane ρ ∧ FF.inPlane ρ ∧
-        ∀ p : Space.Point, p.onLine SS → ¬ p.onLine FF := by
+      (F j i).onLine FF → (F (j + 1) i).onLine FF → Parallel SS FF := by
   obtain ⟨-, -, oA, RA, sA, dA⟩ := T j i h₁ h₂
   obtain ⟨-, -, oB, RB, sB, dB⟩ := T (j + 1) i h₁ h₂
   obtain ⟨hff, -⟩ := feet_chord E T j i h₁ h₂
@@ -1420,7 +1353,7 @@ theorem lat_chord (E : Equator π o o' α k v L K) (T : Turned π o' v P (2 ^ k)
   rw [Space.over_dist π _ _ _ _ ⟨oA, oB⟩] at d
   have hpos : 0 < Space.dist (F j i) (F (j + 1) i) := dist_pos hFF
   refine ⟨fun h => ?_, hFF, d, fun SS FF h₁ h₂ h₃ h₄ =>
-    above_parallel RA RB hss hFF he SS FF h₁ h₂ h₃ h₄⟩
+    (above_parallel RA RB hss hFF he SS FF h₁ h₂ h₃ h₄).1⟩
   have := above_equal RA RB hss hFF he
   rw [h, Space.dist_self] at this
   linarith
@@ -1476,13 +1409,10 @@ end
 
 /-- Straight lines parallel to the same are parallel to one another [Prop. 11.9; in one
 plane, Prop. 1.30]. -/
-theorem par_trans {X Y Z : Space.Line} {ρ₁ ρ₂ : Space.Plane} (hX : X.inPlane ρ₁)
-    (hZ₁ : Z.inPlane ρ₁) (hXZ : ∀ p : Space.Point, p.onLine X → ¬ p.onLine Z)
-    (hY : Y.inPlane ρ₂) (hZ₂ : Z.inPlane ρ₂)
-    (hYZ : ∀ p : Space.Point, p.onLine Y → ¬ p.onLine Z)
-    (hXY : X ≠ Y) :
-    ∃ σ : Space.Plane, X.inPlane σ ∧ Y.inPlane σ ∧
-      ∀ p : Space.Point, p.onLine X → ¬ p.onLine Y := by
+theorem par_trans {X Y Z : Space.Line} (h₁ : Parallel X Z) (h₂ : Parallel Y Z)
+    (hXY : X ≠ Y) : Parallel X Y := by
+  obtain ⟨ρ₁, hX, hZ₁, hXZ⟩ := h₁
+  obtain ⟨ρ₂, hY, hZ₂, hYZ⟩ := h₂
   by_cases h : Y.inPlane ρ₁
   · refine ⟨ρ₁, hX, h, fun p pX pY => ?_⟩
     obtain ⟨X', oX⟩ := Space.pull_line X ρ₁ hX
@@ -1599,9 +1529,7 @@ theorem lat_par (E : Equator π o o' α k v L K) (T : Turned π o' v P (2 ^ k) f
     (j l : ℕ) (h₁ : 1 ≤ l) (h₂ : l < 2 ^ k) (VV : Line)
     (hV : (v j).onLine VV ∧ (v (j + 1)).onLine VV) (KK : Space.Line)
     (oKK : π.overLine VV KK) (X : Space.Line)
-    (hX : (S j l).onLine X ∧ (S (j + 1) l).onLine X) :
-    ∃ ρ : Space.Plane, X.inPlane ρ ∧ KK.inPlane ρ ∧
-      ∀ p : Space.Point, p.onLine X → ¬ p.onLine KK := by
+    (hX : (S j l).onLine X ∧ (S (j + 1) l).onLine X) : Parallel X KK := by
   have := E.ho
   obtain ⟨hff, -⟩ := feet_chord E T j l h₁ h₂
   obtain ⟨hb, -, oA, RA, -, -⟩ := T j l h₁ h₂
@@ -1610,7 +1538,7 @@ theorem lat_par (E : Equator π o o' α k v L K) (T : Turned π o' v P (2 ^ k) f
   obtain ⟨FF, oFF⟩ := Space.push_line FF' π
   have FA := Space.over_on_line π _ FF' _ FF ⟨oA, oFF, hFF'.1⟩
   have FB := Space.over_on_line π _ FF' _ FF ⟨oB, oFF, hFF'.2⟩
-  obtain ⟨ρ, hXρ, hFρ, d₁⟩ := (lat_chord E T j l h₁ h₂).2.2.2 X FF hX.1 hX.2 FA FB
+  have d₁ := (lat_chord E T j l h₁ h₂).2.2.2 X FF hX.1 hX.2 FA FB
   have par' := feet_parallel E T j l h₁ h₂ FF' VV hFF' hV
   have hj := E.G.2.2.1 j
   have hvo : v j ≠ o' := by euclid_finish
@@ -1628,8 +1556,8 @@ theorem lat_par (E : Equator π o o' α k v L K) (T : Turned π o' v P (2 ^ k) f
   have d₂ := push_parallel FF KK FF' VV π ⟨oFF, oKK, hFK, par'⟩
   have hXK : X ≠ KK := fun e => RA.2.1 (Space.on_plane_of_in_plane _ KK π
     ⟨e ▸ hX.1, Space.over_line_in_plane π VV KK oKK⟩)
-  exact par_trans hXρ hFρ d₁ (Space.over_line_in_plane π VV KK oKK)
-    (Space.over_line_in_plane π FF' FF oFF) (fun p hp hp' => d₂ p hp' hp) hXK
+  exact par_trans d₁ ⟨π, Space.over_line_in_plane π VV KK oKK,
+    Space.over_line_in_plane π FF' FF oFF, fun p hp hp' => d₂ p hp' hp⟩ hXK
 
 end
 
@@ -1764,8 +1692,9 @@ theorem quad_face (j i : ℕ) (hi : i + 1 < 2 ^ k) :
   have Kj'K := Space.over_on_line π _ VV _ KK ⟨E.oK (j + 1), oKK, hVV.2⟩
   have hDC' : D ≠ C := by intro e; apply hDC; rw [← hDm, ← hCm]; exact e
   obtain ⟨DCl, dD, cD⟩ := Space.line_from_points D C hDC'
-  obtain ⟨ρ₂, hDCρ, hKρ, par₂⟩ := lat_par E T j (i + 1) (by omega) hi VV hVV KK oKK DCl
+  have P₂ := lat_par E T j (i + 1) (by omega) hi VV hVV KK oKK DCl
     ⟨hDm ▸ dD, hCm ▸ cD⟩
+  obtain ⟨ρ₂, hDCρ, hKρ, par₂⟩ := id P₂
   -- `d` is not on `ab`: `a`, `d` in the plane of the meridian, `b` not
   obtain ⟨σj, Mj, -, -, -, -, -, -, inσ, outσ, Kout⟩ := merid_plane E T RP hP j
   have Aσ := inσ i (by omega)
@@ -1819,10 +1748,9 @@ theorem quad_face (j i : ℕ) (hi : i + 1 < 2 ^ k) :
     obtain ⟨hAB, -, dAB, -⟩ := lat_chord E T j i h (by omega)
     have hAB' : A ≠ B := by intro e; apply hAB; rw [← hAm, ← hBm]; exact e
     obtain ⟨ABl, aA, bA⟩ := Space.line_from_points A B hAB'
-    obtain ⟨ρ₁, hABρ, hKρ₁, par₁⟩ := lat_par E T j i h (by omega) VV hVV KK oKK ABl
-      ⟨hAm ▸ aA, hBm ▸ bA⟩
+    have P₁ := lat_par E T j i h (by omega) VV hVV KK oKK ABl ⟨hAm ▸ aA, hBm ▸ bA⟩
     have hne : ABl ≠ DCl := fun e => sideD ABl aA bA (e ▸ dD)
-    obtain ⟨σ, hσA, hσD, par⟩ := par_trans hABρ hKρ₁ par₁ hDCρ hKρ par₂ hne
+    obtain ⟨σ, hσA, hσD, par⟩ := par_trans P₁ P₂ hne
     refine fin σ ABl aA bA hσA hσD hAB' par ?_
     rw [hAD, hAm, hBm, dAB, ← E.side_eq j]
     exact (feet_chord E T j i h (by omega)).2.le

@@ -85,26 +85,6 @@ theorem solid_six {a b c d e f g h : Space.Point} {π₁ π₂ σ₁ σ₂ τ₁
   simp only [size_pyramid] at k₃ ⊢
   linarith
 
-section
-variable {X Y X' Y' : Type} {K : Type} [Magnitude K] [Kind K] [Figure X K] [Figure Y K]
-  [Figure X' K] [Figure Y' K]
-
-/-- Parts have the same ratio as their sextuples [Prop. 5.15]. -/
-theorem Proportional.of_sextuple {p : X} {q : Y} {p' : X'} {q' : Y'} (hp : 0 < size p)
-    (hq : 0 < size q) (h₁ : size p' = 6 * size p) (h₂ : size q' = 6 * size q) :
-    p ∶ q ∷ p' ∶ q' := by
-  have r₁ : p ∶ q ∷ (⟨size p + size p⟩ : Sized K) ∶ (⟨size q + size q⟩ : Sized K) :=
-    Proportional.of_double hp hq rfl rfl
-  have r₂ : p ∶ q ∷ (⟨size p + size p + size p + size p⟩ : Sized K) ∶
-      (⟨size q + size q + size q + size q⟩ : Sized K) :=
-    Proportional.of_quadruple hp hq rfl rfl
-  refine (Proportional.add r₁.symm r₂.symm ?_ ?_).symm
-  · show size p' = (size p + size p) + (size p + size p + size p + size p)
-    linarith
-  · show size q' = (size q + size q) + (size q + size q + size q + size q)
-    linarith
-
-end
 
 section
 variable {X Y X' Y' Z W : Type} [Figure X Volume] [Figure Y Volume] [Figure X' Volume]
@@ -170,7 +150,7 @@ theorem proposition_8 : ∀ (a b c d e f g h : Space.Point),
   have s₂ := solid_six Q
   have v₁ : 0 < size (pyramid a b c d) := pyramid_pos S
   have v₂ : 0 < size (pyramid e f g h) := pyramid_pos S'
-  exact cubed_congr C (Proportional.of_sextuple v₁ v₂ s₁ s₂).symm
+  exact cubed_congr C (Proportional.of_mul 6 v₁ v₂ s₁ s₂).symm
 
 section
 variable {X Y Z W Z' W' : Type} {K L : Type} [Magnitude K] [Kind K] [Magnitude L] [Kind L]
@@ -320,9 +300,9 @@ theorem proposition_8_corollary : ∀ (n : ℕ) (v w : ℕ → Space.Point) (v' 
     Proportional.of_size D₂ (Space.dist_symm _ _) (Space.dist_symm _ _) rfl rfl
   -- the pyramids on the triangles
   obtain ⟨S, -⟩ := base_triangle (P.1.2.2.1 (k + 1))
-    (off_of_sameSide _ _ _ (P.1.side₁ hk)) (P.2 0) (P.2 (k + 1)) (P.2 (k + 2)) ht
+    (same_side_not_on_line _ _ _ (P.1.side₁ hk)) (P.2 0) (P.2 (k + 1)) (P.2 (k + 2)) ht
   obtain ⟨S', -⟩ := base_triangle (Q.1.2.2.1 (k + 1))
-    (off_of_sameSide _ _ _ (Q.1.side₁ hk)) (Q.2 0) (Q.2 (k + 1)) (Q.2 (k + 2)) hu
+    (same_side_not_on_line _ _ _ (Q.1.side₁ hk)) (Q.2 0) (Q.2 (k + 1)) (Q.2 (k + 2)) hu
   obtain ⟨AB, BC, CA, AD, BD, CD, T₁, T₂, T₃, -⟩ := pyramid_faces _ _ _ _ S
   obtain ⟨EF, FG, GE, EH, FH, GH, T₁', T₂', T₃', -⟩ := pyramid_faces _ _ _ _ S'
   have sim : SimilarPyramids (v 0) (v (k + 1)) (v (k + 2)) t (w 0) (w (k + 1))

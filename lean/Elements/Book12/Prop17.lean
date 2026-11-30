@@ -264,53 +264,11 @@ variable {X Y Z W : Type} [Figure X Length] [Figure Y Length] [Figure Z Length]
   [Figure W Length]
 
 /-- Lines proportional: the rectangle of the extremes is that of the means. A fact of the
-model (between two unequal ratios of reals falls a ratio of numbers). -/
+model (`proportion_iff_mul`). -/
 theorem Proportional.mul_eq {p : X} {q : Y} {r : Z} {s : W} (h : p ∶ q ∷ r ∶ s) :
     size p * size s = size q * size r := by
   obtain ⟨hp, hq, hr, hs, H⟩ := h
-  have lt_iff : ∀ {A B : Type} [Figure A Length] [Figure B Length] {a : A} {b : B}
-      (ha : 0 < size a) (hb : 0 < size b) (m n : ℕ+),
-      m • mag a ha < n • mag b hb ↔ (m : ℝ) * size a < n * size b := by
-    intro A B _ _ a b ha hb m n
-    have e₁ : (m • mag a ha).val = m * size a := Positive.mult_val m (mag a ha)
-    have e₂ : (n • mag b hb).val = n * size b := Positive.mult_val n (mag b hb)
-    constructor
-    · intro h
-      have : (m • mag a ha).val < (n • mag b hb).val := h
-      linarith
-    · intro h
-      show (m • mag a ha).val < (n • mag b hb).val
-      linarith
-  have btwn : ∀ {x y : ℝ}, 0 < x → x < y →
-      ∃ m n : ℕ+, (m : ℝ) * x < n ∧ (n : ℝ) < m * y := by
-    intro x y hx hxy
-    obtain ⟨t, ht₁, ht₂⟩ := exists_rat_btwn hxy
-    have ht : 0 < t := by exact_mod_cast hx.trans ht₁
-    have hnum : 0 < t.num := Rat.num_pos.mpr ht
-    have hd : (0 : ℝ) < t.den := by exact_mod_cast t.den_pos
-    have ht' : (t : ℝ) = t.num / t.den := by exact_mod_cast (Rat.num_div_den t).symm
-    have hn : ((t.num.toNat : ℕ) : ℝ) = t.num := by
-      exact_mod_cast Int.toNat_of_nonneg hnum.le
-    rw [ht', lt_div_iff₀ hd] at ht₁
-    rw [ht', div_lt_iff₀ hd] at ht₂
-    refine ⟨⟨t.den, t.den_pos⟩, ⟨t.num.toNat, by omega⟩, ?_, ?_⟩ <;>
-      simp only [PNat.mk_coe, hn] <;> linarith
-  by_contra hne
-  rcases lt_or_gt_of_ne hne with hlt | hlt
-  · obtain ⟨m, n, h₁, h₂⟩ := btwn (x := size p / size q) (y := size r / size s)
-      (div_pos hp hq) (by rw [div_lt_div_iff₀ hq hs]; linarith)
-    rw [mul_div_assoc', div_lt_iff₀ hq] at h₁
-    rw [mul_div_assoc', lt_div_iff₀ hs] at h₂
-    have := (H.lt m n).mp ((lt_iff hp hq m n).mpr (by linarith))
-    rw [lt_iff hr hs] at this
-    linarith
-  · obtain ⟨m, n, h₁, h₂⟩ := btwn (x := size r / size s) (y := size p / size q)
-      (div_pos hr hs) (by rw [div_lt_div_iff₀ hs hq]; linarith)
-    rw [mul_div_assoc', div_lt_iff₀ hs] at h₁
-    rw [mul_div_assoc', lt_div_iff₀ hq] at h₂
-    have := (H.lt m n).mpr ((lt_iff hr hs m n).mpr (by linarith))
-    rw [lt_iff hp hq] at this
-    linarith
+  exact Elements.Book10.proportion_iff_mul.mp H
 
 /-- Conversely, lines the rectangle of whose extremes is that of the means are
 proportional. A fact of the model. -/
