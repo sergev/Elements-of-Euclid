@@ -346,7 +346,7 @@ theorem chord_scale (E : Equator π o o' α k v L K) (E₁ : Equator π₁ o₁ 
   have := E₁.G.2.2.1 (a + m)
   obtain ⟨q, hne⟩ := E.angle a m h₁ h₂
   obtain ⟨q₁, hne₁⟩ := E₁.angle a m h₁ h₂
-  have hvo : v a ≠ o' := by euclid_finish
+  have hvo := E.ne_o a
   have hwo : w a ≠ p' := by euclid_finish
   obtain ⟨AB, hAB⟩ := line_from_points (v a) (v (a + m)) hne
   obtain ⟨CD, hCD⟩ := line_from_points (w a) (w (a + m)) hne₁
@@ -396,7 +396,7 @@ theorem foot_scale (E : Equator π o o' α k v L K) (E₁ : Equator π₁ o₁ p
   have hj₁ := E₁.G.2.2.1 j
   have hfo : f j i ≠ o' := by euclid_finish
   have hfo₁ : f₁ j i ≠ p' := by euclid_finish
-  have hxo : v (j + i) ≠ o' := by euclid_finish
+  have hxo := E.ne_o (j + i)
   have hxo₁ : w (j + i) ≠ p' := by euclid_finish
   have hfx : f j i ≠ v (j + i) := fun e => hxN (e ▸ hfN)
   have hfx₁ : f₁ j i ≠ w (j + i) := fun e => hxN₁ (e ▸ hfN₁)
@@ -445,8 +445,8 @@ theorem pair_scale (E : Equator π o o' α k v L K) (E₁ : Equator π₁ o₁ p
   have h1 : 1 < 2 * 2 ^ k := by have := Nat.one_le_two_pow (n := k); omega
   obtain ⟨q, -⟩ := E.angle j 1 le_rfl h1
   obtain ⟨q₁, -⟩ := E₁.angle j 1 le_rfl h1
-  have hvo : v j ≠ o' := by euclid_finish
-  have hvo' : v (j + 1) ≠ o' := by euclid_finish
+  have hvo := E.ne_o j
+  have hvo' := E.ne_o (j + 1)
   have hwo : w j ≠ p' := by euclid_finish
   have hwo' : w (j + 1) ≠ p' := by euclid_finish
   obtain ⟨N, hoN, hvN⟩ := line_from_points o' (v j) hvo.symm
@@ -508,8 +508,8 @@ theorem radii_ne (E : Equator π o o' α k v L K) (j : ℕ) (a b : Point)
   have hj := E.G.2.2.1 j
   have hj' := E.G.2.2.1 (j + 1)
   have h1 : 1 < 2 * 2 ^ k := by have := Nat.one_le_two_pow (n := k); omega
-  have hvo : v j ≠ o' := by euclid_finish
-  have hvo' : v (j + 1) ≠ o' := by euclid_finish
+  have hvo := E.ne_o j
+  have hvo' := E.ne_o (j + 1)
   obtain ⟨N, hoN, hvN⟩ := line_from_points o' (v j) hvo.symm
   obtain ⟨N', hoN', hvN'⟩ := line_from_points o' (v (j + 1)) hvo'.symm
   have x := E.off j 1 le_rfl h1 N hoN hvN

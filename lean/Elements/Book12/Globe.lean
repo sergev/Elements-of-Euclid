@@ -297,6 +297,11 @@ theorem right_pos (E : Equator π o o' α k v L K) : 0 < ∟ := by
 theorem θ_pos (E : Equator π o o' α k v L K) : 0 < ∟ / 2 ^ k :=
   div_pos E.right_pos (by positivity)
 
+theorem ne_o (E : Equator π o o' α k v L K) (j : ℕ) : v j ≠ o' := by
+  have := E.ho
+  have := E.G.2.2.1 j
+  euclid_finish
+
 /-- The vertex `m` on from `v j`, for `m` up to half the sides, makes with it the angle
 `m θ`. -/
 theorem angle (E : Equator π o o' α k v L K) (j m : ℕ) (h₁ : 1 ≤ m) (h₂ : m < 2 * 2 ^ k) :
@@ -331,8 +336,8 @@ theorem off (E : Equator π o o' α k v L K) (j i : ℕ) (h₁ : 1 ≤ i) (h₂ 
   intro h
   have hb : between (v (j + i)) o' (v j) := by euclid_finish
   have := flat_angle_onlyif _ _ _ hb
-  have hvo : v j ≠ o' := by euclid_finish
-  have hwo : v (j + i) ≠ o' := by euclid_finish
+  have hvo := E.ne_o j
+  have hwo := E.ne_o (j + i)
   have := angle_symm (v j) o' (v (j + i)) ⟨hvo, hwo.symm⟩
   linarith
 
@@ -343,7 +348,7 @@ theorem foot (E : Equator π o o' α k v L K) (j i : ℕ) (h₁ : 1 ≤ i) (h₂
       ∠ (v j):f:(v (j + i)) = ∟ := by
   have hj := E.G.2.2.1 j
   have := E.ho
-  have hvo : v j ≠ o' := by euclid_finish
+  have hvo := E.ne_o j
   obtain ⟨M, hoM, hvM⟩ := line_from_points o' (v j) hvo.symm
   have hx := E.off j i h₁ (by omega) M hoM hvM
   obtain ⟨a, -⟩ := E.angle j i h₁ (by omega)
@@ -384,7 +389,7 @@ theorem side (E : Equator π o o' α k v L K) (j i i' : ℕ) (h₁ : 1 ≤ i) (h
   have q₃ := E.angle (j + i) (i' - i) (by omega) (by omega)
   have e : j + i + (i' - i) = j + i' := by omega
   rw [e] at q₃
-  have hvo : v (j + i') ≠ o' := by euclid_finish
+  have hvo := E.ne_o (j + i')
   obtain ⟨M', hoM', hvM'⟩ := line_from_points o' (v (j + i')) hvo.symm
   have x₁ := E.off j i h₁ (by omega) M hoM hvM
   have x₂ := E.off j i' (by omega) (by omega) M hoM hvM
@@ -392,7 +397,7 @@ theorem side (E : Equator π o o' α k v L K) (j i i' : ℕ) (h₁ : 1 ≤ i) (h
     have := E.off (j + i) (i' - i) (by omega) (by omega)
     rw [e] at this
     intro h
-    have hio : v (j + i) ≠ o' := by euclid_finish
+    have hio := E.ne_o (j + i)
     obtain ⟨M'', h₁', h₂'⟩ := line_from_points o' (v (j + i)) hio.symm
     have : M'' = M' := by euclid_finish
     subst this
@@ -608,7 +613,7 @@ theorem merid_radius (j i : ℕ) (h : i ≤ 2 ^ k) :
   obtain ⟨-, r, oA, R, -, d⟩ := col E T RP hP j i hi h
   have := E.ho
   have hj := E.G.2.2.1 j
-  have hvo : v j ≠ o' := by euclid_finish
+  have hvo := E.ne_o j
   obtain ⟨M, hoM, hvM⟩ := line_from_points o' (v j) hvo.symm
   obtain ⟨aM, avj, ain⟩ := foot_on E T RP hP j i hi h M hoM hvM
   by_cases ha : ftE (2 ^ k) o' f j i = o'
@@ -651,7 +656,7 @@ theorem merid_dist (j i i' : ℕ) (h₁ : i < i') (h₂ : i' ≤ 2 ^ k) :
       |(v (j + i)─v (j + i'))| := by
   have := E.ho
   have hj := E.G.2.2.1 j
-  have hvo : v j ≠ o' := by euclid_finish
+  have hvo := E.ne_o j
   obtain ⟨M, hoM, hvM⟩ := line_from_points o' (v j) hvo.symm
   obtain ⟨-, r', oA', R', s', d'⟩ := col E T RP hP j i' (by omega) h₂
   obtain ⟨a'M, a'v, a'in⟩ := foot_on E T RP hP j i' (by omega) h₂ M hoM hvM
@@ -1031,7 +1036,7 @@ theorem foot_angle (E : Equator π o o' α k v L K) (T : Turned π o' v P (2 ^ k
   have := E.ho
   have hj := E.G.2.2.1 j
   have hji := E.G.2.2.1 (j + i)
-  have hvo : v j ≠ o' := by euclid_finish
+  have hvo := E.ne_o j
   obtain ⟨M, hoM, hvM⟩ := line_from_points o' (v j) hvo.symm
   have hx := E.off j i h₁ (by omega) M hoM hvM
   have hfM : (f j i).onLine M := by euclid_finish
@@ -1040,7 +1045,7 @@ theorem foot_angle (E : Equator π o o' α k v L K) (T : Turned π o' v P (2 ^ k
   have r' := right_angle_on_lines (v j) (f j i) (v (j + i)) o' (v (j + i)) M N
     (by euclid_finish)
   have a := (E.angle j i h₁ (by omega)).1
-  have hxo : v (j + i) ≠ o' := by euclid_finish
+  have hxo := E.ne_o (j + i)
   have hfo : f j i ≠ o' := by euclid_finish
   obtain ⟨X, hX⟩ := line_from_points o' (v (j + i)) hxo.symm
   have e₀ := equal_angles o' (f j i) (v j) (v (j + i)) (v (j + i)) M X
@@ -1064,8 +1069,8 @@ theorem feet_congr (E : Equator π o o' α k v L K) (T : Turned π o' v P (2 ^ k
   have hb' := (T j' i h₁ h₂).1
   have hj := E.G.2.2.1 j
   have hj' := E.G.2.2.1 j'
-  have hxo : v (j + i) ≠ o' := by euclid_finish
-  have hxo' : v (j' + i) ≠ o' := by euclid_finish
+  have hxo := E.ne_o (j + i)
+  have hxo' := E.ne_o (j' + i)
   have hfo : f j i ≠ o' := by euclid_finish
   have hfo' : f j' i ≠ o' := by euclid_finish
   have hfx : f j i ≠ v (j + i) := by euclid_finish
@@ -1117,8 +1122,8 @@ theorem feet_chord (E : Equator π o o' α k v L K) (T : Turned π o' v P (2 ^ k
   have hb' := (T (j + 1) i h₁ h₂).1
   have hj := E.G.2.2.1 j
   have hj' := E.G.2.2.1 (j + 1)
-  have hvo : v j ≠ o' := by euclid_finish
-  have hvo' : v (j + 1) ≠ o' := by euclid_finish
+  have hvo := E.ne_o j
+  have hvo' := E.ne_o (j + 1)
   obtain ⟨M, hoM, hvM⟩ := line_from_points o' (v j) hvo.symm
   obtain ⟨M', hoM', hvM'⟩ := line_from_points o' (v (j + 1)) hvo'.symm
   have x₁ := E.off j 1 le_rfl (by have := Nat.one_le_two_pow (n := k); omega) M hoM hvM
@@ -1166,8 +1171,8 @@ theorem feet_parallel (E : Equator π o o' α k v L K) (T : Turned π o' v P (2 
   have hb' := (T (j + 1) i h₁ h₂).1
   have hj := E.G.2.2.1 j
   have hj' := E.G.2.2.1 (j + 1)
-  have hvo : v j ≠ o' := by euclid_finish
-  have hvo' : v (j + 1) ≠ o' := by euclid_finish
+  have hvo := E.ne_o j
+  have hvo' := E.ne_o (j + 1)
   obtain ⟨M, hoM, hvM⟩ := line_from_points o' (v j) hvo.symm
   obtain ⟨M', hoM', hvM'⟩ := line_from_points o' (v (j + 1)) hvo'.symm
   have x₁ := E.off j 1 le_rfl (by have := Nat.one_le_two_pow (n := k); omega) M hoM hvM
@@ -1327,6 +1332,95 @@ theorem merid_mid (j i : ℕ) (h₁ : 1 ≤ i) (h₂ : i < 2 ^ k) :
   unfold merid
   simp only [show i ≠ 0 by omega, show i ≠ 2 ^ k by omega, ↓reduceIte]
 
+
+/-- The plane at right angles to `π` on the diameter through `v j`. -/
+theorem exists_meridian (E : Equator π o o' α k v L K) (j : ℕ) :
+    ∃ (σ : Space.Plane) (M : Space.Line) (M' : Line), π.overLine M' M ∧ M.inPlane σ ∧
+      π ≠ σ ∧ (∀ p q : Space.Point, RightToPlane p q π → (p.onPlane σ ↔ q.onLine M)) ∧
+      o'.onLine M' ∧ (v j).onLine M' := by
+  have := E.ho
+  have hj := E.G.2.2.1 j
+  have hvo := E.ne_o j
+  obtain ⟨M', hoM', hvM'⟩ := line_from_points o' (v j) hvo.symm
+  obtain ⟨M, oM⟩ := Space.push_line M' π
+  obtain ⟨σ, hMσ, hne, V⟩ := upright_plane oM
+  exact ⟨σ, M, M', oM, hMσ, hne, V, hoM', hvM'⟩
+
+section
+variable (E : Equator π o o' α k v L K) (T : Turned π o' v P (2 ^ k) f F S)
+  (RP : RightToPlane P o π) (hP : Space.dist P o = |(o'─v 0)|)
+  {σ : Space.Plane} {M : Space.Line} {M' : Line} (oM : π.overLine M' M)
+  (hMσ : M.inPlane σ) (hne : π ≠ σ)
+  (V : ∀ p q : Space.Point, RightToPlane p q π → (p.onPlane σ ↔ q.onLine M))
+include E T oM hMσ hne V
+
+/-- The points of the meridians within half the polygon on from `v l` are on the side
+of `K (l + 1)` of the plane at right angles to `π` on the diameter through `v l`. -/
+theorem merid_side (l : ℕ) (hoM : o'.onLine M') (hvM : (v l).onLine M') (m i : ℕ)
+    (h₁ : l < m) (h₂ : m < l + 2 * 2 ^ k) (hi : i < 2 ^ k) :
+    (merid (2 ^ k) K P S m i).sameSide (K (l + 1)) σ := by
+  have := E.ho
+  have hvm : (v m).sameSide (v (l + 1)) M' := by
+    by_cases e : m = l + 1
+    · subst e; exact same_side_rfl _ _ (E.off l 1 le_rfl (by omega) M' hoM hvM)
+    · have := E.side l 1 (m - l) le_rfl (by omega) (by omega) M' hoM hvM
+      rw [show l + (m - l) = m by omega] at this
+      exact same_side_symm _ _ _ this
+  rcases Nat.eq_zero_or_pos i with rfl | hi₀
+  · simp only [merid, ↓reduceIte]
+    exact push_same_side oM hMσ hne (E.oK m) (E.oK (l + 1)) hvm
+  · rw [merid_mid m i hi₀ hi]
+    obtain ⟨hb, -, oF, R, -, -⟩ := T m i hi₀ hi
+    have hm := E.G.2.2.1 m
+    have hmM : ¬ (v m).onLine M' := by
+      have := E.off l (m - l) (by omega) (by omega) M' hoM hvM
+      rwa [show l + (m - l) = m by omega] at this
+    have hf : (f m i).sameSide (v (l + 1)) M' := by
+      have : (f m i).sameSide (v m) M' := by euclid_finish
+      euclid_finish
+    have h₃ := push_same_side oM hMσ hne oF (E.oK (l + 1)) hf
+    have hF : ¬ (F m i).onLine M := fun h =>
+      (by euclid_finish : ¬ (f m i).onLine M') (Space.over_on_line' π _ M' _ M ⟨oF, oM,
+        h⟩)
+    have hS : ¬ (S m i).onPlane σ := fun h => hF ((V _ _ R).mp h)
+    have := (upright_side oM hMσ hne V R).mpr (Or.inr h₃)
+    exact this.resolve_left hS
+
+omit hne in
+include RP hP in
+/-- The points of the meridian through a vertex on the diameter are in the plane. -/
+theorem merid_on (j : ℕ) (hoM : o'.onLine M') (hvM : (v j).onLine M') (i : ℕ)
+    (hi : i ≤ 2 ^ k) : (merid (2 ^ k) K P S j i).onPlane σ := by
+  rcases Nat.eq_zero_or_pos i with rfl | hi₀
+  · simp only [merid, ↓reduceIte]
+    exact Space.on_plane_of_in_plane _ M σ
+      ⟨Space.over_on_line π _ M' _ M ⟨E.oK j, oM, hvM⟩, hMσ⟩
+  obtain ⟨-, -, oA, R, -, -⟩ := col E T RP hP j i hi₀ hi
+  obtain ⟨aM, -, -⟩ := foot_on E T RP hP j i hi₀ hi M' hoM hvM
+  exact (V _ _ R).mpr (Space.over_on_line π _ M' _ M ⟨oA, oM, aM⟩)
+
+end
+
+/-- The plane of the meridian through `v j`, at right angles to `π` on the radius: it has
+the points of the meridian, and not those of the next between the equator and the pole
+[Props. 11.6, 11.3]. -/
+theorem merid_plane (E : Equator π o o' α k v L K) (T : Turned π o' v P (2 ^ k) f F S)
+    (RP : RightToPlane P o π) (hP : Space.dist P o = |(o'─v 0)|) (j : ℕ) :
+    ∃ (σ : Space.Plane) (M : Space.Line), M.inPlane σ ∧ M.inPlane π ∧ π ≠ σ ∧
+      o.onLine M ∧ (K j).onLine M ∧
+      (∀ p q : Space.Point, RightToPlane p q π → (p.onPlane σ ↔ q.onLine M)) ∧
+      (∀ i, i ≤ 2 ^ k → (merid (2 ^ k) K P S j i).onPlane σ) ∧
+      (∀ i, 1 ≤ i → i < 2 ^ k → ¬ (merid (2 ^ k) K P S (j + 1) i).onPlane σ) ∧
+      ¬ (K (j + 1)).onPlane σ := by
+  obtain ⟨σ, M, M', oM, hMσ, hne, V, hoM, hvM⟩ := exists_meridian E j
+  have side := fun i (hi : i < 2 ^ k) => (Space.same_side_not_on _ _ σ
+    (merid_side E T oM hMσ hne V j hoM hvM (j + 1) i (by omega)
+      (by have := Nat.one_le_two_pow (n := k); omega) hi)).1
+  refine ⟨σ, M, hMσ, Space.over_line_in_plane π M' M oM, hne,
+    Space.over_on_line π o' M' o M ⟨E.oo, oM, hoM⟩,
+    Space.over_on_line π (v j) M' (K j) M ⟨E.oK j, oM, hvM⟩, V,
+    merid_on E T RP hP oM hMσ V j hoM hvM, fun i _ h => side i h, ?_⟩
+  simpa [merid] using side 0 (by positivity)
 /-- Points of two meridians at the same latitude: the straight line joining them is the
 one joining their feet, and parallel to it [Props. 11.6, 1.33]. -/
 theorem lat_chord (E : Equator π o o' α k v L K) (T : Turned π o' v P (2 ^ k) f F S)
@@ -1351,53 +1445,6 @@ theorem lat_chord (E : Equator π o o' α k v L K) (T : Turned π o' v P (2 ^ k)
   have := above_equal RA RB hss hFF he
   rw [h, Space.dist_self] at this
   linarith
-
-/-- The plane of the meridian through `v j`, at right angles to `π` on the radius: it has
-the points of the meridian, and not those of the next between the equator and the pole
-[Props. 11.6, 11.3]. -/
-theorem merid_plane (E : Equator π o o' α k v L K) (T : Turned π o' v P (2 ^ k) f F S)
-    (RP : RightToPlane P o π) (hP : Space.dist P o = |(o'─v 0)|) (j : ℕ) :
-    ∃ (σ : Space.Plane) (M : Space.Line), M.inPlane σ ∧ M.inPlane π ∧ π ≠ σ ∧
-      o.onLine M ∧ (K j).onLine M ∧
-      (∀ p q : Space.Point, RightToPlane p q π → (p.onPlane σ ↔ q.onLine M)) ∧
-      (∀ i, i ≤ 2 ^ k → (merid (2 ^ k) K P S j i).onPlane σ) ∧
-      (∀ i, 1 ≤ i → i < 2 ^ k → ¬ (merid (2 ^ k) K P S (j + 1) i).onPlane σ) ∧
-      ¬ (K (j + 1)).onPlane σ := by
-  have := E.ho
-  have hj := E.G.2.2.1 j
-  have hvo : v j ≠ o' := by euclid_finish
-  obtain ⟨M', hoM', hvM'⟩ := line_from_points o' (v j) hvo.symm
-  obtain ⟨M, oM⟩ := Space.push_line M' π
-  obtain ⟨σ, hMσ, hne, V⟩ := upright_plane oM
-  have hMπ := Space.over_line_in_plane π M' M oM
-  have oMo := Space.over_on_line π o' M' o M ⟨E.oo, oM, hoM'⟩
-  have KM := Space.over_on_line π (v j) M' (K j) M ⟨E.oK j, oM, hvM'⟩
-  refine ⟨σ, M, hMσ, hMπ, hne, oMo, KM, V, fun i hi => ?_, fun i h₁ h₂ => ?_, fun h => ?_⟩
-  · rcases Nat.eq_zero_or_pos i with rfl | hi₀
-    · simp only [merid, ↓reduceIte]
-      exact Space.on_plane_of_in_plane _ M σ ⟨KM, hMσ⟩
-    obtain ⟨-, -, oA, R, -, -⟩ := col E T RP hP j i hi₀ hi
-    obtain ⟨aM, -, -⟩ := foot_on E T RP hP j i hi₀ hi M' hoM' hvM'
-    exact (V _ _ R).mpr (Space.over_on_line π _ M' _ M ⟨oA, oM, aM⟩)
-  · rw [merid_mid (j + 1) i h₁ h₂]
-    obtain ⟨hb, -, oA, R, -, -⟩ := T (j + 1) i h₁ h₂
-    intro hσ
-    have FM := (V _ _ R).mp hσ
-    have fM := Space.over_on_line' π _ M' _ M ⟨oA, oM, FM⟩
-    have hj' := E.G.2.2.1 (j + 1)
-    have hvo' : v (j + 1) ≠ o' := by euclid_finish
-    obtain ⟨N, hoN, hvN⟩ := line_from_points o' (v (j + 1)) hvo'.symm
-    have x₁ := E.off j 1 le_rfl (by have := Nat.one_le_two_pow (n := k); omega) M' hoM'
-      hvM'
-    have hfN : (f (j + 1) i).onLine N := by euclid_finish
-    have hfo : f (j + 1) i ≠ o' := by euclid_finish
-    exact x₁ (by
-      have : M' = N := two_points_determine_line o' (f (j + 1) i) M' N
-        ⟨⟨hoM', fM, hfo.symm⟩, hoN, hfN⟩
-      rw [this]; exact hvN)
-  · have := on_section oM hMσ hne (Space.over_on_plane π _ _ (E.oK (j + 1))) h
-    exact E.off j 1 le_rfl (by have := Nat.one_le_two_pow (n := k); omega) M' hoM' hvM'
-      (Space.over_on_line' π _ M' _ M ⟨E.oK (j + 1), oM, this⟩)
 
 end
 
@@ -1488,7 +1535,7 @@ theorem feet_ne (E : Equator π o o' α k v L K) (T : Turned π o' v P (2 ^ k) f
     (j i i' : ℕ) (h₁ : 1 ≤ i) (h₂ : i < i') (h₃ : i' < 2 ^ k) : f j i ≠ f j i' := by
   have := E.ho
   have hj := E.G.2.2.1 j
-  have hvo : v j ≠ o' := by euclid_finish
+  have hvo := E.ne_o j
   obtain ⟨M, hoM, hvM⟩ := line_from_points o' (v j) hvo.symm
   obtain ⟨hb, r, -⟩ := T j i h₁ (by omega)
   obtain ⟨hb', r', -⟩ := T j i' (by omega) h₃
@@ -1535,7 +1582,7 @@ theorem lat_par (E : Equator π o o' α k v L K) (T : Turned π o' v P (2 ^ k) f
   have d₁ := (lat_chord E T j l h₁ h₂).2.2.2 X FF hX.1 hX.2 FA FB
   have par' := feet_parallel E T j l h₁ h₂ FF' VV hFF' hV
   have hj := E.G.2.2.1 j
-  have hvo : v j ≠ o' := by euclid_finish
+  have hvo := E.ne_o j
   obtain ⟨M, hoM, hvM⟩ := line_from_points o' (v j) hvo.symm
   have hfM : (f j l).onLine M := by euclid_finish
   have hfv : f j l ≠ v j := by euclid_finish
@@ -1583,8 +1630,8 @@ theorem diag_gt (j i : ℕ) (hi : i + 1 < 2 ^ k) :
   obtain ⟨e₁, e₂⟩ := feet_congr E T j (j + 1) (i + 1) (by omega) hi
   have hj := E.G.2.2.1 j
   have hj' := E.G.2.2.1 (j + 1)
-  have hvo : v j ≠ o' := by euclid_finish
-  have hvo' : v (j + 1) ≠ o' := by euclid_finish
+  have hvo := E.ne_o j
+  have hvo' := E.ne_o (j + 1)
   obtain ⟨M, hoM, hvM⟩ := line_from_points o' (v j) hvo.symm
   obtain ⟨M', hoM', hvM'⟩ := line_from_points o' (v (j + 1)) hvo'.symm
   have x₁ := E.off j 1 le_rfl (by have := Nat.one_le_two_pow (n := k); omega) M hoM hvM
@@ -2315,7 +2362,7 @@ theorem antipode (E : Equator π o o' α k v L K) (l : ℕ) (M : Line) (hoM : o'
   have hl := E.G.2.2.1 l
   have hm := E.G.2.2.1 (l + n)
   have hf := E.G.2.2.1 (l + 2 * n)
-  have hmo : v (l + n) ≠ o' := by euclid_finish
+  have hmo := E.ne_o (l + n)
   obtain ⟨Mm, hoMm, hvMm⟩ := line_from_points o' (v (l + n)) hmo.symm
   -- `v l` and `v (l + 2n)` are on opposite sides of the radius to `v (l + n)`
   have s₁ := (E.G.order E.ho E.θ_pos l n (by omega) (by
@@ -2346,8 +2393,8 @@ theorem antipode (E : Equator π o o' α k v L K) (l : ℕ) (M : Line) (hoM : o'
     refine ⟨by euclid_finish, by euclid_finish, ?_⟩
     have := op.2.2
     euclid_finish
-  have hlo : v l ≠ o' := by euclid_finish
-  have hfo : v (l + 2 * n) ≠ o' := by euclid_finish
+  have hlo := E.ne_o l
+  have hfo := E.ne_o (l + 2 * n)
   obtain ⟨Mf, hoMf, hvMf⟩ := line_from_points o' (v (l + 2 * n)) hfo.symm
   have q₁ := E.quarter l
   have q₂ := E.quarter (l + n)
@@ -2363,63 +2410,6 @@ theorem antipode (E : Equator π o o' α k v L K) (l : ℕ) (M : Line) (hoM : o'
 
 end Equator
 
-section
-variable {π : Space.Plane} {o : Space.Point} {o' : Point} {α : Circle} {k : ℕ}
-  {v : ℕ → Point} {L : ℕ → Line} {K : ℕ → Space.Point} {P : Space.Point}
-  {f : ℕ → ℕ → Point} {F S : ℕ → ℕ → Space.Point}
-variable (E : Equator π o o' α k v L K) (T : Turned π o' v P (2 ^ k) f F S)
-  (RP : RightToPlane P o π) (hP : Space.dist P o = |(o'─v 0)|)
-  {σ : Space.Plane} {M : Space.Line} {M' : Line} (oM : π.overLine M' M) (hMσ : M.inPlane
-      σ)
-  (hne : π ≠ σ) (V : ∀ p q : Space.Point, RightToPlane p q π → (p.onPlane σ ↔ q.onLine M))
-include E T oM hMσ hne V
-
-/-- The points of the meridians within half the polygon on from `v l` are on the side
-of `K (l + 1)` of the plane at right angles to `π` on the diameter through `v l`. -/
-theorem merid_side (l : ℕ) (hoM : o'.onLine M') (hvM : (v l).onLine M') (m i : ℕ)
-    (h₁ : l < m) (h₂ : m < l + 2 * 2 ^ k) (hi : i < 2 ^ k) :
-    (merid (2 ^ k) K P S m i).sameSide (K (l + 1)) σ := by
-  have := E.ho
-  have hvm : (v m).sameSide (v (l + 1)) M' := by
-    by_cases e : m = l + 1
-    · subst e; exact same_side_rfl _ _ (E.off l 1 le_rfl (by omega) M' hoM hvM)
-    · have := E.side l 1 (m - l) le_rfl (by omega) (by omega) M' hoM hvM
-      rw [show l + (m - l) = m by omega] at this
-      exact same_side_symm _ _ _ this
-  rcases Nat.eq_zero_or_pos i with rfl | hi₀
-  · simp only [merid, ↓reduceIte]
-    exact push_same_side oM hMσ hne (E.oK m) (E.oK (l + 1)) hvm
-  · rw [merid_mid m i hi₀ hi]
-    obtain ⟨hb, -, oF, R, -, -⟩ := T m i hi₀ hi
-    have hm := E.G.2.2.1 m
-    have hmM : ¬ (v m).onLine M' := by
-      have := E.off l (m - l) (by omega) (by omega) M' hoM hvM
-      rwa [show l + (m - l) = m by omega] at this
-    have hf : (f m i).sameSide (v (l + 1)) M' := by
-      have : (f m i).sameSide (v m) M' := by euclid_finish
-      euclid_finish
-    have h₃ := push_same_side oM hMσ hne oF (E.oK (l + 1)) hf
-    have hF : ¬ (F m i).onLine M := fun h =>
-      (by euclid_finish : ¬ (f m i).onLine M') (Space.over_on_line' π _ M' _ M ⟨oF, oM,
-        h⟩)
-    have hS : ¬ (S m i).onPlane σ := fun h => hF ((V _ _ R).mp h)
-    have := (upright_side oM hMσ hne V R).mpr (Or.inr h₃)
-    exact this.resolve_left hS
-
-omit hne in
-include RP hP in
-/-- The points of the meridian through a vertex on the diameter are in the plane. -/
-theorem merid_on (j : ℕ) (hoM : o'.onLine M') (hvM : (v j).onLine M') (i : ℕ)
-    (hi : i ≤ 2 ^ k) : (merid (2 ^ k) K P S j i).onPlane σ := by
-  rcases Nat.eq_zero_or_pos i with rfl | hi₀
-  · simp only [merid, ↓reduceIte]
-    exact Space.on_plane_of_in_plane _ M σ
-      ⟨Space.over_on_line π _ M' _ M ⟨E.oK j, oM, hvM⟩, hMσ⟩
-  obtain ⟨-, -, oA, R, -, -⟩ := col E T RP hP j i hi₀ hi
-  obtain ⟨aM, -, -⟩ := foot_on E T RP hP j i hi₀ hi M' hoM hvM
-  exact (V _ _ R).mpr (Space.over_on_line π _ M' _ M ⟨oA, oM, aM⟩)
-
-end
 
 /-- Points `x 0`, …, `x n` equally distant from `o`, `x b` at the angle `(b - a) θ` from
 `x a`, the whole less than two right angles: the points after `x l` are on the side of
@@ -2708,19 +2698,6 @@ theorem near_side {σ : Space.Plane} {o p : Space.Point} {s : ℝ}
 section
 variable {π : Space.Plane} {o : Space.Point} {o' : Point} {α : Circle} {k : ℕ}
   {v : ℕ → Point} {L : ℕ → Line} {K : ℕ → Space.Point}
-
-/-- The plane at right angles to `π` on the diameter through `v j`. -/
-theorem exists_meridian (E : Equator π o o' α k v L K) (j : ℕ) :
-    ∃ (σ : Space.Plane) (M : Space.Line) (M' : Line), π.overLine M' M ∧ M.inPlane σ ∧
-      π ≠ σ ∧ (∀ p q : Space.Point, RightToPlane p q π → (p.onPlane σ ↔ q.onLine M)) ∧
-      o'.onLine M' ∧ (v j).onLine M' := by
-  have := E.ho
-  have hj := E.G.2.2.1 j
-  have hvo : v j ≠ o' := by euclid_finish
-  obtain ⟨M', hoM', hvM'⟩ := line_from_points o' (v j) hvo.symm
-  obtain ⟨M, oM⟩ := Space.push_line M' π
-  obtain ⟨σ, hMσ, hne, V⟩ := upright_plane oM
-  exact ⟨σ, M, M', oM, hMσ, hne, V, hoM', hvM'⟩
 
 end
 
@@ -3602,7 +3579,7 @@ theorem K_opposite (a : ℕ) : ¬ (K a).sameSide (K (a + 2)) (Mp (a + 1)) := by
     ⟨E.oK a, E.oK (a + 2), oM, hMσ, h⟩
   have := E.ho
   have hy := E.G.2.2.1 (a + 1)
-  have hyo : v (a + 1) ≠ o' := by euclid_finish
+  have hyo := E.ne_o (a + 1)
   have ch := E.G.chord E.ho a
   have θ : ∠ (v (a + 1)):o':(v a) < ∟ + ∟ ∧ ∠ (v (a + 1)):o':(v (a + 2)) < ∟ + ∟ := by
     have g₁ := E.G.2.2.2.2.2 a
