@@ -105,34 +105,11 @@ theorem above_opp {π : Space.Plane} {f f' s s' : Space.Point} (Rs : RightToPlan
     (Rs' : RightToPlane s' f' π) (hss : ¬ s.sameSide s' π) (hff : f ≠ f') :
     Space.dist s s' * Space.dist s s' = Space.dist f f' * Space.dist f f' +
       (Space.dist s f + Space.dist s' f') * (Space.dist s f + Space.dist s' f') := by
-  have hsf : s ≠ f := Rs.ne
-  have hsf' : s' ≠ f' := Rs'.ne
-  obtain ⟨S, sS, fS⟩ := Space.line_from_points s f hsf
-  obtain ⟨S', sS', fS'⟩ := Space.line_from_points s' f' hsf'
-  obtain ⟨ρ, hSρ, hS'ρ, -⟩ := Elements.Book11.proposition_6 s f s' f' S S' π
-    ⟨Rs, Rs', hff, sS, fS, sS', fS'⟩
-  have on := fun (x : Space.Point) (X : Space.Line) (hx : x.onLine X)
-      (hX : X.inPlane ρ) =>
-    Space.on_plane_of_in_plane x X ρ ⟨hx, hX⟩
-  obtain ⟨F, fF, f'F⟩ := Space.line_from_points f f' hff
-  have hFρ := Space.line_in_plane f f' F ρ
-    ⟨hff, fF, f'F, on f S fS hSρ, on f' S' fS' hS'ρ⟩
-  have hFπ := Space.line_in_plane f f' F π ⟨hff, fF, f'F, Rs.1, Rs'.1⟩
-  obtain ⟨s₂, os⟩ := Space.pull_point s ρ (on s S sS hSρ)
-  obtain ⟨f₂, of⟩ := Space.pull_point f ρ (on f S fS hSρ)
-  obtain ⟨s₂', os'⟩ := Space.pull_point s' ρ (on s' S' sS' hS'ρ)
-  obtain ⟨f₂', of'⟩ := Space.pull_point f' ρ (on f' S' fS' hS'ρ)
-  obtain ⟨F₂, oF⟩ := Space.pull_line F ρ hFρ
-  have a₁ : ∠ s₂:f₂:f₂' = ∟ := by
-    rw [← os.angle of of']
-    exact Rs.2.2 f' Rs'.1 hff.symm
-  have a₂ : ∠ s₂':f₂':f₂ = ∟ := by
-    rw [← os'.angle of' of]
-    exact Rs'.2.2 f Rs.1 hff
+  obtain ⟨ρ, F, s₂, f₂, s₂', f₂', F₂, os, of, os', of', oF, hFπ, fF, f'F, hd, a₁, a₂⟩ :=
+    above_pull Rs Rs' hff
   have sd := pull_opposite s s' f f' F s₂ s₂' F₂ ρ π
     ⟨os, os', oF, hFπ, fF, f'F, hff, Rs.2.1, Rs'.2.1, hss⟩
-  have := perp_opp f₂ f₂' s₂ s₂' F₂ ⟨⟨of.pull_on oF fF, of'.pull_on oF f'F,
-    of.pull_ne of' hff⟩, sd, a₁, a₂⟩
+  have := perp_opp f₂ f₂' s₂ s₂' F₂ ⟨hd, sd, a₁, a₂⟩
   rw [← os.dist os', ← of.dist of', ← of.dist os, ← of'.dist os'] at this
   rw [Space.dist_symm s f, Space.dist_symm s' f']
   exact this

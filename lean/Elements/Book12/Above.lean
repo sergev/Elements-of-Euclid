@@ -154,13 +154,14 @@ theorem above_dist {π : Space.Plane} {s f x : Space.Point} (Rs : RightToPlane s
     rw [Space.angle_symm x f s ⟨hxf, hsf⟩]; exact Rs.2.2 x hx hxf⟩
   exact this
 
-/-- The same in space: `s`, `s'` above `f`, `f'` of `π` on one side, the higher `s`: the
-square on `ss'` is the squares on `ff'` and on the excess of the heights [Prop. 11.6]. -/
-theorem above_pair {π : Space.Plane} {f f' s s' : Space.Point} (Rs : RightToPlane s f π)
-    (Rs' : RightToPlane s' f' π) (hss : s.sameSide s' π) (hff : f ≠ f')
-    (hlt : Space.dist s' f' < Space.dist s f) :
-    Space.dist s s' * Space.dist s s' = Space.dist f f' * Space.dist f f' +
-      (Space.dist s f - Space.dist s' f') * (Space.dist s f - Space.dist s' f') := by
+/-- `s`, `s'` above `f`, `f'` of `π`: the plane of the two perpendiculars [Prop. 11.6]
+laid out, with `ff'` and the right angles at `f`, `f'`. -/
+theorem above_pull {π : Space.Plane} {f f' s s' : Space.Point} (Rs : RightToPlane s f π)
+    (Rs' : RightToPlane s' f' π) (hff : f ≠ f') :
+    ∃ (ρ : Space.Plane) (F : Space.Line) (s₂ f₂ s₂' f₂' : Point) (F₂ : Line),
+      ρ.over s₂ s ∧ ρ.over f₂ f ∧ ρ.over s₂' s' ∧ ρ.over f₂' f' ∧ ρ.overLine F₂ F ∧
+      F.inPlane π ∧ f.onLine F ∧ f'.onLine F ∧ distinctPointsOnLine f₂ f₂' F₂ ∧
+      ∠ s₂:f₂:f₂' = ∟ ∧ ∠ s₂':f₂':f₂ = ∟ := by
   have hsf : s ≠ f := Rs.ne
   have hsf' : s' ≠ f' := Rs'.ne
   obtain ⟨S, sS, fS⟩ := Space.line_from_points s f hsf
@@ -185,9 +186,20 @@ theorem above_pair {π : Space.Plane} {f f' s s' : Space.Point} (Rs : RightToPla
   have a₂ : ∠ s₂':f₂':f₂ = ∟ := by
     rw [← os'.angle of' of]
     exact Rs'.2.2 f Rs.1 hff
+  exact ⟨ρ, F, s₂, f₂, s₂', f₂', F₂, os, of, os', of', oF, hFπ, fF, f'F,
+    ⟨of.pull_on oF fF, of'.pull_on oF f'F, of.pull_ne of' hff⟩, a₁, a₂⟩
+
+/-- The same in space: `s`, `s'` above `f`, `f'` of `π` on one side, the higher `s`: the
+square on `ss'` is the squares on `ff'` and on the excess of the heights [Prop. 11.6]. -/
+theorem above_pair {π : Space.Plane} {f f' s s' : Space.Point} (Rs : RightToPlane s f π)
+    (Rs' : RightToPlane s' f' π) (hss : s.sameSide s' π) (hff : f ≠ f')
+    (hlt : Space.dist s' f' < Space.dist s f) :
+    Space.dist s s' * Space.dist s s' = Space.dist f f' * Space.dist f f' +
+      (Space.dist s f - Space.dist s' f') * (Space.dist s f - Space.dist s' f') := by
+  obtain ⟨ρ, F, s₂, f₂, s₂', f₂', F₂, os, of, os', of', oF, hFπ, fF, f'F, hd, a₁, a₂⟩ :=
+    above_pull Rs Rs' hff
   have sd := pull_same_side s s' F s₂ s₂' F₂ ρ π ⟨os, os', oF, hFπ, hss⟩
-  have := perp_pair f₂ f₂' s₂ s₂' F₂ ⟨⟨of.pull_on oF fF, of'.pull_on oF f'F,
-    of.pull_ne of' hff⟩, sd, a₁, a₂, by
+  have := perp_pair f₂ f₂' s₂ s₂' F₂ ⟨hd, sd, a₁, a₂, by
       rw [← of'.dist os', ← of.dist os, Space.dist_symm f' s', Space.dist_symm f s]
       exact hlt⟩
   rw [← os.dist os', ← of.dist of', ← of.dist os, ← of'.dist os'] at this
