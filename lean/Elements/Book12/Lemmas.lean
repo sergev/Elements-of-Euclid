@@ -103,6 +103,30 @@ theorem halfPlane_congr {L : Line} {s t : Point} (h : s.sameSide t L) :
   · exact Or.inl hp
   · exact Or.inr (by euclid_finish)
 
+/-- The half-spaces of a plane on the side of `x`, of `y`, the same side. -/
+theorem halfSpace_congr {δ : Space.Plane} {x y : Space.Point} (h : x.sameSide y δ) :
+    halfSpace δ x = halfSpace δ y := by
+  ext p
+  constructor
+  · rintro (h' | h')
+    · exact Or.inl h'
+    · exact Or.inr (Space.same_side_trans p x y δ ⟨h', h⟩)
+  · rintro (h' | h')
+    · exact Or.inl h'
+    · exact Or.inr (Space.same_side_trans p y x δ ⟨h', Space.same_side_symm x y δ h⟩)
+
+/-- Points on one side of a plane are together in its half-spaces. -/
+theorem halfSpace_mem {δ : Space.Plane} {p q x : Space.Point} (hs : p.sameSide q δ) :
+    p ∈ halfSpace δ x ↔ q ∈ halfSpace δ x := by
+  have hp := Space.same_side_not_on p q δ hs
+  constructor
+  · rintro (h | h)
+    · exact absurd h hp.1
+    · exact Or.inr (Space.same_side_trans q p x δ ⟨Space.same_side_symm p q δ hs, h⟩)
+  · rintro (h | h)
+    · exact absurd h hp.2
+    · exact Or.inr (Space.same_side_trans p q x δ ⟨hs, h⟩)
+
 /-! Areas -/
 
 /-- A straight line has points on both sides. -/
@@ -1192,6 +1216,28 @@ theorem sumTo_nonneg {f : ℕ → ℝ} {n : ℕ} (h : ∀ i, i < n → 0 ≤ f i
     simp only [sumTo]
     linarith
 
+theorem sumTo_mono {f g : ℕ → ℝ} {n : ℕ} (h : ∀ i, i < n → f i ≤ g i) :
+    sumTo f n ≤ sumTo g n := by
+  induction n with
+  | zero => exact le_rfl
+  | succ n ih =>
+    have := ih (fun i hi => h i (by omega))
+    have := h n (by omega)
+    simp only [sumTo]
+    linarith
+
+theorem sumTo_split (f : ℕ → ℝ) (a b : ℕ) :
+    sumTo f (a + b) = sumTo f a + sumTo (fun i => f (a + i)) b := by
+  induction b with
+  | zero => simp [sumTo]
+  | succ b ih => rw [← Nat.add_assoc]; simp only [sumTo, ih]; ring
+
+theorem sumTo_mul (f : ℕ → ℝ) (A B : ℕ) :
+    sumTo f (A * B) = sumTo (fun i => sumTo (fun j => f (i * B + j)) B) A := by
+  induction A with
+  | zero => simp [sumTo]
+  | succ A ih => rw [Nat.succ_mul, sumTo_split, ih]; simp only [sumTo]
+
 /-- What goes round in `N` steps is the same at `i % N`. -/
 theorem periodic_mod {P : Type} {f : ℕ → P} {N : ℕ} (h : ∀ i, f (i + N) = f i) (i : ℕ) :
     f (i % N) = f i := by
@@ -1693,6 +1739,11 @@ theorem gon_double {α : Circle} {o : Point} {n : ℕ} {θ : ℝ} {v : ℕ → P
 def gonN : ℕ → ℕ
   | 0 => 1
   | k + 1 => 2 * gonN k + 3
+
+theorem gonN_add (k : ℕ) : gonN k + 3 = 4 * 2 ^ k := by
+  induction k with
+  | zero => rfl
+  | succ k ih => simp only [gonN, pow_succ]; omega
 
 /-- The polygon of `4 · 2ᵏ` equal sides in the circle `α`: the square, with the
 circumferences cut in half `k` times. -/

@@ -271,12 +271,6 @@ theorem above_pair {π : Space.Plane} {f f' s s' : Space.Point} (Rs : RightToPla
   rw [Space.dist_symm s f, Space.dist_symm s' f']
   exact this
 
-/-- The polygon of `4 · 2ᵏ` sides. -/
-theorem gonN_add (k : ℕ) : gonN k + 3 = 4 * 2 ^ k := by
-  induction k with
-  | zero => rfl
-  | succ k ih => simp only [gonN, pow_succ]; omega
-
 /-- The equator of the polyhedron: the polygon `v` of `4 · 2ᵏ` sides in the circle `α`
 about `o'`, placed on the plane `π` at `K`, the centre at `o`. -/
 structure Equator (π : Space.Plane) (o : Space.Point) (o' : Point) (α : Circle) (k : ℕ)
@@ -2869,18 +2863,6 @@ theorem cell_compare {σ δab δbc δca : Space.Plane} {o a b c : Space.Point}
       (by show Space.dist o c ≤ r; rw [hc]) hp,
       pyramid_sub oa ob oc T X hX Xo Xa Xb Xc hp⟩
 
-/-- The half-spaces of a plane on the side of `x`, of `y`, the same side. -/
-theorem halfSpace_congr {δ : Space.Plane} {x y : Space.Point} (h : x.sameSide y δ) :
-    halfSpace δ x = halfSpace δ y := by
-  ext p
-  constructor
-  · rintro (h' | h')
-    · exact Or.inl h'
-    · exact Or.inr (Space.same_side_trans p x y δ ⟨h', h⟩)
-  · rintro (h' | h')
-    · exact Or.inl h'
-    · exact Or.inr (Space.same_side_trans p y x δ ⟨h', Space.same_side_symm x y δ h⟩)
-
 /-- The half-spaces `b 0`, …, `b (l - 1)` of the planes `δ 0`, …, `δ (l - 1)`, together.
     -/
 def cutPre (δ : ℕ → Space.Plane) (b : ℕ → Space.Point) : ℕ → Set Space.Point
@@ -3150,16 +3132,6 @@ theorem quad_cells {σ β τ₂ γ τ₁ δ : Space.Plane} {o a b c d : Space.Po
       ⟨Yc, Or.inl cδ⟩ ⟨Yd, Hd⟩ (fun p hp => by
         obtain ⟨⟨⟨-, -⟩, h₃⟩, h₄⟩ := Yin hp.1
         exact ⟨⟨hp.2, h₃⟩, h₄⟩)).1
-
-theorem sumTo_mono {f g : ℕ → ℝ} {n : ℕ} (h : ∀ i, i < n → f i ≤ g i) :
-    sumTo f n ≤ sumTo g n := by
-  induction n with
-  | zero => exact le_rfl
-  | succ n ih =>
-    have := ih (fun i hi => h i (by omega))
-    have := h n (by omega)
-    simp only [sumTo]
-    linarith
 
 /-- C.N. 2, cutting continually: a solid cut by the planes `δ 0`, …, `δ (m - 1)`, each
 time the part on the side of `b l` cut again, is the parts on the side of `a l` and the
@@ -3484,12 +3456,6 @@ theorem column_cells (c : ℕ) {τ₁ τ₂ : Space.Plane} (oτ₁ : o.onPlane �
 
 
 end
-
-theorem sumTo_split (f : ℕ → ℝ) (a b : ℕ) :
-    sumTo f (a + b) = sumTo f a + sumTo (fun i => f (a + i)) b := by
-  induction b with
-  | zero => simp [sumTo]
-  | succ b ih => rw [← Nat.add_assoc]; simp only [sumTo, ih]; ring
 
 section
 variable {π : Space.Plane} {o : Space.Point} {o' : Point} {α : Circle} {k : ℕ}
@@ -3826,12 +3792,6 @@ theorem hemisphere_cells {s : ℝ} (hs₀ : 0 < s)
   exact ⟨add_le_add h₁.1 h₂.1, add_lt_add h₁.2 h₂.2⟩
 
 end
-
-theorem sumTo_mul (f : ℕ → ℝ) (A B : ℕ) :
-    sumTo f (A * B) = sumTo (fun i => sumTo (fun j => f (i * B + j)) B) A := by
-  induction A with
-  | zero => simp [sumTo]
-  | succ A ih => rw [Nat.succ_mul, sumTo_split, ih]; simp only [sumTo]
 
 theorem Polyhedron.sum_eq (P : Polyhedron) (k : ℕ) :
     P.sum k = sumTo (fun t => Space.volume (P.a t) (P.b t) (P.c t) P.o) k := by

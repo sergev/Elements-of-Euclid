@@ -167,15 +167,7 @@ theorem ray_halfSpace {t p q x : Space.Point} {σ : Space.Plane} (tσ : t.onPlan
   by_cases hq : q.onPlane σ
   · have hp := Space.between_on_plane t p q σ ⟨h, tσ, hq⟩
     exact ⟨fun _ => Or.inl hq, fun _ => Or.inl hp⟩
-  · have hs := Space.ray_same_side t p q σ ⟨h, tσ, hq⟩
-    have hp := (Space.same_side_not_on p q σ hs).1
-    constructor
-    · rintro (h' | h')
-      · exact absurd h' hp
-      · exact Or.inr (Space.same_side_trans q p x σ ⟨Space.same_side_symm p q σ hs, h'⟩)
-    · rintro (h' | h')
-      · exact absurd h' hq
-      · exact Or.inr (Space.same_side_trans p q x σ ⟨hs, h'⟩)
+  · exact halfSpace_mem (Space.ray_same_side t p q σ ⟨h, tσ, hq⟩)
 
 /-! The cone cut by a plane through its apex -/
 
@@ -304,13 +296,7 @@ theorem upright_side {π σ : Space.Plane} {L' : Line} {L : Space.Line}
       have hzq : z ≠ q := (Space.between_symm p z q hz).2.2.2.1
       have := RightToPlane.of_on_line p q z Q π ⟨R, pQ, qQ, zQ, hzq⟩
       exact hq ((V z q this).mp zσ)
-    constructor
-    · rintro (h | h)
-      · exact absurd h hp
-      · exact Or.inr (Space.same_side_trans q p x σ ⟨Space.same_side_symm p q σ hs, h⟩)
-    · rintro (h | h)
-      · exact absurd h hq'
-      · exact Or.inr (Space.same_side_trans p q x σ ⟨hs, h⟩)
+    exact halfSpace_mem hs
 
 /-- C.N. 2 for upright solids: that on a figure cut by a straight line is those on the
 parts together (`volume_cut`, by the plane on the straight line at right angles to the

@@ -174,22 +174,10 @@ theorem similarTri_of_sides : ∀ (a b c d e f : Space.Point)
     seg a b ∶ seg b c ∷ seg d e ∶ seg e f ∧ seg b c ∶ seg c a ∷ seg e f ∶ seg f d →
     SimilarTri a b c d e f := by
   rintro a b c d e f AB BC CA DE EF FD ⟨T, T', r₁, r₂⟩
-  obtain ⟨π, ha, hb, hc⟩ := Space.plane_from_points a b c
-  obtain ⟨ρ, hd, he, hf⟩ := Space.plane_from_points d e f
-  obtain ⟨a', oa⟩ := Space.pull_point a π ha
-  obtain ⟨b', ob⟩ := Space.pull_point b π hb
-  obtain ⟨c', oc⟩ := Space.pull_point c π hc
-  obtain ⟨d', od⟩ := Space.pull_point d ρ hd
-  obtain ⟨e', oe⟩ := Space.pull_point e ρ he
-  obtain ⟨f', of'⟩ := Space.pull_point f ρ hf
-  obtain ⟨AB', oAB⟩ := Space.pull_line AB π (by euclid_finish)
-  obtain ⟨BC', oBC⟩ := Space.pull_line BC π (by euclid_finish)
-  obtain ⟨CA', oCA⟩ := Space.pull_line CA π (by euclid_finish)
-  obtain ⟨DE', oDE⟩ := Space.pull_line DE ρ (by euclid_finish)
-  obtain ⟨EF', oEF⟩ := Space.pull_line EF ρ (by euclid_finish)
-  obtain ⟨FD', oFD⟩ := Space.pull_line FD ρ (by euclid_finish)
-  have T₁ : formTriangle a' b' c' AB' BC' CA' := by euclid_finish
-  have T₂ : formTriangle d' e' f' DE' EF' FD' := by euclid_finish
+  obtain ⟨π, a', b', c', AB', BC', CA', oa, ob, oc, -, -, -, T₁⟩ :=
+    pull_triangle a b c AB BC CA T
+  obtain ⟨ρ, d', e', f', DE', EF', FD', od, oe, of', -, -, -, T₂⟩ :=
+    pull_triangle d e f DE EF FD T'
   have r₁' : (a'─b') ∶ (b'─c') ∷ (d'─e') ∶ (e'─f') := Proportional.of_size r₁
     (Space.over_dist π a' b' a b ⟨oa, ob⟩) (Space.over_dist π b' c' b c ⟨ob, oc⟩)
     (Space.over_dist ρ d' e' d e ⟨od, oe⟩) (Space.over_dist ρ e' f' e f ⟨oe, of'⟩)
