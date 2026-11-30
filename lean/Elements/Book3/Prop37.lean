@@ -24,13 +24,13 @@ by
   euclid_apply (between_points d b f DB)
   rcases ‹_ ∨ _ ∨ _› with _ | _ | _
   · euclid_apply (proposition_8 b₂ d e b f DB α)
-    euclid_finish
+    linarith
   · euclid_apply (circle_points_between b f d α)
     euclid_finish
   · euclid_apply (between_points d b₂ f DB)
     rcases ‹_ ∨ _ ∨ _› with _ | _ | _
     · euclid_apply (proposition_8 b d e b₂ f DB α)
-      euclid_finish
+      linarith
     · euclid_apply (circle_points_between b₂ f d α)
       euclid_finish
     · euclid_finish

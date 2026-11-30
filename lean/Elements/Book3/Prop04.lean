@@ -1,4 +1,5 @@
 import SystemE
+import Elements.Book3.Lemmas
 import Elements.Book3.Prop03
 
 namespace Elements.Book3
@@ -19,11 +20,7 @@ by
   euclid_apply (proposition_3 a c f e AC α)
   euclid_apply (proposition_3 b d f e BD α)
   -- FEA = FEB, the lesser to the greater: B is on AC
-  by_cases (b.sameSide a FE)
-  · euclid_apply (on_line_of_eq_angle b AC e a f FE)
-    euclid_finish
-  · euclid_apply (right_angle_on_lines a e f c f AC FE)
-    euclid_apply (on_line_of_eq_angle b AC e c f FE)
-    euclid_finish
+  euclid_apply (perpendicular_unique e f b a FE AC)
+  euclid_finish
 
 end Elements.Book3

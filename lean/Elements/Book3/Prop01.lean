@@ -2,6 +2,7 @@ import SystemE
 import Elements.Book1.Prop08
 import Elements.Book1.Prop10
 import Elements.Book1.Prop11
+import Elements.Book3.Lemmas
 
 namespace Elements.Book3
 
@@ -30,13 +31,8 @@ by
     euclid_apply (Elements.Book1.proposition_8 d a o d b o AB GA DG AB GB DG)
     euclid_apply (perpendicular_if a b d o AB)
     -- Missed by Euclid: two right angles at D are on one line.
-    euclid_apply (extend_point CE c d) as e
-    by_cases (o.sameSide c AB)
-    · euclid_apply (on_line_of_eq_angle o CE d c a AB)
-      euclid_finish
-    · euclid_apply (right_angle_on_lines a d c a e AB CE)
-      euclid_apply (on_line_of_eq_angle o CE d e a AB)
-      euclid_finish
+    euclid_apply (perpendicular_unique d a o c AB CE)
+    euclid_finish
 
 /-- A circle has a center (Def. 1.15); the proposition finds it. -/
 theorem proposition_1 : ∀ (α : Circle) (o : Point),

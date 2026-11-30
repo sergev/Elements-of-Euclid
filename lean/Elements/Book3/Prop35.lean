@@ -1,5 +1,5 @@
 import SystemE
-import Elements.Book1.Prop12
+import Elements.Book1.Prop10
 import Elements.Book1.Prop47
 import Elements.Book2.Prop05
 import Elements.Book3.Prop03
@@ -52,16 +52,11 @@ by
     euclid_apply (point_on_circle_onlyif f a c α)
     euclid_apply (proposition_35_halves a c e f)
     euclid_finish
-  · -- FG perpendicular to AC [Prop. 1.12] cuts it in half [Prop. 3.3]
-    euclid_apply (Elements.Book1.proposition_12 a c f AC) as g
+  · -- FG perpendicular to AC cuts it in half [Prop. 3.3]: G is the midpoint of AC
+    -- [Prop. 1.10]
+    euclid_apply (Elements.Book1.proposition_10 a c AC) as g
     euclid_apply (line_from_points g f) as GF
-    have : between a g c ∧ |(a─g)| = |(g─c)| ∧ ∠ a:g:f = ∟ := by
-      rcases ‹_ ∨ _› with ⟨_, _⟩ | ⟨_, _⟩
-      · euclid_apply (proposition_3_foot a c f g AC α)
-        euclid_finish
-      · euclid_apply (proposition_3_foot c a f g AC α)
-        euclid_apply (right_angle_on_lines c g f a f AC GF)
-        euclid_finish
+    euclid_apply (proposition_3 a c f g AC α)
     -- the rectangle AE, EC and the square on EG make the square on GC [Prop. 2.5]
     euclid_apply (proposition_35_halves a c e g)
     -- add the square on GF: those on GE, GF make that on FE, and those on CG, GF that on

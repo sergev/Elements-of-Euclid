@@ -12,32 +12,15 @@ center, with `E` between `A` and `F`. Of the straight lines from `F` to the circ
 is the greatest and `FD` the least (`proposition_7`); a line nearer to `FA` is greater
 (`proposition_7_nearer`); and only two equal lines fall from `F`, one on each side of
 `FD` (`proposition_7_equal`, `proposition_7_only`).
+
+"Nearer" and "equal" are argued alike for `F` outside the circle (Prop. 3.8), so they
+are stated for any point `F` of a line `AD` through the center `E`, other than `E`.
 -/
 
-/-- `FA` is the greatest, and `FD` the least, of the lines from `F` to the circle. -/
-theorem proposition_7 : ∀ (a b d e f : Point) (AD : Line) (α : Circle),
-  a.onLine AD ∧ d.onLine AD ∧ a.onCircle α ∧ d.onCircle α ∧ b.onCircle α ∧ e.isCentre α ∧
-  between a e f ∧ between e f d ∧ b ≠ a ∧ b ≠ d →
-  |(f─b)| < |(f─a)| ∧ |(f─d)| < |(f─b)| :=
-by
-  euclid_intros
-  euclid_apply (line_from_points e b) as EB
-  euclid_apply (line_from_points f b) as FB
-  euclid_apply (point_on_circle_onlyif e a b α)
-  euclid_apply (point_on_circle_onlyif e d b α)
-  -- EB and EF are greater than BF [Prop. 1.20], and AE = BE; so AF is greater than BF
-  euclid_apply (Elements.Book1.proposition_20 e b f EB FB AD)
-  euclid_apply (between_if a e f)
-  -- BF and FE are greater than EB = ED [Prop. 1.20]; take away EF: BF is greater than FD
-  euclid_apply (Elements.Book1.proposition_20 f b e FB EB AD)
-  euclid_apply (between_if e f d)
-  euclid_finish
-
 /-- Of two lines `FB`, `FC`, the one nearer to `FA` (by the angle at `E`) is greater. -/
-theorem proposition_7_nearer : ∀ (a b c d e f : Point) (AD : Line) (α : Circle),
-  a.onLine AD ∧ d.onLine AD ∧ a.onCircle α ∧ d.onCircle α ∧ b.onCircle α ∧ c.onCircle α ∧
-  e.isCentre α ∧ between a e f ∧ between e f d ∧ ¬(b.onLine AD) ∧ ¬(c.onLine AD) ∧
-  ∠ c:e:f < ∠ b:e:f → |(f─c)| < |(f─b)| :=
+theorem proposition_7_nearer : ∀ (b c e f : Point) (AD : Line) (α : Circle),
+  e.isCentre α ∧ distinctPointsOnLine e f AD ∧ b.onCircle α ∧ c.onCircle α ∧
+  ¬(b.onLine AD) ∧ ¬(c.onLine AD) ∧ ∠ c:e:f < ∠ b:e:f → |(f─c)| < |(f─b)| :=
 by
   euclid_intros
   euclid_apply (line_from_points e b) as EB
@@ -49,10 +32,9 @@ by
   euclid_apply (Elements.Book1.proposition_24 e b f e c f EB FB AD EC FC AD)
   euclid_finish
 
-/-- A line `FH` equal to `FG` falls on the other side of `FD`. -/
-theorem proposition_7_equal : ∀ (a d e f g : Point) (AD : Line) (α : Circle),
-  a.onLine AD ∧ d.onLine AD ∧ a.onCircle α ∧ d.onCircle α ∧ g.onCircle α ∧ e.isCentre α ∧
-  between a e f ∧ between e f d ∧ ¬(g.onLine AD) →
+/-- A line `FH` equal to `FG` falls on the other side of `AD`. -/
+theorem proposition_7_equal : ∀ (e f g : Point) (AD : Line) (α : Circle),
+  e.isCentre α ∧ distinctPointsOnLine e f AD ∧ g.onCircle α ∧ ¬(g.onLine AD) →
   ∃ h : Point, h.onCircle α ∧ h.opposingSides g AD ∧ |(f─h)| = |(f─g)| :=
 by
   euclid_intros
@@ -73,15 +55,14 @@ by
   euclid_finish
 
 /-- On one side of `AD`, a line `FK` equal to `FG` is `FG`. -/
-theorem proposition_7_side : ∀ (a d e f g k : Point) (AD : Line) (α : Circle),
-  a.onLine AD ∧ d.onLine AD ∧ a.onCircle α ∧ d.onCircle α ∧ g.onCircle α ∧ k.onCircle α ∧
-  e.isCentre α ∧ between a e f ∧ between e f d ∧ g.sameSide k AD ∧
-  |(f─k)| = |(f─g)| → k = g :=
+theorem proposition_7_side : ∀ (e f g k : Point) (AD : Line) (α : Circle),
+  e.isCentre α ∧ distinctPointsOnLine e f AD ∧ g.onCircle α ∧ k.onCircle α ∧
+  g.sameSide k AD ∧ |(f─k)| = |(f─g)| → k = g :=
 by
   euclid_intros
-  -- otherwise the nearer to FA would equal the further
+  -- otherwise the nearer would equal the further
   rcases lt_trichotomy (∠ k:e:f) (∠ g:e:f) with _ | _ | _
-  · euclid_apply (proposition_7_nearer a g k d e f AD α)
+  · euclid_apply (proposition_7_nearer g k e f AD α)
     exfalso
     euclid_finish
   · -- Missed by Euclid: with equal angles at E, K is on EG, and EK = EG.
@@ -90,9 +71,28 @@ by
     euclid_apply (point_on_circle_onlyif e g k α)
     euclid_apply (eq_of_same_ray k g e EG)
     euclid_finish
-  · euclid_apply (proposition_7_nearer a k g d e f AD α)
+  · euclid_apply (proposition_7_nearer k g e f AD α)
     exfalso
     euclid_finish
+
+/-- `FA` is the greatest, and `FD` the least, of the lines from `F` to the circle. -/
+theorem proposition_7 : ∀ (a b d e f : Point) (AD : Line) (α : Circle),
+  a.onLine AD ∧ d.onLine AD ∧ a.onCircle α ∧ d.onCircle α ∧ b.onCircle α ∧ e.isCentre α ∧
+  between a e f ∧ between e f d ∧ b ≠ a ∧ b ≠ d →
+  |(f─b)| < |(f─a)| ∧ |(f─d)| < |(f─b)| :=
+by
+  euclid_intros
+  euclid_apply (line_from_points e b) as EB
+  euclid_apply (line_from_points f b) as FB
+  euclid_apply (point_on_circle_onlyif e a b α)
+  euclid_apply (point_on_circle_onlyif e d b α)
+  -- EB and EF are greater than BF [Prop. 1.20], and AE = BE; so AF is greater than BF
+  euclid_apply (Elements.Book1.proposition_20 e b f EB FB AD)
+  euclid_apply (between_if a e f)
+  -- BF and FE are greater than EB = ED [Prop. 1.20]; take away EF: BF is greater than FD
+  euclid_apply (Elements.Book1.proposition_20 f b e FB EB AD)
+  euclid_apply (between_if e f d)
+  euclid_finish
 
 /-- No other line from `F` is equal to `FG`: the nearer would equal the further. -/
 theorem proposition_7_only : ∀ (a d e f g h k : Point) (AD : Line) (α : Circle),
@@ -103,17 +103,12 @@ by
   euclid_intros
   -- Missed by Euclid: FK is neither FA nor FD, so K is off AD, on the side of G or of H.
   euclid_apply (proposition_7 a g d e f AD α)
-  by_cases (k.onLine AD)
-  · by_cases (k = a)
-    · exfalso
-      euclid_finish
-    · euclid_assert k = d
-      exfalso
-      euclid_finish
-  · by_cases (g.sameSide k AD)
-    · euclid_apply (proposition_7_side a d e f g k AD α)
-      euclid_finish
-    · euclid_apply (proposition_7_side a d e f h k AD α)
-      euclid_finish
+  have : k ≠ a := by rintro rfl; linarith
+  have : k ≠ d := by rintro rfl; linarith
+  by_cases (g.sameSide k AD)
+  · euclid_apply (proposition_7_side e f g k AD α)
+    euclid_finish
+  · euclid_apply (proposition_7_side e f h k AD α)
+    euclid_finish
 
 end Elements.Book3

@@ -36,7 +36,6 @@ theorem proposition_15' : ∀ (b c e f g h k : Point) (BC FG : Line) (α : Circl
 by
   euclid_intros
   euclid_apply (proposition_3_foot b c e h BC α)
-  euclid_apply (proposition_3_foot f g e k FG α)
   -- EL equal to EH [Prop. 1.3], and MN through L at right angles to EK [Prop. 1.11]
   euclid_apply (line_from_points e k) as EK
   euclid_apply (line_from_points e h) as EH
@@ -57,18 +56,13 @@ by
   -- Euclid has the angle MEN greater than FEG from the figure, so MN greater than FG
   -- [Prop. 1.24]. Missed by Euclid: from the squares, as in 3.14 [Prop. 1.47], ML is
   -- greater than FK.
-  euclid_apply (proposition_3_foot m n e l MN α)
-  euclid_apply (line_from_points e m) as EM
-  euclid_apply (line_from_points e f) as EF
-  euclid_apply (Elements.Book1.proposition_47 l m e MN EM EK)
-  euclid_apply (Elements.Book1.proposition_47 k f e FG EF EK)
+  euclid_apply (half_chord_sq m n e l MN α)
+  euclid_apply (half_chord_sq f g e k FG α)
   euclid_apply (point_on_circle_onlyif e m f α)
   euclid_assert |(m─e)| = |(f─e)|
   euclid_apply (square_lt_of_lt l e k e)
   euclid_assert |(f─k)| * |(f─k)| < |(m─l)| * |(m─l)|
   euclid_apply (lt_of_square_lt f k m l)
-  euclid_apply (between_if m l n)
-  euclid_apply (between_if f k g)
   euclid_finish
 
 end Elements.Book3

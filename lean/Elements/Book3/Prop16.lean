@@ -3,7 +3,7 @@ import Elements.Book1.Prop05
 import Elements.Book1.Prop12
 import Elements.Book1.Prop17
 import Elements.Book1.Prop19
-import Elements.Book1.Prop23
+import Elements.Book3.Lemmas
 
 namespace Elements.Book3
 
@@ -27,8 +27,7 @@ by
   euclid_apply (line_from_points a b) as AB
   euclid_apply (line_from_points d c) as DC
   -- Missed by Euclid: B is off AE, the angle BAE being right.
-  have : (0 : ℝ) < ∠ b:a:e := by linarith [Elements.Book1.right_angle_pos]
-  euclid_apply (Elements.Book1.not_on_line_of_angle b a e AB AE)
+  euclid_apply (off_line_of_right a e b AE)
   -- DA = DC, so the angles DAC, ACD are equal [Prop. 1.5]; and DAC is right
   euclid_apply (point_on_circle_onlyif d a c α)
   euclid_apply (right_angle_on_lines b a e d c AB AE)
@@ -67,21 +66,15 @@ by
     euclid_apply (line_from_points a b) as AB
     euclid_apply (exists_distincts_points_on_line AF a) as f
     euclid_apply (Elements.Book1.proposition_12 a f d AF) as g
-    have : (0 : ℝ) < ∠ b:a:e := by linarith [Elements.Book1.right_angle_pos]
-    euclid_apply (Elements.Book1.not_on_line_of_angle b a e AB AE)
+    euclid_apply (off_line_of_right a e b AE)
     by_cases (g = a)
     · -- Missed by Euclid: G is not A, for then AF, too, would be at right angles to AB.
       exfalso
       rcases ‹_ ∨ _› with ⟨_, _⟩ | ⟨_, _⟩
       · euclid_finish
       · euclid_apply (right_angle_on_lines f a d f b AF AB)
-        by_cases (f.sameSide e AB)
-        · euclid_apply (on_line_of_eq_angle f AE a e b AB)
-          euclid_finish
-        · euclid_apply (extend_point AE e a) as e'
-          euclid_apply (right_angle_on_lines b a e b e' AB AE)
-          euclid_apply (on_line_of_eq_angle f AE a e' b AB)
-          euclid_finish
+        euclid_apply (perpendicular_unique a b f e AB AE)
+        euclid_finish
     · euclid_apply (line_from_points g d) as GD
       have : ∠ a:g:d = ∟ := by
         rcases ‹_ ∨ _› with ⟨_, _⟩ | ⟨_, _⟩
