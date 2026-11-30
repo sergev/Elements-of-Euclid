@@ -2959,26 +2959,6 @@ def cutPre (δ : ℕ → Space.Plane) (b : ℕ → Space.Point) : ℕ → Set Sp
   | 0 => Set.univ
   | l + 1 => cutPre δ b l ∩ halfSpace (δ l) (b l)
 
-/-- C.N. 2, cutting continually: a solid cut by the planes `δ 0`, `δ 1`, …, each time the
-part on the side of `b l` cut again, is the parts on the side of `a l` and the last part
-together (`volume_cut`). -/
-theorem peel (X : Set Space.Point) (hX : SBounded X) (δ : ℕ → Space.Plane)
-    (a b : ℕ → Space.Point)
-    (h : ∀ l, ¬ (a l).onPlane (δ l) ∧ ¬ (b l).onPlane (δ l) ∧ ¬ (a l).sameSide (b l) (δ
-      l))
-    (m : ℕ) : volumeOf X = sumTo (fun l =>
-      volumeOf (X ∩ cutPre δ b l ∩ halfSpace (δ l) (a l))) m + volumeOf (X ∩ cutPre δ b
-          m) := by
-  induction m with
-  | zero => simp [cutPre, sumTo]
-  | succ m ih =>
-    rw [ih]
-    simp only [sumTo]
-    have := volume_cut (X ∩ cutPre δ b m) (δ m) (a m) (b m)
-      (hX.mono Set.inter_subset_left) (h m).1 (h m).2.1 (h m).2.2
-    simp only [cutPre, ← Set.inter_assoc] at this ⊢
-    linarith
-
 section
 variable {π : Space.Plane} {o : Space.Point} {o' : Point} {α : Circle} {k : ℕ}
   {v : ℕ → Point} {L : ℕ → Line} {K : ℕ → Space.Point}
@@ -3253,8 +3233,10 @@ theorem sumTo_mono {f g : ℕ → ℝ} {n : ℕ} (h : ∀ i, i < n → f i ≤ g
     simp only [sumTo]
     linarith
 
-/-- `peel`, the planes cutting only `m` times. -/
-theorem peel' (X : Set Space.Point) (hX : SBounded X) (δ : ℕ → Space.Plane)
+/-- C.N. 2, cutting continually: a solid cut by the planes `δ 0`, …, `δ (m - 1)`, each
+time the part on the side of `b l` cut again, is the parts on the side of `a l` and the
+last part together (`volume_cut`). -/
+theorem peel (X : Set Space.Point) (hX : SBounded X) (δ : ℕ → Space.Plane)
     (a b : ℕ → Space.Point) (m : ℕ)
     (h : ∀ l, l < m →
       ¬ (a l).onPlane (δ l) ∧ ¬ (b l).onPlane (δ l) ∧ ¬ (a l).sameSide (b l) (δ l)) :
@@ -3549,7 +3531,7 @@ theorem column_cells (c : ℕ) {τ₁ τ₂ : Space.Plane} (oτ₁ : o.onPlane �
         volumeOf (X ∩ (Y l ∩ halfSpace (Df l) (M c (l + 1))))) (n - 1) +
       volumeOf (X ∩ Yt) := by
     intro X hX
-    rw [peel' (X ∩ W) (hX.mono Set.inter_subset_left) (fun l => Lf (l + 1)) (fun _ => K c)
+    rw [peel (X ∩ W) (hX.mono Set.inter_subset_left) (fun l => Lf (l + 1)) (fun _ => K c)
       (fun _ => P) (n - 1) (fun l hl => by
         obtain ⟨h₁, h₂, h₃, -⟩ := LP (l + 1) (by omega) (by omega)
         exact ⟨h₂, h₁, h₃⟩)]
@@ -3824,7 +3806,7 @@ theorem half_cells (b0 : ℕ) {s : ℝ} (hs₀ : 0 < s)
   have dec : ∀ X : Set Space.Point, SBounded X → volumeOf (X ∩ Z) =
       sumTo (fun l => volumeOf (X ∩ Wm l)) (2 * n - 1) + volumeOf (X ∩ Wl) := by
     intro X hX
-    rw [peel' (X ∩ Z) (hX.mono Set.inter_subset_left) δ' (fun l => K (b0 + l)) b'
+    rw [peel (X ∩ Z) (hX.mono Set.inter_subset_left) δ' (fun l => K (b0 + l)) b'
       (2 * n - 1) (fun l hl => ?_)]
     · congr 1
       · apply sumTo_congr

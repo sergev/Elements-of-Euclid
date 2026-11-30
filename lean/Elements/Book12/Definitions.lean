@@ -62,10 +62,6 @@ instance : Figure Area Area := ⟨fun x => x.val⟩
 /-- A volume as a figure: "some solid" (12.5). -/
 instance : Figure Volume Volume := ⟨fun x => x.val⟩
 
-theorem mag_area (S : Area) (h : 0 < size S) : mag S h = S := rfl
-
-theorem mag_volume (S : Volume) (h : 0 < size S) : mag S h = S := rfl
-
 /-- The figure `R` of System E's plane, placed on the plane `π` (`π.over`). -/
 def placed (π : Space.Plane) (R : Set Point) : Set Space.Point :=
   {q | ∃ q' ∈ R, π.over q' q}
@@ -210,9 +206,6 @@ structure PyramidOn where
 abbrev pyramidOn (t : Space.Point) (n : ℕ) (v : ℕ → Space.Point) : PyramidOn := ⟨t, n, v⟩
 
 noncomputable instance : Figure PyramidOn Volume := ⟨fun P => sfan P.t P.v (P.n + 1)⟩
-
-theorem size_pyramidOn (t : Space.Point) (n : ℕ) (v : ℕ → Space.Point) :
-    size (pyramidOn t n v) = sfan t v (n + 1) := rfl
 
 /-- Def. 11.9 for pyramids on polygons: the bases similar, and the triangles about the
 apexes `t`, `u` similar in order. -/

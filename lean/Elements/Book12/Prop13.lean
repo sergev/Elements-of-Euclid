@@ -4,8 +4,6 @@ namespace Elements.Book12
 
 open Elements.Book5 Elements.Book6 Elements.Book11
 
-open Elements.Book5 Elements.Book6 Elements.Book11
-
 /-- Points of a plane parallel to `ψ` are on one side of `ψ`. -/
 theorem parallel_same_side {π ψ : Space.Plane} (P : ParallelPlanes π ψ)
     {p q : Space.Point}

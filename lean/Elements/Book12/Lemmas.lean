@@ -57,25 +57,6 @@ theorem triangle_ray : ∀ (a b c p : Point) (AB BC CA : Line),
       euclid_finish
     exact ⟨y, Or.inr (Or.inr h₄), Or.inr h₅⟩
 
-/-- A triangle is on one side of a straight line, or on it, when its angles are. -/
-theorem triangle_side : ∀ (a b c p s : Point) (AB BC CA M : Line),
-    formTriangle a b c AB BC CA ∧ (p.onLine AB ∨ p.sameSide c AB) ∧
-    (p.onLine BC ∨ p.sameSide a BC) ∧ (p.onLine CA ∨ p.sameSide b CA) ∧
-    (a.onLine M ∨ a.sameSide s M) ∧ (b.onLine M ∨ b.sameSide s M) ∧
-    (c.onLine M ∨ c.sameSide s M) → p.onLine M ∨ p.sameSide s M := by
-  rintro a b c p s AB BC CA M ⟨T, h₁, h₂, h₃, ha, hb, hc⟩
-  by_cases hp : p = a
-  · rw [hp]; exact ha
-  obtain ⟨y, hy, hpy⟩ := triangle_ray a b c p AB BC CA ⟨T, h₁, h₂, h₃, hp⟩
-  have hy' : y.onLine M ∨ y.sameSide s M := by
-    rcases hy with rfl | rfl | hy
-    · exact hb
-    · exact hc
-    · exact between_side b c y s M ⟨hb, hc, hy⟩
-  rcases hpy with rfl | hpy
-  · exact hy'
-  · exact between_side a y p s M ⟨ha, hy', hpy⟩
-
 /-! Convex figures -/
 
 /-- A figure is convex: it contains the straight line joining any two of its points. -/
@@ -783,14 +764,6 @@ theorem triangle_subset_disc {a b c : Point} {AB BC CA : Line} {α : Circle}
     (hc : c ∈ disc α) : triangle a b c AB BC CA ⊆ disc α :=
   triangle_subset T (convex_disc α) ha hb hc
 
-/-- The triangle on the base `ab` of a segment, with its vertex `m` on the
-circumference, is in the segment. -/
-theorem triangle_subset_segment : ∀ (a b m : Point) (AB BM MA : Line) (α : Circle),
-    formTriangle a b m AB BM MA → a.onCircle α → b.onCircle α → m.onCircle α →
-    triangle a b m AB BM MA ⊆ segment α AB m := by
-  intro a b m AB BM MA α T ha hb hm p hp
-  exact ⟨triangle_subset_disc T (Or.inr ha) (Or.inr hb) (Or.inr hm) hp, hp.1.1⟩
-
 /-! Solids -/
 
 theorem sbounded_sphere (o : Space.Point) (r : ℝ) : SBounded (sphere o r) :=
@@ -799,25 +772,6 @@ theorem sbounded_sphere (o : Space.Point) (r : ℝ) : SBounded (sphere o r) :=
 theorem SBounded.mono {S T : Set Space.Point} (hT : SBounded T) (h : S ⊆ T) :
     SBounded S :=
   let ⟨o, r, hr⟩ := hT; ⟨o, r, h.trans hr⟩
-
-/-- A solid on a plane has no volume: cut by the plane, it is twice itself. -/
-theorem volume_on_plane (S : Set Space.Point) (π : Space.Plane) (hS : SBounded S)
-    (h : ∀ p ∈ S, p.onPlane π) : volumeOf S = 0 := by
-  obtain ⟨s, hs⟩ := Space.point_off_plane π
-  obtain ⟨t, ht, hst⟩ := Space.point_opposite s π hs
-  have h₁ := volume_cut S π s t hS hs ht hst
-  have e : ∀ u, S ∩ halfSpace π u = S := fun u =>
-    Set.inter_eq_left.mpr fun p hp => Or.inl (h p hp)
-  rw [e, e] at h₁
-  linarith
-
-/-- A volume is not negative. -/
-theorem volume_nonneg (S : Set Space.Point) (hS : SBounded S) : 0 ≤ volumeOf S := by
-  obtain ⟨π, -⟩ := Space.arbitrary_plane
-  have h₀ : volumeOf ∅ = 0 :=
-    volume_on_plane ∅ π (hS.mono (Set.empty_subset _)) (fun p hp => hp.elim)
-  have := volume_mono ∅ S hS (Set.empty_subset _)
-  linarith
 
 theorem placed_mono {π : Space.Plane} {R R' : Set Point} (h : R ⊆ R') :
     placed π R ⊆ placed π R' :=
@@ -834,21 +788,6 @@ theorem coneOver_mono {t : Space.Point} {π : Space.Plane} {R R' : Set Point}
 theorem columnOver_mono {π : Space.Plane} {s : Space.Point} {h : ℝ} {R R' : Set Point}
     (hR : R ⊆ R') : columnOver π s h R ⊆ columnOver π s h R' :=
   fun _ ⟨q, hq, hp⟩ => ⟨q, placed_mono hR hq, hp⟩
-
-/-- A pyramid on a triangle in the base of a cone, with the same apex, is in the cone. -/
-theorem pyramid_subset_cone {a b c : Point} {AB BC CA : Line} {α : Circle}
-    (t : Space.Point) (π : Space.Plane) (T : formTriangle a b c AB BC CA)
-    (ha : a ∈ disc α) (hb : b ∈ disc α) (hc : c ∈ disc α) :
-    coneOver t π (triangle a b c AB BC CA) ⊆ cone t π α :=
-  coneOver_mono (triangle_subset_disc T ha hb hc)
-
-/-- A prism on a triangle in the base of a cylinder, of the same height, is in the
-cylinder. -/
-theorem prism_subset_cylinder {a b c : Point} {AB BC CA : Line} {α : Circle}
-    (t o : Space.Point) (π : Space.Plane) (T : formTriangle a b c AB BC CA)
-    (ha : a ∈ disc α) (hb : b ∈ disc α) (hc : c ∈ disc α) :
-    columnOver π t (Space.dist t o) (triangle a b c AB BC CA) ⊆ cylinder t o π α :=
-  columnOver_mono (triangle_subset_disc T ha hb hc)
 
 /-- A triangle of space on two points of a plane and a point off it. -/
 theorem tri_of_off {a b t : Space.Point} {π : Space.Plane} (ha : a.onPlane π)
