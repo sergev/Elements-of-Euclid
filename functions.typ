@@ -38,6 +38,7 @@
 // https://forum.typst.app/t/how-to-display-footnotes-at-the-end-of-a-list-rather-than-the-page/3555/2
 #let notes = state("notes", ())
 #let content-box(body) = block(
+  above: 4em,  // space before a proposition; dropped at the top of a page
   stroke: 0pt,
   width: auto,
   inset: 0pt,
@@ -46,7 +47,7 @@
     parbreak()
     set text(size: 9pt)
     set par(first-line-indent: 0em)
-    
+
     context for (i, e) in notes.get().enumerate() {
       [#super[#numbering("*", i+2)] #e]
       parbreak()
@@ -84,12 +85,19 @@
   )
 )
 
-#let parallel-proposition(n, note: none) = (
+// Next page if less than `h` is left (a length or a share of the page body): a rigid block, then back up
+#let need-space(h) = {
+  block(breakable: false, height: h, above: 0pt, below: 0pt)
+  v(-h)
+}
+
+#let parallel-proposition(n, note: none) = {
+  need-space(40%)
   parallel(
     [#heading(depth: 2, outlined: false, [#enum(numbering: "αʹ.", start: n, [])])],
     [#heading(depth: 2, [Proposition #n#if note != none {content-box-note[#note]}])],
   )
-)
+}
 
 // Lemma, Corollary, etc. inside a proposition
 #let parallel-subheading(left, right) = (

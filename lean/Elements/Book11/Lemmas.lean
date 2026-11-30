@@ -523,8 +523,7 @@ theorem proposition_1_47 : ∀ (a b c : Space.Point) (AB BC CA : Space.Line),
   have e₁ : Space.dist b c = |(b'─c')| := by euclid_finish
   have e₂ : Space.dist b a = |(b'─a')| := by euclid_finish
   have e₃ : Space.dist a c = |(a'─c')| := by euclid_finish
-  rw [e₁, e₂, e₃]
-  assumption
+  rwa [e₁, e₂, e₃]
 
 /-- Prop. 1.8 between a triangle in space and one of System E's plane: the angle `lrm` is
 `abc` when the sides are equal. -/
