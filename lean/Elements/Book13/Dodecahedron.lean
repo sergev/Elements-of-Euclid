@@ -460,16 +460,7 @@ theorem ridge_frame : ∀ (a b c d n m p k r s : Space.Point) (τ : Space.Plane)
   obtain ⟨k', ok⟩ := Space.pull_point k τ hk
   obtain ⟨r', or⟩ := Space.pull_point r τ hr
   obtain ⟨s', os⟩ := Space.pull_point s τ hs
-  have hnm : n ≠ m := by
-    have := Elements.Book12.dist_between n p m bp
-    intro e; subst e
-    rw [Space.dist_self] at this
-    have := Space.dist_nonneg n p
-    have := Space.dist_nonneg p n
-    have h₁ := Elements.Book12.dist_between n r p br
-    have := Space.dist_nonneg n r
-    have := Space.dist_nonneg r p
-    linarith
+  have hnm : n ≠ m := (Space.between_symm _ _ _ bp).2.2.1
   have hab : a ≠ b := fun e => by subst e; rw [Space.dist_self] at ab; linarith
   obtain ⟨NM, nN, mN⟩ := Space.line_from_points n m hnm
   obtain ⟨AB, aA, bA⟩ := Space.line_from_points a b hab
@@ -478,29 +469,9 @@ theorem ridge_frame : ∀ (a b c d n m p k r s : Space.Point) (τ : Space.Plane)
   obtain ⟨NM', oNM⟩ := Space.pull_line NM τ hNM
   obtain ⟨AB', oAB⟩ := Space.pull_line AB τ hAB
   have F := square_frame a' b' c' d' n' m' p' k' r' s' NM' AB' h g
-    ⟨by rw [← oa.dist ob]; exact ab, by rw [← ob.dist oc]; exact bc,
-      by rw [← oc.dist od]; exact cd,
-      by rw [← od.dist oa]; exact da, by rw [← od.angle oa ob]; exact A,
-      by rw [← oa.angle ob oc]; exact B, by rw [← ob.angle oc od]; exact C,
-      by rw [← oc.angle od oa]; exact D, hh, hg,
-      od.pull_between on' oa bn, by rw [← od.dist on', ← on'.dist oa]; exact en,
-      ob.pull_between om oc bm, by rw [← ob.dist om, ← om.dist oc]; exact em,
-      on'.pull_between op om bp, by rw [← on'.dist op, ← op.dist om]; exact ep,
-      on'.pull_between or op br, by rw [← or.dist op]; exact er,
-      op.pull_between os om bs, by rw [← op.dist os]; exact es,
-      od.pull_between ok oc bk, by rw [← od.dist ok, ← ok.dist oc]; exact ek,
-      on'.pull_on oNM nN,
-      om.pull_on oNM mN,
-      oa.pull_on oAB aA,
-      ob.pull_on oAB bA⟩
+    (by euclid_finish)
   obtain ⟨f₁, f₂, f₃, f₄, f₅, f₆, f₇, f₈, f₉, f₁₀, f₁₁, f₁₄, f₁₅, f₁₇, f₁₈, f₁₉⟩ := F
-  have pN : p.onLine NM := by
-    have : p'.onLine NM' := by
-      have := on'.pull_on oNM nN
-      have := om.pull_on oNM mN
-      have := on'.pull_between op om bp
-      euclid_finish
-    exact op.push_on oNM this
+  have pN : p.onLine NM := by euclid_finish
   have hne : NM ≠ AB := by
     intro e
     have a₁ := oa.pull_on oAB aA
