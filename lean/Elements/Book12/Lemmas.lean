@@ -829,7 +829,6 @@ theorem tri_of_off {a b t : Space.Point} {π : Space.Plane} (ha : a.onPlane π)
     fun e => ?_, fun e => tAB (e ▸ tTA)⟩
   exact tAB (Space.line_unique a b BT AB ⟨hab, e ▸ aTA, bBT, aAB, bAB⟩ ▸ tBT)
 
-
 /-! Halving the circumferences -/
 
 /-- Def. 3.6: the segment of the circle `α` cut off by `L`, away from the centre `o`. -/

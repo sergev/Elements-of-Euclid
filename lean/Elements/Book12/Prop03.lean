@@ -279,7 +279,6 @@ theorem mid_triangle : ∀ (a b c d e g h : Space.Point), SolidAngle a b c d ∧
   have := key EG m₁ m₂
   exact ⟨EG, GH, HE, by euclid_finish⟩
 
-
 theorem tri_swap {a b c : Space.Point} {AB BC CA : Space.Line}
     (h : Space.formTriangle a b c AB BC CA) : Space.formTriangle b a c AB CA BC := by
   euclid_finish
@@ -324,7 +323,6 @@ theorem cut_volume : ∀ (a b c d e f g h k l o₁ o₂ o₃ o₄ : Space.Point)
   have f₄ := flip22 k d h g l o₂ ⟨p₂, q₂⟩
   simp only [Space.volume_symm_1, Space.volume_symm_2, Space.volume_symm_3] at *
   linarith
-
 
 /-- The pyramid on the middles `e`, `f`, `g` of the sides of the base, with its apex the
 middle `k` of a side to the apex `d`, is a solid: `k` is off the plane of the base. -/

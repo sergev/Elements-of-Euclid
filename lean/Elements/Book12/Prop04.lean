@@ -103,7 +103,6 @@ theorem fourth_unique : ∀ (c f g e e' o o' : Space.Point) (FG : Space.Line),
   have := fourth_unique_plane c₀ f₀ g₀ e₀ e₁ o₀ o₁ FG₀ (by euclid_finish)
   euclid_finish
 
-
 /-- A straight line produced stays in the plane. -/
 theorem plane_of_between : ∀ (x y z : Space.Point) (π : Space.Plane),
     Space.between x y z ∧ x.onPlane π ∧ y.onPlane π → z.onPlane π := by
@@ -430,7 +429,6 @@ theorem proposition_4_lemma : ∀ (a b c d a' b' c' d' : Space.Point) (π π' : 
     σ₂' τ₁' τ₂' (t / 2) ⟨P, P', Ht, Ht'⟩
   have r := Proportional.of_double h₃₂.1 h₃₂.2.1 har har'
   exact Proportional.of_size (r.symm.trans h₃₂) rfl rfl hsz hsz'
-
 
 /--
 If there are two pyramids of the same height, with triangles as bases, and each is

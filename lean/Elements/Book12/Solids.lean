@@ -1081,7 +1081,6 @@ theorem Upright.ne_ab (U : Upright π s h a' b' c' AB BC CA a b c d e f) : a ≠
   have T := U.T
   exact fun e => absurd (Space.over_inj π a' b' b ⟨e ▸ U.oa, U.ob⟩) (by euclid_finish)
 
-
 /-- The prism, read from `b`. -/
 theorem Upright.rot (U : Upright π s h a' b' c' AB BC CA a b c d e f) :
     Upright π s h b' c' a' BC CA AB b c a e f d := by

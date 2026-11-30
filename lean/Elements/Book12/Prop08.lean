@@ -85,7 +85,6 @@ theorem solid_six {a b c d e f g h : Space.Point} {π₁ π₂ σ₁ σ₂ τ₁
   simp only [size_pyramid] at k₃ ⊢
   linarith
 
-
 section
 variable {X Y X' Y' Z W : Type} [Figure X Volume] [Figure Y Volume] [Figure X' Volume]
   [Figure Y' Volume] [Figure Z Length] [Figure W Length]

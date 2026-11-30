@@ -512,7 +512,6 @@ theorem columnOver_side {π : Space.Plane} {s s' : Space.Point} (h : s.sameSide 
     · exact ⟨q, hq, Or.inr ⟨Rp, Space.same_side_trans p s' s π
         ⟨sp, Space.same_side_symm s s' π h⟩, hle⟩⟩
 
-
 section
 variable {t o : Space.Point} {π : Space.Plane} {o' : Point} {α : Circle}
 

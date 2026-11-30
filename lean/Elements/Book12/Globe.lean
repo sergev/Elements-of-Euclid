@@ -488,7 +488,6 @@ theorem above_dist {π : Space.Plane} {s f x : Space.Point} (Rs : RightToPlane s
 theorem sq_inj {x y : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y) (h : x * x = y * y) : x = y := by
   nlinarith [sq_nonneg (x - y), sq_nonneg (x + y)]
 
-
 /-- Two points above distinct points of a plane are distinct [Prop. 1.47]. -/
 theorem above_ne {π : Space.Plane} {f f' s s' : Space.Point} (Rs : RightToPlane s f π)
     (Rs' : RightToPlane s' f' π) (hff : f ≠ f') : s ≠ s' := by
@@ -1341,7 +1340,6 @@ theorem merid_mid (j i : ℕ) (h₁ : 1 ≤ i) (h₂ : i < 2 ^ k) :
     merid (2 ^ k) K P S j i = S j i := by
   unfold merid
   simp only [show i ≠ 0 by omega, show i ≠ 2 ^ k by omega, ↓reduceIte]
-
 
 /-- The plane at right angles to `π` on the diameter through `v j`. -/
 theorem exists_meridian (E : Equator π o o' α k v L K) (j : ℕ) :
@@ -2412,7 +2410,6 @@ theorem antipode (E : Equator π o o' α k v L K) (l : ℕ) (M : Line) (hoM : o'
 
 end Equator
 
-
 /-- Points `x 0`, …, `x n` equally distant from `o`, `x b` at the angle `(b - a) θ` from
 `x a`, the whole less than two right angles: the points after `x l` are on the side of
 `x n` of the radius to it, those before on the side of `x 0`. -/
@@ -3431,7 +3428,6 @@ theorem column_cells (c : ℕ) {τ₁ τ₂ : Space.Plane} (oτ₁ : o.onPlane �
     exact add_lt_add_of_le_of_lt (sumTo_mono (fun q hq => add_le_add
       (row q (by omega)).2.1.2.le (row q (by omega)).2.2.2.le)) top.2
 
-
 end
 
 section
@@ -3700,7 +3696,6 @@ theorem half_cells (b0 : ℕ) {s : ℝ} (hs₀ : 0 < s)
   rw [split, dec _ (sbounded_sphere o s), dec _ (sbounded_sphere o _)]
   exact ⟨add_le_add (sumTo_mono (fun l hl => (mid l hl).1)) last.1,
     add_lt_add_of_le_of_lt (sumTo_mono (fun l hl => (mid l hl).2.le)) last.2⟩
-
 
 end
 

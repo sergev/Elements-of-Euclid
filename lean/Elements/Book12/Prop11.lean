@@ -86,7 +86,6 @@ theorem proposition_11_less (C₁ : Cone t o π o' α) (C₂ : Cone t₁ o₁ ρ
 
 end
 
-
 /--
 Cones and cylinders having the same height are to one another as their bases. The cones
 have the apexes `t`, `t₁` and the cylinders the axes `to`, `t₁o₁`, on the circles `α`,
