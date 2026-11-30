@@ -112,7 +112,8 @@ theorem proposition_14 : ∀ (a b : Space.Point), a ≠ b →
     | 0 => a | 1 => f | 2 => b | 3 => h | 4 => l | _ => m
   have pl : ∀ x y z : Space.Point, ∃ σ : Space.Plane, x.onPlane σ ∧ y.onPlane σ ∧
       z.onPlane σ := Space.plane_from_points
-  refine ⟨v, s, c, t, ⟨pos_of_sq hs₀ hss (by linarith [mul_pos tpos tpos]), fun F hF => ?_⟩, fun i hi => ?_, ?_, ?_⟩
+  refine ⟨v, s, c, t, ⟨pos_of_sq hs₀ hss (by linarith [mul_pos tpos tpos]), fun F hF => ?_⟩,
+    fun i hi => ?_, ?_, ?_⟩
   · simp only [octahedronFaces, List.mem_cons, List.not_mem_nil, or_false] at hF
     rcases hF with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
     · exact ⟨pl _ _ _, rfl, side ncf hlc (rl' hf ncf) tf tl,

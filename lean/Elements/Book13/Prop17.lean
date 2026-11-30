@@ -326,7 +326,8 @@ theorem face_plane {σ : Space.Plane} {b c w u v x h : Space.Point} {g k s d : �
   obtain ⟨CV, cCV, vCV⟩ := line_from_points c' v' (pne oc ov (ne d₃ hs))
   have nm : ¬ UV'.intersectsLine BC' := pull_parallel UV BC UV' BC' ρ ⟨oUV, oBC, par⟩
   have P := pentagon_of_axis u' b' w' c' v' x' h' WC CV UV' UB BW BC' XH' ⟨ou.pull_on oUV uU,
-    ox.pull_on oUV xU, ov.pull_on oUV vU, ob.pull_on oBC bB, oh.pull_on oBC hB, oc.pull_on oBC cB, ox.pull_on oXH xX,
+    ox.pull_on oUV xU, ov.pull_on oUV vU, ob.pull_on oBC bB, oh.pull_on oBC hB,
+    oc.pull_on oBC cB, ox.pull_on oXH xX,
     oh.pull_on oXH hX, ow.pull_on oXH wX, uUB, bUB, bBW, wBW, wWC, cWC, cCV, vCV,
     ox.pull_between oh ow ((Space.between_symm _ _ _ whx).1),
     ou.pull_between ox ov uxv,
@@ -1025,7 +1026,8 @@ theorem dodeca_figure : ∀ (a b : Space.Point), a ≠ b →
   obtain ⟨o, hE8, hr, h3'⟩ := cube_enclosed V _ RG.1
   set r := Space.dist o (V 4)
   have r0 : 0 < r := by
-    have := pos_of_sq (Space.dist_nonneg (V 4) (V 2)) h3' (by linarith [mul_pos (g0.trans gh) (g0.trans gh)])
+    have := pos_of_sq (Space.dist_nonneg (V 4) (V 2)) h3'
+      (by linarith [mul_pos (g0.trans gh) (g0.trans gh)])
     linarith
   have hr3 : r * r = h * h + h * h + h * h := by rw [hr] at h3'; linarith
   refine ⟨V, g + g, h + h, o, r, d', b', e, dodecahedron_of RG hg g0 gh,

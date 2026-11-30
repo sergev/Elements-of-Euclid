@@ -416,36 +416,26 @@ theorem icosa_figure : ∀ (a b : Space.Point), a ≠ b →
     simp only [icosahedronFaces, List.mem_cons, List.not_mem_nil, or_false] at hF
     rcases hF with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
       rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    · exact ⟨pl _ _ _, A₁, L₁₂, by rw [ds]; exact A₂⟩
-    · exact ⟨pl _ _ _, A₂, L₂₃, by rw [ds]; exact A₃⟩
-    · exact ⟨pl _ _ _, A₃, L₃₄, by rw [ds]; exact A₄⟩
-    · exact ⟨pl _ _ _, A₄, L₄₅, by rw [ds]; exact A₅⟩
-    · exact ⟨pl _ _ _, A₅, L₅₁, by rw [ds]; exact A₁⟩
-    · exact ⟨pl _ _ _, by rw [ds]; exact sl R₁ pN₁ n₁₁ q₁, sl R₂ pN₁ n₁₂ q₂,
-        by rw [ds]; exact L₁₂⟩
-    · exact ⟨pl _ _ _, by rw [ds]; exact sl R₂ pN₂ n₂₂ q₂, sl R₃ pN₂ n₂₃ q₃,
-        by rw [ds]; exact L₂₃⟩
-    · exact ⟨pl _ _ _, by rw [ds]; exact sl R₃ pN₃ n₃₃ q₃, sl R₄ pN₃ n₃₄ q₄,
-        by rw [ds]; exact L₃₄⟩
-    · exact ⟨pl _ _ _, by rw [ds]; exact sl R₄ pN₄ n₄₄ q₄, sl R₅ pN₄ n₄₅ q₅,
-        by rw [ds]; exact L₄₅⟩
-    · exact ⟨pl _ _ _, by rw [ds]; exact sl R₅ pN₅ n₅₅ q₅, sl R₁ pN₅ n₅₁ q₁,
-        by rw [ds]; exact L₅₁⟩
-    · exact ⟨pl _ _ _, by rw [ds]; exact sl R₁ pN₁ n₁₁ q₁, by rw [ds]; exact dN₅₁,
-        sl R₁ pN₅ n₅₁ q₁⟩
-    · exact ⟨pl _ _ _, sl R₂ pN₁ n₁₂ q₂, by rw [ds]; exact sl R₂ pN₂ n₂₂ q₂,
-        by rw [ds]; exact dN₁₂⟩
-    · exact ⟨pl _ _ _, sl R₃ pN₂ n₂₃ q₃, by rw [ds]; exact sl R₃ pN₃ n₃₃ q₃,
-        by rw [ds]; exact dN₂₃⟩
-    · exact ⟨pl _ _ _, sl R₄ pN₃ n₃₄ q₄, by rw [ds]; exact sl R₄ pN₄ n₄₄ q₄,
-        by rw [ds]; exact dN₃₄⟩
-    · exact ⟨pl _ _ _, sl R₅ pN₄ n₄₅ q₅, by rw [ds]; exact sl R₅ pN₅ n₅₅ q₅,
-        by rw [ds]; exact dN₄₅⟩
-    · exact ⟨pl _ _ _, by rw [ds]; exact xn pN₁ rN₁, dN₁₂, xn pN₂ rN₂⟩
-    · exact ⟨pl _ _ _, by rw [ds]; exact xn pN₂ rN₂, dN₂₃, xn pN₃ rN₃⟩
-    · exact ⟨pl _ _ _, by rw [ds]; exact xn pN₃ rN₃, dN₃₄, xn pN₄ rN₄⟩
-    · exact ⟨pl _ _ _, by rw [ds]; exact xn pN₄ rN₄, dN₄₅, xn pN₅ rN₅⟩
-    · exact ⟨pl _ _ _, by rw [ds]; exact xn pN₅ rN₅, dN₅₁, xn pN₁ rN₁⟩
+    · exact ⟨pl _ _ _, A₁, L₁₂, dist_rev A₂⟩
+    · exact ⟨pl _ _ _, A₂, L₂₃, dist_rev A₃⟩
+    · exact ⟨pl _ _ _, A₃, L₃₄, dist_rev A₄⟩
+    · exact ⟨pl _ _ _, A₄, L₄₅, dist_rev A₅⟩
+    · exact ⟨pl _ _ _, A₅, L₅₁, dist_rev A₁⟩
+    · exact ⟨pl _ _ _, dist_rev (sl R₁ pN₁ n₁₁ q₁), sl R₂ pN₁ n₁₂ q₂, dist_rev L₁₂⟩
+    · exact ⟨pl _ _ _, dist_rev (sl R₂ pN₂ n₂₂ q₂), sl R₃ pN₂ n₂₃ q₃, dist_rev L₂₃⟩
+    · exact ⟨pl _ _ _, dist_rev (sl R₃ pN₃ n₃₃ q₃), sl R₄ pN₃ n₃₄ q₄, dist_rev L₃₄⟩
+    · exact ⟨pl _ _ _, dist_rev (sl R₄ pN₄ n₄₄ q₄), sl R₅ pN₄ n₄₅ q₅, dist_rev L₄₅⟩
+    · exact ⟨pl _ _ _, dist_rev (sl R₅ pN₅ n₅₅ q₅), sl R₁ pN₅ n₅₁ q₁, dist_rev L₅₁⟩
+    · exact ⟨pl _ _ _, dist_rev (sl R₁ pN₁ n₁₁ q₁), dist_rev dN₅₁, sl R₁ pN₅ n₅₁ q₁⟩
+    · exact ⟨pl _ _ _, sl R₂ pN₁ n₁₂ q₂, dist_rev (sl R₂ pN₂ n₂₂ q₂), dist_rev dN₁₂⟩
+    · exact ⟨pl _ _ _, sl R₃ pN₂ n₂₃ q₃, dist_rev (sl R₃ pN₃ n₃₃ q₃), dist_rev dN₂₃⟩
+    · exact ⟨pl _ _ _, sl R₄ pN₃ n₃₄ q₄, dist_rev (sl R₄ pN₄ n₄₄ q₄), dist_rev dN₃₄⟩
+    · exact ⟨pl _ _ _, sl R₅ pN₄ n₄₅ q₅, dist_rev (sl R₅ pN₅ n₅₅ q₅), dist_rev dN₄₅⟩
+    · exact ⟨pl _ _ _, dist_rev (xn pN₁ rN₁), dN₁₂, xn pN₂ rN₂⟩
+    · exact ⟨pl _ _ _, dist_rev (xn pN₂ rN₂), dN₂₃, xn pN₃ rN₃⟩
+    · exact ⟨pl _ _ _, dist_rev (xn pN₃ rN₃), dN₃₄, xn pN₄ rN₄⟩
+    · exact ⟨pl _ _ _, dist_rev (xn pN₄ rN₄), dN₄₅, xn pN₅ rN₅⟩
+    · exact ⟨pl _ _ _, dist_rev (xn pN₅ rN₅), dN₅₁, xn pN₁ rN₁⟩
   -- every corner is at `t / 2 + d` from `o`: the square on it is those on the radius and
   -- its half, by 13.9's ratio [Props. 13.3, 1.47]
   set r := t / 2 + dd with hrr

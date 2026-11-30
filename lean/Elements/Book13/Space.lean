@@ -53,6 +53,10 @@ theorem right_sq : ∀ (a b c : Space.Point), b ≠ a ∧ c ≠ a ∧ Space.angl
         aAB, bAB⟩
       exact this ▸ cCA), fun h => hc (h ▸ cCA)⟩, hR⟩
 
+/-- A distance read from the other end. -/
+theorem dist_rev {x y : Space.Point} {s : ℝ} (h : Space.dist x y = s) : Space.dist y x = s :=
+  Space.dist_symm y x ▸ h
+
 /-- Ends of a side of length `s > 0` are distinct. -/
 theorem ne_of_dist {a b : Space.Point} {s : ℝ} (h : Space.dist a b = s) (hs : 0 < s) :
     a ≠ b := fun e => by
