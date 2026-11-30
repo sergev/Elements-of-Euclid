@@ -830,13 +830,6 @@ theorem tri_of_off {a b t : Space.Point} {π : Space.Plane} (ha : a.onPlane π)
   exact tAB (Space.line_unique a b BT AB ⟨hab, e ▸ aTA, bBT, aAB, bAB⟩ ▸ tBT)
 
 
-/-! The fourth proportional -/
-
-/-- A fourth proportional to three volumes exists: a fact of the model, as
-`Area.fourth`. Euclid's "let it be contrived that as `S` is to the cone, so …". -/
-theorem volume_fourth (p q r : Volume) : ∃ s : Volume, Proportion p q r s :=
-  Positive.fourth p q r
-
 /-! Halving the circumferences -/
 
 /-- Def. 3.6: the segment of the circle `α` cut off by `L`, away from the centre `o`. -/
@@ -1144,6 +1137,40 @@ theorem Proportional.of_mul (n : ℕ) [NeZero n] {p : X} {q : Y} {p' : X'} {q' :
   exact Proportional.of_size (this m) rfl rfl h₁.symm h₂.symm
 
 end
+
+/-- Facts of the model for Euclid's "let it be contrived": a fourth proportional to three
+magnitudes of a kind (as `Area.fourth`), each a figure of its own size. -/
+class Contrived (M : Type) [Magnitude M] [Kind M] [Figure M M] : Prop where
+  fourth : ∀ a b c : M, ∃ d : M, Proportion a b c d
+  pos : ∀ x : M, 0 < size x
+  mag_eq : ∀ (x : M) (h : 0 < size x), mag x h = x
+
+instance : Contrived Area := ⟨Positive.fourth, fun x => x.2, fun _ _ => rfl⟩
+
+instance : Contrived Volume := ⟨Positive.fourth, fun x => x.2, fun _ _ => rfl⟩
+
+/-- The double reductio of 12.2, 12.5, 12.11, 12.12, 12.18: `S` with the property `P`
+(as the first figure is to `S`, so …) is not less than `B`, and none `T` with the
+property `Q` of the figures exchanged is less than `A`. If `S` were greater than `B`,
+then as `S` is to `A`, so would `B` be to some `T` less than `A` [Prop. 5.14]; and `T`
+has `Q` (inversely, `inv`). So `S` is equal to `B`. -/
+theorem reductio {M : Type} [Magnitude M] [Kind M] [Figure M M] [Contrived M] {U V : Type}
+    [Figure U M] [Figure V M] {A : U} {B : V} (hA : 0 < size A) (hB : 0 < size B)
+    {P Q : M → Prop} {G : Prop} (hS : ∃ S, P S) (less : ∀ S, P S → ¬ size S < size B)
+    (less' : ∀ T, Q T → ¬ size T < size A) (inv : ∀ S T, P S → S ∶ A ∷ B ∶ T → Q T)
+    (eq : ∀ S, P S → size S = size B → G) : G := by
+  obtain ⟨S, hS⟩ := hS
+  rcases lt_trichotomy (size S) (size B) with hlt | heq | hgt
+  · exact absurd hlt (less S hS)
+  · exact eq S hS heq
+  · obtain ⟨T, hT⟩ := Contrived.fourth S (mag A hA) (mag B hB)
+    have hT' : S ∶ A ∷ B ∶ T := ⟨Contrived.pos S, hA, hB, Contrived.pos T, by
+      rw [Contrived.mag_eq S, Contrived.mag_eq T]; exact hT⟩
+    have h₁ : mag B hB < mag S (Contrived.pos S) := Kind.of_lt.mpr hgt
+    rw [Contrived.mag_eq S] at h₁
+    have h₂ := (Elements.Book5.proposition_14 hT).1 h₁
+    rw [← Contrived.mag_eq T (Contrived.pos T)] at h₂
+    exact absurd (Kind.of_lt.mp h₂) (less' T (inv S T hS hT'))
 
 /-- Triangles `oab`, `pcd` on the centres of two circles with equal angles at the centres:
 the chords are to one another as the radii [Props. 6.6, 6.4]. -/

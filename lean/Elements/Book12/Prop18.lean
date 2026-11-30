@@ -143,21 +143,11 @@ theorem proposition_18 : ∀ (o b d o₁ e h : Space.Point),
   have hc₂ := sphere_pos o₁ e he'.2.1.symm
   have hr : 0 < size (seg b d) := dist_pos hb'.2.2.1
   have hs : 0 < size (seg e h) := dist_pos he'.2.2.1
-  obtain ⟨S, hS⟩ := exists_cubed (p := sphere o (Space.dist o b)) (r := seg b d)
-    (s := seg e h) hc₁ hr hs
-  rcases lt_trichotomy (size S) (size (sphere o₁ (Space.dist o₁ e))) with hlt | heq | hgt
-  · exact absurd hlt (proposition_18_less o b d o₁ e h hb hbd he heh S hS)
-  · exact cubed_congr hS
-      (Proportional.of_size (Proportional.refl hc₁ S.2) rfl rfl rfl heq)
-  · -- inversely, and as `S` to the sphere `ABC`, so the sphere `DEF` to `T`
-    obtain ⟨T, hT⟩ := volume_fourth S (mag (sphere o (Space.dist o b)) hc₁)
-      (mag (sphere o₁ (Space.dist o₁ e)) hc₂)
-    have hT' : S ∶ sphere o (Space.dist o b) ∷ sphere o₁ (Space.dist o₁ e) ∶ T :=
-      ⟨S.2, hc₁, hc₂, T.2, hT⟩
-    have hTlt : size T < size (sphere o (Space.dist o b)) :=
-      (Elements.Book5.proposition_14 hT).1
-        (show mag (sphere o₁ (Space.dist o₁ e)) hc₂ < S from hgt)
-    exact absurd hTlt (proposition_18_less o₁ e h o b d he heh hb hbd T
-      (cubed_congr (cubed_inv hS) hT'))
+  exact reductio hc₁ hc₂ (exists_cubed hc₁ hr hs)
+    (fun S r => proposition_18_less o b d o₁ e h hb hbd he heh S r)
+    (fun T r => proposition_18_less o₁ e h o b d he heh hb hbd T r)
+    (fun _ _ r r' => cubed_congr (cubed_inv r) r')
+    (fun S r e => cubed_congr r (Proportional.of_size (Proportional.refl hc₁ (Contrived.pos S))
+      rfl rfl rfl e))
 
 end Elements.Book12

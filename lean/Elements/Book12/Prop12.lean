@@ -204,20 +204,13 @@ theorem proposition_12 : ∀ (t o t₁ o₁ : Space.Point) (π ρ : Space.Plane)
   obtain ⟨hp₁, hp₂, hr, hs, -⟩ := pyramids_cubed C₁ C₂ hb hd hbd hf hh hfh sim 0 ou ow
   have hc₁ : 0 < size (cone t π α) := lt_trans hp₁ (cone_stage C₁ 0 u ou)
   have hc₂ : 0 < size (cone t₁ ρ β) := lt_trans hp₂ (cone_stage C₂ 0 w ow)
-  obtain ⟨S, hS⟩ := exists_cubed (p := cone t π α) (r := (b─d)) (s := (f─h)) hc₁ hr hs
-  have cones : CubedRatio' (cone t π α) (cone t₁ ρ β) (b─d) (f─h) := by
-    rcases lt_trichotomy (size S) (size (cone t₁ ρ β)) with hlt | heq | hgt
-    · exact absurd hlt (proposition_12_less C₁ C₂ hb hd hbd hf hh hfh sim S hS)
-    · exact cubed_congr hS
-        (Proportional.of_size (Proportional.refl hc₁ S.2) rfl rfl rfl heq)
-    · -- inversely, and as `S` to the cone on `α`, so the cone on `β` to `T`
-      obtain ⟨T, hT⟩ := volume_fourth S (mag (cone t π α) hc₁) (mag (cone t₁ ρ β) hc₂)
-      have hT' : S ∶ cone t π α ∷ cone t₁ ρ β ∶ T := ⟨S.2, hc₁, hc₂, T.2, hT⟩
-      have hTlt : size T < size (cone t π α) :=
-        (Elements.Book5.proposition_14 hT).1 (show mag (cone t₁ ρ β) hc₂ < S from hgt)
-      have sim' : SimilarCones t₁ o₁ f h t o b d := Proportional.symm sim
-      exact absurd hTlt (proposition_12_less C₂ C₁ hf hh hfh hb hd hbd sim' T
-        (cubed_congr (cubed_inv hS) hT'))
+  have cones : CubedRatio' (cone t π α) (cone t₁ ρ β) (b─d) (f─h) :=
+    reductio hc₁ hc₂ (exists_cubed hc₁ hr hs)
+      (fun S r => proposition_12_less C₁ C₂ hb hd hbd hf hh hfh sim S r)
+      (fun T r => proposition_12_less C₂ C₁ hf hh hfh hb hd hbd (Proportional.symm sim) T r)
+      (fun _ _ r r' => cubed_congr (cubed_inv r) r')
+      (fun S r e => cubed_congr r (Proportional.of_size (Proportional.refl hc₁ (Contrived.pos S))
+        rfl rfl rfl e))
   refine ⟨cones, cubed_congr cones (Proportional.of_mul 3 hc₁ hc₂ ?_ ?_)⟩
   · exact proposition_10 t o π o' α C₁
   · exact proposition_10 t₁ o₁ ρ p' β C₂

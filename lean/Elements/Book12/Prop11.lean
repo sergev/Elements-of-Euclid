@@ -112,17 +112,10 @@ theorem proposition_11 : ∀ (t o t₁ o₁ : Space.Point) (π ρ : Space.Plane)
   -- as the circle `α` is to the circle `β`, so let the cone on `α` be to `S`
   obtain ⟨S, hS⟩ := solid_fourth (mag (disc α) hα) (mag (disc β) hβ)
     (mag (cone t π α) hc₁)
-  have hprop : disc α ∶ disc β ∷ cone t π α ∶ S := ⟨hα, hβ, hc₁, S.2, hS⟩
-  have cones : disc α ∶ disc β ∷ cone t π α ∶ cone t₁ ρ β := by
-    rcases lt_trichotomy (size S) (size (cone t₁ ρ β)) with hlt | heq | hgt
-    · exact absurd hlt (proposition_11_less C₁ C₂ hh S hprop)
-    · exact Proportional.of_size hprop rfl rfl rfl heq
-    · -- inversely, and as `S` to the cone on `α`, so the cone on `β` to `T`
-      obtain ⟨T, hT⟩ := volume_fourth S (mag (cone t π α) hc₁) (mag (cone t₁ ρ β) hc₂)
-      have hT' : S ∶ cone t π α ∷ cone t₁ ρ β ∶ T := ⟨S.2, hc₁, hc₂, T.2, hT⟩
-      have hTlt : size T < size (cone t π α) :=
-        (Elements.Book5.proposition_14 hT).1 (show mag (cone t₁ ρ β) hc₂ < S from hgt)
-      exact absurd hTlt (proposition_11_less C₂ C₁ hh.symm T (hprop.inv.trans hT'))
+  have cones : disc α ∶ disc β ∷ cone t π α ∶ cone t₁ ρ β :=
+    reductio hc₁ hc₂ ⟨S, hα, hβ, hc₁, S.2, hS⟩ (fun S r => proposition_11_less C₁ C₂ hh S r)
+      (fun T r => proposition_11_less C₂ C₁ hh.symm T r) (fun _ _ r r' => r.inv.trans r')
+      (fun _ r e => Proportional.of_size r rfl rfl rfl e)
   refine ⟨cones, cones.trans (Proportional.of_mul 3 hc₁ hc₂ ?_ ?_)⟩
   · exact proposition_10 t o π o' α C₁
   · exact proposition_10 t₁ o₁ ρ p' β C₂

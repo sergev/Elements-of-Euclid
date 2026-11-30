@@ -74,10 +74,9 @@ lines); the same for a plane. So closed pieces that share a side add up, and not
 said of open figures.
 
 No axiom for the fourth proportional: `Area.fourth` (`Positive.fourth`) is a fact of the
-model, as in 6.31, and `volume_fourth` is the same for volumes, in `Lemmas.lean`.
-Euclid's "let it be contrived that as `S` is to the circle `ABCD`, so the circle `EFGH`
-to `T`" is that, with a comment where it is used (12.2's lemma, 12.5, 12.10–12.12,
-12.18). No other axiom for curved solids: they are regions (below), and `solid_cut` of
+model, as in 6.31, and the same for volumes (`Contrived`, in `Lemmas.lean`). Euclid's
+"let it be contrived that as `S` is to the circle `ABCD`, so the circle `EFGH` to `T`" is
+that, with a comment where it is used (12.2, 12.5, 12.10–12.12, 12.18). No other axiom for curved solids: they are regions (below), and `solid_cut` of
 Book 11 remains the only other axiom.
 
 ## Magnitudes and ratios
@@ -193,10 +192,13 @@ One half of 12.2. Let `sq BD : sq FH :: α : S` with `S` less than the circle `�
 than `e`, so it is greater than `S`. The polygon `v` of the same `k` in `α` is similar
 to it (`Gon.similar`), so `v : w :: sq BD : sq FH` [12.1] `:: α : S` [5.11], alternately
 `α : v :: S : w` [5.16]; `α` is greater than `v` (`exists_gon`), so `S` is greater than
-`w` [5.14]: but less. The other half is the lemma and the first half, as in Euclid.
+`w` [5.14]: but less. The other half is the first half with the circles exchanged, as in
+Euclid.
 
-Each proposition keeps its own double reductio, the contriving of `S`, and its citations
-of 12.1 (12.6, 12.8), 5.11, 5.14, 5.16; only "doing this continually" is in the lemmas.
+Each proposition keeps its contriving of `S` and its first half (`proposition_N_less`),
+with the citations of 12.1 (12.6, 12.8), 5.11, 5.14, 5.16; the double reductio, the same
+in 12.2, 12.5, 12.11, 12.12, 12.18, is `reductio` (`Lemmas.lean`), and "doing this
+continually" is in the lemmas.
 12.5 exhausts with 12.3's prisms (`prismsIn`), 12.10–12.12 with the prisms and pyramids
 on `Gon`s (`exhaust_cylinder`, `exhaust_cone`). These are not proved again: the lemmas of
 the circle are stated of any `ar : Set Point → ℝ` with the three properties of the axioms

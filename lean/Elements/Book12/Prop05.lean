@@ -177,18 +177,12 @@ theorem proposition_5 : ∀ (a b c g d e f h : Space.Point) (π ρ : Space.Plane
   -- as the base `abc` is to the base `def`, so let the pyramid `abcg` be to `W`
   obtain ⟨W, hW⟩ := solid_fourth (mag (tri a b c) hp) (mag (tri d e f) hq)
     (mag (pyramid a b c g) hr)
-  have hprop : tri a b c ∶ tri d e f ∷ pyramid a b c g ∶ W := ⟨hp, hq, hr, W.2, hW⟩
-  rcases lt_trichotomy (size W) (size (pyramid d e f h)) with hlt | heq | hgt
-  · exact absurd hlt (proposition_5_less a b c g d e f h π ρ t W
-      ⟨S, S', ha, hb, hc, hd, he, hf, H, H', hprop⟩)
-  · exact Proportional.of_size hprop rfl rfl rfl heq
-  · -- as `W` is to `abcg`, so is `defh` to a solid `T` less than `abcg`
-    obtain ⟨T, hT⟩ := volume_fourth W (mag (pyramid a b c g) hr)
-      (mag (pyramid d e f h) hs)
-    have hTlt : size T < size (pyramid a b c g) :=
-      (Elements.Book5.proposition_14 hT).1 (show mag (pyramid d e f h) hs < W from hgt)
-    have hT' : W ∶ pyramid a b c g ∷ pyramid d e f h ∶ T := ⟨W.2, hr, hs, T.2, hT⟩
-    exact absurd hTlt (proposition_5_less d e f h a b c g ρ π t T
-      ⟨S', S, hd, he, hf, ha, hb, hc, H', H, hprop.inv.trans hT'⟩)
+  exact reductio hr hs (P := fun W => tri a b c ∶ tri d e f ∷ pyramid a b c g ∶ W)
+    ⟨W, hp, hq, hr, W.2, hW⟩
+    (fun W r => proposition_5_less a b c g d e f h π ρ t W ⟨S, S', ha, hb, hc, hd, he, hf,
+      H, H', r⟩)
+    (fun T r => proposition_5_less d e f h a b c g ρ π t T ⟨S', S, hd, he, hf, ha, hb, hc,
+      H', H, r⟩)
+    (fun _ _ r r' => r.inv.trans r') (fun _ r e => Proportional.of_size r rfl rfl rfl e)
 
 end Elements.Book12
