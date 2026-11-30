@@ -120,9 +120,7 @@ theorem ridge_straight : ∀ (h q t w p x : Point) (HQ HP : Line) (g k : ℝ),
     |(h─t)| = k - g ∧ |(h─p)| = k ∧ |(p─x)| = g ∧ g * g = k * (k - g) ∧ 0 < g ∧ g < k ∧
     h.onLine HQ ∧ q.onLine HQ ∧ h.onLine HP ∧ p.onLine HP ∧ w.opposingSides p HQ ∧
     t.opposingSides x HP → between w h x := by
-  rintro h q t w p x HQ HP g k ⟨a₁, bt, a₂, a₃, e₁, e₂, e₃, e₄, hg, g0, gk, hH, qH, hP,
-    pP,
-    o₁, o₂⟩
+  rintro h q t w p x HQ HP g k ⟨a₁, bt, a₂, a₃, e₁, e₂, e₃, e₄, hg, g0, gk, hH, qH, hP, pP, o₁, o₂⟩
   have nt : t ≠ h := fun e => by subst e; rw [zero_segment_onlyif t t rfl] at e₂; linarith
   have nw : w ≠ t := fun e => by subst e; rw [zero_segment_onlyif w w rfl] at e₁; linarith
   have np : p ≠ h := fun e => by subst e; rw [zero_segment_onlyif p p rfl] at e₃; linarith
@@ -139,8 +137,7 @@ theorem ridge_straight : ∀ (h q t w p x : Point) (HQ HP : Line) (g k : ℝ),
     (by show 0 < |(t─w)|; linarith)
     (by show 0 < |(t─h)|; rw [segment_symmetric]; linarith)
     (by show 0 < |(p─h)|; rw [segment_symmetric]; linarith)
-    (by show 0 < |(p─x)|; linarith)
-    (by
+    (by show 0 < |(p─x)|; linarith) (by
       show |(t─w)| * |(p─x)| = |(t─h)| * |(p─h)|
       rw [e₁, e₄, segment_symmetric t h, segment_symmetric p h, e₂, e₃, hg]; ring)
   exact Elements.Book6.proposition_32 t w h p x TW WH HQ HP HX PX ⟨by euclid_finish,
@@ -151,8 +148,7 @@ theorem ridge_straight : ∀ (h q t w p x : Point) (HQ HP : Line) (g k : ℝ),
 on one side, `p` between `r`, `s` [Props. 11.6, 11.7]. -/
 theorem above_mid {τ : Space.Plane} {r p s u x v : Space.Point} (Ru : RightToPlane u r τ)
     (Rx : RightToPlane x p τ) (Rv : RightToPlane v s τ) (hux : u.sameSide x τ)
-    (hxv : x.sameSide v τ) (b : Space.between r p s) (e₁ : Space.dist r u = Space.dist p
-      x)
+    (hxv : x.sameSide v τ) (b : Space.between r p s) (e₁ : Space.dist r u = Space.dist p x)
     (e₂ : Space.dist p x = Space.dist s v) :
     Space.between u x v ∧ Space.dist u x = Space.dist r p ∧
       Space.dist x v = Space.dist p s := by
@@ -170,8 +166,7 @@ theorem above_mid {τ : Space.Plane} {r p s u x v : Space.Point} (Ru : RightToPl
 angles to the face `π` at `t` on `hq`, `px` to `τ` at `p`, `hq` to `τ` at `h`; `w`, `p` on
 either side of `π`, `t`, `x` of `τ`. -/
 theorem axis_space {π τ σ : Space.Plane} {h q t w p x : Space.Point} {g k : ℝ}
-    (hσ : h.onPlane σ ∧ q.onPlane σ ∧ t.onPlane σ ∧ w.onPlane σ ∧ p.onPlane σ ∧
-      x.onPlane σ)
+    (hσ : h.onPlane σ ∧ q.onPlane σ ∧ t.onPlane σ ∧ w.onPlane σ ∧ p.onPlane σ ∧ x.onPlane σ)
     (Rq : RightToPlane q h τ) (bt : Space.between h t q) (Rw : RightToPlane w t π)
     (hπ : h.onPlane π) (qπ : q.onPlane π) (Rx : RightToPlane x p τ)
     (e₁ : Space.dist t w = g) (e₂ : Space.dist h t = k - g) (e₃ : Space.dist h p = k)
@@ -213,10 +208,8 @@ theorem axis_space {π τ σ : Space.Plane} {h q t w p x : Space.Point} {g k : �
     oq.pull_on oHQ qHQ,
     oh.pull_on oHP hHP,
     op.pull_on oHP pHP,
-    pull_opposite w p h q HQ w' p' HQ' σ π ⟨ow, op, oHQ, hHQπ, hHQ, qHQ, hqh.symm, Rw.2.1,
-      pπ, s₁⟩,
-    pull_opposite t x h p HP t' x' HP' σ τ ⟨ot, ox, oHP, hHPτ, hHP, pHP, hph.symm, tτ,
-      Rx.2.1, s₂⟩⟩
+    pull_opposite w p h q HQ w' p' HQ' σ π ⟨ow, op, oHQ, hHQπ, hHQ, qHQ, hqh.symm, Rw.2.1, pπ, s₁⟩,
+    pull_opposite t x h p HP t' x' HP' σ τ ⟨ot, ox, oHP, hHPτ, hHP, pHP, hph.symm, tτ, Rx.2.1, s₂⟩⟩
   exact ow.push_between oh ox this
 
 /-- The face `BWCVU` of 13.17 is plane and equiangular. `UV`, `BC` at right angles to the
@@ -231,13 +224,10 @@ theorem face_plane {σ : Space.Plane} {b c w u v x h : Space.Point} {g k s d : �
     (d₁ : Space.dist b w = s) (d₂ : Space.dist w c = s) (d₃ : Space.dist c v = s)
     (d₄ : Space.dist v u = s) (d₅ : Space.dist u b = s) (d₆ : Space.dist b c = d)
     (d₇ : Space.dist b v = d) (d₈ : Space.dist c u = d) (hd : 0 < d) (hds : d < s + s) :
-    (∃ ρ : Space.Plane, b.onPlane ρ ∧ w.onPlane ρ ∧ c.onPlane ρ ∧ v.onPlane ρ ∧
-      u.onPlane ρ) ∧
+    (∃ ρ : Space.Plane, b.onPlane ρ ∧ w.onPlane ρ ∧ c.onPlane ρ ∧ v.onPlane ρ ∧ u.onPlane ρ) ∧
     Space.angle u b w = Space.angle b w c ∧ Space.angle w c v = Space.angle b w c ∧
     Space.angle c v u = Space.angle b w c ∧ Space.angle v u b = Space.angle b w c := by
   have hs : 0 < s := by linarith
-  have ne := fun {a e : Space.Point} {t : ℝ} (h : Space.dist a e = t) (ht : 0 < t) =>
-    ne_of_dist h ht
   have hxh : x ≠ h := (Space.between_symm _ _ _ whx).2.2.2.1.symm
   have hbh : b ≠ h := Rb.ne
   have hux : u ≠ x := Ru.ne
@@ -265,13 +255,10 @@ theorem face_plane {σ : Space.Plane} {b c w u v x h : Space.Point} {g k s d : �
   obtain ⟨UV', oUV⟩ := Space.pull_line UV ρ hUρ
   obtain ⟨BC', oBC⟩ := Space.pull_line BC ρ hBρ
   obtain ⟨XH', oXH⟩ := Space.pull_line XH ρ hXρ
-  have pne := fun {a e : Space.Point} {a' e' : Point} (ha : ρ.over a' a) (he : ρ.over e'
-      e)
-    (hae : a ≠ e) => (fun h' => hae (Space.over_unique ρ a' a e ⟨ha, h' ▸ he⟩) : a' ≠ e')
-  obtain ⟨UB, uUB, bUB⟩ := line_from_points u' b' (pne ou ob (ne d₅ hs))
-  obtain ⟨BW, bBW, wBW⟩ := line_from_points b' w' (pne ob ow (ne d₁ hs))
-  obtain ⟨WC, wWC, cWC⟩ := line_from_points w' c' (pne ow oc (ne d₂ hs))
-  obtain ⟨CV, cCV, vCV⟩ := line_from_points c' v' (pne oc ov (ne d₃ hs))
+  obtain ⟨UB, uUB, bUB⟩ := line_from_points u' b' (ou.pull_ne ob (ne_of_dist d₅ hs))
+  obtain ⟨BW, bBW, wBW⟩ := line_from_points b' w' (ob.pull_ne ow (ne_of_dist d₁ hs))
+  obtain ⟨WC, wWC, cWC⟩ := line_from_points w' c' (ow.pull_ne oc (ne_of_dist d₂ hs))
+  obtain ⟨CV, cCV, vCV⟩ := line_from_points c' v' (oc.pull_ne ov (ne_of_dist d₃ hs))
   have nm : ¬ UV'.intersectsLine BC' := pull_parallel UV BC UV' BC' ρ ⟨oUV, oBC, par⟩
   have P := pentagon_of_axis u' b' w' c' v' x' h' WC CV UV' UB BW BC' XH' ⟨ou.pull_on oUV uU,
     ox.pull_on oUV xU, ov.pull_on oUV vU, ob.pull_on oBC bB, oh.pull_on oBC hB,
@@ -292,11 +279,9 @@ theorem face_plane {σ : Space.Plane} {b c w u v x h : Space.Point} {g k s d : �
     · rw [← ov.dist ou, ← ou.dist ob, d₄, d₅]
     · rw [← ou.dist ob, ← ob.dist ow, d₅, d₁]
   have t₁ := angle_eq_of_sides (x := b) (y := w) (z := c) (x₀ := c) (y₀ := v) (z₀ := u)
-    hd hds (by rw [Space.dist_symm]; exact d₁) d₂ d₆ (by rw [Space.dist_symm]; exact d₃)
-      d₄ d₈
+    hd hds (by rw [Space.dist_symm]; exact d₁) d₂ d₆ (by rw [Space.dist_symm]; exact d₃) d₄ d₈
   have t₂ := angle_eq_of_sides (x := b) (y := w) (z := c) (x₀ := v) (y₀ := u) (z₀ := b)
-    hd hds (by rw [Space.dist_symm]; exact d₁) d₂ d₆ (by rw [Space.dist_symm]; exact d₄)
-      d₅
+    hd hds (by rw [Space.dist_symm]; exact d₁) d₂ d₆ (by rw [Space.dist_symm]; exact d₄) d₅
     (by rw [Space.dist_symm]; exact d₇)
   rw [ob.angle ow oc, oc.angle ov ou] at t₁
   rw [ob.angle ow oc, ov.angle ou ob] at t₂
@@ -327,8 +312,7 @@ theorem golden_gt {h g : ℝ} (hg : g * g = h * (h - g)) (g0 : 0 < g) (gh : g < 
   nlinarith
 
 /-- A length from its square. -/
-theorem dist_of_sq {a b : Space.Point} {t : ℝ} (h : Space.dist a b * Space.dist a b = t
-    * t)
+theorem dist_of_sq {a b : Space.Point} {t : ℝ} (h : Space.dist a b * Space.dist a b = t * t)
     (ht : 0 ≤ t) : Space.dist a b = t := by
   exact sq_inj (Space.dist_nonneg a b) ht h
 
@@ -386,10 +370,8 @@ theorem face0 {w : ℕ → Space.Point} {h g : ℝ} (RG : Ridged w h g)
       A₁, A₂, A₃, h0, g0, F₀.bn, F₀.en, F₀.bm, F₀.em, F₀.bp, F₀.ep, F₀.br, F₀.er, F₀.bs,
       F₀.es, bk₀, ek₀⟩
   obtain ⟨-, -, -, K₄, -, -, K₇, K₈, K₉, K₁₀, K₁₁, K₁₄, K₁₅, K₁₇, -, -⟩ :=
-    ridge_frame (w 4) (w 5) (w 1) (w 0) n₂ m₂ P H R S τ h g ⟨F₂.ha, F₂.hb, F₂.hc, F₂.hd,
-      d₄₅,
-      d₅₁, d₁₀, d₀₄, B₀, B₁, B₂, B₃, h0, g0, F₂.bn, F₂.en, F₂.bm, F₂.em, F₂.bp, F₂.ep,
-        F₂.br,
+    ridge_frame (w 4) (w 5) (w 1) (w 0) n₂ m₂ P H R S τ h g ⟨F₂.ha, F₂.hb, F₂.hc, F₂.hd, d₄₅, d₅₁,
+      d₁₀, d₀₄, B₀, B₁, B₂, B₃, h0, g0, F₂.bn, F₂.en, F₂.bm, F₂.em, F₂.bp, F₂.ep, F₂.br,
       F₂.er, F₂.bs, F₂.es, F₀.bn, F₀.en⟩
   -- points of the planes
   have onb := fun (a b c : Space.Point) (π : Space.Plane) (hb : Space.between a b c)
@@ -402,7 +384,6 @@ theorem face0 {w : ℕ → Space.Point} {h g : ℝ} (RG : Ridged w h g)
   have m₂τ := onb _ _ _ τ F₂.bm F₂.hb F₂.hc
   have Pτ := onb _ _ _ τ F₂.bp n₂τ m₂τ
   have Rτ := F₂.Ru.1
-  have Tπ := F₀.Ru.1
   have sy := Space.dist_symm
   have ss := Space.same_side_symm
   have st := Space.same_side_trans
@@ -428,10 +409,7 @@ theorem face0 {w : ℕ → Space.Point} {h g : ℝ} (RG : Ridged w h g)
   rw [F₂.er] at ux
   rw [F₂.es] at xv
   -- distances in the faces [Prop. 1.47]
-  have q := fun (x : ℝ) => mul_self_nonneg x
-  have nP : w 0 ≠ P := by
-    refine ne_of_sq (t := h * h + h * h) ?_ (sq_add_pos h0 h)
-    rw [sy]; exact K₁₇
+  have nP : w 0 ≠ P := (ne_of_sq K₁₇ (sq_add_pos h0 h)).symm
   have nT₀ : w 0 ≠ T := ne_of_sq G₄ (sq_add_pos h0 _)
   have nT₁ : w 1 ≠ T := ne_of_sq G₅ (sq_add_pos h0 _)
   have nR₀ : w 0 ≠ R := ne_of_sq K₄ (sq_add_pos h0 _)
@@ -479,8 +457,7 @@ theorem face0 {w : ℕ → Space.Point} {h g : ℝ} (RG : Ridged w h g)
   have Qσ := Elements.Book11.proposition_5 (w 0) H Q P X HP HX σ ⟨HPσ, HXσ, HHP, HHX,
       PHP, XHX, nHP.symm,
     nXH, hQH, nPX, nH₀, G₁, K₇, aX⟩
-  have Wσ := Elements.Book11.proposition_5 (w 0) H (w 8) P X HP HX σ ⟨HPσ, HXσ, HHP,
-      HHX, PHP, XHX,
+  have Wσ := Elements.Book11.proposition_5 (w 0) H (w 8) P X HP HX σ ⟨HPσ, HXσ, HHP, HHX, PHP, XHX,
     nHP.symm, nXH, ne_of_sq hHW (add_pos_of_nonneg_of_pos
       (mul_self_nonneg _) (mul_pos g0 g0)) |>.symm, nPX, nH₀, aW, K₇, aX⟩
   obtain ⟨HQ, HHQ, QHQ⟩ := Space.line_from_points H Q hQH.symm
@@ -530,7 +507,6 @@ theorem face0 {w : ℕ → Space.Point} {h g : ℝ} (RG : Ridged w h g)
   have RU : RightToPlane (w 12) X σ := Elements.Book11.proposition_8 R P (w 12) X RP UX σ
     ⟨⟨ρ, h₂, h₁, fun y hy hy' => h₃ y hy' hy⟩, RR, RRP, PRP, UUX, XUX, Xσ, nUX⟩
   -- `U`, `B` on one side of that plane: else the square on `UB` would be greater
-  have nR₀' := nR₀
   have hUB : Space.dist (w 0) (w 12) * Space.dist (w 0) (w 12) =
       h * h + (h - g) * (h - g) + g * g := by
     rw [above_dist F₂.Ru F₂.hd nR₀, K₄, F₂.eu]
@@ -544,22 +520,17 @@ theorem face0 {w : ℕ → Space.Point} {h g : ℝ} (RG : Ridged w h g)
   have e₁ : Space.dist (w 0) (w 8) = g + g :=
     dist_of_sq (by rw [hBW]; linear_combination (-2 : ℝ) * hg) (by linarith)
   have e₂ : Space.dist (w 8) (w 1) = g + g := dist_of_sq (by
-    rw [sy, above_dist F₀.Ru F₀.ha nT₁, G₅, F₀.eu]; linear_combination (-2 : ℝ) * hg)
-    (by linarith)
+    rw [sy, above_dist F₀.Ru F₀.ha nT₁, G₅, F₀.eu]; linear_combination (-2 : ℝ) * hg) (by linarith)
   have e₃ : Space.dist (w 1) (w 13) = g + g := dist_of_sq (by
-    rw [above_dist F₂.Rw F₂.hc nS₁, K₉, F₂.ew]; linear_combination (-2 : ℝ) * hg)
-    (by linarith)
+    rw [above_dist F₂.Rw F₂.hc nS₁, K₉, F₂.ew]; linear_combination (-2 : ℝ) * hg) (by linarith)
   have e₄ : Space.dist (w 13) (w 12) = g + g := by
-    rw [above_equal F₂.Rw F₂.Ru (ss _ _ τ UV) nRS.symm (by rw [sy, F₂.eu, sy, F₂.ew]),
-      sy, K₁₄]
+    rw [above_equal F₂.Rw F₂.Ru (ss _ _ τ UV) nRS.symm (by rw [sy, F₂.eu, sy, F₂.ew]), sy, K₁₄]
   have e₅ : Space.dist (w 12) (w 0) = g + g := dist_of_sq (by
     rw [sy, hUB]; linear_combination (-2 : ℝ) * hg) (by linarith)
   have e₇ : Space.dist (w 0) (w 13) = h + h := dist_of_sq (by
-    rw [above_dist F₂.Rw F₂.hd nS₀, K₁₀, F₂.ew]; linear_combination (2 : ℝ) * hg)
-    (by linarith)
+    rw [above_dist F₂.Rw F₂.hd nS₀, K₁₀, F₂.ew]; linear_combination (2 : ℝ) * hg) (by linarith)
   have e₈ : Space.dist (w 1) (w 12) = h + h := dist_of_sq (by
-    rw [above_dist F₂.Ru F₂.hc nR₁, K₁₁, F₂.eu]; linear_combination (2 : ℝ) * hg)
-    (by linarith)
+    rw [above_dist F₂.Ru F₂.hc nR₁, K₁₁, F₂.eu]; linear_combination (2 : ℝ) * hg) (by linarith)
   have hds : h + h < (g + g) + (g + g) := golden_gt hg g0 gh
   obtain ⟨⟨ρ', p₁, p₂, p₃, p₄, p₅⟩, a₁, a₂, a₃,
       a₄⟩ := face_plane RB RU F₀.bn uxv whx hub ux
@@ -589,18 +560,15 @@ theorem sphere0 {w : ℕ → Space.Point} {h g : ℝ} (RG : Ridged w h g)
   obtain ⟨k, bk,
       ek⟩ := Elements.Book12.exists_mid (w 0) (w 1) (ne_of_dist d₁₀ (by linarith)).symm
   obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, K₁₇, K₁₈, K₁₉⟩ :=
-    ridge_frame (w 4) (w 5) (w 1) (w 0) n₂ m₂ P k R S τ h g ⟨F₂.ha, F₂.hb, F₂.hc, F₂.hd,
-      d₄₅,
-      d₅₁, d₁₀, d₀₄, B₀, B₁, B₂, B₃, h0, g0, F₂.bn, F₂.en, F₂.bm, F₂.em, F₂.bp, F₂.ep,
-        F₂.br,
+    ridge_frame (w 4) (w 5) (w 1) (w 0) n₂ m₂ P k R S τ h g ⟨F₂.ha, F₂.hb, F₂.hc, F₂.hd, d₄₅, d₅₁,
+      d₁₀, d₀₄, B₀, B₁, B₂, B₃, h0, g0, F₂.bn, F₂.en, F₂.bm, F₂.em, F₂.bp, F₂.ep, F₂.br,
       F₂.er, F₂.bs, F₂.es, bk, ek⟩
   have sy := Space.dist_symm
   have ss := Space.same_side_symm
   have st := Space.same_side_trans
   have onb := fun (a b c : Space.Point) (π : Space.Plane) (hb : Space.between a b c)
     (ha : a.onPlane π) (hc : c.onPlane π) => Space.between_on_plane a b c π ⟨hb, ha, hc⟩
-  have Pτ := onb _ _ _ τ F₂.bp (onb _ _ _ τ F₂.bn F₂.hd F₂.ha) (onb _ _ _ τ F₂.bm F₂.hb
-      F₂.hc)
+  have Pτ := onb _ _ _ τ F₂.bp (onb _ _ _ τ F₂.bn F₂.hd F₂.ha) (onb _ _ _ τ F₂.bm F₂.hb F₂.hc)
   have hn : Space.dist (w 0) n₂ = h := by
     have := Elements.Book12.dist_between _ _ _ F₂.bn
     have := F₂.en
@@ -611,10 +579,7 @@ theorem sphere0 {w : ℕ → Space.Point} {h g : ℝ} (RG : Ridged w h g)
   rw [hn] at Po
   have w36 : (w 3).sameSide (w 6) τ := Space.same_side_two _ (w 12) _ τ
     ⟨F₂.Rd.2.1, F₂.Ru.2.1, F₂.Rb.2.1, fun h' => F₂.ud (ss _ _ τ h'), F₂.ub⟩
-  have q := fun (x : ℝ) => mul_self_nonneg x
-  have nP : w 0 ≠ P := by
-    refine ne_of_sq (t := h * h + h * h) ?_ (sq_add_pos h0 h)
-    rw [sy]; exact K₁₇
+  have nP : w 0 ≠ P := (ne_of_sq K₁₇ (sq_add_pos h0 h)).symm
   have nP5 : P ≠ w 5 := ne_of_sq K₁₈ (sq_add_pos h0 h)
   have n05 : w 0 ≠ w 5 := ne_of_sq K₁₉ (add_pos (mul_pos (by linarith) (by linarith))
     (mul_pos (by linarith) (by linarith)))
@@ -625,11 +590,9 @@ theorem sphere0 {w : ℕ → Space.Point} {h g : ℝ} (RG : Ridged w h g)
     rw [above_sq Ro F₂.Rb (st _ _ _ τ ⟨o3, w36⟩) nP5, K₁₈, sy o' P, Po, sy (w 6) (w 5),
       d₅₆, hr]; ring) r0.le
   have e₃ : Space.dist (w 0) (w 6) = r + r := dist_of_sq (by
-    rw [above_dist F₂.Rb F₂.hd n05, K₁₉, d₅₆]; linear_combination (-4 : ℝ) * hr)
-    (by linarith)
+    rw [above_dist F₂.Rb F₂.hd n05, K₁₉, d₅₆]; linear_combination (-4 : ℝ) * hr) (by linarith)
   have eo : o = o' := mid_unique r0 (by rw [sy]; exact E 0 (by norm_num)) (E 6 (by
-      norm_num))
-    e₁ e₂ e₃
+      norm_num)) e₁ e₂ e₃
   subst eo
   refine dist_of_sq ?_ r0.le
   have hop : ¬ o.sameSide (w 12) τ := fun h' => F₂.ud (st _ _ _ τ ⟨ss _ _ τ h', o3⟩)
@@ -665,13 +628,10 @@ theorem ridge_points : ∀ (a b c d c₀ c₁ : Point) (h g : ℝ),
   euclid_apply line_from_points c d as CD
   have A' : ∠ b:a:d = ∟ := by euclid_finish
   have D' : ∠ a:d:c = ∟ := by euclid_finish
-  have o₁ := off_line_of_right d a b DA ⟨by euclid_finish, by euclid_finish, nda.symm,
-    nab.symm, A⟩
-  have o₂ := off_line_of_right a d c DA ⟨by euclid_finish, by euclid_finish, nda,
-    ncd, D'⟩
+  have o₁ := off_line_of_right d a b DA ⟨by euclid_finish, by euclid_finish, nda.symm, nab.symm, A⟩
+  have o₂ := off_line_of_right a d c DA ⟨by euclid_finish, by euclid_finish, nda, ncd, D'⟩
   have o₃ := off_line_of_right b a d AB ⟨by euclid_finish, by euclid_finish, nab, nda, A'⟩
-  have o₄ := off_line_of_right a b c AB ⟨by euclid_finish, by euclid_finish, nab.symm,
-    nbc.symm, B⟩
+  have o₄ := off_line_of_right a b c AB ⟨by euclid_finish, by euclid_finish, nab.symm, nbc.symm, B⟩
   obtain ⟨p₁, s₁⟩ := perp_parallel a d b c DA AB CD (by euclid_finish)
   euclid_apply Elements.Book1.proposition_10 d a DA as n
   euclid_apply Elements.Book1.proposition_10 b c BC as m
@@ -697,10 +657,8 @@ theorem ridge_points : ∀ (a b c d c₀ c₁ : Point) (h g : ℝ),
     linarith
   euclid_apply Elements.Book6.lay_on_ray p n c₀ c₁ NM as r
   euclid_apply Elements.Book6.lay_on_ray p m c₀ c₁ NM as s
-  have b₁ := lay_short p n r NM ⟨by euclid_finish, by euclid_finish, ‹_›, ‹_›, ‹_›,
-    by linarith⟩
-  have b₂ := lay_short p m s NM ⟨by euclid_finish, by euclid_finish, ‹_›, ‹_›, ‹_›,
-    by linarith⟩
+  have b₁ := lay_short p n r NM ⟨by euclid_finish, by euclid_finish, ‹_›, ‹_›, ‹_›, by linarith⟩
+  have b₂ := lay_short p m s NM ⟨by euclid_finish, by euclid_finish, ‹_›, ‹_›, ‹_›, by linarith⟩
   refine ⟨n, m, p, r, s, ‹_›, ‹_›, ‹_›, ‹_›, ‹_›, ‹_›, (between_symm p r n b₁).1,
     by linarith [segment_symmetric p r], b₂, by linarith⟩
 
@@ -746,10 +704,9 @@ theorem exists_ridge {v : ℕ → Space.Point} {h g : ℝ} (CU : Cube v (h + h))
   obtain ⟨-, -, d₂₆, -, -, G₀, G₁, -, -⟩ := mem (1, 2, 6, 5) (by simp [cubeFaces])
   obtain ⟨-, -, -, -, d₇₃, H₀, H₁, -, -⟩ := mem (3, 2, 6, 7) (by simp [cubeFaces])
   obtain ⟨-, -, -, -, -, I₀, I₁, -, -⟩ := mem (0, 3, 7, 4) (by simp [cubeFaces])
-  have ne := fun {x y : Space.Point} (e : Space.dist x y = h + h) => ne_of_dist e (by
-      linarith)
-  have an := fun (x y z : Space.Point) (hx : x ≠ y) (hz : z ≠ y) => Space.angle_symm x y z
-    ⟨hx, hz⟩
+  have ne := fun {x y : Space.Point} (e : Space.dist x y = h + h) =>
+    ne_of_dist e (by linarith)
+  have an := fun (x y z : Space.Point) (hx : x ≠ y) (hz : z ≠ y) => Space.angle_symm x y z ⟨hx, hz⟩
   have sy := Space.dist_symm
   -- the edges at right angles to the base [Prop. 11.4]
   have R5 := right_at (v 0) (v 1) (v 2) (v 5) π ⟨p0, p1, p2, (ne d₀₁), (ne d₁₂).symm,
@@ -764,9 +721,8 @@ theorem exists_ridge {v : ℕ → Space.Point} {h g : ℝ} (CU : Cube v (h + h))
   -- the corners over the base on one side of it
   have s₅₆ := same_side_of_edges (t := h + h) R5 R6 (ne d₁₂) d₁₅ d₂₆ (by linarith)
     (by rw [d₅₆, d₁₂])
-  have s₆₇ := same_side_of_edges (t := h + h) R6 R7 (ne d₂₃) d₂₆ (by rw [sy]; exact d₇₃)
-      (by linarith)
-    (by rw [d₆₇, d₂₃])
+  have s₆₇ := same_side_of_edges (t := h + h) R6 R7 (ne d₂₃) d₂₆ (by rw [sy]; exact d₇₃) (by
+    linarith) (by rw [d₆₇, d₂₃])
   have s₇₄ := same_side_of_edges (t := h + h) R7 R4 (ne d₃₀) (by rw [sy]; exact d₇₃)
     (by rw [sy]; exact d₄₀) (by linarith) (by rw [d₇₄, d₃₀])
   -- the points in the base
@@ -819,44 +775,24 @@ over the base of the cube turned (`exists_ridge`). -/
 theorem exists_ridged {v : ℕ → Space.Point} {h g : ℝ} (CU : Cube v (h + h)) (g0 : 0 < g)
     (gh : g < h) {c₀ c₁ : Space.Point} (hc : Space.dist c₀ c₁ = g) :
     ∃ V : ℕ → Space.Point, Ridged V h g ∧ ∀ i < 8, V i = v i := by
-  have T := fun (σ : List ℕ) (hσ : CubeTurn σ) =>
-    exists_ridge (CU.turn σ hσ) g0 gh hc
+  have T := fun (i : Fin turns.length) =>
+    exists_ridge (CU.turn _ (turns_cube _ (List.get_mem turns i))) g0 gh hc
   obtain ⟨u₀, w₀, R₀⟩ := exists_ridge CU g0 gh hc
-  obtain ⟨u₁, w₁, R₁⟩ :=
-    T [7, 6, 5, 4, 3, 2, 1, 0, 11, 10, 9, 8, 16, 17, 15, 14, 12, 13, 19, 18]
-      (turns_cube _ (by simp [turns]))
-  obtain ⟨u₂, w₂, R₂⟩ :=
-    T [0, 4, 5, 1, 3, 7, 6, 2, 12, 13, 16, 17, 18, 19, 10, 11, 14, 15, 8, 9]
-      (turns_cube _ (by simp [turns]))
-  obtain ⟨u₃, w₃, R₃⟩ :=
-    T [5, 6, 2, 1, 4, 7, 3, 0, 15, 14, 19, 18, 10, 11, 17, 16, 8, 9, 13, 12]
-      (turns_cube _ (by simp [turns]))
-  obtain ⟨u₄, w₄, R₄⟩ :=
-    T [7, 3, 2, 6, 4, 0, 1, 5, 16, 17, 12, 13, 19, 18, 9, 8, 15, 14, 11, 10]
-      (turns_cube _ (by simp [turns]))
-  obtain ⟨u₅, w₅, R₅⟩ :=
-    T [0, 3, 7, 4, 1, 2, 6, 5, 18, 19, 14, 15, 8, 9, 16, 17, 10, 11, 12, 13]
-      (turns_cube _ (by simp [turns]))
+  obtain ⟨u₁, w₁, R₁⟩ := T ⟨11, by decide⟩
+  obtain ⟨u₂, w₂, R₂⟩ := T ⟨2, by decide⟩
+  obtain ⟨u₃, w₃, R₃⟩ := T ⟨10, by decide⟩
+  obtain ⟨u₄, w₄, R₄⟩ := T ⟨7, by decide⟩
+  obtain ⟨u₅, w₅, R₅⟩ := T ⟨1, by decide⟩
   let V : ℕ → Space.Point := fun i => match i with
     | 8 => u₀ | 9 => w₀ | 10 => w₁ | 11 => u₁ | 12 => u₂ | 13 => w₂ | 14 => w₃ | 15 => u₃
     | 16 => u₄ | 17 => w₄ | 18 => u₅ | 19 => w₅ | i => v i
   refine ⟨V, ⟨⟨CU.1, fun f hf => ?_⟩, fun r hr => ?_⟩, fun i hi => ?_⟩
   · simp only [cubeFaces, List.mem_cons, List.not_mem_nil, or_false] at hf
-    rcases hf with rfl | rfl | rfl | rfl | rfl | rfl
-    · exact CU.2 (0, 1, 2, 3) (by simp [cubeFaces])
-    · exact CU.2 (4, 5, 6, 7) (by simp [cubeFaces])
-    · exact CU.2 (0, 1, 5, 4) (by simp [cubeFaces])
-    · exact CU.2 (1, 2, 6, 5) (by simp [cubeFaces])
-    · exact CU.2 (3, 2, 6, 7) (by simp [cubeFaces])
-    · exact CU.2 (0, 3, 7, 4) (by simp [cubeFaces])
+    rcases hf with rfl | rfl | rfl | rfl | rfl | rfl <;>
+      exact CU.2 (_, _, _, _) (by simp [cubeFaces])
   · simp only [ridges, List.mem_cons, List.not_mem_nil, or_false] at hr
     rcases hr with rfl | rfl | rfl | rfl | rfl | rfl
-    · exact R₀
-    · exact R₁
-    · exact R₂
-    · exact R₃
-    · exact R₄
-    · exact R₅
+    exacts [R₀, R₁, R₂, R₃, R₄, R₅]
   · rcases (by omega : i = 0 ∨ i = 1 ∨ i = 2 ∨ i = 3 ∨ i = 4 ∨ i = 5 ∨ i = 6 ∨ i = 7)
       with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> rfl
 
@@ -943,8 +879,7 @@ theorem dodeca_figure : ∀ (a b : Space.Point), a ≠ b →
   obtain ⟨m', bm, em⟩ := Elements.Book1.proposition_10 d' e
     (Classical.choose (line_from_points d' e hde)) ⟨(Classical.choose_spec
       (line_from_points d' e hde)).1,
-        (Classical.choose_spec (line_from_points d' e hde)).2,
-      hde⟩
+        (Classical.choose_spec (line_from_points d' e hde)).2, hde⟩
   obtain ⟨c₀, oc₀⟩ := Space.push_point d' π
   obtain ⟨c₁, oc₁⟩ := Space.push_point m' π
   have hc₀ : Space.dist c₀ c₁ = g := by
