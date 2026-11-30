@@ -225,6 +225,22 @@ theorem perp_pair : ∀ (f f' p p' : Point) (L : Line),
   rw [h47, e₃, e₁, show |(q─p)| = |(f─p)| - |(f'─p')| by linarith]
   ring
 
+/-- Perpendiculars `fp`, `f'p'` on the same side of `ff'`: the square on `pp'` is the
+squares on `ff'` and on the difference of `fp`, `f'p'`. -/
+theorem perp_sq : ∀ (f f' p p' : Point) (L : Line),
+    distinctPointsOnLine f f' L ∧ p.sameSide p' L ∧ ∠ p:f:f' = ∟ ∧ ∠ p':f':f = ∟ →
+    |(p─p')| * |(p─p')| =
+      |(f─f')| * |(f─f')| + (|(f─p)| - |(f'─p')|) * (|(f─p)| - |(f'─p')|) := by
+  rintro f f' p p' L ⟨hL, hs, r₁, r₂⟩
+  rcases lt_trichotomy |(f'─p')| |(f─p)| with h | h | h
+  · exact perp_pair f f' p p' L ⟨hL, hs, r₁, r₂, h⟩
+  · rw [perp_equal f f' p p' L ⟨hL, hs, r₁, r₂, h.symm⟩, h]; ring
+  · have := perp_pair f' f p' p L ⟨⟨hL.2.1, hL.1, hL.2.2.symm⟩, by euclid_finish, r₂, r₁, h⟩
+    have e₁ : |(p'─p)| = |(p─p')| := by euclid_finish
+    have e₂ : |(f'─f)| = |(f─f')| := by euclid_finish
+    rw [e₁, e₂] at this
+    rw [this]; ring
+
 /-- The same in space: `s`, `s'` above `f`, `f'` of `π` on one side, the higher `s`: the
 square on `ss'` is the squares on `ff'` and on the excess of the heights [Prop. 11.6]. -/
 theorem above_pair {π : Space.Plane} {f f' s s' : Space.Point} (Rs : RightToPlane s f π)
@@ -525,6 +541,19 @@ theorem above_equal {π : Space.Plane} {f f' s s' : Space.Point} (Rs : RightToPl
   obtain ⟨SS, sS, s'S⟩ := Space.line_from_points s s' (above_ne Rs Rs' hff)
   obtain ⟨FF, fF, f'F⟩ := Space.line_from_points f f' hff
   exact (above_parallel Rs Rs' hss hff he SS FF sS s'S fF f'F).2
+/-- `s`, `s'` above `f`, `f'` on one side of `π`: the square on `ss'` is those on `ff'`
+and the difference of the heights. -/
+theorem above_sq {π : Space.Plane} {f f' s s' : Space.Point} (Rs : RightToPlane s f π)
+    (Rs' : RightToPlane s' f' π) (hss : s.sameSide s' π) (hff : f ≠ f') :
+    Space.dist s s' * Space.dist s s' = Space.dist f f' * Space.dist f f' +
+      (Space.dist s f - Space.dist s' f') * (Space.dist s f - Space.dist s' f') := by
+  rcases lt_trichotomy (Space.dist s' f') (Space.dist s f) with h | h | h
+  · exact above_pair Rs Rs' hss hff h
+  · rw [above_equal Rs Rs' hss hff h, h]; ring
+  · have := above_pair Rs' Rs (Space.same_side_symm _ _ π hss) hff.symm h
+    rw [Space.dist_symm s' s, Space.dist_symm f' f] at this
+    rw [this]; ring
+
 /-- Points `x`, `x'` of `π` at right angles to `M` at `a`, `a'`, on one side, turned up
 to `s`, `s'` above `a`, `a'` at the same heights, on one side of `π`: `ss'` is `xx'`
 (`perp_pair`, `above_pair`). -/
@@ -539,24 +568,10 @@ theorem turn_pair {π : Space.Plane} {a a' x x' : Point} {A A' s s' : Space.Poin
   have hM : distinctPointsOnLine a a' M := ⟨haM, ha'M, hne⟩
   have n₁ := Space.dist_nonneg s s'
   have n₂ : 0 ≤ |(x─x')| := segment_gte_zero (x─x')
-  rcases lt_trichotomy |(a'─x')| |(a─x)| with h | h | h
-  · have p₁ := perp_pair a a' x x' M ⟨hM, hxs, r₁, r₂, h⟩
-    have p₂ := above_pair Rs Rs' hss hAA (by rw [d₁, d₂]; exact h)
-    rw [d₁, d₂, eAA] at p₂
-    exact sq_inj n₁ n₂ (by rw [p₂, p₁])
-  · have := above_equal Rs Rs' hss hAA (by rw [d₁, d₂, h])
-    rw [this, eAA]
-    exact (perp_equal a a' x x' M ⟨hM, hxs, r₁, r₂, h.symm⟩).symm
-  · have p₁ := perp_pair a' a x' x M ⟨⟨ha'M, haM, hne.symm⟩, by euclid_finish, r₂, r₁, h⟩
-    have p₂ := above_pair Rs' Rs (Space.same_side_symm s s' π hss) hAA.symm
-      (by rw [d₁, d₂]; exact h)
-    rw [d₁, d₂, Space.over_dist π a' a A' A ⟨oA', oA⟩] at p₂
-    have e₁ := Space.dist_symm s' s
-    have e₂ : |(x'─x)| = |(x─x')| := by euclid_finish
-    have e₃ : |(a'─a)| = |(a─a')| := by euclid_finish
-    rw [e₁, e₃] at p₂
-    rw [e₂, e₃] at p₁
-    exact sq_inj n₁ n₂ (by rw [p₂, p₁])
+  have p₁ := perp_sq a a' x x' M ⟨hM, hxs, r₁, r₂⟩
+  have p₂ := above_sq Rs Rs' hss hAA
+  rw [d₁, d₂, eAA] at p₂
+  exact sq_inj n₁ n₂ (by rw [p₂, p₁])
 
 section
 variable {π : Space.Plane} {o : Space.Point} {o' : Point} {α : Circle} {k : ℕ}
@@ -940,18 +955,7 @@ theorem trapezoid_circle : ∀ (a b c d x : Point) (AB DC : Line),
   have ra := right_angle_on_lines x m a z a N AB (by euclid_finish)
   have rd := right_angle_on_lines x z d m d N DC (by euclid_finish)
   have hN : distinctPointsOnLine m z N := ⟨hmN, hzN, hmz⟩
-  have hsq : |(a─d)| * |(a─d)| = |(m─z)| * |(m─z)| +
-      (|(m─a)| - |(z─d)|) * (|(m─a)| - |(z─d)|) := by
-    rcases lt_trichotomy |(z─d)| |(m─a)| with h | h | h
-    · exact perp_pair m z a d N ⟨hN, hside, by euclid_finish, by euclid_finish, h⟩
-    · rw [perp_equal m z a d N ⟨hN, hside, by euclid_finish, by euclid_finish, h.symm⟩, h]
-      ring
-    · have := perp_pair z m d a N
-        ⟨⟨hzN, hmN, hmz.symm⟩, by euclid_finish, by euclid_finish, by euclid_finish, h⟩
-      have s₁ : |(d─a)| = |(a─d)| := by euclid_finish
-      have s₂ : |(z─m)| = |(m─z)| := by euclid_finish
-      rw [s₁, s₂] at this
-      rw [this]; ring
+  have hsq := perp_sq m z a d N ⟨hN, hside, by euclid_finish, by euclid_finish⟩
   have hH : |(m─z)| = |(x─m)| + |(x─z)| ∨ |(m─z)| = |(x─z)| - |(x─m)| ∨
       |(m─z)| = |(x─m)| - |(x─z)| := by
     rcases between_points x m z N ⟨hxm, hmz, hxz.symm, hxN, hmN, hzN⟩ with h | h | h
@@ -1480,19 +1484,6 @@ theorem par_trans {X Y Z : Space.Line} (h₁ : Parallel X Z) (h₂ : Parallel Y 
     subst e
     exact hXY (Space.over_line_unique ρ₁ X' X Y ⟨oX, oY⟩)
   · exact Elements.Book11.proposition_9 X Y Z ρ₁ ρ₂ ⟨hX, hZ₁, hY, hZ₂, h, hXZ, hYZ⟩
-
-/-- `s`, `s'` above `f`, `f'` on one side of `π`: the square on `ss'` is those on `ff'`
-and the difference of the heights. -/
-theorem above_sq {π : Space.Plane} {f f' s s' : Space.Point} (Rs : RightToPlane s f π)
-    (Rs' : RightToPlane s' f' π) (hss : s.sameSide s' π) (hff : f ≠ f') :
-    Space.dist s s' * Space.dist s s' = Space.dist f f' * Space.dist f f' +
-      (Space.dist s f - Space.dist s' f') * (Space.dist s f - Space.dist s' f') := by
-  rcases lt_trichotomy (Space.dist s' f') (Space.dist s f) with h | h | h
-  · exact above_pair Rs Rs' hss hff h
-  · rw [above_equal Rs Rs' hss hff h, h]; ring
-  · have := above_pair Rs' Rs (Space.same_side_symm _ _ π hss) hff.symm h
-    rw [Space.dist_symm s' s, Space.dist_symm f' f] at this
-    rw [this]; ring
 
 /-- Of points `y`, `d` on one ray from `o`, and `c` off it as far from `o` as `d`, `y` is
 further from `c` than from `d` [Prop. 1.20]. -/
