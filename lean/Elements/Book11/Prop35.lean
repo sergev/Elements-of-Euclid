@@ -19,8 +19,6 @@ theorem ray_of_parallels : ∀ (a g h l k : Point) (AG AL GL HK : Line),
   · exact absurd h₁ ‹_›
   · euclid_finish
 
-set_option systemE.saturateBudget 100000 in
-set_option maxHeartbeats 4000000 in
 /-- Points `g`, `h` on a ray from `a` in the plane `π` have their feet `l`, `k` on a ray
 from `a`: the perpendiculars are parallel [Prop. 11.6], so in one plane with `ag`, which
 cuts `π` in a straight line [Prop. 11.3]. -/
@@ -110,8 +108,6 @@ theorem feet_on_ray : ∀ (a g h l k : Space.Point) (AG : Space.Line) (π : Spac
     (Space.between_symm _ _ _ h').1, hkAG⟩
   rw [a₁, Space.angle_symm g a k ⟨hga, hka⟩, a₂, Space.angle_symm k a h ⟨hka, hha⟩]
 
-set_option systemE.saturateBudget 100000 in
-set_option maxHeartbeats 4000000 in
 /-- If there are two equal plane angles `bac`, `edf`, and raised straight lines `ag`, `dm`
 at their vertices contain equal angles with the original lines, and perpendiculars `gl`,
 `mn` are drawn from points on them to the planes of the angles, then the lines `al`, `dn`

@@ -84,8 +84,6 @@ theorem SimilarSolids.trans
   let ⟨s₁', s₂', s₃', s₄', s₅', s₆'⟩ := S'
   ⟨s₁.trans s₁', s₂.trans s₂', s₃.trans s₃', s₄.trans s₄', s₅.trans s₅', s₆.trans s₆'⟩
 
-set_option systemE.saturateBudget 100000 in
-set_option maxHeartbeats 32000000 in
 /-- If four straight lines `ab`, `a'b'`, `kl`, `k'l'` are proportional, the similar and
 similarly described parallelepipeds on them are proportional; and if the solids are
 proportional, so are the lines. Euclid: the solids are in the cubed ratios of the lines

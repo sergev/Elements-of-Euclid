@@ -46,8 +46,6 @@ theorem mirror_volume : ∀ (a b c d e f g h o o' z₁ z₂ k₁ k₂ k₃ k₄ 
   have m₈ := prism_swap₁ f o e g o' h k₅ ⟨k₅₁, k₅₂⟩
   linarith
 
-set_option systemE.saturateBudget 100000 in
-set_option maxHeartbeats 32000000 in
 /-- A parallelepiped is the same solid seen from its corner `b`: its six tetrahedra about
 the diagonal `bh` are those about `ag`, cut and turned [`mirror_volume`]. -/
 theorem Parallelepiped.size_mirror {a b c d e f g h : Space.Point}
@@ -124,8 +122,6 @@ theorem Parallelepiped.size_mirror {a b c d e f g h : Space.Point}
       hk₄', hk₅, hk₅',
     hk₆, hk₆'⟩
 
-set_option systemE.saturateBudget 100000 in
-set_option maxHeartbeats 4000000 in
 /-- From a point `x` of a plane `π₁`, the perpendicular [Prop. 11.12] meets a parallel
 plane `π₂` at `x'` [`meets_parallel_plane`]. -/
 theorem top_exists : ∀ (x e : Space.Point) (π₁ π₂ : Space.Plane),
@@ -141,8 +137,6 @@ theorem top_exists : ∀ (x e : Space.Point) (π₁ π₂ : Space.Plane),
   have hx'x : x' ≠ x := fun h => hπ x hx (h ▸ hx')
   exact ⟨x', hx', RightToPlane.of_on_line d₀ x x' N π₁ ⟨hR, hdN, hxN, hx'N, hx'x⟩⟩
 
-set_option systemE.saturateBudget 100000 in
-set_option maxHeartbeats 8000000 in
 /-- A parallelogram `abcd` in a plane `π₁`, with `e`, `f`, `g`, `h` on a parallel plane
 `π₂` at right angles above its vertices: a parallelepiped, its sides in the planes `σ₁`,
 `σ₂`, `τ₁`, `τ₂` through `ab`, `dc`, `ad`, `bc`. The straight lines standing up are
@@ -219,8 +213,6 @@ theorem right_solid : ∀ (a b c d e f g h : Space.Point) (AB DC AD BC : Space.L
     gσ, hσ, aτ, dτ,
     hτ, eτ, bτ, cτ, gτ, fτ⟩
 
-set_option systemE.saturateBudget 100000 in
-set_option maxHeartbeats 4000000 in
 /-- The points `x'`, `y'`, `z'` of a parallel plane at right angles above `x`, `y`, `z`
 keep their order: the perpendiculars are parallels in one plane [Props. 11.6, 11.16]. -/
 theorem between_tops : ∀ (x y z x' y' z' : Space.Point) (L : Space.Line)
@@ -257,8 +249,6 @@ theorem between_tops : ∀ (x y z x' y' z' : Space.Point) (L : Space.Line)
     hx, hy, hz, x'L', y'L', z'L', xX, x'X, yY, y'Y, zZ, z'Z,
     fun p h₁ h₂ => hπ p (by euclid_finish) (by euclid_finish), pxy, pyz, pxz, hb⟩
 
-set_option systemE.saturateBudget 100000 in
-set_option maxHeartbeats 4000000 in
 /-- Perpendiculars from a plane `π₂` to a parallel plane `π₁` are equal: two are parallel
 [Prop. 11.6], and with the common sections they make a parallelogram [Props. 11.16,
 1.34]. -/
@@ -314,8 +304,6 @@ theorem sas_dist : ∀ (x y z x' y' z' : Space.Point) (L L' : Space.Line),
   exact (proposition_1_4 x y z x' y' z' L YZ XZ L' YZ' XZ' ⟨by euclid_finish,
     by euclid_finish, h₁, h₂, h₃⟩).1
 
-set_option systemE.saturateBudget 100000 in
-set_option maxHeartbeats 16000000 in
 /-- Def. 11.10 for parallelepipeds standing at right angles to their bases: with the sides
 `ab`, `ad` and the angle between them equal, and the same height, they are equal and
 similar. Their tetrahedra have equal edges: the base's [Props. 1.34, 1.4], and those
@@ -450,8 +438,6 @@ theorem sas_area : ∀ (x y z x' y' z' : Space.Point) (L L' : Space.Line),
   exact (proposition_1_4 x y z x' y' z' L YZ XZ L' YZ' XZ' ⟨by euclid_finish,
     by euclid_finish, h₁, h₂, h₃⟩).2.2.2
 
-set_option systemE.saturateBudget 100000 in
-set_option maxHeartbeats 8000000 in
 /-- Parallelograms with two sides and the angle between equal are equal: their triangles
 are [Props. 1.34, 1.4]. -/
 theorem base_congr : ∀ (a b c d e f g h a' b' c' d' e' f' g' h' : Space.Point)
@@ -499,8 +485,6 @@ theorem size_solid_turn₁ (a b c d e f g h : Space.Point) :
   simp only [size_solid, size_prism]
   ring
 
-set_option systemE.saturateBudget 100000 in
-set_option maxHeartbeats 4000000 in
 /-- One point of a parallel plane stands at right angles above a point [Prop. 11.13]. -/
 theorem top_unique : ∀ (x x' x'' : Space.Point) (π₁ π₂ : Space.Plane),
     ParallelPlanes π₁ π₂ ∧ x'.onPlane π₂ ∧ x''.onPlane π₂ ∧ RightToPlane x' x π₁ ∧
@@ -516,8 +500,6 @@ theorem top_unique : ∀ (x x' x'' : Space.Point) (π₁ π₂ : Space.Plane),
   have hX : X.inPlane π₂ := Space.line_in_plane x' x'' X π₂ ⟨hne, x'X, hx'', h', h''⟩
   exact hπ x hx (Space.on_plane_of_in_plane x X π₂ ⟨xX, hX⟩)
 
-set_option systemE.saturateBudget 100000 in
-set_option maxHeartbeats 4000000 in
 /-- A plane `μ` through a straight line `L` of `π₁` and the perpendicular `xx'` at one of
 its points contains the perpendicular `yy'` at any other [Props. 11.6, 11.7]. -/
 theorem top_in_plane : ∀ (x y x' y' : Space.Point) (L : Space.Line)
@@ -541,8 +523,6 @@ theorem top_in_plane : ∀ (x y x' y' : Space.Point) (L : Space.Line)
   subst this
   euclid_finish
 
-set_option systemE.saturateBudget 100000 in
-set_option maxHeartbeats 8000000 in
 /-- The figure of 11.31 in the plane of the base `pqrs`: `qt` on `pq` produced equal to
 `ab`, the angle `tqu` equal to `bad` beyond `pq` from `r`, `qu` equal to `ad`, the
 parallelogram `qtwu`; `y` where `qr` meets `uw`; the parallel `K` to `qr` through `t`,
@@ -618,8 +598,7 @@ theorem fig31 : ∀ (p q r s a b d : Point) (PQ SR PS QR AB AD : Line),
     by euclid_finish⟩
 
 
-set_option systemE.saturateBudget 100000 in
-set_option maxHeartbeats 64000000 in
+set_option maxHeartbeats 1000000 in
 /-- 11.31 for parallelepipeds standing at right angles to their bases: `abcd`-`efgh` and
 `pqrs`-`p'q'r's'`, with equal bases and the same height, are equal. Euclid: on `pq`
 produced, `qtwu` equal and similar to `abcd`, and the solid on it equal to `abcd`-`efgh`
@@ -891,8 +870,6 @@ theorem proposition_31_right : ∀ (a b c d e f g h p q r s p' q' r' s' : Space.
   have h₁₁ := Proportional.eq_left (Proportional.trans h₁.symm h₂') rfl
   linarith
 
-set_option systemE.saturateBudget 100000 in
-set_option maxHeartbeats 16000000 in
 /-- On the base of a parallelepiped, the parallelepiped standing at right angles to it
 with the same upper plane is equal to it [Prop. 11.30]. -/
 theorem to_right : ∀ (a b c d e f g h : Space.Point) (π₁ π₂ σ₁ σ₂ τ₁ τ₂ : Space.Plane),
@@ -931,6 +908,7 @@ theorem to_right : ∀ (a b c d e f g h : Space.Point) (π₁ π₂ σ₁ σ₂ 
   exact ⟨e', f', g', h', σ₁', σ₂', τ₁', τ₂', R, Re, Rf, Rg, Rh,
     proposition_30 a b c d e f g h e' f' g' h' π₁ π₂ σ₁ σ₂ τ₁ τ₂ σ₁' σ₂' τ₁' τ₂' ⟨P, R⟩⟩
 
+set_option maxHeartbeats 1000000 in
 /-- Parallelepipeds on equal bases `abcd`, `pqrs`, with the same height `t`, are equal.
 Those standing at right angles to their bases first [`proposition_31_right`]; then any,
 being equal to those at right angles on the same bases with the same height

@@ -10,8 +10,6 @@ open Elements.Book5 Elements.Book6
 
 /-! The figure of 11.25: equal steps along the edges, cut off by parallel planes. -/
 
-set_option systemE.saturateBudget 100000 in
-set_option maxHeartbeats 4000000 in
 /-- Steps `x₁x₂`, `x₂x₃` along a parallel `L` to `M`, with parallels `N₁`, `N₂`, `N₃`
 through them to `M`: the parallelograms make the whole [Props. 1.34, 1.37]; and if the
 steps are equal, so are the steps on `M` [Prop. 1.34], the diagonals `x₁y₂`, `x₂y₃`
@@ -63,8 +61,6 @@ theorem strip : ∀ (x₁ x₂ x₃ y₁ y₂ y₃ : Point) (L M N₁ N₂ N₃ 
   refine ⟨by euclid_finish, by euclid_finish, by euclid_finish, by euclid_finish, ?_⟩
   euclid_finish
 
-set_option systemE.saturateBudget 100000 in
-set_option maxHeartbeats 4000000 in
 /-- The strip in space: in a plane `ρ`, cut off by parallel planes `κ₁`, `κ₂`, `κ₃`. -/
 theorem strip_space : ∀ (x₁ x₂ x₃ y₁ y₂ y₃ : Space.Point) (L M : Space.Line)
     (ρ κ₁ κ₂ κ₃ : Space.Plane),
@@ -133,8 +129,6 @@ theorem strip_space : ∀ (x₁ x₂ x₃ y₁ y₂ y₃ : Space.Point) (L M : S
   refine ⟨by euclid_finish, by euclid_finish, by euclid_finish, by euclid_finish,
     by linarith⟩
 
-set_option systemE.saturateBudget 100000 in
-set_option maxHeartbeats 4000000 in
 /-- Through a point `r` off a plane `τ`, parallels `M₁`, `M₂` to two straight lines `AD`,
 `AE` of `τ` meeting at `a` are different: else `AD`, `AE` would be parallel [Prop. 11.9].
 -/
@@ -155,8 +149,6 @@ theorem parallels_ne : ∀ (r a d e : Space.Point) (AD AE M₁ M₂ : Space.Line
   obtain ⟨_, _, _, h⟩ := proposition_9 AD AE M₁ ρ₁ ρ₂ ⟨hAD₁, hM₁, hAE₂, hM₂, hAE, h₁, h₂⟩
   exact h a ha ha'
 
-set_option systemE.saturateBudget 100000 in
-set_option maxHeartbeats 4000000 in
 /-- Through a point `r` off a plane `τ`, a plane parallel to it: through parallels to two
 straight lines of `τ` [Props. 1.31, 11.15]. -/
 theorem parallel_plane : ∀ (r a d e : Space.Point) (AD AE : Space.Line) (τ : Space.Plane),
@@ -180,8 +172,6 @@ theorem parallel_plane : ∀ (r a d e : Space.Point) (AD AE : Space.Line) (τ : 
     hqr, hcr, hM, ⟨ρ₁, hM₁, hAD₁, fun p h h' => h₁ p h' h⟩,
     ⟨ρ₂, hM₂, hAE₂, fun p h h' => h₂ p h' h⟩, hM₁κ, hM₂κ, hADτ, hAEτ, hr⟩⟩
 
-set_option systemE.saturateBudget 100000 in
-set_option maxHeartbeats 4000000 in
 /-- A straight line `N` of a plane `ρ`, meeting a plane `τ` at `d`, meets a plane `κ`
 parallel to `τ` which `ρ` meets at `r`: the common sections of `ρ` with `τ`, `κ` are
 parallel [Prop. 11.16], and `N` meets one of them. -/
@@ -216,8 +206,6 @@ theorem meets_parallel_plane : ∀ (d r : Space.Point) (N : Space.Line)
   euclid_apply Space.push_point x' ρ as x
   exact ⟨x, by euclid_finish, by euclid_finish⟩
 
-set_option systemE.saturateBudget 100000 in
-set_option maxHeartbeats 4000000 in
 /-- Planes `κ`, `μ` parallel to a plane `τ` are parallel to one another: through a common
 point `z`, their common sections with the planes through `z` and two straight lines of
 `τ` would be the same parallels [Prop. 11.16], and they would be one plane. -/
@@ -588,8 +576,6 @@ theorem Slabs.proportion {F G : S → S → ℝ} (hF : Slabs pt ok F) (hG : Slab
     · linarith [cF₁ h]
     · linarith [cF₃ h]
 
-set_option systemE.saturateBudget 100000 in
-set_option maxHeartbeats 4000000 in
 /-- The base of a slab is something. -/
 theorem Tube.pgram_pos {AB DC EF HG : Space.Line} {π₁ π₂ σ₁ σ₂ ρ : Space.Plane}
     (T : Tube AB DC EF HG π₁ π₂ σ₁ σ₂ ρ) {a₁ a₂ d₁ d₂ e₁ e₂ h₁ h₂ : Space.Point}
@@ -614,8 +600,6 @@ theorem Tube.pgram_pos {AB DC EF HG : Space.Line} {π₁ π₂ σ₁ σ₂ ρ : 
   have := area_gte_zero △a₁':d₂':d₁'
   euclid_finish
 
-set_option systemE.saturateBudget 100000 in
-set_option maxHeartbeats 4000000 in
 /-- Through any point `r` of the edge `AB`, a section of the parallelepiped by a plane
 parallel to `adhe` [`parallel_plane`], or `adhe` itself. -/
 theorem section_exists : ∀ (a b c d e f g h r : Space.Point) (AB DC EF HG : Space.Line)
@@ -660,8 +644,6 @@ theorem section_exists : ∀ (a b c d e f g h r : Space.Point) (AB DC EF HG : Sp
     hτ', fun h' => hτ g (by euclid_finish) gτ, hκ, by euclid_finish, hd'κ⟩
   exact ⟨d', e', h'', κ, ⟨hr, hd', he', hh', hrκ, hd'κ, he'κ, hh'κ⟩, Or.inr hκ⟩
 
-set_option systemE.saturateBudget 100000 in
-set_option maxHeartbeats 4000000 in
 /-- Sections at two points `r`, `s` of `AB` are parallel [`parallel_planes_trans`]. -/
 theorem sections_parallel : ∀ (a b c d e f g h r s : Space.Point) (AB : Space.Line)
     (π₁ π₂ σ₁ σ₂ τ₁ τ₂ κ μ : Space.Plane),
@@ -713,8 +695,6 @@ structure Section where
   h : Space.Point
   κ : Space.Plane
 
-set_option systemE.saturateBudget 100000 in
-set_option maxHeartbeats 8000000 in
 /-- If a parallelepiped `abcd`-`efgh` is cut by a plane `κ` parallel to the opposite
 planes `adhe`, `bcgf`, then as the base `axwd` is to the base `xbcw`, so the solid
 `axwd`-`eyzh` is to the solid `xbcw`-`yfgz`. Equal multiples are laid along `ab` both

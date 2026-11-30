@@ -4,8 +4,6 @@ set_option systemE.smt false
 
 namespace Elements.Book11
 
-set_option systemE.saturateBudget 100000 in
-set_option maxHeartbeats 8000000 in
 /-- The argument of 11.20 for one angle `bac`: less than `dab`, `cad` together. -/
 theorem proposition_20_lemma : ∀ (a b c d : Space.Point), SolidAngle a b c d →
     Space.angle b a c < Space.angle d a b + Space.angle c a d := by

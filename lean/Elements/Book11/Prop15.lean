@@ -4,8 +4,6 @@ set_option systemE.smt false
 
 namespace Elements.Book11
 
-set_option systemE.saturateBudget 100000 in
-set_option maxHeartbeats 4000000 in
 /-- Through a point `g` of a plane `σ`, a straight line of `σ` parallel to `AB`, which is
 parallel to the straight line `DE` of `σ` and not in it [Props. 1.31, 11.9]. -/
 theorem parallel_in_plane : ∀ (b g : Space.Point) (AB DE : Space.Line) (σ : Space.Plane),
@@ -19,8 +17,6 @@ theorem parallel_in_plane : ∀ (b g : Space.Point) (AB DE : Space.Line) (σ : S
   exact ⟨GH, hGH, hgGH, (proposition_9 GH AB DE σ τ
     ⟨hGH, hDE, hABτ, hDEτ, hABσ, fun p h₁ h₂ => hpar' p h₂ h₁, hpar⟩).symm⟩
 
-set_option systemE.saturateBudget 100000 in
-set_option maxHeartbeats 4000000 in
 /-- If two straight lines `ba`, `bc` joined to one another are parallel to two straight
 lines `ed`, `ef` joined to one another, not in the same plane, the planes `π`, `σ` through
 them are parallel. -/

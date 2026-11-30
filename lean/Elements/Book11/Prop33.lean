@@ -6,8 +6,6 @@ namespace Elements.Book11
 
 open Elements.Book5 Elements.Book6
 
-set_option systemE.saturateBudget 100000 in
-set_option maxHeartbeats 8000000 in
 /-- Points `e`, `e'` on one side of a plane, at equal distances from three points `a`,
 `b`, `d` of it not on a straight line, are the same: else the straight lines from the
 midpoint `n` of `ee'` to `a`, `b`, `d` would be at right angles to `ee'` [Prop. 1.8], so
@@ -78,8 +76,6 @@ theorem same_point : ∀ (e e' a b d : Space.Point) (AB : Space.Line) (π : Spac
     hb, hd⟩
   exact hnπ (this ▸ nσ)
 
-set_option systemE.saturateBudget 100000 in
-set_option maxHeartbeats 4000000 in
 /-- At a point `k` of a plane, a straight line at right angles to it on the side of `e`
 [Prop. 11.12]. -/
 theorem perp_on_side : ∀ (k e : Space.Point) (π : Space.Plane),
@@ -98,8 +94,6 @@ theorem perp_on_side : ∀ (k e : Space.Point) (π : Space.Plane),
   exact ⟨d₁, R₁, Space.same_side_two d₁ d₀ e π ⟨R₁.2.1, R.2.1, he,
     fun h => h₁ (Space.same_side_symm _ _ _ h), hs⟩⟩
 
-set_option systemE.saturateBudget 100000 in
-set_option maxHeartbeats 32000000 in
 /-- The corollary of 11.35, proved here in another way: with equal plane angles `bac`,
 `edf`, and equal straight lines `ag`, `dm` raised on them containing equal angles with
 `ab`, `de` and `ac`, `df`, the perpendiculars `gl`, `dn` to the planes are equal, and so
@@ -228,8 +222,6 @@ theorem raised_height : ∀ (a b c g l d e f m n : Space.Point) (AB AC DE DF : S
   rw [dπ _ _ _ _ oa oK, dρ _ _ _ _ od on]
   exact hK₁
 
-set_option systemE.saturateBudget 100000 in
-set_option maxHeartbeats 16000000 in
 /-- Def. 11.10 for parallelepipeds: with the edges `ab`, `ad`, `ae` and the plane angles
 at `a` equal to those at `p`, they are equal and similar. Their bases are equal [Prop.
 1.4], and so are their heights (`raised_height`); so they are equal [Prop. 11.31]. -/
@@ -282,8 +274,7 @@ theorem solid_congr : ∀ (a b c d e f g h p q r s p' q' r' s' : Space.Point)
     ρ₁ ρ₂ μ₁ μ₂ ν₁
     ν₂ (Space.dist p' n) ⟨P, Q, hbase, ⟨e, l, e₂, Rl, hh⟩, ⟨p', n, p₂, Rn, rfl⟩⟩
 
-set_option systemE.saturateBudget 100000 in
-set_option maxHeartbeats 32000000 in
+set_option maxHeartbeats 1000000 in
 /-- Parallelepipeds `abcd`-`efgh`, `akc'd`-`ef'g'h'` at one corner `a`, with the edges
 `ad`, `ae` common and `ab`, `ak` on one straight line on either side of `a`, are as `ab`
 to `ak`: of the same height, they are as their bases [Prop. 11.32], which are as `ab` to
@@ -389,8 +380,7 @@ theorem corner_ratio : ∀ (a b c d e f g h k c' f' g' h' : Space.Point)
       euclid_finish
   exact Proportional.trans h₅ h₃
 
-set_option systemE.saturateBudget 100000 in
-set_option maxHeartbeats 32000000 in
+set_option maxHeartbeats 1000000 in
 /-- 11.33 from the solid angles at `a`, `p` alone: the three plane angles at `a` equal to
 those at `p`, and the straight lines about them proportional. Euclid: `ak`, `al`, `am` on
 `ba`, `da`, `ea` produced equal to `pq`, `ps`, `pp'`, and the solids on `ak`, `ad`, `ae`;

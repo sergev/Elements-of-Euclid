@@ -4,8 +4,6 @@ set_option systemE.smt false
 
 namespace Elements.Book11
 
-set_option systemE.saturateBudget 100000 in
-set_option maxHeartbeats 8000000 in
 /-- In System E's plane: angles `bal`, `bak` at `a` equal to `edc`, `edg` at `d`, the
 points `k`, `l` on one side of `ab` exactly when `g`, `c` are on one side of `de`: the
 angles `kal`, `gdc` are equal [Props. 1.13, 1.14]. -/
@@ -52,8 +50,6 @@ theorem angle_transfer : ∀ (a b l k d e c g : Point) (AB DE : Line),
       euclid_apply Elements.Book6.inside_of_sum l b₁ a k AL AB AK
       euclid_finish
 
-set_option systemE.saturateBudget 100000 in
-set_option maxHeartbeats 8000000 in
 /-- In System E's plane: with the triangle `dec` equal to `abl`, a point `g` off `de` has
 a copy `k` with `ak`, `bk`, `lk` equal to `dg`, `eg`, `cg` [Props. 1.4, 1.8, 1.23]. -/
 theorem copy_point_off : ∀ (a b l d e c g : Point) (AB DE : Line),
@@ -172,8 +168,6 @@ theorem dist_from_foot : ∀ (h k x f g y : Space.Point) (σ π : Space.Plane),
   have := proposition_1_4 k h x g f y KH HX KX GF FY GY (by euclid_finish)
   euclid_finish
 
-set_option systemE.saturateBudget 100000 in
-set_option maxHeartbeats 16000000 in
 /-- To construct on a given straight line `ab`, at its point `a`, a solid angle equal to a
 given solid angle at `d`, contained by the angles `edc`, `edf`, `fdc`: the three plane
 angles equal in order. -/

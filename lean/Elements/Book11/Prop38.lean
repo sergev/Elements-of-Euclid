@@ -6,8 +6,6 @@ namespace Elements.Book11
 
 open Elements.Book5 Elements.Book6
 
-set_option systemE.saturateBudget 100000 in
-set_option maxHeartbeats 4000000 in
 /-- Between the parallels `L`, `M`, with `ao` on `L` equal to `ph` on `M` and `a`, `h` on
 either side of `op`: the midpoint `u` of `op` is the midpoint of `ah`. The alternate
 angles at `o`, `p` are equal [Prop. 1.29], so the triangles `oau`, `phu` [Prop. 1.4], and
@@ -26,8 +24,6 @@ theorem half_join : ∀ (a o u p h : Point) (L M N : Line),
   have k₄ := Elements.Book1.proposition_14 p u a h N UA UH (by euclid_finish)
   euclid_finish
 
-set_option systemE.saturateBudget 100000 in
-set_option maxHeartbeats 8000000 in
 /-- In the parallelogram `adhe` of the plane `ψ`, with `o`, `p` the midpoints of `ad`,
 `eh`: the midpoint `u` of `op` is the midpoint of the diagonal `ah` [`half_join`, Prop.
 1.34]. -/
@@ -84,8 +80,6 @@ theorem face_center : ∀ (a d h e o p u : Space.Point) (AD EH AE DH : Space.Lin
   rw [dψ _ _ _ _ oa ou, dψ _ _ _ _ ou oh]
   exact ht'
 
-set_option systemE.saturateBudget 100000 in
-set_option maxHeartbeats 4000000 in
 /-- In the parallelogram `abgh`, with `u`, `s` the midpoints of the opposite sides `ah`,
 `bg`: the midpoint `t` of the diagonal `ag` is the midpoint of `us` [`half_join`]. -/
 theorem diagonal_center : ∀ (a b g h u s t : Point) (AH BG AB HG AG : Line),
@@ -107,8 +101,7 @@ theorem diagonal_center : ∀ (a b g h u s t : Point) (AH BG AB HG AG : Line),
     exact hbAG (this ▸ ‹b.onLine BG›)
   exact half_join u a t g s AH BG AG (by euclid_finish)
 
-set_option systemE.saturateBudget 100000 in
-set_option maxHeartbeats 16000000 in
+set_option maxHeartbeats 1000000 in
 /-- If the sides of the opposite faces `adhe`, `bcgf` of a cube are cut in half, at `o`,
 `p` and `q`, `r`, and planes are produced through the pieces, the common section `us` of
 the planes and the diameter `ag` of the cube cut one another in half. Euclid: `u`, `s` are

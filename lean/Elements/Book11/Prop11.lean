@@ -4,8 +4,6 @@ set_option systemE.smt false
 
 namespace Elements.Book11
 
-set_option systemE.saturateBudget 100000 in
-set_option maxHeartbeats 8000000 in
 /-- To draw a perpendicular straight line `af` from a given raised point `a` to a given
 plane `π`. -/
 theorem proposition_11 : ∀ (a : Space.Point) (π : Space.Plane), ¬ a.onPlane π →

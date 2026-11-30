@@ -4,8 +4,6 @@ set_option systemE.smt false
 
 namespace Elements.Book11
 
-set_option systemE.saturateBudget 100000 in
-set_option maxHeartbeats 4000000 in
 /-- Two different straight lines cannot be set up at the same point `a` at right angles to
 the same plane `π`, on the same side: `ac` is on the straight line `AB`. -/
 theorem proposition_13 : ∀ (a b c : Space.Point) (AB : Space.Line) (π : Space.Plane),

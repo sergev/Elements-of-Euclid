@@ -6,8 +6,6 @@ namespace Elements.Book11
 
 open Elements.Book5 Elements.Book6
 
-set_option systemE.saturateBudget 100000 in
-set_option maxHeartbeats 4000000 in
 /-- A plane `τ` meeting a straight line `M` of a plane `σ` at `p`, not containing it,
 meets every parallel `L` to `M` in `σ`: its common section with `σ` meets `M` at `p`, so
 it meets `L` (Post. 5). -/
@@ -39,8 +37,6 @@ theorem size_solid_turn₂ (a b c d e f g h : Space.Point) :
   simp only [size_solid, size_prism]
   ring
 
-set_option systemE.saturateBudget 100000 in
-set_option maxHeartbeats 8000000 in
 /-- Parallelepipeds on the same base `abcd`, with the same height (the upper faces `efgh`,
 `e'f'g'h'` in one plane `π₂`), and the ends of the straight lines standing up not on the
 same straight lines, are equal. Euclid: the solid with the upper face `e''f''g''h''`, on

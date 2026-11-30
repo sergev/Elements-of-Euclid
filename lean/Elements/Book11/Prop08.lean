@@ -4,8 +4,6 @@ set_option systemE.smt false
 
 namespace Elements.Book11
 
-set_option systemE.saturateBudget 100000 in
-set_option maxHeartbeats 4000000 in
 /-- If two straight lines `AB`, `CD` are parallel, and `AB` is at right angles to a plane
 `π` at `b`, then `CD`, meeting the plane at `d`, is at right angles to it too. -/
 theorem proposition_8 : ∀ (a b c d : Space.Point) (AB CD : Space.Line) (π : Space.Plane),

@@ -313,8 +313,6 @@ theorem Proportional.of_size {X Y Z W X' Y' Z' W' K L : Type} [Magnitude K] [Kin
   rwa [← mag_congr (hp := hp) h₁, ← mag_congr (hp := hq) h₂, ← mag_congr (hp := hr) h₃,
     ← mag_congr (hp := hs) h₄]
 
-set_option systemE.saturateBudget 100000 in
-set_option maxHeartbeats 4000000 in
 /-- A straight line `bg` at right angles to one of two parallels `GH` is at right angles
 to the other, `AB` [Prop. 1.29]. -/
 theorem right_of_parallel : ∀ (b g : Space.Point) (AB GH : Space.Line),
@@ -357,8 +355,6 @@ theorem RightToPlane.of_on_line : ∀ (a b g : Space.Point) (L : Space.Line)
   have := right_on_line x b a g L ⟨hbL, haL, hgL, hab, hgb, off x hx hxb, h₂⟩
   euclid_finish
 
-set_option systemE.saturateBudget 100000 in
-set_option maxHeartbeats 4000000 in
 /-- Straight lines `ab`, `gf` of a plane at right angles to its straight line `L` are
 parallel [Prop. 1.28]. -/
 theorem parallel_of_right : ∀ (a b g f : Space.Point) (AB FG L : Space.Line)
@@ -486,8 +482,6 @@ theorem angle_of_sides : ∀ (r l m : Space.Point) (RL LM MR : Space.Line) (b a 
   euclid_apply Elements.Book1.proposition_8 r' l' m' b a c RL' LM' MR' BA AC CB
   euclid_finish
 
-set_option systemE.saturateBudget 100000 in
-set_option maxHeartbeats 4000000 in
 /-- In a plane, two straight lines `ba`, `bg` at right angles to the same straight line
 `L` at the same point `b` are one straight line. -/
 theorem on_line_of_right : ∀ (a b g z : Space.Point) (AB L : Space.Line)
@@ -687,8 +681,6 @@ theorem vertical_space : ∀ (a b k d l : Space.Point) (AB AD : Space.Line),
   have := Space.angle_symm b a l ⟨hab, hal.symm⟩
   linarith
 
-set_option systemE.saturateBudget 100000 in
-set_option maxHeartbeats 4000000 in
 /-- In the plane of parallels `AB`, `EF`, from `g` on `EF` a straight line `gb` at right
 angles to `EF` [Prop. 1.11], meeting `AB` at `b`. -/
 theorem perp_meets_parallel : ∀ (g : Space.Point) (AB EF : Space.Line) (π : Space.Plane),
@@ -714,8 +706,6 @@ theorem perp_meets_parallel : ∀ (g : Space.Point) (AB EF : Space.Line) (π : S
   euclid_apply right_on_line b g f x EF
   euclid_finish
 
-set_option systemE.saturateBudget 100000 in
-set_option maxHeartbeats 4000000 in
 /-- Prop. 1.33 in space: `ab`, `cd` equal and parallel in a plane `τ`, with `a`, `c` on one
 side of a plane `σ` through `bd`; then `ac`, `bd` are equal and parallel. -/
 theorem proposition_1_33 : ∀ (a b c d : Space.Point) (AB CD AC BD : Space.Line)
@@ -741,8 +731,6 @@ theorem proposition_1_33 : ∀ (a b c d : Space.Point) (AB CD AC BD : Space.Line
   euclid_apply Elements.Book1.proposition_33 a' b' c' d' AB' CD' AC' BD'
   exact ⟨push_parallel AC BD AC' BD' τ (by euclid_finish), by euclid_finish⟩
 
-set_option systemE.saturateBudget 100000 in
-set_option maxHeartbeats 4000000 in
 /-- Prop. 6.2 in space: `de` parallel to the side `bc` of the triangle `abc` cuts the
 sides `ab`, `ac` proportionally. -/
 theorem proposition_6_2 : ∀ (a b c d e : Space.Point) (AB BC CA DE : Space.Line),

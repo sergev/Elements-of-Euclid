@@ -4,8 +4,6 @@ set_option systemE.smt false
 
 namespace Elements.Book11
 
-set_option systemE.saturateBudget 100000 in
-set_option maxHeartbeats 8000000 in
 /-- The argument of 11.22 for one pair: if the angles `abc`, `ghk` together exceed `def`,
 the straight lines being equal, then `ac`, `gk` together exceed `df`. -/
 theorem proposition_22_lemma : ∀ (a b c d e f g h k : Point) (AB BC DE EF GH HK : Line),

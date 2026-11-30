@@ -6,8 +6,6 @@ namespace Elements.Book11
 
 open Elements.Book5 Elements.Book6
 
-set_option systemE.saturateBudget 100000 in
-set_option maxHeartbeats 32000000 in
 /-- Parallelepipeds `abcd`-`efgh`, `akc'l`-`ef'g'h'` at one corner `a`, with `ak`, `al` on
 `ba`, `da` produced and `ab` to `ak` as `al` to `ad`: their bases are equal, being
 equiangular with the sides about the equal angles reciprocally proportional [Props. 1.15,
@@ -104,8 +102,6 @@ theorem reciprocal_bases : ∀ (a b c d e f g h k c' l f' g' h' : Space.Point)
     aπ _ _ _ _ _ _ oa ok oe, aπ _ _ _ _ _ _ oa oe ol]
   euclid_finish
 
-set_option systemE.saturateBudget 100000 in
-set_option maxHeartbeats 32000000 in
 /-- If three straight lines `ab`, `ae`, `ad` are proportional, the parallelepiped on them
 is equal to the equilateral parallelepiped `pqrs`-`p'q'r's'` on the middle one,
 equiangular to it. Euclid: `ak`, `al` on `ba`, `da` produced equal to `ae`, and the solid

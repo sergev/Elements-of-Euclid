@@ -4,8 +4,6 @@ set_option systemE.smt false
 
 namespace Elements.Book11
 
-set_option systemE.saturateBudget 100000 in
-set_option maxHeartbeats 4000000 in
 /-- If a straight line `ab` is at right angles to a plane `π`, every plane `σ` through it
 is at right angles to `π` (Def. 11.4). -/
 theorem proposition_18 : ∀ (a b : Space.Point) (π σ : Space.Plane),

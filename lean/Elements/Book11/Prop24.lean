@@ -6,8 +6,6 @@ namespace Elements.Book11
 
 open Elements.Book5 Elements.Book6
 
-set_option systemE.saturateBudget 100000 in
-set_option maxHeartbeats 4000000 in
 /-- 11.24 for the opposite faces `abfe`, `dcgh`: parallelograms, since the common sections
 of parallel planes are parallel [Prop. 11.16]; and equal, the angles `abf`, `dcg` being
 equal [Prop. 11.10], with their sides [Prop. 1.34], so the triangles `abf`, `dcg`

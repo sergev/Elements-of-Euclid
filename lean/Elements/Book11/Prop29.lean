@@ -65,8 +65,6 @@ theorem prism_swap₂ : ∀ (p q r p' q' r' o : Space.Point),
   linarith
 
 
-set_option systemE.saturateBudget 100000 in
-set_option maxHeartbeats 4000000 in
 /-- A straight line `xy` across the strip between the parallels `L`, `M`, its ends on
 either side of a transversal `T` (meeting them at `b`, `f`), crosses `T` between `b`,
 `f`. -/
@@ -104,8 +102,6 @@ theorem cross_strip : ∀ (b f x y : Point) (L M T : Line),
   · exact h
   · exact absurd h₂ (pasch_3 o f b M ⟨h, hf⟩)
 
-set_option systemE.saturateBudget 100000 in
-set_option maxHeartbeats 4000000 in
 /-- The diagonals of a parallelogram `qrr'q'` cut one another: `q'` is within the angle
 `qrr'`, so `rq'` separates `q`, `r'` [`triple_incidence_1`]. -/
 theorem pgram_cross : ∀ (q r q' r' : Point) (L M Q R : Line),
@@ -173,8 +169,6 @@ theorem shear_volume : ∀ (a b c d e f g h e' f' g' h' o o' z₁ z₂ zi zii
   linarith
 
 
-set_option systemE.saturateBudget 100000 in
-set_option maxHeartbeats 4000000 in
 /-- `cross_strip` in a plane `ψ` of space: `x` on the side of `T` of a point `w` of a
 parallel `N` to it, and `y` beyond `T` from `w`. -/
 theorem cross_space : ∀ (x y w t b f : Space.Point) (Lx Ly T N : Space.Line)
@@ -213,8 +207,6 @@ theorem cross_space : ∀ (x y w t b f : Space.Point) (Lx Ly T N : Space.Line)
   exact ⟨z, Space.over_between ψ _ _ _ _ _ _ ⟨ox, oz, oy, h₁⟩,
     Space.over_between ψ _ _ _ _ _ _ ⟨ob, oz, of, h₂⟩⟩
 
-set_option systemE.saturateBudget 100000 in
-set_option maxHeartbeats 4000000 in
 /-- `pgram_cross` in a plane `ψ` of space. -/
 theorem pgram_space : ∀ (q r q' r' : Space.Point) (L M Q R : Space.Line)
     (ψ : Space.Plane),
@@ -258,8 +250,6 @@ theorem Parallelepiped.centre {a b c d e f g h : Space.Point}
   let ⟨_, _, _, _, G⟩ := P.base_lines
   G.centre
 
-set_option systemE.saturateBudget 100000 in
-set_option maxHeartbeats 4000000 in
 /-- Parallels `N₁`, `N₂`, `N₃` from `L` to `M`, in a plane `ψ`, keep the order of their
 points [`strip`]. -/
 theorem between_strip : ∀ (x₁ x₂ x₃ y₁ y₂ y₃ : Space.Point) (L M N₁ N₂ N₃ : Space.Line)
@@ -320,8 +310,6 @@ theorem between_of_cross : ∀ (p q x : Space.Point) (N : Space.Line) (τ : Spac
   · exact hxy ▸ hb
   · exact absurd (by euclid_finish : p.onPlane τ) hpτ
 
-set_option systemE.saturateBudget 100000 in
-set_option maxHeartbeats 4000000 in
 /-- In the plane of the parallels `EF`, `HG`: the straight lines `e'h'`, `f'g'` cut off by
 parallels from equal steps `ee'`, `ff'` are joined by equal diagonals `eh'`, `fg'`
 [Props. 1.29, 1.4]. -/
@@ -359,8 +347,7 @@ theorem opposite_of_lines : ∀ (h g' e f' t : Space.Point) (N M : Space.Line)
   exact this (Space.same_side_trans e h f' τ ⟨Space.same_side_symm h e τ h₁,
     Space.same_side_trans h g' f' τ ⟨hs, h₂⟩⟩)
 
-set_option systemE.saturateBudget 100000 in
-set_option maxHeartbeats 64000000 in
+set_option maxHeartbeats 1000000 in
 /-- 11.29 when the upper ends `e'f'`, `h'g'` are `ef`, `hg` moved on along their straight
 lines: the figure for `shear_volume`. -/
 theorem shear : ∀ (a b c d e f g h e' f' g' h' : Space.Point)
@@ -616,8 +603,6 @@ theorem order_len : ∀ (e f e' f' : Point) (L : Line),
   have : f ≠ f' := by euclid_finish
   euclid_finish
 
-set_option systemE.saturateBudget 100000 in
-set_option maxHeartbeats 8000000 in
 /-- Two parallelograms `abfe`, `abf'e'` on `ab`, with `ef`, `e'f'` on one straight line:
 `e'f'` is `ef` moved on, or moved back, or the same [`proposition_35_order`]. -/
 theorem shear_order : ∀ (a b e f e' f' : Point) (AB EF AE BF AE' BF' : Line),
@@ -680,8 +665,6 @@ theorem shear_order : ∀ (a b e f e' f' : Point) (AB EF AE BF AE' BF' : Line),
         order_len e' f' e f EF ⟨he', hf', he, hf, h₄, h, hl.symm⟩
       exact ⟨(between_symm _ _ _ (o₄ ⟨this, hee⟩)).1, h₄⟩
 
-set_option systemE.saturateBudget 100000 in
-set_option maxHeartbeats 4000000 in
 /-- `shear_order` in a plane `σ` of space, for the parallelograms `abfe`, `abf'e'`. -/
 theorem shear_order_space : ∀ (a b e f e' f' : Space.Point)
     (AB EF AE BF AB' EF' AE' BF' : Space.Line) (σ : Space.Plane),
@@ -716,6 +699,7 @@ theorem shear_order_space : ∀ (a b e f e' f' : Space.Point)
   · exact Or.inr (Or.inr ⟨Space.over_unique σ e₀ e e' ⟨oe, h₁ ▸ oe'⟩,
       Space.over_unique σ f₀ f f' ⟨of, h₂ ▸ of'⟩⟩)
 
+set_option maxHeartbeats 1000000 in
 /-- Parallelepipeds on the same base `abcd`, with the same height, and the ends of the
 straight lines standing up on the same straight lines (`efgh`, `e'f'g'h'` in one plane
 `π₂`, `ef`, `e'f'` on one straight line, and `hg`, `h'g'`: the planes `σ₁`, `σ₂` of the

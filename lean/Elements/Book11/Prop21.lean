@@ -4,8 +4,6 @@ set_option systemE.smt false
 
 namespace Elements.Book11
 
-set_option systemE.saturateBudget 100000 in
-set_option maxHeartbeats 8000000 in
 /-- A solid angle is contained by plane angles together less than four right angles.
 Fitzpatrick's note: Euclid proves it for a solid angle `a` contained by three plane
 angles `bac`, `cad`, `dab`, and so is it stated here. -/

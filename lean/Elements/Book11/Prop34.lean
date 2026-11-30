@@ -6,8 +6,6 @@ namespace Elements.Book11
 
 open Elements.Book5 Elements.Book6
 
-set_option systemE.saturateBudget 100000 in
-set_option maxHeartbeats 64000000 in
 /-- The bases of equal parallelepipeds `abcd`-`efgh`, `pqrs`-`p'q'r's'` are reciprocally
 proportional to their heights `xy`, `uv`; and parallelepipeds whose bases are reciprocally
 proportional to their heights are equal. Euclid: the solid on `pqrs` with the height `xy`

@@ -6,8 +6,6 @@ namespace Elements.Book11
 
 open Elements.Book6
 
-set_option systemE.saturateBudget 100000 in
-set_option maxHeartbeats 8000000 in
 /-- If two straight lines `ab`, `cd` are cut by parallel planes `π`, `σ`, `τ`, at `a`,
 `e`, `b` and `c`, `f`, `d`, they are cut in the same ratios: `ae ∶ eb ∷ cf ∶ fd`. The
 lines are different (`a ≠ c`, `d` off `AB`), and `e`, `f` between the ends, as in Euclid's

@@ -6,8 +6,6 @@ namespace Elements.Book11
 
 open Elements.Book5 Elements.Book6
 
-set_option systemE.saturateBudget 100000 in
-set_option maxHeartbeats 4000000 in
 /-- The angles of the face `abcd`: opposite angles equal [Prop. 1.34], and two at a side
 make two right angles [Prop. 1.29]. -/
 theorem Parallelepiped.base_angles {a b c d e f g h : Space.Point}
@@ -32,8 +30,6 @@ theorem Parallelepiped.base_angles {a b c d e f g h : Space.Point}
     Elements.Book1.proposition_29' x' d' y' c' z' a' b' AD' BC' AB' (by euclid_finish)
   refine ⟨by euclid_finish, by euclid_finish, by euclid_finish⟩
 
-set_option systemE.saturateBudget 100000 in
-set_option maxHeartbeats 4000000 in
 /-- The angle at `e` of the opposite face is the angle at `a` [Prop. 11.10]. -/
 theorem Parallelepiped.top_angle {a b c d e f g h : Space.Point}
     {π₁ π₂ σ₁ σ₂ τ₁ τ₂ : Space.Plane}
@@ -116,8 +112,6 @@ theorem Parallelepiped.similar {a b c d e f g h a' b' c' d' e' f' g' h' : Space.
   · rw [P.turn₂.turn₁.top_angle, P'.turn₂.turn₁.top_angle, hA₃]
   · exact Proportional.of_size hR₃ m₅ m₆ m₅' m₆'
 
-set_option systemE.saturateBudget 100000 in
-set_option maxHeartbeats 8000000 in
 /-- To complete the parallelepiped on the straight lines `ab`, `ad`, `ae` of a solid angle
 at `a`: through each, the plane parallel to the plane of the other two [`parallel_plane`];
 the other vertices are where these planes meet [`meets_parallel_plane`]. -/
@@ -192,8 +186,6 @@ theorem complete_solid : ∀ (a b d e : Space.Point), SolidAngle a b d e →
     aσ, bσ, by euclid_finish, eσ, dσ₂, cσ₂, by euclid_finish, by euclid_finish, aτ, dτ,
     by euclid_finish, eτ, bτ₂, cτ₂, by euclid_finish, by euclid_finish⟩
 
-set_option systemE.saturateBudget 100000 in
-set_option maxHeartbeats 4000000 in
 /-- On the ray from `p` through `l`, a point `s` with `ab : cd :: pq : ps` [Prop. 6.12].
 -/
 theorem fourth_on_ray : ∀ (p l q a b c d : Space.Point) (PL : Space.Line),
@@ -225,8 +217,6 @@ theorem fourth_on_ray : ∀ (p l q a b c d : Space.Point) (PL : Space.Line),
   · exact (Space.over_dist ψ p' q' p q ⟨op, oq⟩).symm
   · rw [size_seg, Space.over_dist ψ p' s' p s ⟨op, os⟩, size_segment, hd]
 
-set_option systemE.saturateBudget 100000 in
-set_option maxHeartbeats 8000000 in
 /-- To describe on a given straight line `pq` a parallelepiped similar, and similarly laid
 out, to a given parallelepiped `abcd`-`efgh`: at `p` a solid angle equal to that at `a`
 [Prop. 11.26], its straight lines `pq`, `ps`, `pt` in the ratios of `ab`, `ad`, `ae`

@@ -4,8 +4,6 @@ set_option systemE.smt false
 
 namespace Elements.Book11
 
-set_option systemE.saturateBudget 100000 in
-set_option maxHeartbeats 4000000 in
 /-- Straight lines `AB`, `CD` parallel to the same straight line `EF`, and not in the same
 plane as it, are parallel to one another: `AB` and `EF` in the plane `π`, `CD` and `EF`
 in `σ`, and `CD` not in `π`. -/

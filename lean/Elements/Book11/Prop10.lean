@@ -4,8 +4,6 @@ set_option systemE.smt false
 
 namespace Elements.Book11
 
-set_option systemE.saturateBudget 100000 in
-set_option maxHeartbeats 8000000 in
 /-- If two straight lines `ba`, `bc` joined to one another are parallel to two straight
 lines `ed`, `ef` joined to one another, not in the same plane, they contain equal angles.
 `AB`, `DE` are in the plane `τ`, `BC`, `EF` in `σ`; the parallels point the same way:

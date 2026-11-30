@@ -6,8 +6,6 @@ namespace Elements.Book11
 
 open Elements.Book5 Elements.Book6
 
-set_option systemE.saturateBudget 100000 in
-set_option maxHeartbeats 4000000 in
 /-- Equal angles `avc`, `avd` on one side of `va` are on one ray [Prop. 1.13 and sums of
 angles]: else one would be a part of the other. -/
 theorem same_ray : ∀ (v a c d : Point) (L C : Line),
@@ -26,8 +24,6 @@ theorem same_ray : ∀ (v a c d : Point) (L C : Line),
     have := degenerated_angle_onlyif v d c D (by euclid_finish)
     euclid_finish
 
-set_option systemE.saturateBudget 100000 in
-set_option maxHeartbeats 8000000 in
 /-- The figure of 11.32 in the plane of the base `pqrs`: on `qr`, in the angle at `q`
 beyond `pq`, the parallelogram `qtxr` equal to a given triangle [Prop. 1.44], `t` on `pq`
 produced and `x` on `sr`. -/
@@ -76,8 +72,7 @@ theorem fig32 : ∀ (p q r s c₁ c₂ c₃ : Point) (PQ SR PS QR C₁₂ C₂�
   euclid_finish
 
 
-set_option systemE.saturateBudget 100000 in
-set_option maxHeartbeats 64000000 in
+set_option maxHeartbeats 1000000 in
 /-- Parallelepipeds `abcd`-`efgh`, `pqrs`-`p'q'r's'` with the same height `t` are to one
 another as their bases. Euclid: to `qr` the parallelogram `qtxr` equal to `abcd` is
 applied [Prop. 1.45], and the solid on it, of the same height, completed; it is equal to

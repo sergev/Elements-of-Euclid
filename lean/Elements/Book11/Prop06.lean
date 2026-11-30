@@ -4,8 +4,6 @@ set_option systemE.smt false
 
 namespace Elements.Book11
 
-set_option systemE.saturateBudget 100000 in
-set_option maxHeartbeats 4000000 in
 /-- With `ab` at right angles to a plane `π`, and `d` in it: a straight line `de` of `π` at
 right angles to `db` and to `da`. For `de` drawn at right angles to `bd`, equal to `ab`,
 `ad` is equal to `be` [Prop. 1.4], and the angle `abe` to `eda` [Prop. 1.8]. -/
@@ -29,8 +27,6 @@ theorem cross_perp : ∀ (a b d : Space.Point) (BD : Space.Line) (π : Space.Pla
   euclid_apply proposition_1_8 b a e d e a AB AE BE DE AE AD
   exact ⟨e, by euclid_finish, by euclid_finish, by euclid_finish, by euclid_finish⟩
 
-set_option systemE.saturateBudget 100000 in
-set_option maxHeartbeats 4000000 in
 /-- If two straight lines `AB`, `CD` are at right angles to the same plane, at `b` and
 `d`, they are parallel: in one plane, and not meeting (Fitzpatrick's note). -/
 theorem proposition_6 : ∀ (a b c d : Space.Point) (AB CD : Space.Line)

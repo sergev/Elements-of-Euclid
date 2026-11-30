@@ -4,8 +4,6 @@ set_option systemE.smt false
 
 namespace Elements.Book11
 
-set_option systemE.saturateBudget 100000 in
-set_option maxHeartbeats 4000000 in
 /-- Planes `π`, `σ` to which the same straight line `ab` is at right angles are parallel.
 Euclid takes the common section [Prop. 11.3] and a point on it; a common point is
 enough. -/

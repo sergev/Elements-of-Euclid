@@ -17,8 +17,6 @@ theorem off_plane_of_right : ∀ (a c e f : Space.Point) (AB CD : Space.Line)
   euclid_apply on_line_of_right a e c f AB EF π
   euclid_finish
 
-set_option systemE.saturateBudget 100000 in
-set_option maxHeartbeats 2000000 in
 /-- Euclid's argument for 11.4: `ea`, `eb`, `ec`, `ed` equal, cut off on the two
 straight lines in the plane, and `geh` drawn through `e`, meeting `ad` at `g` and `cb`
 at `h`: `fe` is at right angles to `ge`. -/
@@ -76,8 +74,6 @@ theorem proposition_4_lemma : ∀ (a b c d e f g h : Space.Point)
   euclid_apply proposition_1_13 f g e h GH
   euclid_finish
 
-set_option systemE.saturateBudget 100000 in
-set_option maxHeartbeats 4000000 in
 /-- If a straight line `fe` is set up at right angles to two straight lines `AB`, `CD`
 cutting one another at `e`, at `e`, it is at right angles to the plane `π` through
 them. -/

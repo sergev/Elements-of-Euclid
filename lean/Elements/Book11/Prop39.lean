@@ -6,8 +6,6 @@ namespace Elements.Book11
 
 open Elements.Book5 Elements.Book6
 
-set_option systemE.saturateBudget 100000 in
-set_option maxHeartbeats 4000000 in
 /-- If there are two prisms of equal height, one on a parallelogram `abfe` as base and the
 other on a triangle `pqr`, and the parallelogram is double the triangle, the prisms are
 equal. The prisms are halves of the solids `abcd`-`efgh`, `pqrs`-`p'q'r's'` that Euclid

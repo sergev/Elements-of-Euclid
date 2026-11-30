@@ -6,8 +6,6 @@ namespace Elements.Book11
 
 open Elements.Book5 Elements.Book6
 
-set_option systemE.saturateBudget 100000 in
-set_option maxHeartbeats 4000000 in
 /-- The diagonals `ac`, `eg` of opposite faces are in one plane, the parallels `ae`, `cg`
 being in one [Props. 11.16, 11.9], and they are equal [Prop. 1.34]. -/
 theorem Parallelepiped.diag {a b c d e f g h : Space.Point}
@@ -47,8 +45,6 @@ theorem Parallelepiped.diag {a b c d e f g h : Space.Point}
   exact ⟨⟨ψ, by euclid_finish, by euclid_finish, by euclid_finish, by euclid_finish⟩,
     this.2.1, this.1⟩
 
-set_option systemE.saturateBudget 100000 in
-set_option maxHeartbeats 4000000 in
 /-- If a parallelepiped `abcd`-`efgh` is cut by the plane through the diagonals `ac`,
 `eg` of the opposite faces `abcd`, `efgh`, the solid is cut in half: into the prisms
 `abc`-`efg`, `adc`-`ehg`, which are equal (Def. 11.10), their triangles and

@@ -4,8 +4,6 @@ set_option systemE.smt false
 
 namespace Elements.Book11
 
-set_option systemE.saturateBudget 100000 in
-set_option maxHeartbeats 8000000 in
 /-- If two planes `σ`, `ρ` cutting one another are at right angles to a plane `π`, their
 common section `bd` is at right angles to `π`. -/
 theorem proposition_19 : ∀ (b d : Space.Point) (π σ ρ : Space.Plane),

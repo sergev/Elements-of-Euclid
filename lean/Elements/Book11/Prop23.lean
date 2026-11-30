@@ -6,8 +6,6 @@ namespace Elements.Book11
 
 open Elements.Book6
 
-set_option systemE.saturateBudget 100000 in
-set_option maxHeartbeats 16000000 in
 /-- In 11.23: of two isosceles triangles `bac`, `olm` on equal bases, the one with the
 lesser sides `ba` has the greater angle: `op` equal to `ba` cut off, `pq` is parallel to
 `lm` [Prop. 6.2], the triangles `olm`, `opq` equiangular [Prop. 1.29], so `lm ∶ lo ∷ pq ∶
@@ -50,8 +48,7 @@ theorem central_lt : ∀ (b a c o l m : Point) (BA BC OL OM : Line),
   euclid_apply Elements.Book1.proposition_25 b a c o p q BA AC BC OL PQ OM
   euclid_finish
 
-set_option systemE.saturateBudget 100000 in
-set_option maxHeartbeats 16000000 in
+set_option maxHeartbeats 1000000 in
 /-- In 11.23, when the centre of the circle about `lmn` falls beyond `lm`: with `def`,
 `ghk` together greater than `abc`, the angle `lnm` is less than two right angles less half
 of `def`, `ghk`. At `h` the angle `khm` equal to `def`, on the other side of `hk` from
@@ -130,8 +127,7 @@ theorem central_le : ∀ (b a c o l m : Point) (BA BC OL OM : Line),
   euclid_apply Elements.Book1.proposition_8 b a c o l m BA AC BC OL LM OM
   euclid_finish
 
-set_option systemE.saturateBudget 100000 in
-set_option maxHeartbeats 32000000 in
+set_option maxHeartbeats 1000000 in
 /-- In 11.23: `ab` is greater than `lo`, the radius of the circle about the triangle `lmn`
 made of `ac`, `df`, `gk`. Euclid's proof is for the centre `o` within the triangle: if
 `ab` were `lo` or less, the angles `abc`, `def`, `ghk` would be the angles `lom`, `mon`,
@@ -201,8 +197,6 @@ theorem radius_lt : ∀ (a b c d e f g h k l m n o : Point)
   euclid_apply Elements.Book1.proposition_32 l m n z LM MN NL
   euclid_finish
 
-set_option systemE.saturateBudget 100000 in
-set_option maxHeartbeats 8000000 in
 /-- The lemma after 11.23: of two straight lines `ab` greater than `lo`, to find `xb`, the
 square on which is that by which the square on `ab` exceeds the square on `lo`. On `ab` a
 semicircle, `ax` equal to `lo` inserted into it [Prop. 4.1]; the angle `axb` is right
@@ -226,8 +220,6 @@ theorem proposition_23_lemma : ∀ (a b l o : Point), a ≠ b ∧ l ≠ o ∧ |(
   euclid_apply Elements.Book1.proposition_47 x a b XA AB XB
   refine ⟨x, by euclid_finish, by euclid_finish⟩
 
-set_option systemE.saturateBudget 100000 in
-set_option maxHeartbeats 8000000 in
 /-- In 11.23: `r` set up at `o` at right angles to the plane, `or` the line of the lemma,
 is as far as `ab` from each point `p` on the circle [Prop. 1.47]. -/
 theorem apex_dist : ∀ (r o' p' : Space.Point) (π : Space.Plane) (o p a b x : Point)
@@ -254,8 +246,6 @@ theorem apex_dist : ∀ (r o' p' : Space.Point) (π : Space.Plane) (o p a b x : 
   rw [e₁, e₂] at h47
   nlinarith
 
-set_option systemE.saturateBudget 100000 in
-set_option maxHeartbeats 32000000 in
 /-- In 11.23: on the circle `lmn` of radius `lo` in a plane, `or` set up at right angles
 to it [Prop. 11.12], its square the excess of that on `ab` over that on `lo` [lemma]:
 `rl`, `rm`, `rn` equal to `ab` [Prop. 1.47], so the angles at `r` equal to those at `b`,
@@ -319,8 +309,7 @@ theorem proposition_23_space : ∀ (a b c d e f g h k l m n o x : Point)
   exact this ▸ hrσ
 
 
-set_option systemE.saturateBudget 100000 in
-set_option maxHeartbeats 32000000 in
+set_option maxHeartbeats 1000000 in
 /-- To construct a solid angle `r` from three plane angles `abc`, `def`, `ghk`, any two
 greater than the third, the three less than four right angles [Prop. 11.21]: the plane
 angles `lrm`, `mrn`, `nrl` of the solid angle are equal to them. -/

@@ -4,8 +4,6 @@ set_option systemE.smt false
 
 namespace Elements.Book11
 
-set_option systemE.saturateBudget 100000 in
-set_option maxHeartbeats 4000000 in
 /-- To set up a straight line `da` at right angles to a given plane `π` from a given point
 `a` in it. -/
 theorem proposition_12 : ∀ (a : Space.Point) (π : Space.Plane), a.onPlane π →

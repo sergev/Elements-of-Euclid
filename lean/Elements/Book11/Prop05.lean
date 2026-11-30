@@ -4,8 +4,6 @@ set_option systemE.smt false
 
 namespace Elements.Book11
 
-set_option systemE.saturateBudget 100000 in
-set_option maxHeartbeats 4000000 in
 /-- If a straight line `ab` is set up at right angles to three straight lines `bc`, `bd`,
 `be` cutting one another at `b`, at `b`, the three are in one plane: `bc` is in the plane
 `π` through `bd` and `be`. -/
