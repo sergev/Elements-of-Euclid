@@ -75,7 +75,7 @@ straight lines and planes.
 
 Not axioms, proved from these in `Lemmas.lean`: an area is not negative; a bounded
 figure on a straight line has no area (cut by the line, it is twice itself: tried, four
-lines); the same for a plane. So closed pieces that share a side add up, and nothing is
+lines). So closed pieces that share a side add up, and nothing is
 said of open figures.
 
 No axiom for the fourth proportional: `Area.fourth` (`Positive.fourth`) is a fact of the
@@ -135,11 +135,17 @@ Pyramids need no regions (12.3–12.9 are Book 11's volumes throughout):
 - 12.4's "cut again in the same way": `Space.mid a b` (chosen, 1.10 in space) and
   `prismsIn n a b c d`, the prisms of `n` cuts, by recursion on `n`.
 
-The upright prism on a triangle is Book 11's `prism` (`Upright.volume`, in `Solids.lean`):
-the plane through `a`, `b`, `f` cuts it into the pyramid `abcf` and the pyramid from `f`
-on the rectangle `abed`, which the plane through `a`, `e`, `f` cuts in two. That a
-straight line from `f` through a point of the prism meets the base or the rectangle is
-shown in the upright plane through `fc` and the point, as System E's plane.
+The upright prism on a triangle is Book 11's `prism` (`Upright.volume`, in `Solids.lean`).
+A pyramid is the part of space within its four planes: a point within them is on a
+straight line from the apex to the base (`ray_inside`, `in_pyramid`: the crossbar, twice,
+in the plane through the apex, an angle and the point), and the pyramid is in every
+convex solid that has its angles (`pyramid_sub`); so a convex solid with the angles of a
+pyramid, within its planes, has its volume (`tetra`, in `Pyramid.lean`). The prism is the
+part of space within five planes: the base and the parallel plane through `def`
+(`slab_eq`, from `Slice`), and the upright planes on the sides (`columnOver_inter`). The
+planes through `a`, `b`, `f` and `a`, `e`, `f` cut it (`volume_cut`) into three parts,
+each within the four planes of one of the pyramids `abcf`, `abef`, `adef`. 12.17's cells
+are compared with their pyramids by the same lemmas (`cell`).
 
 ## Polygons of any number of sides
 

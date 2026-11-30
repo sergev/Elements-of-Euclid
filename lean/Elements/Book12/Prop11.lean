@@ -86,6 +86,24 @@ theorem proposition_11_less (C₁ : Cone t o π o' α) (C₂ : Cone t₁ o₁ ρ
 
 end
 
+section
+variable {t o t₁ o₁ : Space.Point} {π ρ : Space.Plane} {o' p' : Point} {α β : Circle}
+
+/-- A cone is a magnitude. -/
+theorem cone_pos (C : Cone t o π o' α) : 0 < size (cone t π α) := by
+  obtain ⟨u, ou⟩ := exists_lift π (stages C.1 0).v
+  obtain ⟨hp, -⟩ := pyramids_as_circles C C rfl 0 ou ou
+  exact lt_trans hp (cone_stage C 0 u ou)
+
+/-- Cones are as the cylinders of the same bases and heights, their triples
+[Props. 12.10, 5.15]. -/
+theorem cones_as_cylinders (C₁ : Cone t o π o' α) (C₂ : Cone t₁ o₁ ρ p' β) :
+    cone t π α ∶ cone t₁ ρ β ∷ cylinder t o π α ∶ cylinder t₁ o₁ ρ β :=
+  Proportional.of_mul 3 (cone_pos C₁) (cone_pos C₂) (proposition_10 t o π o' α C₁)
+    (proposition_10 t₁ o₁ ρ p' β C₂)
+
+end
+
 /--
 Cones and cylinders having the same height are to one another as their bases. The cones
 have the apexes `t`, `t₁` and the cylinders the axes `to`, `t₁o₁`, on the circles `α`,
@@ -115,8 +133,6 @@ theorem proposition_11 : ∀ (t o t₁ o₁ : Space.Point) (π ρ : Space.Plane)
     reductio hc₁ hc₂ ⟨S, hα, hβ, hc₁, S.2, hS⟩ (fun S r => proposition_11_less C₁ C₂ hh S r)
       (fun T r => proposition_11_less C₂ C₁ hh.symm T r) (fun _ _ r r' => r.inv.trans r')
       (fun _ r e => Proportional.of_size r rfl rfl rfl e)
-  refine ⟨cones, cones.trans (Proportional.of_mul 3 hc₁ hc₂ ?_ ?_)⟩
-  · exact proposition_10 t o π o' α C₁
-  · exact proposition_10 t₁ o₁ ρ p' β C₂
+  exact ⟨cones, cones.trans (cones_as_cylinders C₁ C₂)⟩
 
 end Elements.Book12

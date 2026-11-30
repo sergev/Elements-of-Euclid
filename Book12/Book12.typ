@@ -31,6 +31,12 @@
 #include "Prop08.typ"
 #include "Prop09.typ"
 
+#lean-proof("/lean/Elements/Book12/Above.lean", title: [Perpendiculars and distances, for the Lean proofs])
+
+#lean-proof("/lean/Elements/Book12/Pyramid.lean", title: [Pyramids within their planes, for the Lean proofs])
+
+#lean-proof("/lean/Elements/Book12/Slice.lean", title: [Parallel planes of upright solids, for the Lean proofs])
+
 #lean-proof("/lean/Elements/Book12/Solids.lean", title: [Cones and cylinders, for the Lean proofs])
 
 #if with-lean { pagebreak() }
@@ -42,6 +48,8 @@
 #include "Prop14.typ"
 #include "Prop15.typ"
 #include "Prop16.typ"
+
+#lean-proof("/lean/Elements/Book12/Section.lean", title: [Plane sections of a sphere, for the Lean proofs])
 
 #lean-proof("/lean/Elements/Book12/Globe.lean", title: [The polyhedron in the sphere, for the Lean proofs])
 

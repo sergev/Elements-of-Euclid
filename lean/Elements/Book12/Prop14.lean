@@ -7,19 +7,6 @@ open Elements.Book5 Elements.Book6 Elements.Book11
 section
 variable {t o t₁ o₁ : Space.Point} {π ρ : Space.Plane} {o' p' : Point} {α β : Circle}
 
-/-- A cone is a magnitude. -/
-theorem cone_pos (C : Cone t o π o' α) : 0 < size (cone t π α) := by
-  obtain ⟨u, ou⟩ := exists_lift π (stages C.1 0).v
-  obtain ⟨hp, -⟩ := pyramids_as_circles C C rfl 0 ou ou
-  exact lt_trans hp (cone_stage C 0 u ou)
-
-/-- Cones are as the cylinders of the same bases and heights, their triples
-[Props. 12.10, 5.15]. -/
-theorem cones_as_cylinders (C₁ : Cone t o π o' α) (C₂ : Cone t₁ o₁ ρ p' β) :
-    cone t π α ∶ cone t₁ ρ β ∷ cylinder t o π α ∶ cylinder t₁ o₁ ρ β :=
-  Proportional.of_mul 3 (cone_pos C₁) (cone_pos C₂) (proposition_10 t o π o' α C₁)
-    (proposition_10 t₁ o₁ ρ p' β C₂)
-
 /-- Cylinders with the same axis on circles about the same centre with equal radii are
 the same. -/
 theorem cylinder_congr (C₁ : Cone t o π o' α) (C₂ : Cone t o π p' β) {e f : Point}

@@ -210,8 +210,6 @@ theorem proposition_12 : ∀ (t o t₁ o₁ : Space.Point) (π ρ : Space.Plane)
       (fun _ _ r r' => cubed_congr (cubed_inv r) r')
       (fun S r e => cubed_congr r (Proportional.of_size (Proportional.refl hc₁ (Contrived.pos S))
         rfl rfl rfl e))
-  refine ⟨cones, cubed_congr cones (Proportional.of_mul 3 hc₁ hc₂ ?_ ?_)⟩
-  · exact proposition_10 t o π o' α C₁
-  · exact proposition_10 t₁ o₁ ρ p' β C₂
+  exact ⟨cones, cubed_congr cones (cones_as_cylinders C₁ C₂)⟩
 
 end Elements.Book12
