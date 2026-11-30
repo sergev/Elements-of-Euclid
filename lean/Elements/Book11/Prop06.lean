@@ -6,67 +6,50 @@ namespace Elements.Book11
 
 set_option systemE.saturateBudget 100000 in
 set_option maxHeartbeats 4000000 in
+/-- With `ab` at right angles to a plane `π`, and `d` in it: a straight line `de` of `π` at
+right angles to `db` and to `da`. For `de` drawn at right angles to `bd`, equal to `ab`,
+`ad` is equal to `be` [Prop. 1.4], and the angle `abe` to `eda` [Prop. 1.8]. -/
+theorem cross_perp : ∀ (a b d : Space.Point) (BD : Space.Line) (π : Space.Plane),
+    RightToPlane a b π ∧ d.onPlane π ∧ d ≠ b ∧ b.onLine BD ∧ d.onLine BD →
+    ∃ e : Space.Point, e.onPlane π ∧ ¬ e.onLine BD ∧ Space.angle e d b = ∟ ∧
+      Space.angle e d a = ∟ := by
+  rintro a b d BD π ⟨⟨hb, ha, hR⟩, hd, hdb, hbBD, hdBD⟩
+  have h₁ := hR d hd hdb
+  obtain ⟨e₀, he₀, he₀BD, h₀⟩ := proposition_1_11 d BD π (by euclid_finish)
+  have := h₀ b (by euclid_finish) (by euclid_finish)
+  euclid_apply Space.line_from_points d e₀ as DE
+  obtain ⟨e, heDE, hed, -, hde⟩ := lay_space d e₀ a b DE (by euclid_finish)
+  euclid_apply right_on_line b d e₀ e DE
+  have h₂ := hR e (by euclid_finish) (by euclid_finish)
+  euclid_apply Space.line_from_points a b as AB
+  euclid_apply Space.line_from_points a d as AD
+  euclid_apply Space.line_from_points a e as AE
+  euclid_apply Space.line_from_points b e as BE
+  euclid_apply proposition_1_4 b a d d e b AB AD BD DE BE BD
+  euclid_apply proposition_1_8 b a e d e a AB AE BE DE AE AD
+  exact ⟨e, by euclid_finish, by euclid_finish, by euclid_finish, by euclid_finish⟩
+
+set_option systemE.saturateBudget 100000 in
+set_option maxHeartbeats 4000000 in
 /-- If two straight lines `AB`, `CD` are at right angles to the same plane, at `b` and
 `d`, they are parallel: in one plane, and not meeting (Fitzpatrick's note). -/
 theorem proposition_6 : ∀ (a b c d : Space.Point) (AB CD : Space.Line)
     (π : Space.Plane),
     RightToPlane a b π ∧ RightToPlane c d π ∧ b ≠ d ∧ a.onLine AB ∧ b.onLine AB ∧
     c.onLine CD ∧ d.onLine CD → Parallel AB CD := by
-  euclid_intros
-  -- `de` drawn in the plane at right angles to `bd`, equal to `ab`
-  euclid_apply Space.line_from_points b d as BD
-  obtain ⟨σ, haσ, hbσ, hdσ⟩ := Space.plane_from_points a b d
-  euclid_apply Space.pull_point a σ as a₁
-  euclid_apply Space.pull_point b σ as b₁
-  euclid_apply Space.pull_point b π as b'
-  euclid_apply Space.pull_point d π as d'
-  euclid_apply Space.pull_line BD π as BD'
-  euclid_apply extend_point BD' b' d' as z'
-  euclid_apply Elements.Book1.proposition_11 b' z' d' BD' as f'
-  euclid_apply line_from_points d' f' as DF'
-  euclid_apply Elements.Book6.lay_on_ray d' f' a₁ b₁ DF' as e'
-  euclid_apply Space.push_point e' π as e
-  -- the angles `abd`, `abe`, `cdb`, `cde` are right [Def. 11.3]
-  have h₁ : Space.angle a b d = ∟ :=
-    ‹∀ x : Space.Point, x.onPlane π → x ≠ b → Space.angle a b x = ∟› d
-      (by euclid_finish) (by euclid_finish)
-  have h₂ : Space.angle a b e = ∟ :=
-    ‹∀ x : Space.Point, x.onPlane π → x ≠ b → Space.angle a b x = ∟› e
-      (by euclid_finish) (by euclid_finish)
-  have h₃ : Space.angle c d b = ∟ :=
-    ‹∀ x : Space.Point, x.onPlane π → x ≠ d → Space.angle c d x = ∟› b
-      (by euclid_finish) (by euclid_finish)
-  have h₄ : Space.angle c d e = ∟ :=
-    ‹∀ x : Space.Point, x.onPlane π → x ≠ d → Space.angle c d x = ∟› e
-      (by euclid_finish) (by euclid_finish)
-  -- `ad` equal to `be` [Prop. 1.4]
-  euclid_apply Space.line_from_points a d as AD
-  euclid_apply Space.line_from_points a e as AE
-  euclid_apply Space.line_from_points b e as BE
-  euclid_apply Space.line_from_points d e as DE
-  euclid_apply proposition_1_4 b a d d e b AB AD BD DE BE BD
-  -- the angle `abe` equal to `eda` [Prop. 1.8]: `ed` at right angles to `da`
-  euclid_apply proposition_1_8 b a e d e a AB AE BE DE AE AD
+  rintro a b c d AB CD π ⟨⟨hb, ha, hR⟩, ⟨hd, hc, hR'⟩, hbd, haAB, hbAB, hcCD, hdCD⟩
+  -- `de` in the plane at right angles to `bd` and to `da`
+  obtain ⟨BD, hbBD, hdBD⟩ := Space.line_from_points b d hbd
+  obtain ⟨e, heπ, heBD, h₁, h₂⟩ := cross_perp a b d BD π
+    ⟨⟨hb, ha, hR⟩, hd, hbd.symm, hbBD, hdBD⟩
+  -- the angles `abd`, `cdb`, `cde` are right [Def. 11.3]
+  have h₃ := hR d hd hbd.symm
+  have h₄ := hR' b hb hbd
+  have h₅ := hR' e heπ fun h => heBD (h ▸ hdBD)
   -- `bd`, `da`, `dc` in one plane [Prop. 11.5], with `ab` [Prop. 11.2]
   obtain ⟨τ, hBD, hcτ⟩ := Space.plane_from_line BD c
   euclid_apply proposition_5 e d a b c BD CD τ
-  refine ⟨τ, by euclid_finish, by euclid_finish, fun p hpAB hpCD => ?_⟩
   -- the angles `abd`, `bdc` make two right angles: `AB`, `CD` do not meet [Prop. 1.28]
-  euclid_apply Space.pull_point a τ as a'
-  euclid_apply Space.pull_point b τ as b'
-  euclid_apply Space.pull_point d τ as d'
-  euclid_apply Space.pull_point p τ as p'
-  euclid_apply Space.pull_line AB τ as AB'
-  euclid_apply Space.pull_line CD τ as CD'
-  euclid_apply Space.pull_line BD τ as BD'
-  euclid_apply point_on_line_same_side BD' CD' a' as c'
-  euclid_apply Space.push_point c' τ as c₂
-  euclid_apply right_on_line b d c c₂ CD
-  euclid_apply extend_point AB' a' b' as x'
-  euclid_apply extend_point CD' c' d' as y'
-  euclid_apply extend_point BD' d' b' as z'
-  euclid_apply extend_point BD' b' d' as w'
-  euclid_apply Elements.Book1.proposition_28 x' a' y' c' z' w' b' d' AB' CD' BD'
-  euclid_finish
+  exact parallel_of_right a b c d AB CD BD τ (by euclid_finish)
 
 end Elements.Book11

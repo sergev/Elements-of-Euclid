@@ -25,10 +25,7 @@ theorem proposition_12 : ∀ (a : Space.Point) (π : Space.Plane), a.onPlane π 
     intro h
     exact hac (by euclid_finish)
   obtain ⟨AD, hADσ, haAD, hpar⟩ := proposition_1_31 a BC σ ⟨hBC, haσ, haBC⟩
-  euclid_apply Space.pull_point a σ as a'
-  euclid_apply Space.pull_line AD σ as AD'
-  euclid_apply exists_distincts_points_on_line AD' a' as d'
-  euclid_apply Space.push_point d' σ as d
+  obtain ⟨d, hd, hda⟩ := exists_point_ne AD a
   have hp : Parallel BC AD := ⟨σ, hBC, hADσ, hpar⟩
   exact ⟨d, proposition_8 b c d a BC AD π (by euclid_finish)⟩
 

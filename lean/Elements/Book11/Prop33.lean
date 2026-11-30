@@ -78,41 +78,6 @@ theorem same_point : ∀ (e e' a b d : Space.Point) (AB : Space.Line) (π : Spac
     hb, hd⟩
   exact hnπ (this ▸ nσ)
 
-/-- On a straight line of space, beyond `y` from `x`, a point [Post. 2]. -/
-theorem extend_space : ∀ (x y : Space.Point) (L : Space.Line),
-    x.onLine L ∧ y.onLine L ∧ x ≠ y → ∃ z : Space.Point, z.onLine L ∧
-      Space.between x y z := by
-  rintro x y L ⟨hx, hy, hxy⟩
-  obtain ⟨ψ, hL, -⟩ := Space.plane_from_line L x
-  obtain ⟨x₀, ox⟩ := Space.pull_point x ψ (by euclid_finish)
-  obtain ⟨y₀, oy⟩ := Space.pull_point y ψ (by euclid_finish)
-  obtain ⟨L₀, oL⟩ := Space.pull_line L ψ hL
-  obtain ⟨z₀, hz₀, hb⟩ := extend_point L₀ x₀ y₀ (by euclid_finish)
-  obtain ⟨z, oz⟩ := Space.push_point z₀ ψ
-  exact ⟨z, by euclid_finish, Space.over_between ψ _ _ _ _ _ _ ⟨ox, oy, oz, hb⟩⟩
-
-/-- On the ray from `x` through `l`, `xy` equal to `c₀c₁` [Prop. 1.3]. -/
-theorem lay_space : ∀ (x l c₀ c₁ : Space.Point) (L : Space.Line),
-    x.onLine L ∧ l.onLine L ∧ x ≠ l ∧ c₀ ≠ c₁ →
-    ∃ y : Space.Point, y.onLine L ∧ y ≠ x ∧ ¬ Space.between y x l ∧
-      Space.dist x y = Space.dist c₀ c₁ := by
-  rintro x l c₀ c₁ L ⟨hx, hl, hxl, hc⟩
-  obtain ⟨ψ, hL, -⟩ := Space.plane_from_line L x
-  obtain ⟨χ, h₀, h₁, -⟩ := Space.plane_from_points c₀ c₁ c₀
-  obtain ⟨x₀, ox⟩ := Space.pull_point x ψ (by euclid_finish)
-  obtain ⟨l₀, ol⟩ := Space.pull_point l ψ (by euclid_finish)
-  obtain ⟨L₀, oL⟩ := Space.pull_line L ψ hL
-  obtain ⟨d₀, od⟩ := Space.pull_point c₀ χ h₀
-  obtain ⟨d₁, od'⟩ := Space.pull_point c₁ χ h₁
-  obtain ⟨y₀, hy₀, hyx, hb, hd⟩ := Elements.Book6.lay_on_ray x₀ l₀ d₀ d₁ L₀
-    ⟨by euclid_finish, by euclid_finish⟩
-  obtain ⟨y, oy⟩ := Space.push_point y₀ ψ
-  refine ⟨y, by euclid_finish, by euclid_finish, fun h => hb
-    (Space.over_between' ψ _ _ _ _ _ _
-    ⟨oy, ox, ol, h⟩), ?_⟩
-  rw [Space.over_dist ψ x₀ y₀ x y ⟨ox, oy⟩, Space.over_dist χ d₀ d₁ c₀ c₁ ⟨od, od'⟩]
-  exact hd
-
 set_option systemE.saturateBudget 100000 in
 set_option maxHeartbeats 4000000 in
 /-- At a point `k` of a plane, a straight line at right angles to it on the side of `e`
@@ -423,47 +388,6 @@ theorem corner_ratio : ∀ (a b c d e f g h k c' f' g' h' : Space.Point)
         _ _ _ oa oe od]
       euclid_finish
   exact Proportional.trans h₅ h₃
-
-/-- On a straight line of space, beyond `y` from `x`, `yz` equal to `c₀c₁` [Prop. 1.3]. -/
-theorem beyond_space : ∀ (x y c₀ c₁ : Space.Point) (L : Space.Line),
-    x.onLine L ∧ y.onLine L ∧ x ≠ y ∧ c₀ ≠ c₁ →
-    ∃ z : Space.Point, z.onLine L ∧ Space.between x y z ∧
-      Space.dist y z = Space.dist c₀ c₁ := by
-  rintro x y c₀ c₁ L ⟨hx, hy, hxy, hc⟩
-  obtain ⟨ψ, hL, -⟩ := Space.plane_from_line L x
-  obtain ⟨χ, h₀, h₁, -⟩ := Space.plane_from_points c₀ c₁ c₀
-  obtain ⟨x₀, ox⟩ := Space.pull_point x ψ (by euclid_finish)
-  obtain ⟨y₀, oy⟩ := Space.pull_point y ψ (by euclid_finish)
-  obtain ⟨L₀, oL⟩ := Space.pull_line L ψ hL
-  obtain ⟨d₀, od⟩ := Space.pull_point c₀ χ h₀
-  obtain ⟨d₁, od'⟩ := Space.pull_point c₁ χ h₁
-  obtain ⟨z₀, hz₀, hb, hd⟩ := Elements.Book6.lay_beyond x₀ y₀ d₀ d₁ L₀
-    ⟨by euclid_finish, by euclid_finish⟩
-  obtain ⟨z, oz⟩ := Space.push_point z₀ ψ
-  refine ⟨z, by euclid_finish, Space.over_between ψ _ _ _ _ _ _ ⟨ox, oy, oz, hb⟩, ?_⟩
-  rw [Space.over_dist ψ y₀ z₀ y z ⟨oy, oz⟩, Space.over_dist χ d₀ d₁ c₀ c₁ ⟨od, od'⟩]
-  exact hd
-
-/-- Vertical angles are equal [Prop. 1.15], in space. -/
-theorem vertical_space : ∀ (a b k d l : Space.Point) (AB AD : Space.Line),
-    a.onLine AB ∧ b.onLine AB ∧ k.onLine AB ∧ a.onLine AD ∧ d.onLine AD ∧ l.onLine AD ∧
-    Space.between b a k ∧ Space.between d a l ∧ ¬ d.onLine AB →
-    Space.angle l a k = Space.angle d a b := by
-  rintro a b k d l AB AD ⟨ha, hb, hk, ha', hd, hl, hbk, hdl, hdAB⟩
-  have hab := (Space.between_symm _ _ _ hbk).2.1
-  have hak := (Space.between_symm _ _ _ hbk).2.2.2.1
-  have had := (Space.between_symm _ _ _ hdl).2.1
-  have hal := (Space.between_symm _ _ _ hdl).2.2.2.1
-  have hbAD : ¬ b.onLine AD := fun h => hdAB (by
-    have : AD = AB := Space.line_unique a b AD AB ⟨hab.symm, ha', h, ha, hb⟩
-    exact this ▸ hd)
-  have hlAB : ¬ l.onLine AB := fun h => hdAB (by
-    have : AD = AB := Space.line_unique a l AD AB ⟨hal, ha', hl, ha, h⟩
-    exact this ▸ hd)
-  have h₁ := proposition_1_13 b d a l AD ⟨hd, hl, hdl, hbAD⟩
-  have h₂ := proposition_1_13 l b a k AB ⟨hb, hk, hbk, hlAB⟩
-  have := Space.angle_symm b a l ⟨hab, hal.symm⟩
-  linarith
 
 set_option systemE.saturateBudget 100000 in
 set_option maxHeartbeats 32000000 in

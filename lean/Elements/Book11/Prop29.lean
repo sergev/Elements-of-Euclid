@@ -243,18 +243,6 @@ theorem pgram_space : ∀ (q r q' r' : Space.Point) (L M Q R : Space.Line)
     Space.over_between ψ _ _ _ _ _ _ ⟨or, ok, oq', h₂⟩⟩
 
 
-/-- A common point of two planes through a straight line `L` is on `L`. -/
-theorem on_line_of_planes : ∀ (p c : Space.Point) (L : Space.Line) (π σ : Space.Plane),
-    L.inPlane π ∧ L.inPlane σ ∧ c.onPlane π ∧ ¬ c.onPlane σ ∧ p.onPlane π ∧ p.onPlane σ →
-    p.onLine L := by
-  rintro p c L π σ ⟨hLπ, hLσ, hc, hcσ, hpπ, hpσ⟩
-  by_contra hp
-  obtain ⟨l₁, hl₁, -⟩ := exists_point_ne L c
-  obtain ⟨l₂, hl₂, hl⟩ := exists_point_ne L l₁
-  have := Space.plane_unique l₁ l₂ p L π σ ⟨hl.symm, hl₁, hl₂, hp, by euclid_finish,
-    by euclid_finish, hpπ, by euclid_finish, by euclid_finish, hpσ⟩
-  exact hcσ (this ▸ hc)
-
 set_option systemE.saturateBudget 100000 in
 set_option maxHeartbeats 4000000 in
 /-- Parallels `N₁`, `N₂`, `N₃` from `L` to `M`, in a plane `ψ`, keep the order of their

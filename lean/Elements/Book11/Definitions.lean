@@ -34,6 +34,10 @@ def Parallel (L M : Space.Line) : Prop :=
   ∃ π : Space.Plane, L.inPlane π ∧ M.inPlane π ∧
     ∀ p : Space.Point, p.onLine L → ¬ p.onLine M
 
+/-- Straight lines that do not meet. -/
+@[simp] abbrev Apart (L M : Space.Line) : Prop :=
+  ∀ p : Space.Point, p.onLine L → ¬ p.onLine M
+
 /-- Def. 11.11, for three plane angles: the solid angle at `a` contained by the angles
 `bac`, `cad`, `dab`, the straight lines `ab`, `ac`, `ad` not in one plane. -/
 def SolidAngle (a b c d : Space.Point) : Prop :=
@@ -64,6 +68,14 @@ def IsPgram (a b c d : Space.Point) : Prop :=
   ∃ AB DC AD BC : Space.Line, a.onLine AB ∧ b.onLine AB ∧ d.onLine DC ∧ c.onLine DC ∧
     a.onLine AD ∧ d.onLine AD ∧ b.onLine BC ∧ c.onLine BC ∧ Parallel AB DC ∧
       Parallel AD BC
+
+/-- A parallelogram `abcd` in a plane `π`, with the straight lines of its sides: what
+Prop. 1.34 asks. -/
+@[simp] abbrev PgramIn (a b c d : Space.Point) (AB DC AD BC : Space.Line)
+    (π : Space.Plane) : Prop :=
+  a.onLine AB ∧ b.onLine AB ∧ d.onLine DC ∧ c.onLine DC ∧ a.onLine AD ∧ d.onLine AD ∧
+  b.onLine BC ∧ c.onLine BC ∧ a ≠ b ∧ a ≠ d ∧ AB.inPlane π ∧ DC.inPlane π ∧
+  AD.inPlane π ∧ BC.inPlane π ∧ Apart AB DC ∧ Apart AD BC
 
 /-- A solid contained by parallel planes (11.24), the parallelepiped `abcd`-`efgh`: the
 base `abcd` on `π₁`, and `e`, `f`, `g`, `h` over `a`, `b`, `c`, `d` on `π₂`; the faces

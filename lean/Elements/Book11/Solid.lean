@@ -1,0 +1,111 @@
+import Elements.Book11.Prop16
+
+/-
+The parallelepiped as an object: its relabelings, and the parallelograms of its faces.
+-/
+
+set_option systemE.smt false
+
+namespace Elements.Book11
+
+open Elements.Book5 Elements.Book6
+
+/-- The parallelepiped turned over onto its face `abfe`. -/
+theorem Parallelepiped.turn₁ {a b c d e f g h : Space.Point}
+    {π₁ π₂ σ₁ σ₂ τ₁ τ₂ : Space.Plane}
+      (P : Parallelepiped a b c d e f g h π₁ π₂ σ₁ σ₂ τ₁ τ₂) :
+    Parallelepiped a b f e d c g h σ₁ σ₂ π₁ π₂ τ₁ τ₂ := by
+  obtain ⟨hπ, hσ, hτ, a₁, b₁, c₁, d₁, e₂, f₂, g₂, h₂, aσ, bσ, fσ, eσ, dσ, cσ, gσ, hσ',
+    aτ, dτ, hτ', eτ, bτ, cτ, gτ, fτ⟩ := P
+  exact ⟨hσ, hπ, hτ, aσ, bσ, fσ, eσ, dσ, cσ, gσ, hσ', a₁, b₁, c₁, d₁, e₂, f₂, g₂, h₂,
+    aτ, eτ, hτ', dτ, bτ, fτ, gτ, cτ⟩
+
+/-- The parallelepiped turned onto its face `adhe`. -/
+theorem Parallelepiped.turn₂ {a b c d e f g h : Space.Point}
+    {π₁ π₂ σ₁ σ₂ τ₁ τ₂ : Space.Plane}
+      (P : Parallelepiped a b c d e f g h π₁ π₂ σ₁ σ₂ τ₁ τ₂) :
+    Parallelepiped a d c b e h g f π₁ π₂ τ₁ τ₂ σ₁ σ₂ := by
+  obtain ⟨hπ, hσ, hτ, a₁, b₁, c₁, d₁, e₂, f₂, g₂, h₂, aσ, bσ, fσ, eσ, dσ, cσ, gσ, hσ',
+    aτ, dτ, hτ', eτ, bτ, cτ, gτ, fτ⟩ := P
+  exact ⟨hπ, hτ, hσ, a₁, d₁, c₁, b₁, e₂, h₂, g₂, f₂, aτ, dτ, hτ', eτ, bτ, cτ, gτ, fτ,
+    aσ, bσ, fσ, eσ, dσ, cσ, gσ, hσ'⟩
+
+/-- The parallelepiped turned upside down, on its face `efgh`. -/
+theorem Parallelepiped.flip {a b c d e f g h : Space.Point}
+    {π₁ π₂ σ₁ σ₂ τ₁ τ₂ : Space.Plane}
+      (P : Parallelepiped a b c d e f g h π₁ π₂ σ₁ σ₂ τ₁ τ₂) :
+    Parallelepiped e f g h a b c d π₂ π₁ σ₁ σ₂ τ₁ τ₂ := by
+  obtain ⟨hπ, hσ, hτ, a₁, b₁, c₁, d₁, e₂, f₂, g₂, h₂, aσ, bσ, fσ, eσ, dσ, cσ, gσ, hσ',
+    aτ, dτ, hτ', eτ, bτ, cτ, gτ, fτ⟩ := P
+  exact ⟨fun p h₁ h₂ => hπ p h₂ h₁, hσ, hτ, e₂, f₂, g₂, h₂, a₁, b₁, c₁, d₁,
+    eσ, fσ, bσ, aσ,
+    hσ', gσ, cσ, dσ, eτ, hτ', dτ, aτ, fτ, gτ, cτ, bτ⟩
+
+/-- The parallelepiped seen from its corner `b`. -/
+theorem Parallelepiped.mirror {a b c d e f g h : Space.Point}
+    {π₁ π₂ σ₁ σ₂ τ₁ τ₂ : Space.Plane}
+      (P : Parallelepiped a b c d e f g h π₁ π₂ σ₁ σ₂ τ₁ τ₂) :
+    Parallelepiped b a d c f e h g π₁ π₂ σ₁ σ₂ τ₂ τ₁ := by
+  obtain ⟨hπ, hσ, hτ, a₁, b₁, c₁, d₁, e₂, f₂, g₂, h₂, aσ, bσ, fσ, eσ, dσ, cσ, gσ, hσ',
+    aτ, dτ, hτ', eτ, bτ, cτ, gτ, fτ⟩ := P
+  exact ⟨hπ, hσ, fun p h₁ h₂ => hτ p h₂ h₁, b₁, a₁, d₁, c₁, f₂, e₂, h₂, g₂,
+    bσ, aσ, eσ, fσ,
+    cσ, dσ, hσ', gσ, bτ, cτ, gτ, fτ, aτ, dτ, hτ', eτ⟩
+
+/-- The edge `ab` of a parallelepiped: `a`, `b` are on the parallel planes `τ₁`, `τ₂`. -/
+theorem Parallelepiped.ne_ab {a b c d e f g h : Space.Point}
+    {π₁ π₂ σ₁ σ₂ τ₁ τ₂ : Space.Plane}
+    (P : Parallelepiped a b c d e f g h π₁ π₂ σ₁ σ₂ τ₁ τ₂) : a ≠ b := by
+  obtain ⟨-, -, hτ, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, aτ, -, -, -, bτ, -, -,
+    -⟩ := P
+  exact fun h' => hτ a aτ (h' ▸ bτ)
+
+set_option systemE.saturateBudget 100000 in
+set_option maxHeartbeats 4000000 in
+/-- The face `abcd` is a parallelogram in `π₁`: its sides are the common sections of `π₁`
+with parallel planes [Prop. 11.16]. -/
+theorem Parallelepiped.base_lines {a b c d e f g h : Space.Point}
+    {π₁ π₂ σ₁ σ₂ τ₁ τ₂ : Space.Plane}
+    (P : Parallelepiped a b c d e f g h π₁ π₂ σ₁ σ₂ τ₁ τ₂) :
+    ∃ AB DC AD BC : Space.Line, PgramIn a b c d AB DC AD BC π₁ := by
+  obtain ⟨hπ, hσ, hτ, a₁, b₁, c₁, d₁, e₂, f₂, g₂, h₂, aσ, bσ, fσ, eσ, dσ, cσ, gσ, hσ',
+    aτ, dτ, hτ', eτ, bτ, cτ, gτ, fτ⟩ := P
+  have hab : a ≠ b := fun h' => hτ a aτ (h' ▸ bτ)
+  have hdc : d ≠ c := fun h' => hτ d dτ (h' ▸ cτ)
+  have had : a ≠ d := fun h' => hσ a aσ (h' ▸ dσ)
+  have hbc : b ≠ c := fun h' => hσ b bσ (h' ▸ cσ)
+  obtain ⟨AB, hA, hB⟩ := Space.line_from_points a b hab
+  obtain ⟨DC, hD, hC⟩ := Space.line_from_points d c hdc
+  obtain ⟨AD, hA', hD'⟩ := Space.line_from_points a d had
+  obtain ⟨BC, hB', hC'⟩ := Space.line_from_points b c hbc
+  have i₁ := Space.line_in_plane a b AB π₁ ⟨hab, hA, hB, a₁, b₁⟩
+  have i₂ := Space.line_in_plane d c DC π₁ ⟨hdc, hD, hC, d₁, c₁⟩
+  have i₃ := Space.line_in_plane a d AD π₁ ⟨had, hA', hD', a₁, d₁⟩
+  have i₄ := Space.line_in_plane b c BC π₁ ⟨hbc, hB', hC', b₁, c₁⟩
+  obtain ⟨_, _, _, p₁⟩ := proposition_16 AB DC σ₁ σ₂ π₁ ⟨hσ,
+    Space.line_in_plane a b AB σ₁ ⟨hab, hA, hB, aσ, bσ⟩, i₁,
+    Space.line_in_plane d c DC σ₂ ⟨hdc, hD, hC, dσ, cσ⟩, i₂⟩
+  obtain ⟨_, _, _, p₂⟩ := proposition_16 AD BC τ₁ τ₂ π₁ ⟨hτ,
+    Space.line_in_plane a d AD τ₁ ⟨had, hA', hD', aτ, dτ⟩, i₃,
+    Space.line_in_plane b c BC τ₂ ⟨hbc, hB', hC', bτ, cτ⟩, i₄⟩
+  exact ⟨AB, DC, AD, BC, hA, hB, hD, hC, hA', hD', hB', hC', hab, had, i₁, i₂, i₃, i₄,
+    p₁, p₂⟩
+
+/-- The face `abcd` has its opposite sides equal [Props. 11.16, 1.34]. -/
+theorem Parallelepiped.face {a b c d e f g h : Space.Point}
+    {π₁ π₂ σ₁ σ₂ τ₁ τ₂ : Space.Plane}
+    (P : Parallelepiped a b c d e f g h π₁ π₂ σ₁ σ₂ τ₁ τ₂) :
+    Space.dist a b = Space.dist d c ∧ Space.dist a d = Space.dist b c :=
+  let ⟨_, _, _, _, G⟩ := P.base_lines
+  let ⟨h₁, h₂, _⟩ := proposition_1_34 _ _ _ _ _ _ _ _ _ G
+  ⟨h₁, h₂⟩
+
+/-- The diagonal `ac` cuts the face `abcd` in half [Prop. 1.34]. -/
+theorem Parallelepiped.base_half {a b c d e f g h : Space.Point}
+    {π₁ π₂ σ₁ σ₂ τ₁ τ₂ : Space.Plane}
+    (P : Parallelepiped a b c d e f g h π₁ π₂ σ₁ σ₂ τ₁ τ₂) :
+    Space.area a c d = Space.area a b c :=
+  let ⟨_, _, _, _, G⟩ := P.base_lines
+  (proposition_1_34 _ _ _ _ _ _ _ _ _ G).2.2.symm
+
+end Elements.Book11

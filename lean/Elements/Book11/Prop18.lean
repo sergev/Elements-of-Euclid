@@ -6,32 +6,6 @@ namespace Elements.Book11
 
 set_option systemE.saturateBudget 100000 in
 set_option maxHeartbeats 4000000 in
-/-- In a plane, two straight lines `ba`, `bg` at right angles to the same straight line
-`L` at the same point `b` are one straight line. -/
-theorem on_line_of_right : ∀ (a b g z : Space.Point) (AB L : Space.Line)
-    (σ : Space.Plane),
-    AB.inPlane σ ∧ L.inPlane σ ∧ g.onPlane σ ∧ a.onLine AB ∧ b.onLine AB ∧ b.onLine L ∧
-    z.onLine L ∧ z ≠ b ∧ a ≠ b ∧ g ≠ b ∧ Space.angle a b z = ∟ ∧
-    Space.angle g b z = ∟ → g.onLine AB := by
-  euclid_intros
-  euclid_apply Space.pull_point a σ as a'
-  euclid_apply Space.pull_point b σ as b'
-  euclid_apply Space.pull_point g σ as g'
-  euclid_apply Space.pull_point z σ as z'
-  euclid_apply Space.pull_line AB σ as AB'
-  euclid_apply Space.pull_line L σ as L'
-  euclid_apply off_line_of_right z' b' a' L'
-  euclid_apply off_line_of_right z' b' g' L'
-  by_cases hs : g'.sameSide a' L'
-  · euclid_apply on_line_of_eq_angle g' AB' b' a' z' L'
-    euclid_finish
-  · euclid_apply extend_point AB' a' b' as x'
-    euclid_apply Elements.Book1.proposition_13 z' b' a' x' L' AB'
-    euclid_apply on_line_of_eq_angle g' AB' b' x' z' L'
-    euclid_finish
-
-set_option systemE.saturateBudget 100000 in
-set_option maxHeartbeats 4000000 in
 /-- If a straight line `ab` is at right angles to a plane `π`, every plane `σ` through it
 is at right angles to `π` (Def. 11.4). -/
 theorem proposition_18 : ∀ (a b : Space.Point) (π σ : Space.Plane),

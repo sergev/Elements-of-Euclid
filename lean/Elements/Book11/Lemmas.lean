@@ -18,6 +18,22 @@ theorem dist_pos {a b : Space.Point} (h : a ≠ b) : 0 < Space.dist a b :=
 /-- The length of the straight line `ab` in space, `a ≠ b`. -/
 noncomputable def len (a b : Space.Point) (h : a ≠ b) : Length := ⟨_, dist_pos h⟩
 
+/-- A triangle of space, in System E's plane. -/
+theorem pull_triangle : ∀ (a b c : Space.Point) (AB BC CA : Space.Line),
+    Space.formTriangle a b c AB BC CA →
+    ∃ (π : Space.Plane) (a' b' c' : Point) (AB' BC' CA' : Line),
+      π.over a' a ∧ π.over b' b ∧ π.over c' c ∧ π.overLine AB' AB ∧ π.overLine BC' BC ∧
+      π.overLine CA' CA ∧ formTriangle a' b' c' AB' BC' CA' := by
+  euclid_intros
+  obtain ⟨π, ha, hb, hc⟩ := Space.plane_from_points a b c
+  euclid_apply Space.pull_point a π as a'
+  euclid_apply Space.pull_point b π as b'
+  euclid_apply Space.pull_point c π as c'
+  euclid_apply Space.pull_line AB π as AB'
+  euclid_apply Space.pull_line BC π as BC'
+  euclid_apply Space.pull_line CA π as CA'
+  exact ⟨π, a', b', c', AB', BC', CA', by euclid_finish⟩
+
 /-- Prop. 1.4 for two triangles in space. -/
 theorem proposition_1_4 : ∀ (a b c d e f : Space.Point) (AB BC CA DE EF FD : Space.Line),
     Space.formTriangle a b c AB BC CA ∧ Space.formTriangle d e f DE EF FD ∧
@@ -26,20 +42,8 @@ theorem proposition_1_4 : ∀ (a b c d e f : Space.Point) (AB BC CA DE EF FD : S
     Space.dist b c = Space.dist e f ∧ Space.angle a b c = Space.angle d e f ∧
     Space.angle a c b = Space.angle d f e ∧ Space.area a b c = Space.area d e f := by
   euclid_intros
-  obtain ⟨π, ha, hb, hc⟩ := Space.plane_from_points a b c
-  obtain ⟨σ, hd, he, hf⟩ := Space.plane_from_points d e f
-  euclid_apply Space.pull_point a π as a'
-  euclid_apply Space.pull_point b π as b'
-  euclid_apply Space.pull_point c π as c'
-  euclid_apply Space.pull_point d σ as d'
-  euclid_apply Space.pull_point e σ as e'
-  euclid_apply Space.pull_point f σ as f'
-  euclid_apply Space.pull_line AB π as AB'
-  euclid_apply Space.pull_line BC π as BC'
-  euclid_apply Space.pull_line CA π as CA'
-  euclid_apply Space.pull_line DE σ as DE'
-  euclid_apply Space.pull_line EF σ as EF'
-  euclid_apply Space.pull_line FD σ as FD'
+  euclid_apply pull_triangle a b c AB BC CA as (π, a', b', c', AB', BC', CA')
+  euclid_apply pull_triangle d e f DE EF FD as (σ, d', e', f', DE', EF', FD')
   euclid_apply Elements.Book1.proposition_4 a' b' c' d' e' f' AB' BC' CA' DE' EF' FD'
   euclid_finish
 
@@ -49,20 +53,8 @@ theorem proposition_1_8 : ∀ (a b c d e f : Space.Point) (AB BC CA DE EF FD : S
     Space.dist a b = Space.dist d e ∧ Space.dist a c = Space.dist d f ∧
     Space.dist b c = Space.dist e f → Space.angle b a c = Space.angle e d f := by
   euclid_intros
-  obtain ⟨π, ha, hb, hc⟩ := Space.plane_from_points a b c
-  obtain ⟨σ, hd, he, hf⟩ := Space.plane_from_points d e f
-  euclid_apply Space.pull_point a π as a'
-  euclid_apply Space.pull_point b π as b'
-  euclid_apply Space.pull_point c π as c'
-  euclid_apply Space.pull_point d σ as d'
-  euclid_apply Space.pull_point e σ as e'
-  euclid_apply Space.pull_point f σ as f'
-  euclid_apply Space.pull_line AB π as AB'
-  euclid_apply Space.pull_line BC π as BC'
-  euclid_apply Space.pull_line CA π as CA'
-  euclid_apply Space.pull_line DE σ as DE'
-  euclid_apply Space.pull_line EF σ as EF'
-  euclid_apply Space.pull_line FD σ as FD'
+  euclid_apply pull_triangle a b c AB BC CA as (π, a', b', c', AB', BC', CA')
+  euclid_apply pull_triangle d e f DE EF FD as (σ, d', e', f', DE', EF', FD')
   euclid_apply Elements.Book1.proposition_8 a' b' c' d' e' f' AB' BC' CA' DE' EF' FD'
   euclid_finish
 
@@ -400,20 +392,8 @@ theorem proposition_1_25 : ∀ (a b c d e f : Space.Point) (AB BC CA DE EF FD : 
     Space.dist a b = Space.dist d e ∧ Space.dist a c = Space.dist d f ∧
     Space.dist b c > Space.dist e f → Space.angle b a c > Space.angle e d f := by
   euclid_intros
-  obtain ⟨π, ha, hb, hc⟩ := Space.plane_from_points a b c
-  obtain ⟨σ, hd, he, hf⟩ := Space.plane_from_points d e f
-  euclid_apply Space.pull_point a π as a'
-  euclid_apply Space.pull_point b π as b'
-  euclid_apply Space.pull_point c π as c'
-  euclid_apply Space.pull_point d σ as d'
-  euclid_apply Space.pull_point e σ as e'
-  euclid_apply Space.pull_point f σ as f'
-  euclid_apply Space.pull_line AB π as AB'
-  euclid_apply Space.pull_line BC π as BC'
-  euclid_apply Space.pull_line CA π as CA'
-  euclid_apply Space.pull_line DE σ as DE'
-  euclid_apply Space.pull_line EF σ as EF'
-  euclid_apply Space.pull_line FD σ as FD'
+  euclid_apply pull_triangle a b c AB BC CA as (π, a', b', c', AB', BC', CA')
+  euclid_apply pull_triangle d e f DE EF FD as (σ, d', e', f', DE', EF', FD')
   euclid_apply Elements.Book1.proposition_25 a' b' c' d' e' f' AB' BC' CA' DE' EF' FD'
   euclid_finish
 
@@ -422,13 +402,7 @@ theorem proposition_1_20 : ∀ (a b c : Space.Point) (AB BC CA : Space.Line),
     Space.formTriangle a b c AB BC CA →
     Space.dist b a + Space.dist a c > Space.dist b c := by
   euclid_intros
-  obtain ⟨π, ha, hb, hc⟩ := Space.plane_from_points a b c
-  euclid_apply Space.pull_point a π as a'
-  euclid_apply Space.pull_point b π as b'
-  euclid_apply Space.pull_point c π as c'
-  euclid_apply Space.pull_line AB π as AB'
-  euclid_apply Space.pull_line BC π as BC'
-  euclid_apply Space.pull_line CA π as CA'
+  euclid_apply pull_triangle a b c AB BC CA as (π, a', b', c', AB', BC', CA')
   euclid_apply Elements.Book1.proposition_20 a' b' c' AB' BC' CA'
   euclid_finish
 
@@ -437,13 +411,7 @@ theorem proposition_1_32 : ∀ (a b c : Space.Point) (AB BC CA : Space.Line),
     Space.formTriangle a b c AB BC CA →
     Space.angle a b c + Space.angle b c a + Space.angle c a b = ∟ + ∟ := by
   euclid_intros
-  obtain ⟨π, ha, hb, hc⟩ := Space.plane_from_points a b c
-  euclid_apply Space.pull_point a π as a'
-  euclid_apply Space.pull_point b π as b'
-  euclid_apply Space.pull_point c π as c'
-  euclid_apply Space.pull_line AB π as AB'
-  euclid_apply Space.pull_line BC π as BC'
-  euclid_apply Space.pull_line CA π as CA'
+  euclid_apply pull_triangle a b c AB BC CA as (π, a', b', c', AB', BC', CA')
   euclid_apply extend_point BC' b' c' as d'
   euclid_apply Elements.Book1.proposition_32 a' b' c' d' AB' BC' CA'
   euclid_finish
@@ -498,13 +466,7 @@ theorem proposition_1_47 : ∀ (a b c : Space.Point) (AB BC CA : Space.Line),
     Space.dist b c * Space.dist b c =
       Space.dist b a * Space.dist b a + Space.dist a c * Space.dist a c := by
   euclid_intros
-  obtain ⟨π, ha, hb, hc⟩ := Space.plane_from_points a b c
-  euclid_apply Space.pull_point a π as a'
-  euclid_apply Space.pull_point b π as b'
-  euclid_apply Space.pull_point c π as c'
-  euclid_apply Space.pull_line AB π as AB'
-  euclid_apply Space.pull_line BC π as BC'
-  euclid_apply Space.pull_line CA π as CA'
+  euclid_apply pull_triangle a b c AB BC CA as (π, a', b', c', AB', BC', CA')
   euclid_apply Elements.Book1.proposition_47 a' b' c' AB' BC' CA'
   have e₁ : Space.dist b c = |(b'─c')| := by euclid_finish
   have e₂ : Space.dist b a = |(b'─a')| := by euclid_finish
@@ -520,14 +482,284 @@ theorem angle_of_sides : ∀ (r l m : Space.Point) (RL LM MR : Space.Line) (b a 
     Space.dist r l = |(b─a)| ∧ Space.dist r m = |(b─c)| ∧ Space.dist l m = |(a─c)| →
     Space.angle l r m = ∠ a:b:c := by
   euclid_intros
-  obtain ⟨π, hr, hl, hm⟩ := Space.plane_from_points r l m
-  euclid_apply Space.pull_point r π as r'
-  euclid_apply Space.pull_point l π as l'
-  euclid_apply Space.pull_point m π as m'
-  euclid_apply Space.pull_line RL π as RL'
-  euclid_apply Space.pull_line LM π as LM'
-  euclid_apply Space.pull_line MR π as MR'
+  euclid_apply pull_triangle r l m RL LM MR as (π, r', l', m', RL', LM', MR')
   euclid_apply Elements.Book1.proposition_8 r' l' m' b a c RL' LM' MR' BA AC CB
   euclid_finish
+
+set_option systemE.saturateBudget 100000 in
+set_option maxHeartbeats 4000000 in
+/-- In a plane, two straight lines `ba`, `bg` at right angles to the same straight line
+`L` at the same point `b` are one straight line. -/
+theorem on_line_of_right : ∀ (a b g z : Space.Point) (AB L : Space.Line)
+    (σ : Space.Plane),
+    AB.inPlane σ ∧ L.inPlane σ ∧ g.onPlane σ ∧ a.onLine AB ∧ b.onLine AB ∧ b.onLine L ∧
+    z.onLine L ∧ z ≠ b ∧ a ≠ b ∧ g ≠ b ∧ Space.angle a b z = ∟ ∧
+    Space.angle g b z = ∟ → g.onLine AB := by
+  euclid_intros
+  euclid_apply Space.pull_point a σ as a'
+  euclid_apply Space.pull_point b σ as b'
+  euclid_apply Space.pull_point g σ as g'
+  euclid_apply Space.pull_point z σ as z'
+  euclid_apply Space.pull_line AB σ as AB'
+  euclid_apply Space.pull_line L σ as L'
+  euclid_apply off_line_of_right z' b' a' L'
+  euclid_apply off_line_of_right z' b' g' L'
+  by_cases hs : g'.sameSide a' L'
+  · euclid_apply on_line_of_eq_angle g' AB' b' a' z' L'
+    euclid_finish
+  · euclid_apply extend_point AB' a' b' as x'
+    euclid_apply Elements.Book1.proposition_13 z' b' a' x' L' AB'
+    euclid_apply on_line_of_eq_angle g' AB' b' x' z' L'
+    euclid_finish
+
+/-- A parallelogram of space, in System E's plane. -/
+theorem pull_pgram : ∀ (a b c d : Space.Point) (AB DC AD BC : Space.Line)
+    (π : Space.Plane), PgramIn a b c d AB DC AD BC π →
+    ∃ (a' b' c' d' : Point) (AB' DC' AD' BC' : Line),
+      π.over a' a ∧ π.over b' b ∧ π.over c' c ∧ π.over d' d ∧ π.overLine AB' AB ∧
+      π.overLine DC' DC ∧ π.overLine AD' AD ∧ π.overLine BC' BC ∧
+      ¬ AB'.intersectsLine DC' ∧ ¬ AD'.intersectsLine BC' := by
+  rintro a b c d AB DC AD BC π
+    ⟨ha, hb, hd, hc, ha', hd', hb', hc', hab, had, hAB, hDC, hAD, hBC, h₁, h₂⟩
+  obtain ⟨a', oa⟩ := Space.pull_point a π (Space.on_plane_of_in_plane a AB π ⟨ha, hAB⟩)
+  obtain ⟨b', ob⟩ := Space.pull_point b π (Space.on_plane_of_in_plane b AB π ⟨hb, hAB⟩)
+  obtain ⟨c', oc⟩ := Space.pull_point c π (Space.on_plane_of_in_plane c DC π ⟨hc, hDC⟩)
+  obtain ⟨d', od⟩ := Space.pull_point d π (Space.on_plane_of_in_plane d DC π ⟨hd, hDC⟩)
+  obtain ⟨AB', oAB⟩ := Space.pull_line AB π hAB
+  obtain ⟨DC', oDC⟩ := Space.pull_line DC π hDC
+  obtain ⟨AD', oAD⟩ := Space.pull_line AD π hAD
+  obtain ⟨BC', oBC⟩ := Space.pull_line BC π hBC
+  exact ⟨a', b', c', d', AB', DC', AD', BC', oa, ob, oc, od, oAB, oDC, oAD, oBC,
+    pull_parallel AB DC AB' DC' π ⟨oAB, oDC, h₁⟩, pull_parallel AD BC AD' BC' π ⟨oAD, oBC, h₂⟩⟩
+
+/-- A parallelogram in a plane is a parallelogram. -/
+theorem PgramIn.isPgram {a b c d : Space.Point} {AB DC AD BC : Space.Line}
+    {π : Space.Plane} (h : PgramIn a b c d AB DC AD BC π) : IsPgram a b c d :=
+  let ⟨ha, hb, hd, hc, ha', hd', hb', hc', _, _, hAB, hDC, hAD, hBC, h₁, h₂⟩ := h
+  ⟨AB, DC, AD, BC, ha, hb, hd, hc, ha', hd', hb', hc', ⟨π, hAB, hDC, h₁⟩,
+    ⟨π, hAD, hBC, h₂⟩⟩
+
+/-- Prop. 1.34 in space: in a parallelogram `abcd` the opposite sides are equal, and the
+diagonal `ac` bisects it. -/
+theorem proposition_1_34 : ∀ (a b c d : Space.Point) (AB DC AD BC : Space.Line)
+    (π : Space.Plane), PgramIn a b c d AB DC AD BC π →
+    Space.dist a b = Space.dist d c ∧ Space.dist a d = Space.dist b c ∧
+    Space.area a b c = Space.area a c d := by
+  intro a b c d AB DC AD BC π G
+  obtain ⟨a', b', c', d', AB', DC', AD', BC', oa, ob, oc, od, oAB, oDC, oAD, oBC, n₁, n₂⟩ :=
+    pull_pgram a b c d AB DC AD BC π G
+  obtain ⟨ha, hb, hd, hc, ha', hd', hb', hc', hab, had, hAB, hDC, hAD, hBC, h₁, h₂⟩ := G
+  have := h₁ a ha
+  have := h₁ b hb
+  have := h₂ a ha'
+  have := h₂ d hd'
+  have hac : a ≠ c := fun e => h₁ a ha (e ▸ hc)
+  euclid_apply line_from_points a' c' as AC'
+  euclid_apply Elements.Book1.proposition_34 b' a' c' d' AB' DC' BC' AD' AC'
+  euclid_finish
+
+/-- The points of a plane `σ` parallel to `π` are on one side of `π`. -/
+theorem same_side_of_parallel : ∀ (p q : Space.Point) (π σ : Space.Plane),
+    (∀ x : Space.Point, x.onPlane π → ¬ x.onPlane σ) ∧ p.onPlane σ ∧ q.onPlane σ →
+    p.sameSide q π := by
+  rintro p q π σ ⟨h, hp, hq⟩
+  have hpπ : ¬ p.onPlane π := fun h' => h p h' hp
+  have hqπ : ¬ q.onPlane π := fun h' => h q h' hq
+  by_contra hs
+  obtain ⟨x, hx, hb⟩ := Space.cross_plane p q π ⟨hpπ, hqπ, hs⟩
+  exact h x hx (Space.between_on_plane p x q σ ⟨hb, hp, hq⟩)
+
+/-- A straight line has a point other than `a`. -/
+theorem exists_point_ne (L : Space.Line) (a : Space.Point) :
+    ∃ b : Space.Point, b.onLine L ∧ b ≠ a := by
+  obtain ⟨π, hL, -⟩ := Space.plane_from_line L a
+  euclid_apply Space.pull_line L π as L'
+  euclid_apply line_nonempty L' as p'
+  euclid_apply exists_distincts_points_on_line L' p' as q'
+  euclid_apply Space.push_point p' π as p
+  euclid_apply Space.push_point q' π as q
+  by_cases hp : p = a
+  · exact ⟨q, by euclid_finish, fun h => by
+      have : p = q := hp.trans h.symm
+      euclid_finish⟩
+  · exact ⟨p, by euclid_finish, hp⟩
+
+/-- Two straight lines in two planes through a common point are one line. -/
+theorem line_of_planes : ∀ (L M : Space.Line) (π σ : Space.Plane) (x c : Space.Point),
+    L.inPlane π ∧ L.inPlane σ ∧ M.inPlane π ∧ M.inPlane σ ∧ x.onLine L ∧ x.onLine M ∧
+    c.onPlane π ∧ ¬ c.onPlane σ → L = M := by
+  rintro L M π σ x c ⟨hLπ, hLσ, hMπ, hMσ, hxL, hxM, hc, hcσ⟩
+  obtain ⟨l, hl, hlx⟩ := exists_point_ne L x
+  obtain ⟨m, hm, hmx⟩ := exists_point_ne M x
+  by_contra hLM
+  have hmL : ¬ m.onLine L := fun h =>
+    hLM (Space.line_unique x m L M ⟨hmx.symm, hxL, h, hxM, hm⟩)
+  have := Space.plane_unique x l m L π σ ⟨hlx.symm, hxL, hl, hmL, by euclid_finish,
+    by euclid_finish, by euclid_finish, by euclid_finish, by euclid_finish,
+    by euclid_finish⟩
+  exact hcσ (this ▸ hc)
+
+/-- A common point of two planes through a straight line `L` is on `L`. -/
+theorem on_line_of_planes : ∀ (p c : Space.Point) (L : Space.Line) (π σ : Space.Plane),
+    L.inPlane π ∧ L.inPlane σ ∧ c.onPlane π ∧ ¬ c.onPlane σ ∧ p.onPlane π ∧ p.onPlane σ →
+    p.onLine L := by
+  rintro p c L π σ ⟨hLπ, hLσ, hc, hcσ, hpπ, hpσ⟩
+  by_contra hp
+  obtain ⟨l₁, hl₁, -⟩ := exists_point_ne L c
+  obtain ⟨l₂, hl₂, hl⟩ := exists_point_ne L l₁
+  have := Space.plane_unique l₁ l₂ p L π σ ⟨hl.symm, hl₁, hl₂, hp, by euclid_finish,
+    by euclid_finish, hpπ, by euclid_finish, by euclid_finish, hpσ⟩
+  exact hcσ (this ▸ hc)
+
+/-- On a straight line of space, beyond `y` from `x`, a point [Post. 2]. -/
+theorem extend_space : ∀ (x y : Space.Point) (L : Space.Line),
+    x.onLine L ∧ y.onLine L ∧ x ≠ y → ∃ z : Space.Point, z.onLine L ∧
+      Space.between x y z := by
+  rintro x y L ⟨hx, hy, hxy⟩
+  obtain ⟨ψ, hL, -⟩ := Space.plane_from_line L x
+  obtain ⟨x₀, ox⟩ := Space.pull_point x ψ (by euclid_finish)
+  obtain ⟨y₀, oy⟩ := Space.pull_point y ψ (by euclid_finish)
+  obtain ⟨L₀, oL⟩ := Space.pull_line L ψ hL
+  obtain ⟨z₀, hz₀, hb⟩ := extend_point L₀ x₀ y₀ (by euclid_finish)
+  obtain ⟨z, oz⟩ := Space.push_point z₀ ψ
+  exact ⟨z, by euclid_finish, Space.over_between ψ _ _ _ _ _ _ ⟨ox, oy, oz, hb⟩⟩
+
+/-- On the ray from `x` through `l`, `xy` equal to `c₀c₁` [Prop. 1.3]. -/
+theorem lay_space : ∀ (x l c₀ c₁ : Space.Point) (L : Space.Line),
+    x.onLine L ∧ l.onLine L ∧ x ≠ l ∧ c₀ ≠ c₁ →
+    ∃ y : Space.Point, y.onLine L ∧ y ≠ x ∧ ¬ Space.between y x l ∧
+      Space.dist x y = Space.dist c₀ c₁ := by
+  rintro x l c₀ c₁ L ⟨hx, hl, hxl, hc⟩
+  obtain ⟨ψ, hL, -⟩ := Space.plane_from_line L x
+  obtain ⟨χ, h₀, h₁, -⟩ := Space.plane_from_points c₀ c₁ c₀
+  obtain ⟨x₀, ox⟩ := Space.pull_point x ψ (by euclid_finish)
+  obtain ⟨l₀, ol⟩ := Space.pull_point l ψ (by euclid_finish)
+  obtain ⟨L₀, oL⟩ := Space.pull_line L ψ hL
+  obtain ⟨d₀, od⟩ := Space.pull_point c₀ χ h₀
+  obtain ⟨d₁, od'⟩ := Space.pull_point c₁ χ h₁
+  obtain ⟨y₀, hy₀, hyx, hb, hd⟩ := Elements.Book6.lay_on_ray x₀ l₀ d₀ d₁ L₀
+    ⟨by euclid_finish, by euclid_finish⟩
+  obtain ⟨y, oy⟩ := Space.push_point y₀ ψ
+  refine ⟨y, by euclid_finish, by euclid_finish, fun h => hb
+    (Space.over_between' ψ _ _ _ _ _ _
+    ⟨oy, ox, ol, h⟩), ?_⟩
+  rw [Space.over_dist ψ x₀ y₀ x y ⟨ox, oy⟩, Space.over_dist χ d₀ d₁ c₀ c₁ ⟨od, od'⟩]
+  exact hd
+
+/-- On a straight line of space, beyond `y` from `x`, `yz` equal to `c₀c₁` [Prop. 1.3]. -/
+theorem beyond_space : ∀ (x y c₀ c₁ : Space.Point) (L : Space.Line),
+    x.onLine L ∧ y.onLine L ∧ x ≠ y ∧ c₀ ≠ c₁ →
+    ∃ z : Space.Point, z.onLine L ∧ Space.between x y z ∧
+      Space.dist y z = Space.dist c₀ c₁ := by
+  rintro x y c₀ c₁ L ⟨hx, hy, hxy, hc⟩
+  obtain ⟨ψ, hL, -⟩ := Space.plane_from_line L x
+  obtain ⟨χ, h₀, h₁, -⟩ := Space.plane_from_points c₀ c₁ c₀
+  obtain ⟨x₀, ox⟩ := Space.pull_point x ψ (by euclid_finish)
+  obtain ⟨y₀, oy⟩ := Space.pull_point y ψ (by euclid_finish)
+  obtain ⟨L₀, oL⟩ := Space.pull_line L ψ hL
+  obtain ⟨d₀, od⟩ := Space.pull_point c₀ χ h₀
+  obtain ⟨d₁, od'⟩ := Space.pull_point c₁ χ h₁
+  obtain ⟨z₀, hz₀, hb, hd⟩ := Elements.Book6.lay_beyond x₀ y₀ d₀ d₁ L₀
+    ⟨by euclid_finish, by euclid_finish⟩
+  obtain ⟨z, oz⟩ := Space.push_point z₀ ψ
+  refine ⟨z, by euclid_finish, Space.over_between ψ _ _ _ _ _ _ ⟨ox, oy, oz, hb⟩, ?_⟩
+  rw [Space.over_dist ψ y₀ z₀ y z ⟨oy, oz⟩, Space.over_dist χ d₀ d₁ c₀ c₁ ⟨od, od'⟩]
+  exact hd
+
+/-- Vertical angles are equal [Prop. 1.15], in space. -/
+theorem vertical_space : ∀ (a b k d l : Space.Point) (AB AD : Space.Line),
+    a.onLine AB ∧ b.onLine AB ∧ k.onLine AB ∧ a.onLine AD ∧ d.onLine AD ∧ l.onLine AD ∧
+    Space.between b a k ∧ Space.between d a l ∧ ¬ d.onLine AB →
+    Space.angle l a k = Space.angle d a b := by
+  rintro a b k d l AB AD ⟨ha, hb, hk, ha', hd, hl, hbk, hdl, hdAB⟩
+  have hab := (Space.between_symm _ _ _ hbk).2.1
+  have hak := (Space.between_symm _ _ _ hbk).2.2.2.1
+  have had := (Space.between_symm _ _ _ hdl).2.1
+  have hal := (Space.between_symm _ _ _ hdl).2.2.2.1
+  have hbAD : ¬ b.onLine AD := fun h => hdAB (by
+    have : AD = AB := Space.line_unique a b AD AB ⟨hab.symm, ha', h, ha, hb⟩
+    exact this ▸ hd)
+  have hlAB : ¬ l.onLine AB := fun h => hdAB (by
+    have : AD = AB := Space.line_unique a l AD AB ⟨hal, ha', hl, ha, h⟩
+    exact this ▸ hd)
+  have h₁ := proposition_1_13 b d a l AD ⟨hd, hl, hdl, hbAD⟩
+  have h₂ := proposition_1_13 l b a k AB ⟨hb, hk, hbk, hlAB⟩
+  have := Space.angle_symm b a l ⟨hab, hal.symm⟩
+  linarith
+
+set_option systemE.saturateBudget 100000 in
+set_option maxHeartbeats 4000000 in
+/-- In the plane of parallels `AB`, `EF`, from `g` on `EF` a straight line `gb` at right
+angles to `EF` [Prop. 1.11], meeting `AB` at `b`. -/
+theorem perp_meets_parallel : ∀ (g : Space.Point) (AB EF : Space.Line) (π : Space.Plane),
+    AB.inPlane π ∧ EF.inPlane π ∧ g.onLine EF → Apart AB EF →
+    ∃ b : Space.Point, b.onLine AB ∧
+      ∀ x : Space.Point, x.onLine EF → x ≠ g → Space.angle b g x = ∟ := by
+  rintro g AB EF π ⟨hAB, hEF, hg⟩ hpar
+  euclid_apply Space.pull_point g π as g'
+  euclid_apply Space.pull_line EF π as EF'
+  euclid_apply Space.pull_line AB π as AB'
+  euclid_apply exists_distincts_points_on_line EF' g' as f'
+  euclid_apply extend_point EF' f' g' as z'
+  euclid_apply Elements.Book1.proposition_11 f' z' g' EF' as h'
+  euclid_apply line_from_points g' h' as GH'
+  euclid_apply pull_parallel AB EF AB' EF' π
+  euclid_apply Elements.Book6.parallel_meets g' AB' EF' GH'
+  euclid_apply intersection_lines AB' GH' as b'
+  euclid_apply Space.push_point b' π as b
+  euclid_apply Space.push_point f' π as f
+  have := hpar b (by euclid_finish)
+  euclid_apply right_angle_on_lines f' g' h' f' b' EF' GH'
+  refine ⟨b, by euclid_finish, fun x hx hxg => ?_⟩
+  euclid_apply right_on_line b g f x EF
+  euclid_finish
+
+set_option systemE.saturateBudget 100000 in
+set_option maxHeartbeats 4000000 in
+/-- Prop. 1.33 in space: `ab`, `cd` equal and parallel in a plane `τ`, with `a`, `c` on one
+side of a plane `σ` through `bd`; then `ac`, `bd` are equal and parallel. -/
+theorem proposition_1_33 : ∀ (a b c d : Space.Point) (AB CD AC BD : Space.Line)
+    (τ σ : Space.Plane),
+    a.onLine AB ∧ b.onLine AB ∧ c.onLine CD ∧ d.onLine CD ∧ a.onLine AC ∧ c.onLine AC ∧
+    b.onLine BD ∧ d.onLine BD ∧ a ≠ b ∧ b ≠ d ∧ AB.inPlane τ ∧ CD.inPlane τ ∧
+    BD.inPlane σ ∧ a.sameSide c σ ∧ Space.dist a b = Space.dist c d → Apart AB CD →
+    Apart AC BD ∧ Space.dist a c = Space.dist b d := by
+  rintro a b c d AB CD AC BD τ σ
+    ⟨ha, hb, hc, hd, ha', hc', hb', hd', hab, hbd, hAB, hCD, hBD, hs, hl⟩ hpar
+  have := hpar a ha
+  have := hpar b hb
+  euclid_apply Space.pull_point a τ as a'
+  euclid_apply Space.pull_point b τ as b'
+  euclid_apply Space.pull_point c τ as c'
+  euclid_apply Space.pull_point d τ as d'
+  euclid_apply Space.pull_line AB τ as AB'
+  euclid_apply Space.pull_line CD τ as CD'
+  euclid_apply Space.pull_line AC τ as AC'
+  euclid_apply Space.pull_line BD τ as BD'
+  euclid_apply pull_parallel AB CD AB' CD' τ
+  euclid_apply pull_same_side a c BD a' c' BD' τ σ
+  euclid_apply Elements.Book1.proposition_33 a' b' c' d' AB' CD' AC' BD'
+  exact ⟨push_parallel AC BD AC' BD' τ (by euclid_finish), by euclid_finish⟩
+
+set_option systemE.saturateBudget 100000 in
+set_option maxHeartbeats 4000000 in
+/-- Prop. 6.2 in space: `de` parallel to the side `bc` of the triangle `abc` cuts the
+sides `ab`, `ac` proportionally. -/
+theorem proposition_6_2 : ∀ (a b c d e : Space.Point) (AB BC CA DE : Space.Line),
+    Space.formTriangle a b c AB BC CA ∧ Space.between a d b ∧ Space.between a e c ∧
+    d.onLine DE ∧ e.onLine DE → Apart DE BC →
+    seg a d ∶ seg d b ∷ seg a e ∶ seg e c := by
+  rintro a b c d e AB BC CA DE ⟨hT, hd, he, hdDE, heDE⟩ hpar
+  euclid_apply pull_triangle a b c AB BC CA as (π, a', b', c', AB', BC', CA')
+  euclid_apply Space.pull_point d π as d'
+  euclid_apply Space.pull_point e π as e'
+  euclid_apply Space.pull_line DE π as DE'
+  euclid_apply pull_parallel DE BC DE' BC' π
+  have h := Elements.Book6.proposition_2 a' b' c' d' e' AB' BC' CA' DE' (by euclid_finish)
+  exact Proportional.of_size h.inv
+    (by show |(d'─a')| = Space.dist a d; euclid_finish)
+    (by show |(b'─d')| = Space.dist d b; euclid_finish)
+    (by show |(e'─a')| = Space.dist a e; euclid_finish)
+    (by show |(c'─e')| = Space.dist e c; euclid_finish)
 
 end Elements.Book11

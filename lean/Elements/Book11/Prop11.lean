@@ -23,20 +23,14 @@ theorem proposition_11 : ∀ (a : Space.Point) (π : Space.Plane), ¬ a.onPlane 
   · exact ⟨d, hAD⟩
   -- otherwise `de` in the plane at right angles to `BC` [Prop. 1.11]
   obtain ⟨e, heπ, heBC, hE⟩ := proposition_1_11 d BC π ⟨by euclid_finish, hd⟩
-  euclid_apply Space.pull_point d π as d'
-  euclid_apply exists_distincts_points_on_line BC' d' as c₀'
-  euclid_apply Space.push_point c₀' π as c
+  obtain ⟨c, hc, hcd⟩ := exists_point_ne BC d
   euclid_apply Space.line_from_points d e as DE
   euclid_apply Space.line_from_points d a as DA
   -- `af` perpendicular to `de` [Prop. 1.12]
   have haDE : ¬ a.onLine DE := fun h => ha (by euclid_finish)
   obtain ⟨f, hf, hF⟩ := proposition_1_12 a DE haDE
-  have hcda : Space.angle c d a = ∟ := by
-    have := hR c (by euclid_finish) (by euclid_finish)
-    euclid_finish
-  have hcde : Space.angle c d e = ∟ := by
-    have := hE c (by euclid_finish) (by euclid_finish)
-    euclid_finish
+  have hadc := hR c hc hcd
+  have hedc := hE c hc hcd
   -- `BC` is at right angles to the plane through `ed`, `da` [Prop. 11.4]
   obtain ⟨τ, hdτ, heτ, haτ⟩ := Space.plane_from_points d e a
   euclid_apply proposition_4 e a d c DE DA τ
@@ -46,9 +40,6 @@ theorem proposition_11 : ∀ (a : Space.Point) (π : Space.Plane), ¬ a.onPlane 
     subst hfd
     apply hAD
     have hfe : Space.angle a f e = ∟ := hF e (by euclid_finish) (by euclid_finish)
-    have hfc : Space.angle a f c = ∟ := by
-      have := hR c (by euclid_finish) (by euclid_finish)
-      euclid_finish
     exact proposition_4 e c f a DE BC π (by euclid_finish)
   -- `gh` through `f` parallel to `BC` [Prop. 1.31], at right angles to the same plane
   -- [Prop. 11.8], so to `fa` [Def. 11.3]
@@ -57,15 +48,11 @@ theorem proposition_11 : ∀ (a : Space.Point) (π : Space.Plane), ¬ a.onPlane 
     exact hfd (by euclid_finish)
   obtain ⟨GH, hGHπ, hfGH, hpar⟩ := proposition_1_31 f BC π
     ⟨by euclid_finish, by euclid_finish, hfBC⟩
-  euclid_apply Space.pull_point f π as f'
-  euclid_apply Space.pull_line GH π as GH'
-  euclid_apply exists_distincts_points_on_line GH' f' as g'
-  euclid_apply Space.push_point g' π as g
+  obtain ⟨g, hg, hgf⟩ := exists_point_ne GH f
+  have hdGH := hpar d hd
   have hp : Parallel BC GH := ⟨π, by euclid_finish, hGHπ, hpar⟩
-  euclid_apply proposition_8 c d g f BC GH τ
-  have hgfa : Space.angle g f a = ∟ :=
-    ‹∀ x : Space.Point, x.onPlane τ → x ≠ f → Space.angle g f x = ∟› a
-      (by euclid_finish) (by euclid_finish)
+  obtain ⟨-, -, hG⟩ := proposition_8 c d g f BC GH τ (by euclid_finish)
+  have hgfa := hG a haτ (by euclid_finish)
   -- `af` is at right angles to `gh`, `de`: to the plane [Prop. 11.4]
   have hafd : Space.angle a f d = ∟ := hF d (by euclid_finish) (by euclid_finish)
   exact ⟨f, proposition_4 g d f a GH DE π (by euclid_finish)⟩

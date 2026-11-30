@@ -6,17 +6,6 @@ namespace Elements.Book11
 
 open Elements.Book5 Elements.Book6
 
-/-- The parallelepiped seen from its corner `b`. -/
-theorem Parallelepiped.mirror {a b c d e f g h : Space.Point}
-    {π₁ π₂ σ₁ σ₂ τ₁ τ₂ : Space.Plane}
-      (P : Parallelepiped a b c d e f g h π₁ π₂ σ₁ σ₂ τ₁ τ₂) :
-    Parallelepiped b a d c f e h g π₁ π₂ σ₁ σ₂ τ₂ τ₁ := by
-  obtain ⟨hπ, hσ, hτ, a₁, b₁, c₁, d₁, e₂, f₂, g₂, h₂, aσ, bσ, fσ, eσ, dσ, cσ, gσ, hσ',
-    aτ, dτ, hτ', eτ, bτ, cτ, gτ, fτ⟩ := P
-  exact ⟨hπ, hσ, fun p h₁ h₂ => hτ p h₂ h₁, b₁, a₁, d₁, c₁, f₂, e₂, h₂, g₂,
-    bσ, aσ, eσ, fσ,
-    cσ, dσ, hσ', gσ, bτ, cτ, gτ, fτ, aτ, dτ, hτ', eτ⟩
-
 /-- The volumes for `size_mirror`: the face `abfe` cut by either diagonal, the prisms on
 its triangles along `ad` cut and turned about the centres `o`, `o'` of `abfe`, `dcgh`. -/
 theorem mirror_volume : ∀ (a b c d e f g h o o' z₁ z₂ k₁ k₂ k₃ k₄ k₅ k₆ : Space.Point),

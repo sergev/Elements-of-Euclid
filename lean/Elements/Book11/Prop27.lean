@@ -15,33 +15,13 @@ theorem Parallelepiped.base_angles {a b c d e f g h : Space.Point}
       (P : Parallelepiped a b c d e f g h π₁ π₂ σ₁ σ₂ τ₁ τ₂) :
     Space.angle b c d = Space.angle d a b ∧ Space.angle c d a = Space.angle a b c ∧
     Space.angle d a b + Space.angle a b c = ∟ + ∟ := by
-  obtain ⟨hπ, hσ, hτ, a₁, b₁, c₁, d₁, e₂, f₂, g₂, h₂, aσ, bσ, fσ, eσ, dσ, cσ, gσ, hσ',
-    aτ, dτ, hτ', eτ, bτ, cτ, gτ, fτ⟩ := P
-  have := hτ a aτ
-  have := hτ d dτ
-  have := hσ a aσ
-  have := hσ b bσ
-  obtain ⟨AB, hA, hB⟩ := Space.line_from_points a b (by euclid_finish)
-  obtain ⟨DC, hD, hC⟩ := Space.line_from_points d c (by euclid_finish)
-  obtain ⟨AD, hA', hD'⟩ := Space.line_from_points a d (by euclid_finish)
-  obtain ⟨BC, hB', hC'⟩ := Space.line_from_points b c (by euclid_finish)
-  obtain ⟨_, _, _, p₁⟩ := proposition_16 AB DC σ₁ σ₂ π₁ ⟨hσ, by euclid_finish,
-    by euclid_finish, by euclid_finish, by euclid_finish⟩
-  obtain ⟨_, _, _, p₂⟩ := proposition_16 AD BC τ₁ τ₂ π₁ ⟨hτ, by euclid_finish,
-    by euclid_finish, by euclid_finish, by euclid_finish⟩
-  have := p₁ a hA
-  have := p₂ a hA'
-  have := p₂ d hD'
-  obtain ⟨a', oa⟩ := Space.pull_point a π₁ a₁
-  obtain ⟨b', ob⟩ := Space.pull_point b π₁ b₁
-  obtain ⟨c', oc⟩ := Space.pull_point c π₁ c₁
-  obtain ⟨d', od⟩ := Space.pull_point d π₁ d₁
-  obtain ⟨AB', oAB⟩ := Space.pull_line AB π₁ (by euclid_finish)
-  obtain ⟨DC', oDC⟩ := Space.pull_line DC π₁ (by euclid_finish)
-  obtain ⟨AD', oAD⟩ := Space.pull_line AD π₁ (by euclid_finish)
-  obtain ⟨BC', oBC⟩ := Space.pull_line BC π₁ (by euclid_finish)
-  have := pull_parallel AB DC AB' DC' π₁ ⟨oAB, oDC, p₁⟩
-  have := pull_parallel AD BC AD' BC' π₁ ⟨oAD, oBC, p₂⟩
+  obtain ⟨AB, DC, AD, BC, G⟩ := P.base_lines
+  obtain ⟨a', b', c', d', AB', DC', AD', BC', oa, ob, oc, od, oAB, oDC, oAD, oBC, n₁, n₂⟩ :=
+    pull_pgram a b c d AB DC AD BC π₁ G
+  obtain ⟨ha, hb, hd, hc, ha', hd', hb', hc', hab, had, hAB, hDC, hAD, hBC, p₁, p₂⟩ := G
+  have := p₁ a ha
+  have := p₂ a ha'
+  have := p₂ d hd'
   euclid_apply line_from_points b' d' as BD'
   obtain ⟨-, -, h₁, h₂, -⟩ :=
     Elements.Book1.proposition_34 a' b' d' c' AB' DC' AD' BC' BD' (by euclid_finish)
@@ -135,21 +115,6 @@ theorem Parallelepiped.similar {a b c d e f g h a' b' c' d' e' f' g' h' : Space.
   · exact Proportional.of_size hR₂ m₄ m₃ m₄' m₃'
   · rw [P.turn₂.turn₁.top_angle, P'.turn₂.turn₁.top_angle, hA₃]
   · exact Proportional.of_size hR₃ m₅ m₆ m₅' m₆'
-
-/-- Two straight lines in two planes through a common point are one line. -/
-theorem line_of_planes : ∀ (L M : Space.Line) (π σ : Space.Plane) (x c : Space.Point),
-    L.inPlane π ∧ L.inPlane σ ∧ M.inPlane π ∧ M.inPlane σ ∧ x.onLine L ∧ x.onLine M ∧
-    c.onPlane π ∧ ¬ c.onPlane σ → L = M := by
-  rintro L M π σ x c ⟨hLπ, hLσ, hMπ, hMσ, hxL, hxM, hc, hcσ⟩
-  obtain ⟨l, hl, hlx⟩ := exists_point_ne L x
-  obtain ⟨m, hm, hmx⟩ := exists_point_ne M x
-  by_contra hLM
-  have hmL : ¬ m.onLine L := fun h =>
-    hLM (Space.line_unique x m L M ⟨hmx.symm, hxL, h, hxM, hm⟩)
-  have := Space.plane_unique x l m L π σ ⟨hlx.symm, hxL, hl, hmL, by euclid_finish,
-    by euclid_finish, by euclid_finish, by euclid_finish, by euclid_finish,
-    by euclid_finish⟩
-  exact hcσ (this ▸ hc)
 
 set_option systemE.saturateBudget 100000 in
 set_option maxHeartbeats 8000000 in

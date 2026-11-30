@@ -1,4 +1,6 @@
+import Elements.Book11.Prop26
 import Elements.Book11.Prop24
+import Elements.Book11.Axioms
 
 set_option systemE.smt false
 
@@ -130,21 +132,6 @@ theorem strip_space : ∀ (x₁ x₂ x₃ y₁ y₂ y₃ : Space.Point) (L M : S
   obtain ⟨f₁, f₂, f₃, f₄, f₅⟩ := e₃ this
   refine ⟨by euclid_finish, by euclid_finish, by euclid_finish, by euclid_finish,
     by linarith⟩
-
-/-- A straight line has a point other than `a`. -/
-theorem exists_point_ne (L : Space.Line) (a : Space.Point) :
-    ∃ b : Space.Point, b.onLine L ∧ b ≠ a := by
-  obtain ⟨π, hL, -⟩ := Space.plane_from_line L a
-  euclid_apply Space.pull_line L π as L'
-  euclid_apply line_nonempty L' as p'
-  euclid_apply exists_distincts_points_on_line L' p' as q'
-  euclid_apply Space.push_point p' π as p
-  euclid_apply Space.push_point q' π as q
-  by_cases hp : p = a
-  · exact ⟨q, by euclid_finish, fun h => by
-      have : p = q := hp.trans h.symm
-      euclid_finish⟩
-  · exact ⟨p, by euclid_finish, hp⟩
 
 set_option systemE.saturateBudget 100000 in
 set_option maxHeartbeats 4000000 in

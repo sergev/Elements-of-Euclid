@@ -12,22 +12,10 @@ theorem off_plane_of_right : ∀ (a c e f : Space.Point) (AB CD : Space.Line)
     c.onLine CD ∧ a ≠ e ∧ c ≠ e ∧ AB ≠ CD ∧ f ≠ e ∧ Space.angle f e a = ∟ ∧
     Space.angle f e c = ∟ → ¬ f.onPlane π := by
   euclid_intros
-  euclid_apply Space.pull_point a π as a'
-  euclid_apply Space.pull_point c π as c'
-  euclid_apply Space.pull_point e π as e'
-  euclid_apply Space.pull_point f π as f'
-  euclid_apply Space.pull_line AB π as AB'
-  euclid_apply Space.pull_line CD π as CD'
-  euclid_apply line_from_points e' f' as EF'
-  euclid_apply extend_point AB' a' e' as b'
-  euclid_apply off_line_of_right f' e' a' EF'
-  euclid_apply off_line_of_right f' e' c' EF'
-  euclid_apply Elements.Book1.proposition_13 f' e' b' a' EF' AB'
-  by_cases hs : c'.sameSide a' EF'
-  · euclid_apply on_line_of_eq_angle c' AB' e' a' f' EF'
-    euclid_finish
-  · euclid_apply on_line_of_eq_angle c' AB' e' b' f' EF'
-    euclid_finish
+  -- else `ea`, `ec`, at right angles to `ef` in the plane, are one straight line
+  euclid_apply Space.line_from_points e f as EF
+  euclid_apply on_line_of_right a e c f AB EF π
+  euclid_finish
 
 set_option systemE.saturateBudget 100000 in
 set_option maxHeartbeats 2000000 in

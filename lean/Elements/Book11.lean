@@ -17,6 +17,7 @@ import Elements.Book11.Prop13
 import Elements.Book11.Prop14
 import Elements.Book11.Prop15
 import Elements.Book11.Prop16
+import Elements.Book11.Solid
 import Elements.Book11.Prop17
 import Elements.Book11.Prop18
 import Elements.Book11.Prop19

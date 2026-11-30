@@ -84,14 +84,6 @@ theorem SimilarSolids.trans
   let ⟨s₁', s₂', s₃', s₄', s₅', s₆'⟩ := S'
   ⟨s₁.trans s₁', s₂.trans s₂', s₃.trans s₃', s₄.trans s₄', s₅.trans s₅', s₆.trans s₆'⟩
 
-/-- The edge `ab` of a parallelepiped: `a`, `b` are on the parallel planes `τ₁`, `τ₂`. -/
-theorem Parallelepiped.ne_ab {a b c d e f g h : Space.Point}
-    {π₁ π₂ σ₁ σ₂ τ₁ τ₂ : Space.Plane}
-    (P : Parallelepiped a b c d e f g h π₁ π₂ σ₁ σ₂ τ₁ τ₂) : a ≠ b := by
-  obtain ⟨-, -, hτ, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, aτ, -, -, -, bτ, -, -,
-    -⟩ := P
-  exact fun h' => hτ a aτ (h' ▸ bτ)
-
 set_option systemE.saturateBudget 100000 in
 set_option maxHeartbeats 32000000 in
 /-- If four straight lines `ab`, `a'b'`, `kl`, `k'l'` are proportional, the similar and
