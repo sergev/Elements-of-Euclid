@@ -1070,6 +1070,13 @@ theorem Upright.ne_ab (U : Upright π s h a' b' c' AB BC CA a b c d e f) : a ≠
   have T := U.T
   exact fun e => absurd (Space.over_inj π a' b' b ⟨e ▸ U.oa, U.ob⟩) (by euclid_finish)
 
+
+/-- The prism, read from `b`. -/
+theorem Upright.rot (U : Upright π s h a' b' c' AB BC CA a b c d e f) :
+    Upright π s h b' c' a' BC CA AB b c a e f d := by
+  have T := U.T
+  exact ⟨by euclid_finish, U.ob, U.oc, U.oa, U.Re, U.Rf, U.Rd, U.he, U.hf, U.hd, U.se,
+    U.sf, U.sd⟩
 /-- The upright plane on `ab` and its rectangle. -/
 theorem Upright.exists_wall (U : Upright π s h a' b' c' AB BC CA a b c d e f) :
     ∃ (σ : Space.Plane) (L : Space.Line) (a₂ b₂ d₂ e₂ : Point) (AB₂ BE₂ ED₂ DA₂ : Line),
@@ -1113,6 +1120,26 @@ theorem Upright.exists_wall (U : Upright π s h a' b' c' AB BC CA a b c d e f) :
 
 variable {σ : Space.Plane} {L : Space.Line} {a₂ b₂ d₂ e₂ : Point} {AB₂ BE₂ ED₂ DA₂ : Line}
 
+/-- The rectangle `abed`, as System E's. -/
+theorem Upright.rect (U : Upright π s h a' b' c' AB BC CA a b c d e f)
+    (W : Wall π σ L a b d e a₂ b₂ d₂ e₂ AB₂ BE₂ ED₂ DA₂) :
+    distinctPointsOnLine a₂ b₂ AB₂ ∧ distinctPointsOnLine b₂ e₂ BE₂ ∧
+    distinctPointsOnLine e₂ d₂ ED₂ ∧ distinctPointsOnLine d₂ a₂ DA₂ ∧ ¬ d₂.onLine AB₂ ∧
+    ∠ d₂:a₂:b₂ = ∟ ∧ ∠ e₂:b₂:a₂ = ∟ ∧ d₂.sameSide e₂ AB₂ ∧ |(d₂─a₂)| = |(e₂─b₂)| := by
+  have hab := U.ne_ab
+  refine ⟨W.hAB, W.hBE, W.hED, W.hDA,
+    fun hd => U.Rd.2.1 (Space.on_plane_of_in_plane d L π
+      ⟨Space.over_on_line σ d₂ AB₂ d L ⟨W.od, W.oAB, hd⟩, W.hLπ⟩), ?_, ?_, ?_, ?_⟩
+  · rw [← Space.over_angle σ d₂ a₂ b₂ d a b ⟨W.od, W.oa, W.ob⟩]
+    exact U.Rd.2.2 b U.Re.1 (Ne.symm hab)
+  · rw [← Space.over_angle σ e₂ b₂ a₂ e b a ⟨W.oe, W.ob, W.oa⟩]
+    exact U.Re.2.2 a U.Rd.1 hab
+  · exact pull_same_side d e L d₂ e₂ AB₂ σ π ⟨W.od, W.oe, W.oAB, W.hLπ,
+      Space.same_side_trans d s e π ⟨U.sd, Space.same_side_symm e s π U.se⟩⟩
+  · rw [← Space.over_dist σ d₂ a₂ d a ⟨W.od, W.oa⟩,
+      ← Space.over_dist σ e₂ b₂ e b ⟨W.oe, W.ob⟩,
+      U.hd, U.he]
+
 /-- A point at `z` of the side `ab`, or above it in the prism, is in the rectangle
 `abed` (`wall_mem`). -/
 theorem Upright.wall_mem (U : Upright π s h a' b' c' AB BC CA a b c d e f)
@@ -1120,7 +1147,6 @@ theorem Upright.wall_mem (U : Upright π s h a' b' c' AB BC CA a b c d e f)
     (oz : π.over z' z) (hz' : z' = a' ∨ z' = b' ∨ between a' z' b')
     (hy : y = z ∨ (RightToPlane y z π ∧ y.sameSide s π ∧ Space.dist y z ≤ h)) :
     y ∈ placed σ (quadrangle a₂ b₂ e₂ d₂ AB₂ BE₂ ED₂ DA₂) := by
-  have hab := U.ne_ab
   have aπ := U.Rd.1
   have bπ := U.Re.1
   have hz : z = a ∨ z = b ∨ Space.between a z b := by
@@ -1140,21 +1166,9 @@ theorem Upright.wall_mem (U : Upright π s h a' b' c' AB BC CA a b c d e f)
     · exact (W.V y z Ry).mpr zL
   obtain ⟨z₂, oz₂⟩ := Space.pull_point z σ zσ
   obtain ⟨y₂, oy₂⟩ := Space.pull_point y σ yσ
+  obtain ⟨r₁, r₂, r₃, r₄, r₅, r₆, r₇, r₈, r₉⟩ := U.rect W
   refine ⟨y₂, Elements.Book12.wall_mem a₂ b₂ d₂ e₂ z₂ y₂ AB₂ BE₂ ED₂ DA₂
-    ⟨W.hAB, W.hBE, W.hED, W.hDA,
-    fun hd => U.Rd.2.1 (Space.on_plane_of_in_plane d L π
-      ⟨Space.over_on_line σ d₂ AB₂ d L ⟨W.od, W.oAB, hd⟩, W.hLπ⟩),
-      ?_, ?_, ?_, ?_, ?_, ?_⟩,
-    oy₂⟩
-  · rw [← Space.over_angle σ d₂ a₂ b₂ d a b ⟨W.od, W.oa, W.ob⟩]
-    exact U.Rd.2.2 b bπ (Ne.symm hab)
-  · rw [← Space.over_angle σ e₂ b₂ a₂ e b a ⟨W.oe, W.ob, W.oa⟩]
-    exact U.Re.2.2 a aπ hab
-  · exact pull_same_side d e L d₂ e₂ AB₂ σ π ⟨W.od, W.oe, W.oAB, W.hLπ,
-      Space.same_side_trans d s e π ⟨U.sd, Space.same_side_symm e s π U.se⟩⟩
-  · rw [← Space.over_dist σ d₂ a₂ d a ⟨W.od, W.oa⟩,
-      ← Space.over_dist σ e₂ b₂ e b ⟨W.oe, W.ob⟩,
-      U.hd, U.he]
+    ⟨r₁, r₂, r₃, r₄, r₅, r₆, r₇, r₈, r₉, ?_, ?_⟩, oy₂⟩
   · rcases hz with e | e | hb
     · exact Or.inl (Space.over_inj σ z₂ a₂ a ⟨e ▸ oz₂, W.oa⟩)
     · exact Or.inr (Or.inl (Space.over_inj σ z₂ b₂ b ⟨e ▸ oz₂, W.ob⟩))
@@ -1404,84 +1418,18 @@ diagonals `cd`, `af` of the rectangle `cadf` cut one another. -/
 theorem Upright.opp (U : Upright π s h a' b' c' AB BC CA a b c d e f) {ψ : Space.Plane}
     (aψ : a.onPlane ψ) (bψ : b.onPlane ψ) (fψ : f.onPlane ψ) :
     ¬ c.sameSide d ψ ∧ ¬ d.onPlane ψ := by
-  have T := U.T
   have cψ := U.c_off aψ bψ fψ
-  have hca := U.ne_ca
-  have aπ := U.Rd.1
-  have cπ := U.Rf.1
-  obtain ⟨K, oK⟩ := Space.push_line CA π
-  obtain ⟨τ, hτ, hne, V⟩ := upright_plane oK
-  have cK := Space.over_on_line π c' CA c K ⟨U.oc, oK, by euclid_finish⟩
-  have aK := Space.over_on_line π a' CA a K ⟨U.oa, oK, by euclid_finish⟩
-  have hKπ := Space.over_line_in_plane π CA K oK
-  have cτ := Space.on_plane_of_in_plane c K τ ⟨cK, hτ⟩
-  have aτ := Space.on_plane_of_in_plane a K τ ⟨aK, hτ⟩
-  have fτ := (V f c U.Rf).mpr cK
-  have dτ := (V d a U.Rd).mpr aK
-  obtain ⟨c₃, oc⟩ := Space.pull_point c τ cτ
-  obtain ⟨a₃, oa⟩ := Space.pull_point a τ aτ
-  obtain ⟨f₃, of₃⟩ := Space.pull_point f τ fτ
-  obtain ⟨d₃, od⟩ := Space.pull_point d τ dτ
-  obtain ⟨K₃, oK₃⟩ := Space.pull_line K τ hτ
-  have hda : d ≠ a := fun h => U.Rd.2.1 (h ▸ aπ)
-  have hfc : f ≠ c := fun h => U.Rf.2.1 (h ▸ cπ)
-  have hdf : d ≠ f := by
-    obtain ⟨D, dD, aD⟩ := Space.line_from_points d a hda
-    obtain ⟨F, fF, cF⟩ := Space.line_from_points f c hfc
-    obtain ⟨-, -, -, hpar⟩ := Elements.Book11.proposition_6 d a f c D F π
-      ⟨U.Rd, U.Rf, Ne.symm hca, dD, aD, fF, cF⟩
-    exact fun h => hpar d dD (h ▸ fF)
-  have n₁ : c₃ ≠ a₃ := fun h => hca (Space.over_unique τ c₃ c a ⟨oc, h ▸ oa⟩)
-  have n₂ : a₃ ≠ d₃ := fun h => hda (Space.over_unique τ d₃ d a ⟨od, h ▸ oa⟩)
-  have n₃ : d₃ ≠ f₃ := fun h => hdf (Space.over_unique τ d₃ d f ⟨od, h ▸ of₃⟩)
-  have n₄ : f₃ ≠ c₃ := fun h => hfc (Space.over_unique τ f₃ f c ⟨of₃, h ▸ oc⟩)
-  obtain ⟨AD₃, hAD⟩ := line_from_points a₃ d₃ n₂
-  obtain ⟨DF₃, hDF⟩ := line_from_points d₃ f₃ n₃
-  obtain ⟨FC₃, hFC⟩ := line_from_points f₃ c₃ n₄
-  obtain ⟨-, o₃, h₁, h₂⟩ := rectangle_quad c₃ a₃ f₃ d₃ K₃ AD₃ DF₃ FC₃
-    ⟨⟨Space.over_on_line' τ c₃ K₃ c K ⟨oc, oK₃, cK⟩,
-      Space.over_on_line' τ a₃ K₃ a K ⟨oa, oK₃, aK⟩, n₁⟩, ⟨hAD.1, hAD.2, n₂⟩,
-      ⟨hDF.1, hDF.2, n₃⟩, ⟨hFC.1, hFC.2, n₄⟩,
-      fun hf => U.Rf.2.1 (Space.on_plane_of_in_plane f K π
-        ⟨Space.over_on_line τ f₃ K₃ f K ⟨of₃, oK₃, hf⟩, hKπ⟩), by
-        rw [← Space.over_angle τ f₃ c₃ a₃ f c a ⟨of₃, oc, oa⟩]
-        exact U.Rf.2.2 a aπ (Ne.symm hca), by
-        rw [← Space.over_angle τ d₃ a₃ c₃ d a c ⟨od, oa, oc⟩]
-        exact U.Rd.2.2 c cπ hca,
-      pull_same_side f d K f₃ d₃ K₃ τ π ⟨of₃, od, oK₃, hKπ,
-        Space.same_side_trans f s d π ⟨U.sf, Space.same_side_symm d s π U.sd⟩⟩, by
-        rw [← Space.over_dist τ f₃ c₃ f c ⟨of₃, oc⟩,
-          ← Space.over_dist τ d₃ a₃ d a ⟨od, oa⟩,
-          U.hf, U.hd]⟩
+  obtain ⟨τ, K, c₃, a₃, f₃, d₃, K₃, AD₃, DF₃, FC₃, -, W⟩ := U.rot.rot.exists_wall
+  obtain ⟨-, o₃, h₁, h₂⟩ := rectangle_quad c₃ a₃ f₃ d₃ K₃ AD₃ DF₃ FC₃ (U.rot.rot.rect W)
   obtain ⟨o, oo⟩ := Space.push_point o₃ τ
-  have hcod := Space.over_between τ c₃ o₃ d₃ c o d ⟨oc, oo, od, h₁⟩
-  have haof := Space.over_between τ a₃ o₃ f₃ a o f ⟨oa, oo, of₃, h₂⟩
+  have hcod := Space.over_between τ c₃ o₃ d₃ c o d ⟨W.oa, oo, W.oe, h₁⟩
+  have haof := Space.over_between τ a₃ o₃ f₃ a o f ⟨W.ob, oo, W.od, h₂⟩
   have oψ := Space.between_on_plane a o f ψ ⟨haof, aψ, fψ⟩
   refine ⟨Space.between_opposite c o d ψ ⟨hcod, oψ, cψ⟩, fun dψ => cψ ?_⟩
   obtain ⟨hdoc, -, -, hod, -⟩ := Space.between_symm c o d hcod
   obtain ⟨N, dN, oN⟩ := Space.line_from_points d o (Ne.symm hod)
   exact Space.on_plane_of_in_plane c N ψ ⟨Space.between_on_line_2 d o c N ⟨hdoc, dN, oN⟩,
     Space.line_in_plane d o N ψ ⟨Ne.symm hod, dN, oN, dψ, oψ⟩⟩
-
-/-- The rectangle `abed`, as System E's. -/
-theorem Upright.rect (U : Upright π s h a' b' c' AB BC CA a b c d e f)
-    (W : Wall π σ L a b d e a₂ b₂ d₂ e₂ AB₂ BE₂ ED₂ DA₂) :
-    distinctPointsOnLine a₂ b₂ AB₂ ∧ distinctPointsOnLine b₂ e₂ BE₂ ∧
-    distinctPointsOnLine e₂ d₂ ED₂ ∧ distinctPointsOnLine d₂ a₂ DA₂ ∧ ¬ d₂.onLine AB₂ ∧
-    ∠ d₂:a₂:b₂ = ∟ ∧ ∠ e₂:b₂:a₂ = ∟ ∧ d₂.sameSide e₂ AB₂ ∧ |(d₂─a₂)| = |(e₂─b₂)| := by
-  have hab := U.ne_ab
-  refine ⟨W.hAB, W.hBE, W.hED, W.hDA,
-    fun hd => U.Rd.2.1 (Space.on_plane_of_in_plane d L π
-      ⟨Space.over_on_line σ d₂ AB₂ d L ⟨W.od, W.oAB, hd⟩, W.hLπ⟩), ?_, ?_, ?_, ?_⟩
-  · rw [← Space.over_angle σ d₂ a₂ b₂ d a b ⟨W.od, W.oa, W.ob⟩]
-    exact U.Rd.2.2 b U.Re.1 (Ne.symm hab)
-  · rw [← Space.over_angle σ e₂ b₂ a₂ e b a ⟨W.oe, W.ob, W.oa⟩]
-    exact U.Re.2.2 a U.Rd.1 hab
-  · exact pull_same_side d e L d₂ e₂ AB₂ σ π ⟨W.od, W.oe, W.oAB, W.hLπ,
-      Space.same_side_trans d s e π ⟨U.sd, Space.same_side_symm e s π U.se⟩⟩
-  · rw [← Space.over_dist σ d₂ a₂ d a ⟨W.od, W.oa⟩,
-      ← Space.over_dist σ e₂ b₂ e b ⟨W.oe, W.ob⟩,
-      U.hd, U.he]
 
 /-- The rectangle `abed` is in the prism. -/
 theorem Upright.wall_in (U : Upright π s h a' b' c' AB BC CA a b c d e f)
@@ -1803,13 +1751,6 @@ theorem rectangle_par : ∀ (a b d e : Point) (AB BE ED DA : Line),
 section
 variable {π : Space.Plane} {s : Space.Point} {h : ℝ} {a' b' c' : Point} {AB BC CA : Line}
   {a b c d e f : Space.Point}
-
-/-- The prism, read from `b`. -/
-theorem Upright.rot (U : Upright π s h a' b' c' AB BC CA a b c d e f) :
-    Upright π s h b' c' a' BC CA AB b c a e f d := by
-  have T := U.T
-  exact ⟨by euclid_finish, U.ob, U.oc, U.oa, U.Re, U.Rf, U.Rd, U.he, U.hf, U.hd, U.se,
-    U.sf, U.sd⟩
 
 /-- The side `abed` of an upright prism is a parallelogram [Props. 11.6, 1.33]. -/
 theorem Upright.pgram (U : Upright π s h a' b' c' AB BC CA a b c d e f) :
