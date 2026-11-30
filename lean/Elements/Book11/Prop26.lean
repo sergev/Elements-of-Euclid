@@ -1,7 +1,5 @@
 import Elements.Book11.Prop12
 
-set_option systemE.smt false
-
 namespace Elements.Book11
 
 /-- In System E's plane: angles `bal`, `bak` at `a` equal to `edc`, `edg` at `d`, the

@@ -90,8 +90,7 @@ distinct points and lines. Space's measures are metric atoms, with their symmetr
 Because transport is a relation, saturation moves facts between space and a plane: pull
 the points of a figure back (`Space.pull_point`, `Space.pull_line`), apply Book 1 or Book
 6 to the System E figure with `euclid_apply`, and its conclusions come back through
-`over_dist`, `over_angle`. Book 11 has no SMT (`systemE.smt` is off): every step is
-saturation's, or a Lean term.
+`over_dist`, `over_angle`. Every step is saturation's, or a Lean term.
 
 ## Definitions (`Definitions.lean`)
 

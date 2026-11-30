@@ -29,7 +29,7 @@ are planar System E, as Books 1–6. The kinds of irrational lines (13.6, 13.11,
 13.17) are Book 10's, over `Length` and `Area`. The solids (13.13–13.18) are Book 11's
 space. Each proposition argues in the world Euclid argues in, and lines pass between them
 by `Length.of a b h` (plane) and `⟨Space.dist a b, h⟩` (space): a `Length` is a positive
-real, so both are the same number. Files set `systemE.smt false`.
+real, so both are the same number.
 
 ## Extreme and mean ratio
 

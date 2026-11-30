@@ -1,7 +1,5 @@
 import Elements.Book11.Prop20
 
-set_option systemE.smt false
-
 namespace Elements.Book11
 
 /-- A solid angle is contained by plane angles together less than four right angles.

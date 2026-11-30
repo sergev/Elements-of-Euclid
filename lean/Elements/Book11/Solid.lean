@@ -5,8 +5,6 @@ import Elements.Book11.Prop16
 The parallelepiped as an object: its relabelings, and the parallelograms of its faces.
 -/
 
-set_option systemE.smt false
-
 namespace Elements.Book11
 
 open Elements.Book5 Elements.Book6

@@ -2,8 +2,6 @@ import Elements.Book13.Definitions
 import Elements.Book6.Prop17
 import Elements.Book2
 
-set_option systemE.smt false
-
 /-
 Lemmas for Book 13: the bridge from System E's figures to Book 10's lengths, and the cube
 on a right angle (for 13.15, 13.17).

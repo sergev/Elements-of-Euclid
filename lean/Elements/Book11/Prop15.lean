@@ -2,8 +2,6 @@ import Elements.Book11.Prop09
 import Elements.Book11.Prop11
 import Elements.Book11.Prop14
 
-set_option systemE.smt false
-
 namespace Elements.Book11
 
 /-- Through a point `g` of a plane `σ`, a straight line of `σ` parallel to `AB`, which is

@@ -1,7 +1,5 @@
 import Elements.Book13.Prop16
 
-set_option systemE.smt false
-
 /-!
 The figure of 13.17: the cube with a ridge over each face. Space lemmas first, then the
 square face with its ridge, and the relabelings of the figure that carry one face of the

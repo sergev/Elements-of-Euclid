@@ -16,7 +16,7 @@ ElementsEnglish.pdf: $(SRCS)
 LeanElementsOfEuclid.pdf: $(SRCS)
 	$(TYPST) compile --input greek=no --input lean=yes $(MAIN).typ $@
 
-# Check the Lean proofs; needs z3, cvc5 and smt-portfolio.
+# Check the Lean proofs.
 # `make check BOOK=2` checks one book (and what it imports).
 check:
 	@if [ -n "$(BOOK)" ] && [ ! -f lean/Elements/Book$(BOOK).lean ]; then \

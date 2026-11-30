@@ -1,7 +1,5 @@
 import Elements.Book11.Prop05
 
-set_option systemE.smt false
-
 namespace Elements.Book11
 
 /-- With `ab` at right angles to a plane `π`, and `d` in it: a straight line `de` of `π` at

@@ -8,8 +8,6 @@ have what `AreaLike` asks, and the exhaustion of the circle is that of the cone 
 cylinder.
 -/
 
-set_option systemE.smt false
-
 namespace Elements.Book12
 
 open Elements.Book5 Elements.Book6 Elements.Book11

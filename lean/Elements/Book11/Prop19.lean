@@ -1,7 +1,5 @@
 import Elements.Book11.Prop13
 
-set_option systemE.smt false
-
 namespace Elements.Book11
 
 /-- If two planes `σ`, `ρ` cutting one another are at right angles to a plane `π`, their

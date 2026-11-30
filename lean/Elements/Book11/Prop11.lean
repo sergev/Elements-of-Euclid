@@ -1,7 +1,5 @@
 import Elements.Book11.Prop08
 
-set_option systemE.smt false
-
 namespace Elements.Book11
 
 /-- To draw a perpendicular straight line `af` from a given raised point `a` to a given

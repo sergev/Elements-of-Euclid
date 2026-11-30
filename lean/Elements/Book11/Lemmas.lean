@@ -6,8 +6,6 @@ triangles anywhere in space are pulled back into System E's plane, each from its
 plane, and Book 1 is applied there.
 -/
 
-set_option systemE.smt false
-
 namespace Elements.Book11
 
 open Elements.Book5 Elements.Book6

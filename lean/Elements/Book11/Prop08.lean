@@ -1,7 +1,5 @@
 import Elements.Book11.Prop07
 
-set_option systemE.smt false
-
 namespace Elements.Book11
 
 /-- If two straight lines `AB`, `CD` are parallel, and `AB` is at right angles to a plane

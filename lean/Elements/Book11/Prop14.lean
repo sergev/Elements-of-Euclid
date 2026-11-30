@@ -1,7 +1,5 @@
 import Elements.Book11.Lemmas
 
-set_option systemE.smt false
-
 namespace Elements.Book11
 
 /-- Planes `π`, `σ` to which the same straight line `ab` is at right angles are parallel.

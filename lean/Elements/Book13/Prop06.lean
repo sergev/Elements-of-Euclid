@@ -1,7 +1,5 @@
 import Elements.Book13.Prop01
 
-set_option systemE.smt false
-
 namespace Elements.Book13
 
 open Elements.Book5 Elements.Book6 Elements.Book10

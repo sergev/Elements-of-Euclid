@@ -3,8 +3,6 @@ import Elements.Book13.Prop10
 import Elements.Book13.Prop11
 import Elements.Book13.Prop13
 
-set_option systemE.smt false
-
 namespace Elements.Book13
 
 open Elements.Book1 Elements.Book3

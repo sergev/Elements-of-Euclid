@@ -5,8 +5,6 @@ import Elements.Book12.Prop16
 lines at right angles to a straight line or a plane, and the equator.
 -/
 
-set_option systemE.smt false
-
 namespace Elements.Book12
 
 open Elements.Book5 Elements.Book6 Elements.Book11

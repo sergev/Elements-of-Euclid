@@ -97,15 +97,9 @@ formParallelogram : Point → Point → Point → Point → Line → Line → Li
 ### Tactics
 
 * [euclid_intros](Meta/Tactics/Intros.lean): Similar to `intros`, with some simple desugaring.
-* [euclid_apply](Meta/Tactics/Solve.lean): Apply a lemma in the forward direction. When some premises are not available, it tries to fill in small reasoning gaps automatically using SMT solvers or other proof automation techniques. This is related to the notion of "direct consequences" in [Avigad et al., 2009].
+* [euclid_apply](Meta/Tactics/Solve.lean): Apply a lemma in the forward direction. When some premises are not available, it fills in small reasoning gaps by saturation, a forward search whose proofs the kernel checks. This is related to the notion of "direct consequences" in [Avigad et al., 2009].
 * [euclid_finish](Meta/Tactics/Solve.lean): Proves the current goal using proof automation if it is "simple enough," i.e., a direct consequence of the hypotheses. 
 
 ### Options 
 
-We currently support the following options to configure the use of SMT solvers: `systemE.trace : Bool` will allow you to inspect the SMT query generated from the proof context (default := false), and `systemE.solverTime` will allow you to specify the number of seconds by which the solvers have to fill reasoning gaps (default := 300).
-
-Usage: 
-```
-set_option systemE.trace true
-set_option systemE.solverTime 10
-```
+`systemE.stats : Bool` logs how each step was closed, and why saturation failed on one it could not close (default := false). `systemE.simpAll : Bool` runs `simp_all` on a goal saturation could not close (default := true). `systemE.saturateBudget : Nat` bounds one saturation attempt, in thousands of heartbeats.

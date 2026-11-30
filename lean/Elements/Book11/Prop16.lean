@@ -1,7 +1,5 @@
 import Elements.Book11.Definitions
 
-set_option systemE.smt false
-
 namespace Elements.Book11
 
 /-- If two parallel planes `π`, `σ` are cut by a plane `τ`, their common sections `L`, `M`

@@ -1,7 +1,5 @@
 import Elements.Book11.Prop11
 
-set_option systemE.smt false
-
 namespace Elements.Book11
 
 /-- To set up a straight line `da` at right angles to a given plane `π` from a given point

@@ -2,8 +2,6 @@ import Elements.Book13.Dodecahedron
 import Elements.Book13.Prop06
 import Elements.Book13.Prop07
 
-set_option systemE.smt false
-
 namespace Elements.Book13
 
 open Elements.Book1 Elements.Book11 Elements.Book12

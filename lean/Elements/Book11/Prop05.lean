@@ -1,8 +1,6 @@
 import Elements.Book11.Prop03
 import Elements.Book11.Prop04
 
-set_option systemE.smt false
-
 namespace Elements.Book11
 
 /-- If a straight line `ab` is set up at right angles to three straight lines `bc`, `bd`,

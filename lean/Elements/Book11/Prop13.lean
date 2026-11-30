@@ -1,8 +1,6 @@
 import Elements.Book11.Lemmas
 import Elements.Book11.Prop03
 
-set_option systemE.smt false
-
 namespace Elements.Book11
 
 /-- Two different straight lines cannot be set up at the same point `a` at right angles to

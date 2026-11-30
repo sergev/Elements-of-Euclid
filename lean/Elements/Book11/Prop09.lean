@@ -1,7 +1,5 @@
 import Elements.Book11.Prop08
 
-set_option systemE.smt false
-
 namespace Elements.Book11
 
 /-- Straight lines `AB`, `CD` parallel to the same straight line `EF`, and not in the same

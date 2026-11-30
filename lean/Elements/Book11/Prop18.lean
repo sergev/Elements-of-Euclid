@@ -1,7 +1,5 @@
 import Elements.Book11.Prop08
 
-set_option systemE.smt false
-
 namespace Elements.Book11
 
 /-- If a straight line `ab` is at right angles to a plane `π`, every plane `σ` through it

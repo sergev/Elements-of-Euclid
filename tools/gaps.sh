@@ -1,5 +1,5 @@
 #!/bin/sh
-# Report steps that saturation cannot close, with SMT off.
+# Report steps that saturation cannot close.
 # Usage: tools/gaps.sh BOOK [PROP...]   e.g. tools/gaps.sh 1, tools/gaps.sh 1 05 06
 # Needs SystemE built and the propositions' imports built (make check).
 set -e
@@ -13,7 +13,7 @@ else
   files=$(for p in "$@"; do echo Elements/Book$book/Prop$p.lean; done)
 fi
 echo "$files" | xargs -P "$(nproc)" -I{} sh -c \
-  'lake env lean --load-dynlib=.lake/build/lib/libelements_SaturateCore.so -Dweak.systemE.smt=false -Dweak.systemE.stats=true {} > '"$out"'/$(basename {} .lean).log 2>&1 || true'
+  'lake env lean --load-dynlib=.lake/build/lib/libelements_SaturateCore.so -Dweak.systemE.stats=true {} > '"$out"'/$(basename {} .lean).log 2>&1 || true'
 total=0
 for f in $files; do
   n=$(basename "$f" .lean)

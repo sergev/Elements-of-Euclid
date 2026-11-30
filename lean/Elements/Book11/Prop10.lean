@@ -1,7 +1,5 @@
 import Elements.Book11.Prop09
 
-set_option systemE.smt false
-
 namespace Elements.Book11
 
 /-- If two straight lines `ba`, `bc` joined to one another are parallel to two straight

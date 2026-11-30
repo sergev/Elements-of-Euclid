@@ -1,21 +1,26 @@
 import Aesop.BuiltinRules.DestructProducts
 import SystemE.Meta.Tactics.Util
-import SystemE.Meta.Smt.Solver
 import SystemE.Meta.Tactics.Saturate
 
 set_option autoImplicit false
 
-open Lean Elab Tactic Meta SystemE.Smt
+open Lean Elab Tactic Meta
+
+register_option systemE.simpAll : Bool := {
+  defValue := true
+  descr := "Run `simp_all` on a goal saturation could not close (default: true). Turn off for big contexts of area equations, where it can rewrite without end."
+}
+
+def getSimpAllOption : MetaM Bool := do
+  return (← getOptions).getBool `systemE.simpAll true
 
 
 namespace SystemE.Tactics
 
-open Translation
-
 /- Data Structure for containing various information
    for the `euclid_apply` tactic
    Basically, everything here is used for reconstructing the tactic after
-   the solvers have been invoked.
+   the hole has been filled.
 
 
    `rule` : the argument to `euclid_apply, i.e., the application of some axiom to some arguments.
@@ -24,7 +29,6 @@ open Translation
     `nm ` : The name we will give to the premise `hole` once it is filled
     `isConstr` : True if the instance of `euclid_apply` is "constructive", i.e. is of the form `euclid_apply rule as i`
     `ident` : The identifier to be used to construct the object if `isConstr` is true
-    `smtContext` the SMT context generated from the proof state in which `euclid_apply` is invoked
 -/
 structure EuclidStep where
   rule : Term
@@ -32,7 +36,6 @@ structure EuclidStep where
   holeName : Name
   isConstr := false
   idents : Array Ident
-  smtContext : Esmt := default
 
 abbrev EuclidStepM := ReaderT EuclidStep TacticM
 
@@ -81,31 +84,6 @@ end EuclidStep
 
 open EuclidStep
 
-/-
-  Solve the given subgoal (a conjunct of `Γ.hole`) using the SMT solvers.
-  We call z3 first, then cvc5 if z3 fails, but this can be changed.
-  Ideally, we would parallelize.
-
-  If the goal is not proved, we return its type (for printing to the user)
--/
-private def solveWithProvers (query : Esmt) (g : MVarId) : TacticM (Option Expr) := do
-  let goal ← instantiateMVars (← g.getType)
-  unless ← Saturate.getSmtOption do
-    logError m!"saturation could not prove {goal}, and systemE.smt is off"
-    g.admit
-    return none
-  let smtQuery ← addGoal query goal
-  match ← evalSmt smtQuery with
-  | .unsat =>
-    closeWithAxiom g
-    return none
-  | .sat =>
-    logWarning m!"Prover returned SAT"
-    failure
-  | _ =>
-      emitGoalAndCloseWithSorry g
-      return goal
-
 private def simpAndSplit : TacticM Syntax := do
   if ← getSimpAllOption then
     `(tactic| try simp_all ; try split_ands)
@@ -113,7 +91,8 @@ private def simpAndSplit : TacticM Syntax := do
     `(tactic| try split_ands)
 
 /--
-The `euclid_finish` tactic tries to prove the current goal using various proof automation, including SMT offloading.
+The `euclid_finish` tactic proves the current goal by saturation; failing that, by `simp_all`.
+Each conjunct left unproved is an error.
 -/
 
 def refersToCong (e : Expr) : MetaM Bool := do
@@ -142,26 +121,13 @@ def EuclidFinish (isApply : Bool) : TacticM Unit := do
       if systemE.stats.get (← getOptions) then logInfo m!"stats: saturated{← stepLine}"
       replaceMainGoal []
       return
-  if systemE.stats.get (← getOptions) then logInfo m!"stats: smt{← stepLine}"
   withMainContext do
     let subGoals ← evalTacticAt (← simpAndSplit) (← getMainGoal)
     replaceMainGoal subGoals
-    if subGoals.isEmpty then
-      return ()
-    -- without the solvers, no translation (it knows no sorts but System E's)
-    unless ← Saturate.getSmtOption do
-      for g in subGoals do
-        let t ← instantiateMVars (← g.getType)
-        logError m!"saturation could not prove {t}, and systemE.smt is off"
-        g.admit
-      return
-    let ctx ← getESMTfromContext
-    let mut unsolved : List Format := []
     for g in subGoals do
-      if let some e ← solveWithProvers ctx g then
-        unsolved := (← pretty e)::unsolved
-    if ¬unsolved.isEmpty then
-      traceUnsolved unsolved
+      let t ← instantiateMVars (← g.getType)
+      logError m!"saturation could not prove {t}"
+      g.admit
 
 syntax "euclid_finish" : tactic
 
@@ -222,8 +188,5 @@ elab_rules : tactic
 
 macro_rules
   | `(tactic| euclid_assert $t) => `(tactic| have : $t := by euclid_finish)
-
-set_option systemE.trace false
-set_option systemE.solverTime 300
 
 end SystemE.Tactics

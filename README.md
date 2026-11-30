@@ -26,8 +26,7 @@ The propositions come with their diagrams.
   from his [original edition](https://github.com/rfitzp/Elements).
 - Lean proofs of Book 1: [LeanEuclid](https://github.com/loganrjmurphy/LeanEuclid)
   by L. Murphy, K. Yang et al. (MIT license), written in the formal system E
-  of Avigad, Dean and Mumma. The interface to the SMT solvers comes from
-  [lean-smt](https://github.com/ufmg-smite/lean-smt) (Apache 2.0).
+  of Avigad, Dean and Mumma.
   The proofs of Books 2–4 and 6 were written for this edition in the same system,
   Books 11–13 in its extension to space, and those of Books 5 and 7–10 in plain Lean.
 - Title picture: detail of Raphael's *School of Athens*.
@@ -79,20 +78,9 @@ cd lean
 lake env lean --load-dynlib=.lake/build/lib/libelements_SaturateCore.so Elements/Book1/Prop47.lean
 ```
 
-### SMT solvers (optional)
+### No solvers
 
-Each step of a proof is first closed by a built-in search that produces a proof
-Lean can check. Only when that fails is the step handed to the SMT solvers Z3 and
-CVC5, and the solvers' answer is then taken on trust. Books 1–13 need no solver,
-so you can check them without installing any. To write new proofs, install the
-solvers and `smt-portfolio`, which runs them in parallel:
-
-```sh
-sudo apt install z3 cvc5 pipx
-pipx install git+https://github.com/yangky11/smt-portfolio
-```
-
-If your release has no `cvc5` package, take the Linux binary from the
-[cvc5 releases](https://github.com/cvc5/cvc5/releases) and put it on your `PATH`
-(for example in `~/.local/bin`). To see which theorems depend on a solver, run
-`cd lean && lake env lean ../tools/SmtFree.lean`.
+Each step of a System E proof is closed by a built-in search (saturation) that
+produces a proof term the Lean kernel checks. Nothing is taken on trust from an
+external solver: the only axioms are Lean's, System E's rules and the few the books
+state (in each book's `Axioms.lean`). A step the search cannot close is an error.

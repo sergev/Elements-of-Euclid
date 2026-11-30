@@ -1,7 +1,5 @@
 import Elements.Book11.Lemmas
 
-set_option systemE.smt false
-
 namespace Elements.Book11
 
 /--

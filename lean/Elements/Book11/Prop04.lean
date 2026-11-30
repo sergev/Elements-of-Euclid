@@ -1,7 +1,5 @@
 import Elements.Book11.Lemmas
 
-set_option systemE.smt false
-
 namespace Elements.Book11
 
 /-- A straight line `ef` at right angles to two straight lines cutting at `e` is not in

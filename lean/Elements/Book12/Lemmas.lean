@@ -5,8 +5,6 @@ Book 12's lemmas: figures as sets of points. A triangle is on one side of a stra
 line when its angles are; from this, what is contained in what, and how a figure is cut.
 -/
 
-set_option systemE.smt false
-
 namespace Elements.Book12
 
 open Elements.Book5 Elements.Book6 Elements.Book11

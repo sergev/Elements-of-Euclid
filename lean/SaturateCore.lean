@@ -15,7 +15,7 @@ open Lean Elab Tactic Meta
 
 register_option systemE.saturate : Bool := {
   defValue := true
-  descr := "Try saturation (kernel-checked) before the SMT solvers."
+  descr := "Close System E steps by saturation (kernel-checked); off, every step is an error."
 }
 
 register_option systemE.saturateBudget : Nat := {
@@ -25,12 +25,7 @@ register_option systemE.saturateBudget : Nat := {
 
 register_option systemE.stats : Bool := {
   defValue := false
-  descr := "Log whether each step was closed by saturation or sent to the solvers."
-}
-
-register_option systemE.smt : Bool := {
-  defValue := true
-  descr := "Fall back to the SMT solvers when saturation fails."
+  descr := "Log whether each step was closed by saturation."
 }
 
 namespace SystemE.Saturate
@@ -1893,8 +1888,6 @@ def reportProfile : MetaM Unit := do
 elab "#saturate_profile" : command => Command.liftTermElabM reportProfile
 
 def getSaturateOption : MetaM Bool := return (← getOptions).getBool `systemE.saturate true
-
-def getSmtOption : MetaM Bool := return (← getOptions).getBool `systemE.smt true
 
 syntax "euclid_saturate" : tactic
 

@@ -1,7 +1,5 @@
 import Elements.Book11.Prop06
 
-set_option systemE.smt false
-
 namespace Elements.Book11
 
 /-- If two straight lines `AB`, `CD` are parallel, in the plane `π`, the straight line

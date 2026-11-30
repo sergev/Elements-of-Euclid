@@ -1,7 +1,5 @@
 import Elements.Book11.Prop21
 
-set_option systemE.smt false
-
 namespace Elements.Book11
 
 /-- The argument of 11.22 for one pair: if the angles `abc`, `ghk` together exceed `def`,
