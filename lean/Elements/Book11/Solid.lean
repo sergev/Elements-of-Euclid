@@ -105,14 +105,17 @@ theorem Parallelepiped.base_lines {a b c d e f g h : Space.Point}
   let ⟨AB, DC, AD, BC, G, _⟩ := P.base_sides
   ⟨AB, DC, AD, BC, G⟩
 
-/-- The edges of a parallelepiped: the common sections of its planes [Prop. 11.16]. -/
+/-- The edges of a parallelepiped: the common sections of its planes [Prop. 11.16]; and
+its base, a parallelogram. -/
 theorem Parallelepiped.edges {a b c d e f g h : Space.Point}
     {π₁ π₂ σ₁ σ₂ τ₁ τ₂ : Space.Plane}
     (P : Parallelepiped a b c d e f g h π₁ π₂ σ₁ σ₂ τ₁ τ₂) :
     ∃ AB DC EF HG AD BC EH FG AE BF CG DH : Space.Line,
-      Edges a b c d e f g h AB DC EF HG AD BC EH FG AE BF CG DH π₁ π₂ σ₁ σ₂ τ₁ τ₂ := by
-  obtain ⟨AB, DC, AD, BC, ⟨aAB, bAB, dDC, cDC, aAD, dAD, bBC, cBC, -, -, ABπ₁, DCπ₁, ADπ₁, BCπ₁,
-    -, -⟩, ABσ₁, DCσ₂, ADτ₁, BCτ₂⟩ := P.base_sides
+      Edges a b c d e f g h AB DC EF HG AD BC EH FG AE BF CG DH π₁ π₂ σ₁ σ₂ τ₁ τ₂ ∧
+      PgramIn a b c d AB DC AD BC π₁ := by
+  obtain ⟨AB, DC, AD, BC, G, ABσ₁, DCσ₂, ADτ₁, BCτ₂⟩ := P.base_sides
+  have G₀ := G
+  obtain ⟨aAB, bAB, dDC, cDC, aAD, dAD, bBC, cBC, -, -, ABπ₁, DCπ₁, ADπ₁, BCπ₁, -, -⟩ := G₀
   obtain ⟨EF, HG, EH, FG, ⟨eEF, fEF, hHG, gHG, eEH, hEH, fFG, gFG, -, -, EFπ₂, HGπ₂, EHπ₂, FGπ₂,
     -, -⟩, EFσ₁, HGσ₂, EHτ₁, FGτ₂⟩ := P.flip.base_sides
   obtain ⟨-, -, AE, BF, ⟨-, -, -, -, aAE, eAE, bBF, fBF, -, -, -, -, AEσ₁, BFσ₁, -, -⟩, -, -,
@@ -121,15 +124,14 @@ theorem Parallelepiped.edges {a b c d e f g h : Space.Point}
     DHτ₁, CGτ₂⟩ := P.turn₁.flip.base_sides
   obtain ⟨hπ, hσ, hτ, a₁, b₁, c₁, d₁, e₂, f₂, g₂, h₂, aσ, bσ, fσ, eσ, dσ, cσ, gσ, hσ',
     aτ, dτ, hτ', eτ, bτ, cτ, gτ, fτ⟩ := P
-  exact ⟨AB, DC, EF, HG, AD, BC, EH, FG, AE, BF, CG, DH,
-    aAB, bAB, dDC, cDC, eEF, fEF, hHG, gHG, aAD, dAD, bBC, cBC, eEH, hEH, fFG, gFG, aAE,
+  exact ⟨AB, DC, EF, HG, AD, BC, EH, FG, AE, BF, CG, DH, ⟨    aAB, bAB, dDC, cDC, eEF, fEF, hHG, gHG, aAD, dAD, bBC, cBC, eEH, hEH, fFG, gFG, aAE,
     eAE, bBF, fBF, cCG, gCG, dDH, hDH, ABπ₁, ABσ₁, DCπ₁, DCσ₂, EFπ₂, EFσ₁, HGπ₂, HGσ₂, ADπ₁,
     ADτ₁, BCπ₁, BCτ₂, EHπ₂, EHτ₁, FGπ₂, FGτ₂, AEσ₁, AEτ₁, BFσ₁, BFτ₂, CGσ₂, CGτ₂, DHσ₂,
     DHτ₁, hπ a a₁, hσ a aσ, hτ a aτ, hπ b b₁, hσ b bσ, fun h' => hτ b h' bτ, hπ c c₁,
     fun h' => hσ c h' cσ, fun h' => hτ c h' cτ, hπ d d₁, fun h' => hσ d h' dσ, hτ d dτ,
     fun h' => hπ e h' e₂, hσ e eσ, hτ e eτ, fun h' => hπ f h' f₂, hσ f fσ,
     fun h' => hτ f h' fτ, fun h' => hπ g h' g₂, fun h' => hσ g h' gσ, fun h' => hτ g h' gτ,
-    fun h' => hπ h h' h₂, fun h' => hσ h h' hσ', hτ h hτ'⟩
+    fun h' => hπ h h' h₂, fun h' => hσ h h' hσ', hτ h hτ'⟩, G⟩
 
 /-- The face `abcd` has its opposite sides equal [Props. 11.16, 1.34]. -/
 theorem Parallelepiped.face {a b c d e f g h : Space.Point}

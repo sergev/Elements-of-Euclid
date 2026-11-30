@@ -26,34 +26,18 @@ theorem half_join : ∀ (a o u p h : Point) (L M N : Line),
 `eh`: the midpoint `u` of `op` is the midpoint of the diagonal `ah` [`half_join`, Prop.
 1.34]. -/
 theorem face_center : ∀ (a d h e o p u : Space.Point) (AD EH AE DH : Space.Line)
-    (ψ : Space.Plane),
-    AD.inPlane ψ ∧ EH.inPlane ψ ∧ AE.inPlane ψ ∧ DH.inPlane ψ ∧ a.onLine AD ∧
-    d.onLine AD ∧ e.onLine EH ∧ h.onLine EH ∧ a.onLine AE ∧ e.onLine AE ∧ d.onLine DH ∧
-    h.onLine DH ∧ (∀ x : Space.Point, x.onLine AD → ¬ x.onLine EH) ∧
-    (∀ x : Space.Point, x.onLine AE → ¬ x.onLine DH) ∧ Space.between a o d ∧
+    (ψ : Space.Plane), PgramIn a d h e AD EH AE DH ψ → Space.between a o d ∧
     Space.dist a o = Space.dist o d ∧ Space.between e p h ∧
     Space.dist e p = Space.dist p h ∧ Space.between o u p ∧
     Space.dist o u = Space.dist u p →
     Space.between a u h ∧ Space.dist a u = Space.dist u h := by
-  rintro a d h e o p u AD EH AE DH ψ ⟨hAD, hEH, hAE, hDH, aAD, dAD, eEH, hEH', aAE, eAE,
-    dDH, hDH', p₁, p₂, b₁, l₁, b₂, l₂, b₃, l₃⟩
-  have := p₁ a aAD
-  have := p₁ d dAD
-  have := p₂ a aAE
-  have := p₂ e eAE
-  obtain ⟨a', oa⟩ := Space.pull_point a ψ (by euclid_finish)
-  obtain ⟨d', od⟩ := Space.pull_point d ψ (by euclid_finish)
-  obtain ⟨h', oh⟩ := Space.pull_point h ψ (by euclid_finish)
-  obtain ⟨e', oe⟩ := Space.pull_point e ψ (by euclid_finish)
+  rintro a d h e o p u AD EH AE DH ψ G ⟨b₁, l₁, b₂, l₂, b₃, l₃⟩
+  obtain ⟨a', d', h', e', AD', EH', AE', DH', oa, od, oh, oe, oAD, oEH, oAE, oDH, n₁, n₂⟩ :=
+    pull_pgram _ _ _ _ _ _ _ _ _ G
+  have := G.off
   obtain ⟨o', oo⟩ := Space.pull_point o ψ (by euclid_finish)
   obtain ⟨p', op⟩ := Space.pull_point p ψ (by euclid_finish)
   obtain ⟨u', ou⟩ := Space.pull_point u ψ (by euclid_finish)
-  obtain ⟨AD', oAD⟩ := Space.pull_line AD ψ hAD
-  obtain ⟨EH', oEH⟩ := Space.pull_line EH ψ hEH
-  obtain ⟨AE', oAE⟩ := Space.pull_line AE ψ hAE
-  obtain ⟨DH', oDH⟩ := Space.pull_line DH ψ hDH
-  have := pull_parallel AD EH AD' EH' ψ ⟨oAD, oEH, p₁⟩
-  have := pull_parallel AE DH AE' DH' ψ ⟨oAE, oDH, p₂⟩
   have dψ := fun (x y : Space.Point) (x₀ y₀ : Point) (hx : ψ.over x₀ x)
     (hy : ψ.over y₀ y) => Space.over_dist ψ x₀ y₀ x y ⟨hx, hy⟩
   have := Space.over_between' ψ a' o' d' a o d ⟨oa, oo, od, b₁⟩
@@ -120,74 +104,27 @@ theorem proposition_38 : ∀ (a b c d e f g h o p u q r s : Space.Point)
       Space.dist a t = Space.dist t g ∧ Space.dist u t = Space.dist t s := by
   rintro a b c d e f g h o p u q r s π₁ π₂ σ₁ σ₂ τ₁ τ₂ ⟨P, b₁, l₁, b₂, l₂, b₃, l₃, b₄, l₄,
     b₅, l₅, b₆, l₆⟩
-  have P₀ := P
-  obtain ⟨hπ, hσ, hτ, a₁, b₁', c₁, d₁, e₂, f₂, g₂, h₂, aσ, bσ, fσ, eσ, dσ, cσ, gσ, hσ',
-    aτ, dτ, hτ', eτ, bτ, cτ, gτ, fτ⟩ := P₀
-  have := hπ a a₁
-  have := hπ b b₁'
-  have := hπ c c₁
-  have := hπ d d₁
-  have := hσ a aσ
-  have := hσ b bσ
-  have := hσ e eσ
-  have := hσ f fσ
-  have := hτ a aτ
-  have := hτ d dτ
-  have := hτ e eτ
-  have := hτ h hτ'
   -- `u`, `s` are the midpoints of `ah`, `bg`
-  obtain ⟨AD, aAD, dAD⟩ := Space.line_from_points a d (by euclid_finish)
-  obtain ⟨EH, eEH, hEH⟩ := Space.line_from_points e h (by euclid_finish)
-  obtain ⟨AE, aAE, eAE⟩ := Space.line_from_points a e (by euclid_finish)
-  obtain ⟨DH, dDH, hDH⟩ := Space.line_from_points d h (by euclid_finish)
-  obtain ⟨BC, bBC, cBC⟩ := Space.line_from_points b c (by euclid_finish)
-  obtain ⟨FG, fFG, gFG⟩ := Space.line_from_points f g (by euclid_finish)
-  obtain ⟨BF, bBF, fBF⟩ := Space.line_from_points b f (by euclid_finish)
-  obtain ⟨CG, cCG, gCG⟩ := Space.line_from_points c g (by euclid_finish)
-  obtain ⟨_, _, _, q₁⟩ := proposition_16 AD EH π₁ π₂ τ₁ ⟨hπ, by euclid_finish,
-    by euclid_finish, by euclid_finish, by euclid_finish⟩
-  obtain ⟨_, _, _, q₂⟩ := proposition_16 AE DH σ₁ σ₂ τ₁ ⟨hσ, by euclid_finish,
-    by euclid_finish, by euclid_finish, by euclid_finish⟩
-  obtain ⟨_, _, _, q₃⟩ := proposition_16 BC FG π₁ π₂ τ₂ ⟨hπ, by euclid_finish,
-    by euclid_finish, by euclid_finish, by euclid_finish⟩
-  obtain ⟨_, _, _, q₄⟩ := proposition_16 BF CG σ₁ σ₂ τ₂ ⟨hσ, by euclid_finish,
-    by euclid_finish, by euclid_finish, by euclid_finish⟩
-  obtain ⟨m₁, n₁⟩ := face_center a d h e o p u AD EH AE DH τ₁ ⟨by euclid_finish,
-    by euclid_finish, by euclid_finish, by euclid_finish, aAD, dAD, eEH, hEH, aAE, eAE,
-    dDH, hDH, q₁, q₂, b₁, l₁, b₂, l₂, b₃, l₃⟩
-  obtain ⟨m₂, n₂⟩ := face_center b c g f q r s BC FG BF CG τ₂ ⟨by euclid_finish,
-    by euclid_finish, by euclid_finish, by euclid_finish, bBC, cBC, fFG, gFG, bBF, fBF,
-    cCG, gCG, q₃, q₄, b₄, l₄, b₅, l₅, b₆, l₆⟩
+  obtain ⟨AD, EH, AE, DH, G₁⟩ := P.turn₂.turn₁.base_lines
+  obtain ⟨BC, FG, BF, CG, G₂⟩ := P.turn₂.turn₁.flip.base_lines
+  obtain ⟨m₁, n₁⟩ := face_center a d h e o p u AD EH AE DH τ₁ G₁ ⟨b₁, l₁, b₂, l₂, b₃, l₃⟩
+  obtain ⟨m₂, n₂⟩ := face_center b c g f q r s BC FG BF CG τ₂ G₂ ⟨b₄, l₄, b₅, l₅, b₆, l₆⟩
   -- `ah`, `bg` in one plane `ψ` [Props. 11.9, 11.16], equal [Prop. 1.34]
   obtain ⟨⟨ψ, aψ, hψ, gψ, bψ⟩, hah, -⟩ := P.turn₂.turn₁.diag
+  obtain ⟨AB, DC, EF, HG, AD₂, BC₂, EH₂, FG₂, AE₂, BF₂, CG₂, DH₂, E, -⟩ := P.edges
   obtain ⟨AH, aAH, hAH⟩ := Space.line_from_points a h (by euclid_finish)
   obtain ⟨BG, bBG, gBG⟩ := Space.line_from_points b g (by euclid_finish)
-  obtain ⟨AB, aAB, bAB⟩ := Space.line_from_points a b (by euclid_finish)
-  obtain ⟨HG, hHG, gHG⟩ := Space.line_from_points h g (by euclid_finish)
   obtain ⟨AG, aAG, gAG⟩ := Space.line_from_points a g (by euclid_finish)
-  obtain ⟨_, _, _, q₅⟩ := proposition_16 AH BG τ₁ τ₂ ψ ⟨hτ, by euclid_finish,
-    by euclid_finish, by euclid_finish, by euclid_finish⟩
-  obtain ⟨_, _, _, q₆⟩ := proposition_16 AB HG σ₁ σ₂ ψ ⟨hσ, by euclid_finish,
-    by euclid_finish, by euclid_finish, by euclid_finish⟩
-  have := q₅ a aAH
-  have := q₅ h hAH
-  have := q₆ a aAB
-  have := q₆ b bAB
+  have q₅ : Apart AH BG := apart_of_parallel P.2.2.1 (by euclid_finish) (by euclid_finish)
+  have q₆ : Apart AB HG := apart_of_parallel P.2.1 (by euclid_finish) (by euclid_finish)
+  have G₃ : PgramIn a b g h AB HG AH BG ψ := by euclid_finish
   have uAH : u.onLine AH := by euclid_finish
   have sBG : s.onLine BG := by euclid_finish
-  obtain ⟨a', oa⟩ := Space.pull_point a ψ aψ
-  obtain ⟨b', ob⟩ := Space.pull_point b ψ bψ
-  obtain ⟨g', og⟩ := Space.pull_point g ψ gψ
-  obtain ⟨h', oh⟩ := Space.pull_point h ψ hψ
+  obtain ⟨a', b', g', h', AB', HG', AH', BG', oa, ob, og, oh, oAB, oHG, oAH, oBG, k₅, k₆⟩ :=
+    pull_pgram _ _ _ _ _ _ _ _ _ G₃
   obtain ⟨u', ou⟩ := Space.pull_point u ψ (by euclid_finish)
   obtain ⟨s', os⟩ := Space.pull_point s ψ (by euclid_finish)
-  obtain ⟨AH', oAH⟩ := Space.pull_line AH ψ (by euclid_finish)
-  obtain ⟨BG', oBG⟩ := Space.pull_line BG ψ (by euclid_finish)
-  obtain ⟨AB', oAB⟩ := Space.pull_line AB ψ (by euclid_finish)
-  obtain ⟨HG', oHG⟩ := Space.pull_line HG ψ (by euclid_finish)
   obtain ⟨AG', oAG⟩ := Space.pull_line AG ψ (by euclid_finish)
-  have := pull_parallel AH BG AH' BG' ψ ⟨oAH, oBG, q₅⟩
-  have := pull_parallel AB HG AB' HG' ψ ⟨oAB, oHG, q₆⟩
   have dψ := fun (x y : Space.Point) (x₀ y₀ : Point) (hx : ψ.over x₀ x)
     (hy : ψ.over y₀ y) => Space.over_dist ψ x₀ y₀ x y ⟨hx, hy⟩
   have := Space.over_between' ψ a' u' h' a u h ⟨oa, ou, oh, m₁⟩
@@ -195,20 +132,10 @@ theorem proposition_38 : ∀ (a b c d e f g h o p u q r s : Space.Point)
   rw [dψ _ _ _ _ oa ou, dψ _ _ _ _ ou oh] at n₁
   rw [dψ _ _ _ _ ob os, dψ _ _ _ _ os og] at n₂
   rw [dψ _ _ _ _ oa oh, dψ _ _ _ _ ob og] at hah
-  have on := fun (x : Space.Point) (x' : Point) (L : Space.Line) (L' : Line)
-    (hx : ψ.over x' x) (hL : ψ.overLine L' L) (h : x.onLine L) =>
-    Space.over_on_line' ψ x' L' x L ⟨hx, hL, h⟩
   -- the midpoint `t` of `ag` is the midpoint of `us` [`half_join`]. Missed by Euclid.
-  obtain ⟨t', ht, ht'⟩ := Elements.Book1.proposition_10 a' g' AG' ⟨on _ _ _ _ oa oAG aAG,
-    on _ _ _ _ og oAG gAG, Space.over_ne ψ a' g' a g ⟨oa, og, by euclid_finish⟩⟩
-  have hah₀ : a' ≠ h' := Space.over_ne ψ a' h' a h ⟨oa, oh, by euclid_finish⟩
+  obtain ⟨t', ht, ht'⟩ := Elements.Book1.proposition_10 a' g' AG' (by euclid_finish)
   obtain ⟨k₁, k₂⟩ := diagonal_center a' b' g' h' u' s' t' AH' BG' AB' HG' AG'
-    ⟨on _ _ _ _ oa oAH aAH, on _ _ _ _ oh oAH hAH, on _ _ _ _ ob oBG bBG,
-      on _ _ _ _ og oBG gBG, on _ _ _ _ oa oAB aAB, on _ _ _ _ ob oAB bAB,
-      on _ _ _ _ oh oHG hHG, on _ _ _ _ og oHG gHG, on _ _ _ _ oa oAG aAG,
-      on _ _ _ _ og oAG gAG, ‹_›, ‹_›,
-      fun h' => q₅ b (Space.over_on_line ψ b' AH' b AH ⟨ob, oAH, h'⟩) bBG, hah₀, ‹_›, n₁,
-        ‹_›, n₂, hah, ht, ht'⟩
+    (by euclid_finish)
   obtain ⟨t, ot⟩ := Space.push_point t' ψ
   refine ⟨t, Space.over_between ψ _ _ _ _ _ _ ⟨oa, ot, og, ht⟩,
     Space.over_between ψ _ _ _ _ _ _ ⟨ou, ot, os, k₁⟩, ?_, ?_⟩

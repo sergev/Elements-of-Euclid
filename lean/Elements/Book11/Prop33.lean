@@ -236,36 +236,20 @@ theorem solid_congr : ∀ (a b c d e f g h p q r s p' q' r' s' : Space.Point)
   have hbase := base_congr a b c d e f g h p q r s p' q' r' s' π₁ π₂ σ₁ σ₂ τ₁
     τ₂ ρ₁ ρ₂ μ₁ μ₂
     ν₁ ν₂ ⟨P, Q, hab, had, h₁⟩
-  have P₀ := P
-  have Q₀ := Q
-  obtain ⟨hπ, hσ, hτ, a₁, b₁, c₁, d₁, e₂, -, -, -, aσ, bσ, -, eσ, dσ, -, -, -,
-    aτ, dτ, -, eτ,
-    -, -, -, -⟩ := P₀
-  obtain ⟨hρ, hμ, hν, p₁, q₁, r₁, s₁, p₂, -, -, -, pμ, qμ, -, p'μ, sμ, -, -, -, pν, sν, -,
-    p'ν, -, -, -, -⟩ := Q₀
-  have := hσ a aσ
-  have := hσ b bσ
-  have := hτ a aτ
-  have := hτ d dτ
-  have := hμ p pμ
-  have := hμ q qμ
-  have := hν p pν
-  have := hν s sν
-  obtain ⟨AB, aAB, bAB⟩ := Space.line_from_points a b (by euclid_finish)
-  obtain ⟨AD, aAD, dAD⟩ := Space.line_from_points a d (by euclid_finish)
-  obtain ⟨PQ, pPQ, qPQ⟩ := Space.line_from_points p q (by euclid_finish)
-  obtain ⟨PS, pPS, sPS⟩ := Space.line_from_points p s (by euclid_finish)
+  obtain ⟨AB, DC, AD, BC, aAB, bAB, dDC, -, aAD, dAD, -, -, nab, nad, -, -, -, -, nAB, -⟩ :=
+    P.base_lines
+  obtain ⟨PQ, SR, PS, QR, pPQ, qPQ, sSR, -, pPS, sPS, -, -, npq, nps, -, -, -, -, nPQ, -⟩ :=
+    Q.base_lines
+  have ⟨hπ, _, _, a₁, b₁, _, d₁, e₂, _⟩ := P
+  have ⟨hρ, _, _, p₁, q₁, _, s₁, p₂, _⟩ := Q
   -- the perpendiculars from `e`, `p'` are equal (`raised_height`)
   obtain ⟨l, Rl⟩ := proposition_11 e π₁ (hπ e · e₂)
   obtain ⟨n, Rn⟩ := proposition_11 p' ρ₁ (hρ p' · p₂)
-  have hdAB : ¬ d.onLine AB := fun h => hσ d (by euclid_finish) dσ
-  have hsPQ : ¬ s.onLine PQ := fun h => hμ s (by euclid_finish) sμ
   obtain ⟨hh, -⟩ := raised_height a b d e l p q s p' n AB AD PQ PS π₁ ρ₁ ⟨a₁, b₁, d₁, aAB,
-    bAB, aAD, dAD, by euclid_finish, by euclid_finish, hdAB, p₁, q₁, s₁, pPQ,
-      qPQ, pPS, sPS,
-    by euclid_finish, by euclid_finish, hsPQ, Rl, Rn, by
-      rw [Space.angle_symm b a d ⟨by euclid_finish, by euclid_finish⟩,
-        Space.angle_symm q p s ⟨by euclid_finish, by euclid_finish⟩]
+    bAB, aAD, dAD, nab, nad, fun h => nAB d h dDC, p₁, q₁, s₁, pPQ, qPQ, pPS, sPS, npq,
+    nps, fun h => nPQ s h sSR, Rl, Rn, by
+      rw [Space.angle_symm b a d ⟨nab.symm, nad.symm⟩,
+        Space.angle_symm q p s ⟨npq.symm, nps.symm⟩]
       exact h₁, h₂, h₃, hae⟩
   -- equal bases and equal heights [Prop. 11.31]
   exact proposition_31 a b c d e f g h p q r s p' q' r' s' π₁ π₂ σ₁ σ₂ τ₁ τ₂
@@ -284,80 +268,46 @@ theorem corner_ratio : ∀ (a b c d e f g h k c' f' g' h' : Space.Point)
     seg a b ∶ seg a k ∷ solid a b c d e f g h ∶ solid a k c' d e f' g' h' := by
   rintro a b c d e f g h k c' f' g' h' π₁ π₂ σ₁ σ₂ τ₁ τ₂ π₁' π₂' σ₁' σ₂' τ₁'
     τ₂' ⟨P, S, hb⟩
-  have P₀ := P
-  have S₀ := S
-  obtain ⟨hπ, hσ, hτ, a₁, b₁, c₁, d₁, e₂, -, -, -, aσ, bσ, -, -, dσ, cσ, -,
-    -, aτ, dτ, -, -,
-    bτ, cτ, -, -⟩ := P₀
-  obtain ⟨hπ', hσ', hτ', a₁', k₁', c₁', d₁', e₂', -, -, -, aσ', kσ', -, -, dσ', cσ', -, -,
-    aτ', dτ', -, -, kτ', cτ', -, -⟩ := S₀
-  have := hσ a aσ
-  have := hσ b bσ
-  have := hτ a aτ
-  have := hτ d dτ
-  have := hσ' a aσ'
-  have := hτ' a aτ'
-  have := hτ' d dτ'
   have hak : a ≠ k := (Space.between_symm _ _ _ hb).2.2.2.1
-  obtain ⟨AB, aAB, bAB⟩ := Space.line_from_points a b (by euclid_finish)
-  obtain ⟨AD, aAD, dAD⟩ := Space.line_from_points a d (by euclid_finish)
+  obtain ⟨AB, DC, EF, HG, AD, BC, EH, FG, AE, BF, CG, DH, E, G⟩ := P.edges
+  obtain ⟨aAB, bAB, aAD, dAD, e₂⟩ : a.onLine AB ∧ b.onLine AB ∧ a.onLine AD ∧
+      d.onLine AD ∧ e.onPlane π₂ := by euclid_finish
   have kAB : k.onLine AB := by euclid_finish
-  have hdAB : ¬ d.onLine AB := fun h => hσ d (by euclid_finish) dσ
+  have hdAB : ¬ d.onLine AB := by euclid_finish
   have hkAD : ¬ k.onLine AD := fun h => hdAB (by
     have : AD = AB := Space.line_unique a k AD AB ⟨hak, aAD, h, aAB, kAB⟩
     exact this ▸ dAD)
   -- the same base plane, and the same upper plane
-  have h₁ : π₁' = π₁ := Space.plane_unique a d k AD π₁' π₁ ⟨by euclid_finish, aAD, dAD,
-    hkAD, a₁', d₁', k₁', a₁, d₁, by euclid_finish⟩
-  have h₂ : π₂' = π₂ := by
+  have h₁ : π₁ = π₁' := Space.plane_unique a d k AD π₁ π₁' (by euclid_finish)
+  subst h₁
+  have h₂ : π₂ = π₂' := by
     by_contra hne
-    have := parallel_planes_trans a b d AB AD π₁ π₂' π₂ ⟨aAB, bAB, aAD, dAD,
+    exact parallel_planes_trans a b d AB AD π₁ π₂' π₂ ⟨aAB, bAB, aAD, dAD,
       by euclid_finish, by euclid_finish, fun h => hdAB (h ▸ dAD),
-      by euclid_finish, by euclid_finish, fun x h₁' h₂' => hπ' x (h₁ ▸ h₂') h₁',
-      fun x h₁' h₂' => hπ x h₂' h₁', hne⟩
-    exact this e e₂' e₂
-  have S' : Parallelepiped a k c' d e f' g' h' π₁ π₂ σ₁' σ₂' τ₁' τ₂' := h₁ ▸ h₂ ▸ S
+      by euclid_finish, by euclid_finish, S.1.symm, P.1.symm, fun h => hne h.symm⟩ e
+      (by euclid_finish) e₂
+  subst h₂
   -- the same height [Prop. 11.11]: as the bases [Prop. 11.32]
-  obtain ⟨x, R⟩ := proposition_11 e π₁ (hπ e · e₂)
+  obtain ⟨x, R⟩ := proposition_11 e π₁ (P.1 e · e₂)
   have h₃ := proposition_32 a b c d e f g h a k c' d e f' g' h' π₁ π₂ σ₁ σ₂
     τ₁ τ₂ π₁ π₂ σ₁'
-    σ₂' τ₁' τ₂' (Space.dist e x) ⟨P, S', ⟨e, x, e₂, R, rfl⟩, ⟨e, x, e₂, R, rfl⟩⟩
-  -- and the bases are as `ab` to `ak` [Prop. 6.1]
-  have := hσ' k kσ'
-  have c'π : c'.onPlane π₁ := h₁ ▸ c₁'
-  have kπ : k.onPlane π₁ := h₁ ▸ k₁'
-  obtain ⟨DC, dDC, cDC⟩ := Space.line_from_points d c (by euclid_finish)
-  obtain ⟨BC, bBC, cBC⟩ := Space.line_from_points b c (by euclid_finish)
-  obtain ⟨KC, kKC, cKC⟩ := Space.line_from_points k c' (by euclid_finish)
-  obtain ⟨_, _, _, pAB⟩ := proposition_16 AB DC σ₁ σ₂ π₁ ⟨hσ, by euclid_finish,
-    by euclid_finish, by euclid_finish, by euclid_finish⟩
-  obtain ⟨_, _, _, pAD⟩ := proposition_16 AD BC τ₁ τ₂ π₁ ⟨hτ, by euclid_finish,
-    by euclid_finish, by euclid_finish, by euclid_finish⟩
-  obtain ⟨_, _, _, pAD'⟩ := proposition_16 AD KC τ₁' τ₂' π₁ ⟨hτ', by euclid_finish,
-    by euclid_finish, by euclid_finish, by euclid_finish⟩
-  -- `c'` is on `dc`: both `dc`, `dc'` are parallel to `ab` [Prop. 11.16]
-  have hdc' : d ≠ c' := fun h => hτ' d dτ' (h ▸ cτ')
-  obtain ⟨DC', dDC', cDC'⟩ := Space.line_from_points d c' hdc'
-  obtain ⟨_, _, _, pAB'⟩ := proposition_16 AB DC' σ₁' σ₂' π₁ ⟨hσ', by euclid_finish,
-    by euclid_finish, by euclid_finish, by euclid_finish⟩
-  obtain ⟨a₀, oa⟩ := Space.pull_point a π₁ a₁
-  obtain ⟨b₀, ob⟩ := Space.pull_point b π₁ b₁
-  obtain ⟨c₀, oc⟩ := Space.pull_point c π₁ c₁
-  obtain ⟨d₀, od⟩ := Space.pull_point d π₁ d₁
-  obtain ⟨k₀, ok⟩ := Space.pull_point k π₁ kπ
-  obtain ⟨e₀, oe⟩ := Space.pull_point c' π₁ c'π
-  obtain ⟨AB₀, oAB⟩ := Space.pull_line AB π₁ (by euclid_finish)
-  obtain ⟨DC₀, oDC⟩ := Space.pull_line DC π₁ (by euclid_finish)
+    σ₂' τ₁' τ₂' (Space.dist e x) ⟨P, S, ⟨e, x, e₂, R, rfl⟩, ⟨e, x, e₂, R, rfl⟩⟩
+  -- and the bases are as `ab` to `ak` [Prop. 6.1]; `c'` is on `dc`: both `dc`, `dc'` are
+  -- parallel to `ab` [Prop. 11.16]
+  obtain ⟨AK, DC', EF', HG', AD', KC, EH', FG', AE', KF, CG', DH', E', G'⟩ := S.edges
+  obtain ⟨a₀, b₀, c₀, d₀, AB₀, DC₀, AD₀, BC₀, oa, ob, oc, od, oAB, oDC, oAD, oBC, n₁, n₂⟩ :=
+    pull_pgram _ _ _ _ _ _ _ _ _ G
+  have nAB' : Apart AB DC' := apart_of_parallel S.2.1 (by euclid_finish) (by euclid_finish)
+  have nAD' : Apart AD KC := apart_of_parallel S.2.2.1 (by euclid_finish) (by euclid_finish)
+  obtain ⟨k₀, ok⟩ := Space.pull_point k π₁ (by euclid_finish)
+  obtain ⟨e₀, oe⟩ := Space.pull_point c' π₁ (by euclid_finish)
   obtain ⟨DC₁, oDC'⟩ := Space.pull_line DC' π₁ (by euclid_finish)
-  obtain ⟨AD₀, oAD⟩ := Space.pull_line AD π₁ (by euclid_finish)
-  obtain ⟨BC₀, oBC⟩ := Space.pull_line BC π₁ (by euclid_finish)
   obtain ⟨KC₀, oKC⟩ := Space.pull_line KC π₁ (by euclid_finish)
-  have := pull_parallel AB DC AB₀ DC₀ π₁ ⟨oAB, oDC, pAB⟩
-  have := pull_parallel AB DC' AB₀ DC₁ π₁ ⟨oAB, oDC', pAB'⟩
-  have := pull_parallel AD BC AD₀ BC₀ π₁ ⟨oAD, oBC, pAD⟩
-  have := pull_parallel AD KC AD₀ KC₀ π₁ ⟨oAD, oKC, pAD'⟩
+  have := pull_parallel AB DC' AB₀ DC₁ π₁ ⟨oAB, oDC', nAB'⟩
+  have := pull_parallel AD KC AD₀ KC₀ π₁ ⟨oAD, oKC, nAD'⟩
   have hDC : DC₁ = DC₀ := parallel_line_unique d₀ AB₀ DC₁ DC₀ (by euclid_finish)
-  have he₀ : e₀.onLine DC₀ := hDC ▸ Space.over_on_line' π₁ e₀ DC₁ c' DC' ⟨oe, oDC', cDC'⟩
+  have he₀ : e₀.onLine DC₀ := hDC ▸ Space.over_on_line' π₁ e₀ DC₁ c' DC'
+    ⟨oe, oDC', by euclid_finish⟩
   have hb₀ := Space.over_between' π₁ b₀ a₀ k₀ b a k ⟨ob, oa, ok, hb⟩
   have h₄ := Elements.Book6.proposition_1' d₀ b₀ a₀ k₀ c₀ e₀ DC₀ AB₀ BC₀ AD₀ KC₀
     ⟨by euclid_finish, by euclid_finish, hb₀⟩
@@ -396,36 +346,20 @@ theorem proposition_33_corner : ∀ (a b c d e f g h p q r s p' q' r' s' : Space
       (seg p q) := by
   rintro a b c d e f g h p q r s p' q' r' s' π₁ π₂ σ₁ σ₂ τ₁ τ₂ ρ₁ ρ₂ μ₁ μ₂ ν₁ ν₂
     ⟨P, Q, k₁, k₂, k₃, r₁, r₂⟩
-  have P₀ := P
-  have Q₀ := Q
-  obtain ⟨hπ, hσ, hτ, a₁, b₁, c₁, d₁, e₂, -, -, -, aσ, bσ, -, eσ, dσ, -, -, -,
-    aτ, dτ, -, eτ,
-    -, -, -, -⟩ := P₀
-  obtain ⟨hρ, hμ, hν, p₁, q₁, -, s₁, p₂, -, -, -, pμ, qμ, -, p'μ, sμ, -, -, -, pν, sν, -,
-    p'ν, -, -, -, -⟩ := Q₀
-  have := hσ a aσ
-  have := hσ b bσ
-  have := hτ a aτ
-  have := hτ d dτ
-  have := hμ p pμ
-  have := hμ q qμ
-  have := hν p pν
-  have := hν s sν
-  have he₁ : ¬ e.onPlane π₁ := fun h => hπ e h e₂
-  have hp'₁ : ¬ p'.onPlane ρ₁ := fun h => hρ p' h p₂
-  obtain ⟨AB, aAB, bAB⟩ := Space.line_from_points a b (by euclid_finish)
-  obtain ⟨AD, aAD, dAD⟩ := Space.line_from_points a d (by euclid_finish)
-  obtain ⟨AE, aAE, eAE⟩ := Space.line_from_points a e (by euclid_finish)
-  have hdAB : ¬ d.onLine AB := fun h => hσ d (by euclid_finish) dσ
-  have heAB : ¬ e.onLine AB := fun h => he₁ (by euclid_finish)
-  have heAD : ¬ e.onLine AD := fun h => he₁ (by euclid_finish)
+  obtain ⟨AB, DC, EF, HG, AD, BC, EH, FG, AE, BF, CG, DH, E, G⟩ := P.edges
+  obtain ⟨aAB, bAB, aAD, dAD, aAE, eAE, a₁, d₁⟩ : a.onLine AB ∧ b.onLine AB ∧
+      a.onLine AD ∧ d.onLine AD ∧ a.onLine AE ∧ e.onLine AE ∧ a.onPlane π₁ ∧
+      d.onPlane π₁ := by euclid_finish
+  have he₁ : ¬ e.onPlane π₁ := by euclid_finish
+  have hdAB : ¬ d.onLine AB := by euclid_finish
+  have heAB : ¬ e.onLine AB := by euclid_finish
+  have heAD : ¬ e.onLine AD := by euclid_finish
   -- `ak`, `al`, `am` on `ba`, `da`, `ea` produced, equal to `pq`, `ps`, `pp'`
-  obtain ⟨k, kAB, hbk, hak⟩ := beyond_space b a p q AB ⟨bAB, aAB, by euclid_finish,
-    by euclid_finish⟩
-  obtain ⟨l, lAD, hdl, hal⟩ := beyond_space d a p s AD ⟨dAD, aAD, by euclid_finish,
-    by euclid_finish⟩
-  obtain ⟨m, mAE, hem, ham⟩ := beyond_space e a p p' AE ⟨eAE, aAE, by euclid_finish,
-    by euclid_finish⟩
+  obtain ⟨k, kAB, hbk, hak⟩ := beyond_space b a p q AB ⟨bAB, aAB, P.ne_ab.symm, Q.ne_ab⟩
+  obtain ⟨l, lAD, hdl, hal⟩ := beyond_space d a p s AD ⟨dAD, aAD, P.turn₂.ne_ab.symm,
+    Q.turn₂.ne_ab⟩
+  obtain ⟨m, mAE, hem, ham⟩ := beyond_space e a p p' AE ⟨eAE, aAE,
+    P.turn₁.turn₂.ne_ab.symm, Q.turn₁.turn₂.ne_ab⟩
   have hka : k ≠ a := (Space.between_symm _ _ _ hbk).2.2.2.1.symm
   have hla : l ≠ a := (Space.between_symm _ _ _ hdl).2.2.2.1.symm
   have hma : m ≠ a := (Space.between_symm _ _ _ hem).2.2.2.1.symm

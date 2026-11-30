@@ -531,6 +531,13 @@ theorem PgramIn.isPgram {a b c d : Space.Point} {AB DC AD BC : Space.Line}
   ⟨AB, DC, AD, BC, ha, hb, hd, hc, ha', hd', hb', hc', ⟨π, hAB, hDC, h₁⟩,
     ⟨π, hAD, hBC, h₂⟩⟩
 
+/-- The ends of two sides of a parallelogram are off the opposite sides. -/
+theorem PgramIn.off {a b c d : Space.Point} {AB DC AD BC : Space.Line} {π : Space.Plane}
+    (h : PgramIn a b c d AB DC AD BC π) :
+    ¬ a.onLine DC ∧ ¬ b.onLine DC ∧ ¬ a.onLine BC ∧ ¬ d.onLine BC :=
+  let ⟨ha, hb, _, _, ha', hd', _, _, _, _, _, _, _, _, h₁, h₂⟩ := h
+  ⟨h₁ a ha, h₁ b hb, h₂ a ha', h₂ d hd'⟩
+
 /-- Prop. 1.34 in space: in a parallelogram `abcd` the opposite sides are equal, and the
 diagonal `ac` bisects it. -/
 theorem proposition_1_34 : ∀ (a b c d : Space.Point) (AB DC AD BC : Space.Line)
@@ -540,12 +547,7 @@ theorem proposition_1_34 : ∀ (a b c d : Space.Point) (AB DC AD BC : Space.Line
   intro a b c d AB DC AD BC π G
   obtain ⟨a', b', c', d', AB', DC', AD', BC', oa, ob, oc, od, oAB, oDC, oAD, oBC, n₁, n₂⟩ :=
     pull_pgram a b c d AB DC AD BC π G
-  obtain ⟨ha, hb, hd, hc, ha', hd', hb', hc', hab, had, hAB, hDC, hAD, hBC, h₁, h₂⟩ := G
-  have := h₁ a ha
-  have := h₁ b hb
-  have := h₂ a ha'
-  have := h₂ d hd'
-  have hac : a ≠ c := fun e => h₁ a ha (e ▸ hc)
+  have := G.off
   euclid_apply line_from_points a' c' as AC'
   euclid_apply Elements.Book1.proposition_34 b' a' c' d' AB' DC' BC' AD' AC'
   euclid_finish
