@@ -192,6 +192,12 @@ theorem icosa_base : ∀ (g y : Point), g ≠ y →
   have q₅ := proposition_29 e m₅ a m₁ g g EM AM α α ⟨hg, hg, by euclid_finish, v₅,
     by euclid_finish, x₅, by euclid_finish, ⟨eEM, mEM, by euclid_finish⟩,
     ⟨aAM, mAM, by euclid_finish⟩, by euclid_finish, hAM, by linarith⟩
+  obtain ⟨c₁, c₂, c₃, c₄, c₅, c₆, c₇, c₈, c₉, j₁, j₂, j₃, j₄, j₅⟩ :
+      |(m₁─b)| = |(a─m₁)| ∧ |(b─m₂)| = |(a─m₁)| ∧ |(m₂─c)| = |(a─m₁)| ∧
+      |(c─m₃)| = |(a─m₁)| ∧ |(m₃─d)| = |(a─m₁)| ∧ |(d─m₄)| = |(a─m₁)| ∧
+      |(m₄─e)| = |(a─m₁)| ∧ |(e─m₅)| = |(a─m₁)| ∧ |(m₅─a)| = |(a─m₁)| ∧
+      |(m₁─m₂)| = |(a─b)| ∧ |(m₂─m₃)| = |(a─b)| ∧ |(m₃─m₄)| = |(a─b)| ∧
+      |(m₄─m₅)| = |(a─b)| ∧ |(m₅─m₁)| = |(a─b)| := by euclid_finish
   have hD : DecagonSide α g a m₁ AM :=
     ⟨by euclid_finish, x₅, ⟨aAM, mAM, by euclid_finish⟩, hAM, by linarith⟩
   -- the square on the pentagon's side is those on the hexagon's and the decagon's
@@ -212,23 +218,20 @@ theorem icosa_base : ∀ (g y : Point), g ≠ y →
   have hza : |(a─z)| = |(g─a)| + |(a─m₁)| := by
     have := between_if a m₁ z hamz
     rw [hz₂] at this
-    linarith
+    linarith only [this]
   have hwg : |(g─w')| + |(g─w')| = |(g─a)| := by
     have := between_if g w' a hw'
-    linarith
+    linarith only [this, hw'']
   refine ⟨a, b, c, d, e, m₁, m₂, m₃, m₄, m₅, z, w', AB, BC, CD, DE, EA, AM, α, hg, hP, hI,
     hE,
-    by euclid_finish, x₅, y₅, z₅, w₅, v₅, by euclid_finish, by euclid_finish,
-    by euclid_finish, by euclid_finish, by euclid_finish, by euclid_finish,
-    by euclid_finish, by euclid_finish, by euclid_finish, by euclid_finish,
-    by euclid_finish, by euclid_finish, by euclid_finish, by euclid_finish, hD, h10, ?_,
-    hza, hwg⟩
+    by euclid_finish, x₅, y₅, z₅, w₅, v₅, c₁, c₂, c₃, c₄, c₅, c₆, c₇, c₈, c₉, j₁, j₂, j₃, j₄,
+    j₅, hD, h10, ?_, hza, hwg⟩
   have := between_if z m₁ a hb9
   have q : |(z─m₁)| = |(m₁─z)| := segment_symmetric z m₁
   have q' : |(m₁─a)| = |(a─m₁)| := segment_symmetric m₁ a
   rw [q, hz₂, q'] at this
   rw [q, hz₂, q', ← this] at h17
-  linarith
+  linarith only [h17, this]
 
 open Elements.Book11 Elements.Book12
 
@@ -349,7 +352,7 @@ theorem icosa_figure : ∀ (a b : Space.Point), a ≠ b →
   rw [rE₁] at q₁ q₂ q₃ q₄ q₅
   -- `Z` over the centre at the hexagon's and decagon's sides together
   have hzt : |(p₁─z)| = t + dd := hz
-  have nE₁Z : E₁ ≠ Zp := ne_of_dist (by rw [pd oE₁ oZp, hzt]) (by linarith)
+  have nE₁Z : E₁ ≠ Zp := ne_of_dist (by rw [pd oE₁ oZp, hzt]) (by linarith only [ht₀, hd₀])
   obtain ⟨Z, RZ, SZ, hZ⟩ := raise b E₁ Zp pp π ⟨hb, hpp, nE₁Z⟩
   rw [pd oE₁ oZp, hzt] at hZ
   have hZb : Z ≠ b := fun h => RZ.2.1 (h ▸ hb)
@@ -357,7 +360,7 @@ theorem icosa_figure : ∀ (a b : Space.Point), a ≠ b →
   -- the centre `o` of the sphere, at half the radius over `V`
   have hbw : b ≠ Wp := ne_of_dist (by rw [pd ob oWp]) (by
     show 0 < |(b'─w)|
-    linarith)
+    linarith only [hw, ht₀])
   obtain ⟨o, oBZ, hob, hno, hdo⟩ := lay_space b Z b Wp BZ ⟨bBZ, ZBZ, Ne.symm hZb, hbw⟩
   rw [pd ob oWp] at hdo
   have Ro := RightToPlane.of_on_line Z b o BZ π ⟨RZ, ZBZ, bBZ, oBZ, hob⟩
@@ -372,14 +375,14 @@ theorem icosa_figure : ∀ (a b : Space.Point), a ≠ b →
   have RX := RightToPlane.of_on_line Z b X BZ π ⟨RZ, ZBZ, bBZ, XBZ, hXb⟩
   have hoX := between_rays Z b y o X BZ ⟨ZBZ, bBZ, yBZ, oBZ, XBZ, hy, hob, hXb, hno, hnX⟩
   have hoZ := between_of_lt b o Z BZ ⟨bBZ, oBZ, ZBZ, hob, hZb, hno, by
-    rw [hdo, hZ]; linarith⟩
+    rw [hdo, hZ]; linarith only [hw, ht₀, hd₀]⟩
   have doZ : Space.dist o Z = t / 2 + dd := by
     have := Elements.Book12.dist_between b o Z hoZ
-    linarith
+    linarith only [this, hdo, hZ, hw]
   have doX : Space.dist o X = t / 2 + dd := by
     have := Elements.Book12.dist_between o b X hoX
     rw [Space.dist_symm o b] at this
-    linarith
+    linarith only [this, hdo, hdX, hw]
   -- the sides of the twenty triangles [Props. 11.6, 1.33, 1.47, 13.10]
   have hs₀' : 0 ≤ sp := le_of_lt hs₀
   have ss : ∀ {x y : Space.Point}, x.sameSide pp π → y.sameSide pp π → x.sameSide y π :=
@@ -399,7 +402,7 @@ theorem icosa_figure : ∀ (a b : Space.Point), a ≠ b →
   have A₃ := edge_apex RZ R₃ (ss SZ S₃) (ne rE₃ ht₀) hZ q₃ rE₃ hss hs₀'
   have A₄ := edge_apex RZ R₄ (ss SZ S₄) (ne rE₄ ht₀) hZ q₄ rE₄ hss hs₀'
   have A₅ := edge_apex RZ R₅ (ss SZ S₅) (ne rE₅ ht₀) hZ q₅ rE₅ hss hs₀'
-  have hss' : sp * sp = dd * dd + t * t := by linarith
+  have hss' : sp * sp = dd * dd + t * t := by rw [hss]; ring
   have xn : ∀ {N : Space.Point}, N.onPlane π → Space.dist N b = t → Space.dist N X = sp :=
     fun hN hr => edge_slant RX hN (ne hr ht₀) hr hdX hss' hs₀'
   have ds := Space.dist_symm
@@ -446,13 +449,13 @@ theorem icosa_figure : ∀ (a b : Space.Point), a ≠ b →
   -- every corner is at `t / 2 + d` from `o`: the square on it is those on the radius and
   -- its half, by 13.9's ratio [Props. 13.3, 1.47]
   set r := t / 2 + dd with hrr
-  have hr₀ : 0 ≤ r := by rw [hrr]; linarith
+  have hr₀ : 0 ≤ r := by rw [hrr]; linarith only [ht₀, hd₀]
   have rsq : r * r = t * t + (t / 2) * (t / 2) := by
     rw [hrr]; linear_combination (-1 : ℝ) * h9
   have toR : ∀ {x : ℝ}, 0 ≤ x → x * x = t * t + (t / 2) * (t / 2) → x = r :=
     fun {x} hx h => by
       exact sq_inj hx hr₀ (h.trans rsq.symm)
-  have hw2 : |(b'─w)| = t / 2 := by linarith
+  have hw2 : |(b'─w)| = t / 2 := by linarith only [hw]
   rw [hw2] at hdo
   have oQ : ∀ {E Q : Space.Point}, RightToPlane Q E π → Q.sameSide pp π →
       Space.dist b E = t → Space.dist E Q = t → Space.dist o Q = r :=
@@ -492,7 +495,7 @@ theorem icosa_figure : ∀ (a b : Space.Point), a ≠ b →
   have habd : Space.dist a b = t + dd + dd := by
     have h' : Space.dist a b * Space.dist a b = (t + dd + dd) * (t + dd + dd) := by
       rw [hab5]; linear_combination (4 : ℝ) * h9
-    exact sq_inj (Space.dist_nonneg a b) (by linarith) h'
+    exact sq_inj (Space.dist_nonneg a b) (by linarith only [ht₀, hd₀]) h'
   refine ⟨v, sp, o, r, b, t, dd, b', p₁, p₂, p₃, p₄, p₅, m₁, L₁, L₂, L₃, L₄, L₅, AM, α,
     hIco, hEnc, by rw [habd, hrr]; ring, hab5, habd, fun i h₁ h₂ => ?_, hg, hP, hI, hE,
     rfl, rfl, hD, rfl⟩
