@@ -116,4 +116,15 @@ radius `r`: its vertices are on the surface (Def. 11.14, Book 12's `sphere o r`)
 def Enclosed (n : ℕ) (v : ℕ → Space.Point) (o : Space.Point) (r : ℝ) : Prop :=
   ∀ i < n, Space.dist o (v i) = r
 
+theorem Enclosed.zero {v : ℕ → Space.Point} {o : Space.Point} {r : ℝ} : Enclosed 0 v o r :=
+  fun i hi => absurd hi (Nat.not_lt_zero i)
+
+/-- One vertex more on the sphere. -/
+theorem Enclosed.succ {n : ℕ} {v : ℕ → Space.Point} {o : Space.Point} {r : ℝ}
+    (h : Enclosed n v o r) (hn : Space.dist o (v n) = r) : Enclosed (n + 1) v o r :=
+  fun i hi => by
+    rcases Nat.lt_succ_iff_lt_or_eq.mp hi with h' | rfl
+    · exact h i h'
+    · exact hn
+
 end Elements.Book13

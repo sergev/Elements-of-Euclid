@@ -459,22 +459,11 @@ theorem icosa_figure : ∀ (a b : Space.Point), a ≠ b →
       rw [hr, hdo] at this
       rw [ds]
       exact toR (Space.dist_nonneg _ _) this
-  have hEnc : Enclosed 12 v o r := fun i hi => by
-    rcases (by omega : i = 0 ∨ i = 1 ∨ i = 2 ∨ i = 3 ∨ i = 4 ∨ i = 5 ∨ i = 6 ∨ i = 7 ∨
-      i = 8 ∨ i = 9 ∨ i = 10 ∨ i = 11) with rfl | rfl | rfl | rfl | rfl | rfl | rfl |
-      rfl | rfl | rfl | rfl | rfl
-    · exact doZ
-    · exact oQ R₁ S₁ rE₁ q₁
-    · exact oQ R₂ S₂ rE₂ q₂
-    · exact oQ R₃ S₃ rE₃ q₃
-    · exact oQ R₄ S₄ rE₄ q₄
-    · exact oQ R₅ S₅ rE₅ q₅
-    · exact oN pN₁ rN₁
-    · exact oN pN₂ rN₂
-    · exact oN pN₃ rN₃
-    · exact oN pN₄ rN₄
-    · exact oN pN₅ rN₅
-    · exact doX
+  have hEnc : Enclosed 12 v o r :=
+    (((((((((((Enclosed.zero.succ doZ).succ (oQ R₁ S₁ rE₁ q₁)).succ (oQ R₂ S₂ rE₂ q₂)).succ
+      (oQ R₃ S₃ rE₃ q₃)).succ (oQ R₄ S₄ rE₄ q₄)).succ (oQ R₅ S₅ rE₅ q₅)).succ
+      (oN pN₁ rN₁)).succ (oN pN₂ rN₂)).succ (oN pN₃ rN₃)).succ (oN pN₄ rN₄)).succ
+      (oN pN₅ rN₅)).succ doX
   -- the diameter: the square on `ab` is five times that on `bd` [Props. 6.8, Def. 5.9],
   -- and so is the square on `zx`, the hexagon's side and two decagon's [Prop. 13.3]
   have hab5 : Space.dist a b * Space.dist a b = 5 * (t * t) := by

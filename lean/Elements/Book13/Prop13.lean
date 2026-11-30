@@ -145,11 +145,8 @@ theorem proposition_13 : ∀ (a b : Space.Point), a ≠ b →
     · exact ⟨pl _ _ _, rfl, hkv (toK hf nfc df), toK he nec de⟩
     · exact ⟨pl _ _ _, fg, hkv (toK hg ngc dg), toK hf nfc df⟩
     · exact ⟨pl _ _ _, ge, hkv (toK he nec de), toK hg ngc dg⟩
-  · rcases (by omega : i = 0 ∨ i = 1 ∨ i = 2 ∨ i = 3) with rfl | rfl | rfl | rfl
-    · exact toO he nec de
-    · exact toO hf nfc df
-    · exact toO hg ngc dg
-    · exact dok
+  · exact (((Enclosed.zero.succ (toO he nec de)).succ (toO hf nfc df)).succ
+      (toO hg ngc dg)).succ dok i hi
   · rw [oa.dist ob]
     push_cast at h3
     linarith

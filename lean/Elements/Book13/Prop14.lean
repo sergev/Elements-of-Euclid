@@ -132,14 +132,7 @@ theorem proposition_14 : ∀ (a b : Space.Point), a ≠ b →
         side hmc ncb (rm hb ncb) tm ht.symm⟩
     · exact ⟨pl _ _ _, side nch nca r₄ th ta, side nca hmc (rm' ha nca) ta tm,
         side hmc nch (rm hh nch) tm th⟩
-  · rcases (by omega : i = 0 ∨ i = 1 ∨ i = 2 ∨ i = 3 ∨ i = 4 ∨ i = 5)
-      with rfl | rfl | rfl | rfl | rfl | rfl
-    · exact ta
-    · exact tf
-    · exact ht.symm
-    · exact th
-    · exact tl
-    · exact tm
+  · exact (((((Enclosed.zero.succ ta).succ tf).succ ht.symm).succ th).succ tl).succ tm i hi
   · -- `ab` is double `cb`
     rw [oa.dist ob, ← between_if a' c' b' w₁, w₂, ht, tb]
   · have : Space.dist a b = t + t := by
