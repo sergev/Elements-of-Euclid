@@ -1,4 +1,4 @@
-import Elements.Book8.Prop10
+import Elements.Book8.Lemmas
 
 namespace Elements.Book8
 
@@ -21,9 +21,8 @@ theorem proposition_11 {c d : ℕ} (hc : 0 < c) (hd : 0 < d) :
   -- let `c` make `e = d * c` by multiplying `d`: `c` has made `c * c`, `e` by multiplying
   -- `c`, `d`, so as `c` is to `d`, so `c * c` to `e` [Prop. 7.17]; and so `e` to `d * d`
   -- [Prop. 7.18]
-  obtain ⟨h₁, h₂⟩ := squares_continued hc hd
-  have he : 0 < d * c := Nat.mul_pos hd hc
-  refine ⟨fallBetween_one (Nat.mul_pos hc hc) he (Nat.mul_pos hd hd)
-    (proportion_trans (Nat.mul_pos hc hc) he hc hd h₁ h₂.symm), d * c, he, h₁, h₂⟩
+  have h : SquaredRatio (c * c) (d * d) c d :=
+    ⟨d * c, Nat.mul_pos hd hc, squares_continued hc hd⟩
+  exact ⟨h.fallBetween (Nat.mul_pos hc hc) (Nat.mul_pos hd hd) hc hd, h⟩
 
 end Elements.Book8

@@ -53,6 +53,11 @@ for any multitude, and the proofs are by induction, each step being what Euclid 
 comment says so. A square is `a * a`, a cube `a * a * a` (Defs. 7.18, 7.19), never `^`.
 Mathlib's rule is Book 7's: Book 7's facts are cited as its propositions, linear
 arithmetic is a common notion, associativity is marked `-- Missed by Euclid.`
-`Lemmas.lean`: ex aequali along a sequence (Prop. 7.14 a step at a time), and the least
-numbers in the same ratios being equal.
+`Lemmas.lean`: ex aequali along a sequence (Prop. 7.14 a step at a time), the least
+numbers in the same ratios being equal, numbers taken `k` times (`proportion_mul`), and
+the means of a squared or cubed ratio falling between. `Prop02.lean` has 8.2's numbers
+`powers a b n` and what Euclid does with them again and again: `least_of_continued` (the
+least numbers in the ratio of given continuously proportional ones, their outermost prime
+to one another) and `outer_measured` (they measure numbers in the ratio of the outermost).
+Each file imports only what it cites, so the book builds in parallel.
 -/

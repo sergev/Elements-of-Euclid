@@ -1,4 +1,5 @@
-import Elements.Book8.Prop26
+import Elements.Book8.Prop02
+import Elements.Book8.Prop19
 
 namespace Elements.Book8
 
@@ -15,8 +16,9 @@ theorem proposition_27 {c d e f g h : ℕ} (hc : 0 < c) (hd : 0 < d) (he : 0 < e
   -- let the least numbers having the same ratio as these four be taken [Prop. 8.2]:
   -- their outermost are cubes [Prop. 8.2 corollary], and as the one is to the other, so
   -- `c * d * e` to `f * g * h` [Prop. 7.14]
-  obtain ⟨x, y, -, hx, hy, -, h14, -, -⟩ := continued_outer hk hcon
-  rw [h0, h3, (powers_three x y).1] at h14
-  exact ⟨x, y, hx, hy, by rw [← (powers_three x y).2]; exact h14⟩
+  obtain ⟨x, y, hx, hy, -, hsame, -⟩ := least_of_continued hk hcon
+  have h14 := hsame.extremes (powers_pos hx hy 3) hk (Fin.last _)
+  rw [h0, h3, (powers_three x y).1, (powers_three x y).2] at h14
+  exact ⟨x, y, hx, hy, h14⟩
 
 end Elements.Book8

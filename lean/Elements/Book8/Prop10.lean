@@ -1,4 +1,4 @@
-import Elements.Book8.Prop09
+import Elements.Book8.Prop02
 
 namespace Elements.Book8
 
@@ -38,15 +38,11 @@ theorem proposition_10 {n a b : ℕ} (ha : FallBetween n 1 a) (hb : FallBetween 
   obtain ⟨c, hc, hcon, h0, rfl⟩ := ha
   obtain ⟨c', hc', hcon', h0', rfl⟩ := hb
   -- `d`, multiplying itself and the products, makes `a`; and `f` makes `b`
-  have hca := eq_powers_one hcon h0 (n + 1) le_rfl
-  have hcb := eq_powers_one hcon' h0' (n + 1) le_rfl
   have hd := hc 1
   have hf := hc' 1
-  refine ⟨powers (c 1) (c' 1) (n + 1), powers_pos hd hf _,
-    (powers_continuedIn hd hf _).continued (powers_pos hd hf _) hd hf, ?_, ?_⟩
-  · rw [powers_zero_eq]
-    exact hca.symm
-  · rw [powers_last_eq]
-    exact hcb.symm
+  exact ⟨powers (c 1) (c' 1) (n + 1), powers_pos hd hf _,
+    (powers_continuedIn hd hf _).continued (powers_pos hd hf _) hd hf,
+    (powers_zero_eq _ _ _).trans (eq_powers_one hcon h0 (n + 1) le_rfl).symm,
+    (powers_last_eq _ _ _).trans (eq_powers_one hcon' h0' (n + 1) le_rfl).symm⟩
 
 end Elements.Book8

@@ -1,4 +1,5 @@
-import Elements.Book8.Prop25
+import Elements.Book8.Prop02
+import Elements.Book8.Prop18
 
 namespace Elements.Book8
 
@@ -14,8 +15,9 @@ theorem proposition_26 {c d e f : ℕ} (hc : 0 < c) (hd : 0 < d) (he : 0 < e) (h
   -- let the least numbers having the same ratio as `c * d`, the mean, and `e * f` be
   -- taken [Prop. 8.2]: their outermost are squares [Prop. 8.2 corollary], and as the one
   -- is to the other, so `c * d` to `e * f` [Prop. 7.14]
-  obtain ⟨x, y, -, hx, hy, -, h14, -, -⟩ := continued_outer hg hcon
-  rw [h0, h2, (powers_two x y).1] at h14
-  exact ⟨x, y, hx, hy, by rw [← (powers_two x y).2]; exact h14⟩
+  obtain ⟨x, y, hx, hy, -, hsame, -⟩ := least_of_continued hg hcon
+  have h14 := hsame.extremes (powers_pos hx hy 2) hg (Fin.last _)
+  rw [h0, h2, (powers_two x y).1, (powers_two x y).2] at h14
+  exact ⟨x, y, hx, hy, h14⟩
 
 end Elements.Book8

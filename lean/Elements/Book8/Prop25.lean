@@ -1,4 +1,6 @@
-import Elements.Book8.Prop24
+import Elements.Book8.Prop08
+import Elements.Book8.Prop19
+import Elements.Book8.Prop23
 
 namespace Elements.Book8
 

@@ -26,6 +26,38 @@ theorem powers_last (a b n : ℕ) :
 theorem powers_zero (a b n : ℕ) : powers a b (n + 1) 0 = powers a b n 0 * a :=
   powers_castSucc a b n 0
 
+/-- From the unit: `powers 1 a k` are the unit, `a`, `a * a`, …, continuously
+proportional in the ratio of the unit to `a`. The first is the unit. -/
+theorem powers_one_zero (a k : ℕ) : powers 1 a k 0 = 1 := by
+  induction k with
+  | zero => rfl
+  | succ k ih => rw [powers_zero, ih]
+
+/-- The first of `powers a b k` is the last from the unit in the ratio of the unit to `a`
+(`a` made by multiplying itself `k` times, 8.2's corollary). -/
+theorem powers_zero_eq (a b k : ℕ) : powers a b k 0 = powers 1 a k (Fin.last k) := by
+  induction k with
+  | zero => rfl
+  | succ k ih => rw [powers_zero, powers_last, ih]
+
+/-- The last of `powers a b k` is the last from the unit in the ratio of the unit to
+`b`. -/
+theorem powers_last_eq (a b k : ℕ) :
+    powers a b k (Fin.last k) = powers 1 b k (Fin.last k) := by
+  induction k with
+  | zero => rfl
+  | succ k ih => rw [powers_last, powers_last, ih]
+
+/-- The outermost of three are squares. -/
+theorem powers_two (x y : ℕ) : powers x y 2 0 = x * x ∧ powers x y 2 (Fin.last 2) = y * y :=
+  ⟨by show 1 * x * x = _; rw [Nat.one_mul], by show 1 * y * y = _; rw [Nat.one_mul]⟩
+
+/-- The outermost of four are cubes. -/
+theorem powers_three (x y : ℕ) :
+    powers x y 3 0 = x * x * x ∧ powers x y 3 (Fin.last 3) = y * y * y :=
+  ⟨by show 1 * x * x * x = _; rw [Nat.one_mul],
+    by show 1 * y * y * y = _; rw [Nat.one_mul]⟩
+
 theorem powers_pos {a b : ℕ} (ha : 0 < a) (hb : 0 < b) (n : ℕ) (i : Fin (n + 1)) :
     0 < powers a b n i := by
   induction n with
@@ -48,18 +80,13 @@ theorem powers_continuedIn {a b : ℕ} (ha : 0 < a) (hb : 0 < b) (n : ℕ) :
     | last =>
       -- `a`, `b` multiplying the last make the last two: as `a` is to `b`, so are they
       -- [Prop. 7.18]
-      rw [Fin.succ_last, powers_last]
-      erw [powers_castSucc]
+      rw [Fin.succ_last, powers_last, powers_castSucc]
       exact (Elements.Book7.proposition_18 ha hb (powers_pos ha hb n _)).symm
     | cast i =>
       -- `a` multiplying two of them makes two in the same ratio [Prop. 7.17], which is
       -- that of `a` to `b`
       rw [Fin.succ_castSucc, powers_castSucc, powers_castSucc]
-      exact proportion_trans (Nat.mul_pos (powers_pos ha hb n _) ha)
-        (Nat.mul_pos (powers_pos ha hb n _) ha) (powers_pos ha hb n _)
-        (powers_pos ha hb n _)
-        (Elements.Book7.proposition_17 ha (powers_pos ha hb n _)
-          (powers_pos ha hb n _)).symm (ih i)
+      exact proportion_mul (powers_pos ha hb n _) (powers_pos ha hb n _) ha (ih i)
 
 /--
 If `a`, `b` are prime to one another, so are the outermost of the numbers. Euclid cites
@@ -96,16 +123,46 @@ theorem proposition_2 {a b : ℕ} (ha : 0 < a) (hb : 0 < b) (h : Least a b) (n :
   exact ⟨powers_pos ha hb n, powers_continuedIn ha hb n,
     proposition_1 (powers_pos ha hb n) (powers_primeTo ha hb hp n)⟩
 
+/--
+What Euclid does with continuously proportional numbers `c`: let the least numbers `x`,
+`y` in the ratio of the first to the second be taken [Prop. 7.33], and the least numbers
+in that ratio, as many as `c` [Prop. 8.2]. They have the same ratios as `c`, and their
+outermost are prime to one another [Props. 7.22, 7.27], as in 8.3.
+-/
+theorem least_of_continued {n : ℕ} {c : Fin (n + 1) → ℕ} (hc : ∀ i, 0 < c i)
+    (hcon : Continued c) :
+    ∃ x y, 0 < x ∧ 0 < y ∧ Least x y ∧ SameRatios c (powers x y n) ∧
+      PrimeTo (powers x y n 0) (powers x y n (Fin.last n)) := by
+  obtain ⟨x, y, hx, hy, hxy, hl⟩ := Elements.Book7.proposition_33' (hc 0) (hc 1)
+  exact ⟨x, y, hx, hy, hl,
+    (powers_continuedIn hx hy n).sameRatios hx hy hc (hcon.in_ratio hc hxy.symm),
+    powers_primeTo hx hy (Elements.Book7.proposition_22 hx hy hl) n⟩
+
+/--
+Numbers `e`, `f` in the ratio of the outermost of continuously proportional numbers `c`
+are the outermost of the least numbers in the same ratio taken some `m` times: via
+equality, the outermost of the least are as those of `c` [Prop. 7.14]; they are prime, so
+the least [Prop. 7.21], and measure `e`, `f` an equal number of times [Prop. 7.20].
+-/
+theorem outer_measured {n e f : ℕ} {c : Fin (n + 1) → ℕ} (hc : ∀ i, 0 < c i)
+    (hcon : Continued c) (he : 0 < e) (hf : 0 < f) (h : c 0 ∶ c (Fin.last n) ∷ e ∶ f) :
+    ∃ x y m, 0 < x ∧ 0 < y ∧ 0 < m ∧ e = powers x y n 0 * m ∧
+      f = powers x y n (Fin.last n) * m := by
+  obtain ⟨x, y, hx, hy, -, hsame, hprime⟩ := least_of_continued hc hcon
+  have hp := powers_pos hx hy n
+  obtain ⟨m, h₁, h₂⟩ := Elements.Book7.proposition_20 he hf (hp 0) (hp _)
+    (Elements.Book7.proposition_21 (hp 0) (hp _) hprime)
+    (proportion_trans (hp 0) (hp _) (hc 0) (hc _) (hsame.extremes hp hc _).symm h)
+  exact ⟨x, y, m, hx, hy, pos_of_mul_right he h₁, h₁, h₂⟩
+
 /-- Any least numbers `c` continuously proportional are Euclid's numbers, in the least
 numbers of the ratio of the first to the second [Props. 7.33, 8.2]. -/
 theorem eq_powers {n : ℕ} {c : Fin (n + 1) → ℕ} (hc : ∀ i, 0 < c i) (hcon : Continued c)
     (hl : LeastSeq c) :
     ∃ a b, 0 < a ∧ 0 < b ∧ Least a b ∧ c = powers a b n := by
-  obtain ⟨a, b, ha, hb, hab, hlab⟩ := Elements.Book7.proposition_33' (hc 0) (hc 1)
-  obtain ⟨hp, hcin, hlp⟩ := proposition_2 ha hb hlab n
-  have hcab : ContinuedIn c a b :=
-    fun i => proportion_trans (hc _) (hc _) (hc 0) (hc 1) (hcon i) hab.symm
-  exact ⟨a, b, ha, hb, hlab, LeastSeq.eq hp hc hlp hl (hcin.sameRatios ha hb hc hcab)⟩
+  obtain ⟨a, b, ha, hb, hlab, hsame, -⟩ := least_of_continued hc hcon
+  exact ⟨a, b, ha, hb, hlab,
+    LeastSeq.eq (powers_pos ha hb n) hc (proposition_2 ha hb hlab n).2.2 hl hsame⟩
 
 /--
 So it is clear that if three continuously proportional numbers are the least of those
@@ -117,14 +174,8 @@ theorem proposition_2_corollary :
       ∃ p q, c 0 = p * p ∧ c 2 = q * q) ∧
     (∀ c : Fin 4 → ℕ, (∀ i, 0 < c i) → Continued c → LeastSeq c →
       ∃ p q, c 0 = p * p * p ∧ c 3 = q * q * q) := by
-  constructor
-  · intro c hc hcon hl
-    obtain ⟨a, b, -, -, -, rfl⟩ := eq_powers hc hcon hl
-    exact ⟨a, b, by show 1 * a * a = _; rw [Nat.one_mul],
-      by show 1 * b * b = _; rw [Nat.one_mul]⟩
-  · intro c hc hcon hl
-    obtain ⟨a, b, -, -, -, rfl⟩ := eq_powers hc hcon hl
-    exact ⟨a, b, by show 1 * a * a * a = _; rw [Nat.one_mul],
-      by show 1 * b * b * b = _; rw [Nat.one_mul]⟩
+  constructor <;> intro c hc hcon hl <;> obtain ⟨a, b, -, -, -, rfl⟩ := eq_powers hc hcon hl
+  · exact ⟨a, b, powers_two a b⟩
+  · exact ⟨a, b, powers_three a b⟩
 
 end Elements.Book8

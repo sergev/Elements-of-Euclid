@@ -16,6 +16,18 @@ theorem proportion_self (a b : ℕ) : a ∶ a ∷ b ∶ b :=
   proportion_iff.mpr ⟨1, 1, a, b, Nat.one_pos, Nat.one_pos, (Nat.mul_one a).symm,
     (Nat.mul_one a).symm, (Nat.mul_one b).symm, (Nat.mul_one b).symm⟩
 
+/-- Numbers taken `k` times are in the ratio of the numbers [Prop. 7.17]. -/
+theorem proportion_mul {a b r s k : ℕ} (ha : 0 < a) (hb : 0 < b) (hk : 0 < k)
+    (h : a ∶ b ∷ r ∶ s) : a * k ∶ b * k ∷ r ∶ s :=
+  proportion_trans (Nat.mul_pos ha hk) (Nat.mul_pos hb hk) ha hb
+    (Elements.Book7.proposition_17 hk ha hb).symm h
+
+/-- Two ratios, the same as two ratios that are the same, are the same [Prop. 5.11]. -/
+theorem proportion_through {x y z w a b c d : ℕ} (hx : 0 < x) (hy : 0 < y) (ha : 0 < a)
+    (hb : 0 < b) (hc : 0 < c) (hd : 0 < d) (hxy : x ∶ y ∷ a ∶ b) (h : a ∶ b ∷ c ∶ d)
+    (hzw : z ∶ w ∷ c ∶ d) : x ∶ y ∷ z ∶ w :=
+  proportion_trans hx hy ha hb hxy (proportion_trans ha hb hc hd h hzw.symm)
+
 /-- Numbers in the same ratios are, via equality, the first to each as the first to each
 [Prop. 7.14]: `b 0 ∶ b i ∷ a 0 ∶ a i`, by 7.14 for three numbers, once for each. -/
 theorem SameRatios.extremes {n : ℕ} {a b : Fin (n + 1) → ℕ} (ha : ∀ i, 0 < a i)
@@ -50,9 +62,17 @@ theorem ContinuedIn.continued {n r s : ℕ} {a : Fin (n + 1) → ℕ} (ha : ∀ 
   have h0 : a 0 ∶ a 1 ∷ r ∶ s := h 0
   exact proportion_trans (ha _) (ha _) hr hs (h i) h0.symm
 
-/-- Continuously proportional numbers are so in the ratio of the first to the second. -/
-theorem Continued.continuedIn {n : ℕ} {a : Fin (n + 1) → ℕ} (h : Continued a) :
-    ContinuedIn a (a 0) (a 1) := h
+/-- Continuously proportional numbers are so in any ratio the first has to the second
+[Prop. 5.11]. -/
+theorem Continued.in_ratio {n r s : ℕ} {a : Fin (n + 1) → ℕ} (ha : ∀ i, 0 < a i)
+    (h : Continued a) (hrs : a 0 ∶ a 1 ∷ r ∶ s) : ContinuedIn a r s :=
+  fun i => proportion_trans (ha _) (ha _) (ha 0) (ha 1) (h i) hrs
+
+/-- Numbers continuously proportional in a ratio, taken `k` times, are so in that ratio
+[Prop. 7.17]. -/
+theorem ContinuedIn.mul {n r s k : ℕ} {a : Fin (n + 1) → ℕ} (ha : ∀ i, 0 < a i)
+    (hk : 0 < k) (h : ContinuedIn a r s) : ContinuedIn (fun i => a i * k) r s :=
+  fun i => proportion_mul (ha _) (ha _) hk (h i)
 
 /--
 The least numbers having the same ratios are one: if `a` and `b` are both least, in the
@@ -138,5 +158,32 @@ theorem FallBetween.two {a b : ℕ} (h : FallBetween 2 a b) :
   have h₂ : c 2 ∶ c 3 ∷ c 0 ∶ c 1 := hcon 2
   exact ⟨hc 0, hc _, c 1, c 2, hc 1, hc 2, (hcon 1).symm,
     proportion_trans (hc 1) (hc 2) (hc 0) (hc 1) (hcon 1) h₂.symm⟩
+
+/-- The mean of a squared ratio falls between [Prop. 5.11]. -/
+theorem SquaredRatio.fallBetween {c d a b : ℕ} (hc : 0 < c) (hd : 0 < d) (ha : 0 < a)
+    (hb : 0 < b) (h : SquaredRatio c d a b) : FallBetween 1 c d := by
+  obtain ⟨x, hx, h₁, h₂⟩ := h
+  exact fallBetween_one hc hx hd (proportion_trans hc hx ha hb h₁ h₂.symm)
+
+/-- The means of a cubed ratio fall between [Prop. 5.11]. -/
+theorem CubedRatio.fallBetween {c d a b : ℕ} (hc : 0 < c) (hd : 0 < d) (ha : 0 < a)
+    (hb : 0 < b) (h : CubedRatio c d a b) : FallBetween 2 c d := by
+  obtain ⟨x, y, hx, hy, h₁, h₂, h₃⟩ := h
+  exact fallBetween_two hc hx hy hd (proportion_trans hc hx ha hb h₁ h₂.symm)
+    (proportion_trans hx hy ha hb h₂ h₃.symm)
+
+/-- The squared ratio of a ratio is that of the same ratio [Prop. 5.11]. -/
+theorem SquaredRatio.of_ratio {c d a b e f : ℕ} (hc : 0 < c) (hd : 0 < d) (ha : 0 < a)
+    (hb : 0 < b) (h : SquaredRatio c d a b) (hab : a ∶ b ∷ e ∶ f) :
+    SquaredRatio c d e f := by
+  obtain ⟨x, hx, h₁, h₂⟩ := h
+  exact ⟨x, hx, proportion_trans hc hx ha hb h₁ hab, proportion_trans hx hd ha hb h₂ hab⟩
+
+/-- The cubed ratio of a ratio is that of the same ratio [Prop. 5.11]. -/
+theorem CubedRatio.of_ratio {c d a b e f : ℕ} (hc : 0 < c) (hd : 0 < d) (ha : 0 < a)
+    (hb : 0 < b) (h : CubedRatio c d a b) (hab : a ∶ b ∷ e ∶ f) : CubedRatio c d e f := by
+  obtain ⟨x, y, hx, hy, h₁, h₂, h₃⟩ := h
+  exact ⟨x, y, hx, hy, proportion_trans hc hx ha hb h₁ hab,
+    proportion_trans hx hy ha hb h₂ hab, proportion_trans hy hd ha hb h₃ hab⟩
 
 end Elements.Book8

@@ -1,30 +1,8 @@
-import Elements.Book8.Prop08
+import Elements.Book8.Prop02
 
 namespace Elements.Book8
 
 open Elements.Book7
-
-/-- From the unit: `powers 1 a k` are the unit, `a`, `a * a`, …, continuously
-proportional in the ratio of the unit to `a`. The first is the unit. -/
-theorem powers_one_zero (a k : ℕ) : powers 1 a k 0 = 1 := by
-  induction k with
-  | zero => rfl
-  | succ k ih => rw [powers_zero, ih]
-
-/-- The first of `powers a b k` is the last from the unit in the ratio of the unit to `a`
-(`a` made by multiplying itself `k` times, 8.2's corollary). -/
-theorem powers_zero_eq (a b k : ℕ) : powers a b k 0 = powers 1 a k (Fin.last k) := by
-  induction k with
-  | zero => rfl
-  | succ k ih => rw [powers_zero, powers_last, ih]
-
-/-- The last of `powers a b k` is the last from the unit in the ratio of the unit to
-`b`. -/
-theorem powers_last_eq (a b k : ℕ) :
-    powers a b k (Fin.last k) = powers 1 b k (Fin.last k) := by
-  induction k with
-  | zero => rfl
-  | succ k ih => rw [powers_last, powers_last, ih]
 
 /-- The numbers from the unit, `powers 1 a k`, fall between the unit and the last. -/
 theorem fallBetween_unit {a : ℕ} (ha : 0 < a) (n : ℕ) :

@@ -1,4 +1,4 @@
-import Elements.Book8.Prop03
+import Elements.Book8.Lemmas
 
 namespace Elements.Book8
 
@@ -26,18 +26,18 @@ theorem exists_continued_measuring {n : ℕ} {p q : Fin n → ℕ} (hp : ∀ i, 
     obtain rfl : i = 0 := Fin.ext (by have := i.isLt; omega)
     exact (Nat.one_mul _).symm
   | succ n ih =>
-    obtain ⟨s, hs, hrat, hmeas⟩ := ih (p := fun i => p i.castSucc)
-      (q := fun i => q i.castSucc) (fun i => hp _) (fun i => hq _) (fun i => hl _)
+    obtain ⟨s, hs, hrat, hmeas⟩ :=
+      ih (fun i => hp i.castSucc) (fun i => hq i.castSucc) (fun i => hl i.castSucc)
     -- the least number `l` measured by the last of `s` and `e`, the next antecedent
     -- [Prop. 7.34]
     have hsl := hs (Fin.last n)
     have he := hp (Fin.last n)
     have hf := hq (Fin.last n)
-    obtain ⟨l, hl0, hu, hv, hlmin⟩ := Elements.Book7.proposition_34 hsl he
-    obtain ⟨u, hu⟩ := id hu
-    obtain ⟨v, hv⟩ := id hv
-    have hu0 : 0 < u := Nat.pos_of_ne_zero (by rintro rfl; omega)
-    have hv0 : 0 < v := Nat.pos_of_ne_zero (by rintro rfl; omega)
+    obtain ⟨l, hlm⟩ := Elements.Book7.proposition_34 hsl he
+    obtain ⟨u, hu⟩ := hlm.2.1
+    obtain ⟨v, hv⟩ := hlm.2.2.1
+    have hu0 := pos_of_mul_right hlm.1 hu
+    have hv0 := pos_of_mul_right hlm.1 hv
     -- as many times as the last measures `l`, so many times let each of `s` measure the
     -- new numbers; and as many times as `e` measures `l`, so many times let `f` measure
     -- the last
@@ -55,8 +55,7 @@ theorem exists_continued_measuring {n : ℕ} {p q : Fin n → ℕ} (hp : ∀ i, 
       | cast j =>
         -- two of `s` taken `u` times are in the same ratio as they [Prop. 7.17]
         simp only [Fin.succ_castSucc, Fin.lastCases_castSucc]
-        exact proportion_trans (Nat.mul_pos (hs _) hu0) (Nat.mul_pos (hs _) hu0) (hs _)
-          (hs _) (Elements.Book7.proposition_17 hu0 (hs _) (hs _)).symm (hrat j)
+        exact proportion_mul (hs _) (hs _) hu0 (hrat j)
     · -- numbers `t` in the same ratios: the first of them are `s` taken some `m` times
       obtain ⟨m, hm⟩ := hmeas (fun i => t i.castSucc) (fun _ => ht _) (fun _ => hrt _)
       -- `e`, `f` are the least, so they measure the last two of `t` an equal number of
@@ -65,8 +64,7 @@ theorem exists_continued_measuring {n : ℕ} {p q : Fin n → ℕ} (hp : ∀ i, 
         (hl (Fin.last n)) (hrt (Fin.last n)).symm
       -- the last of `s` and `e` both measure the last but one of `t`, so `l` does
       -- [Prop. 7.35]
-      obtain ⟨z, hz⟩ := Elements.Book7.proposition_35 ⟨hl0, ⟨u, hu⟩, ⟨v, hv⟩, hlmin⟩
-        ⟨m, hm (Fin.last n)⟩ ⟨w, hw₁⟩
+      obtain ⟨z, hz⟩ := Elements.Book7.proposition_35 hlm ⟨m, hm (Fin.last n)⟩ ⟨w, hw₁⟩
       -- so `m` is `u` taken `z` times, and `w` is `v` taken `z` times (associativity
       -- -- Missed by Euclid.)
       have hmuz : m = u * z := Nat.eq_of_mul_eq_mul_left hsl (by

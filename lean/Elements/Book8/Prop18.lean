@@ -1,4 +1,4 @@
-import Elements.Book8.Prop17
+import Elements.Book8.Lemmas
 
 namespace Elements.Book8
 
@@ -16,8 +16,7 @@ theorem similar_plane_mean {c d e f : ℕ} (hc : 0 < c) (hd : 0 < d) (he : 0 < e
   -- `e` has made `g` by multiplying `d`, and `e * f` by multiplying `f` [Prop. 7.16]: as
   -- `d` is to `f`, so `g` to `e * f` [Prop. 7.17]
   rw [Elements.Book7.proposition_16 hd he, Elements.Book7.proposition_16 hf he]
-  exact proportion_trans (Nat.mul_pos hd he) (Nat.mul_pos hf he) hd hf
-    (Elements.Book7.proposition_17 he hd hf).symm halt.symm
+  exact proportion_mul hd hf he halt.symm
 
 /--
 There exists one number in mean proportion to two similar plane numbers `c * d`, `e * f`
@@ -33,11 +32,8 @@ theorem proposition_18 {c d e f : ℕ} (hc : 0 < c) (hd : 0 < d) (he : 0 < e) (h
   -- [Prop. 7.17], and so `g` to `e * f`
   obtain ⟨h₁, h₂, halt⟩ := similar_plane_mean hc hd he hf h
   have ha := Nat.mul_pos hc hd
-  have hg := Nat.mul_pos he hd
   have hb := Nat.mul_pos he hf
-  refine ⟨fallBetween_one ha hg hb (proportion_trans ha hg hc he h₁ h₂.symm),
-    ⟨_, hg, h₁, h₂⟩, ⟨_, hg, ?_, ?_⟩⟩
-  · exact proportion_trans ha hg hc he h₁ halt
-  · exact proportion_trans hg hb hc he h₂ halt
+  have hsq : SquaredRatio (c * d) (e * f) c e := ⟨_, Nat.mul_pos he hd, h₁, h₂⟩
+  exact ⟨hsq.fallBetween ha hb hc he, hsq, hsq.of_ratio ha hb hc he halt⟩
 
 end Elements.Book8
