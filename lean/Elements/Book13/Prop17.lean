@@ -539,7 +539,7 @@ theorem face0 {w : ℕ → Space.Point} {h g : ℝ} (RG : Ridged w h g)
     (w 3) (w 0) H m₀ Q k₀ T s₀ π₁ h g ⟨F₀.ha, F₀.hb, F₀.hc, F₀.hd, d₁₂, d₂₃, d₃₀, d₀₁, A₀,
       A₁, A₂, A₃, h0, g0, F₀.bn, F₀.en, F₀.bm, F₀.em, F₀.bp, F₀.ep, F₀.br, F₀.er, F₀.bs,
       F₀.es, bk₀, ek₀⟩
-  obtain ⟨-, -, -, K₄, -, -, K₇, K₈, K₉, K₁₀, K₁₁, -, -, K₁₄, K₁₅, -, K₁₇, -, -⟩ :=
+  obtain ⟨-, -, -, K₄, -, -, K₇, K₈, K₉, K₁₀, K₁₁, K₁₄, K₁₅, K₁₇, -, -⟩ :=
     ridge_frame (w 4) (w 5) (w 1) (w 0) n₂ m₂ P H R S τ h g ⟨F₂.ha, F₂.hb, F₂.hc, F₂.hd,
       d₄₅,
       d₅₁, d₁₀, d₀₄, B₀, B₁, B₂, B₃, h0, g0, F₂.bn, F₂.en, F₂.bm, F₂.em, F₂.bp, F₂.ep,
@@ -743,7 +743,7 @@ theorem sphere0 {w : ℕ → Space.Point} {h g : ℝ} (RG : Ridged w h g)
   obtain ⟨-, -, d₅₆, -, -, -, -, -, -⟩ := CU.2 (4, 5, 6, 7) (by simp [cubeFaces])
   obtain ⟨k, bk,
       ek⟩ := Elements.Book12.exists_mid (w 0) (w 1) (ne_of_dist d₁₀ (by linarith)).symm
-  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, K₁₇, K₁₈, K₁₉⟩ :=
+  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, K₁₇, K₁₈, K₁₉⟩ :=
     ridge_frame (w 4) (w 5) (w 1) (w 0) n₂ m₂ P k R S τ h g ⟨F₂.ha, F₂.hb, F₂.hc, F₂.hd,
       d₄₅,
       d₅₁, d₁₀, d₀₄, B₀, B₁, B₂, B₃, h0, g0, F₂.bn, F₂.en, F₂.bm, F₂.em, F₂.bp, F₂.ep,

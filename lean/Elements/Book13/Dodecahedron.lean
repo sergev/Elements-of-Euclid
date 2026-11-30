@@ -310,6 +310,14 @@ theorem sq_of_right : ∀ (x y z : Point), x ≠ y ∧ z ≠ y ∧ ∠ x:y:z = �
   have := Elements.Book1.proposition_47 y x z YX XZ ZY ⟨by euclid_finish, ‹_›⟩
   euclid_finish
 
+/-- Prop. 1.47 for `x` on a line `M` at right angles to `L` at `y`, and `z` on `L`. -/
+theorem sq_on_perp : ∀ (x₀ y w x z : Point) (M L : Line),
+    y.onLine M ∧ x₀.onLine M ∧ x.onLine M ∧ y.onLine L ∧ w.onLine L ∧ z.onLine L ∧
+    x₀ ≠ y ∧ x ≠ y ∧ w ≠ y ∧ z ≠ y ∧ M ≠ L ∧ ∠ x₀:y:w = ∟ →
+    |(x─z)| * |(x─z)| = |(x─y)| * |(x─y)| + |(y─z)| * |(y─z)| := fun x₀ y w x z M L h =>
+  sq_of_right x y z ⟨h.2.2.2.2.2.2.2.1, h.2.2.2.2.2.2.2.2.2.1,
+    right_angle_on_lines x₀ y w x z M L h⟩
+
 set_option systemE.saturateBudget 100000 in
 set_option maxHeartbeats 4000000 in
 /-- Perpendiculars `fp`, `f'p'` of equal length on one side of `ff'` make a rectangle:
@@ -352,8 +360,7 @@ theorem square_frame : ∀ (a b c d n m p k r s : Point) (NM AB : Line) (h g : �
     |(c─s)| * |(c─s)| = h * h + (h - g) * (h - g) ∧
     |(d─s)| * |(d─s)| = h * h + (h + g) * (h + g) ∧
     |(c─r)| * |(c─r)| = h * h + (h + g) * (h + g) ∧
-    |(k─r)| * |(k─r)| = h * h + g * g ∧ |(k─s)| * |(k─s)| = h * h + g * g ∧
-    |(r─s)| = g + g ∧ ∠ r:p:k = ∟ ∧ ∠ s:p:k = ∟ ∧
+    |(r─s)| = g + g ∧ ∠ r:p:k = ∟ ∧
     |(p─d)| * |(p─d)| = h * h + h * h ∧ |(p─b)| * |(p─b)| = h * h + h * h ∧
     |(d─b)| * |(d─b)| = (h + h) * (h + h) + (h + h) * (h + h) := by
   rintro a b c d n m p k r s NM AB h g ⟨ab, bc, cd, da, A, B, C, D, hh, hg, bn, en, bm,
@@ -390,13 +397,18 @@ theorem square_frame : ∀ (a b c d n m p k r s : Point) (NM AB : Line) (h g : �
   -- the rectangle `abmn`
   obtain ⟨r₁, r₂, r₃⟩ := rect_side a b n m AB ⟨by euclid_finish, by euclid_finish,
     by euclid_finish, by euclid_finish, by rw [segment_symmetric a n, q₁, q₂]⟩
+  -- the incidences, once
+  obtain ⟨dD, aD, nD, bB, cB, mB, pN, rN, sN, hDN, hBN⟩ : d.onLine DA ∧ a.onLine DA ∧
+      n.onLine DA ∧ b.onLine BC ∧ c.onLine BC ∧ m.onLine BC ∧ p.onLine NM ∧ r.onLine NM ∧
+      s.onLine NM ∧ DA ≠ NM ∧ BC ≠ NM := by euclid_finish
+  obtain ⟨an, dn, mn, pn, rn, sn, bm', cm, pm, rm, sm, bps, bpr, brs⟩ : a ≠ n ∧ d ≠ n ∧
+      m ≠ n ∧ p ≠ n ∧ r ≠ n ∧ s ≠ n ∧ b ≠ m ∧ c ≠ m ∧ p ≠ m ∧ r ≠ m ∧ s ≠ m ∧
+      between n p s ∧ between m p r ∧ between r p s := by euclid_finish
   have q₄ : |(n─p)| = h := by
     have := between_if n p m bp
     linarith
   have a₁ : ∠ d:n:p = ∟ := right_angle_on_lines a n m d p DA NM
-    ⟨by euclid_finish, by euclid_finish, by euclid_finish, nN, mN, by euclid_finish,
-      by euclid_finish, by euclid_finish, by euclid_finish, by euclid_finish,
-      by euclid_finish, r₂⟩
+    ⟨nD, aD, dD, nN, mN, pN, an, dn, mn, pn, hDN, r₂⟩
   -- the rectangle `dnpk`
   obtain ⟨r₄, r₅, r₆⟩ := rect_side d n k p DA ⟨by euclid_finish, by euclid_finish,
     by euclid_finish, by euclid_finish, by rw [q₃, q₄]⟩
@@ -408,66 +420,46 @@ theorem square_frame : ∀ (a b c d n m p k r s : Point) (NM AB : Line) (h g : �
     have := between_if p s m bs
     linarith [segment_symmetric m s, segment_symmetric p m]
   have q₈ : |(n─s)| = h + g := by
-    have : between n p s := by euclid_finish
-    have := between_if n p s this
+    have := between_if n p s bps
     linarith
   have q₉ : |(m─r)| = h + g := by
-    have : between m p r := by euclid_finish
-    have := between_if m p r this
+    have := between_if m p r bpr
     linarith [segment_symmetric m p, segment_symmetric p r]
   have q₁₀ : |(r─s)| = g + g := by
-    have : between r p s := by euclid_finish
-    have := between_if r p s this
+    have := between_if r p s brs
     linarith
-  -- the right angles at `n`, `m`, `p`
+  have dn' : |(d─n)| = h := by linarith
+  have cm' : |(c─m)| = h := by linarith [segment_symmetric c m]
+  -- the right angle at `p`
   euclid_apply line_from_points p k as PK
-  have a₂ : ∀ x, x.onLine NM → x ≠ m → ∠ c:m:x = ∟ := fun x hx hxm =>
-    right_angle_on_lines b m n c x BC NM ⟨by euclid_finish, by euclid_finish,
-      by euclid_finish, mN, nN, hx, by euclid_finish, by euclid_finish, by euclid_finish,
-      hxm, by euclid_finish, r₃⟩
-  have a₃ : ∀ x, x.onLine NM → x ≠ p → ∠ x:p:k = ∟ := fun x hx hxp =>
-    right_angle_on_lines n p k x k NM PK ⟨by euclid_finish, nN, hx, by euclid_finish,
-      by euclid_finish, by euclid_finish, by euclid_finish, hxp, by euclid_finish,
-      by euclid_finish, by euclid_finish, r₆⟩
-  have a₄ : ∠ r:p:k = ∟ := a₃ r (by euclid_finish) (by euclid_finish)
-  have a₅ : ∠ s:p:k = ∟ := a₃ s (by euclid_finish) (by euclid_finish)
-  have a₆ : ∠ k:p:r = ∟ := by euclid_finish
-  have a₇ : ∠ k:p:s = ∟ := by euclid_finish
-  have a₈ : ∠ c:m:s = ∟ := a₂ s (by euclid_finish) (by euclid_finish)
-  have a₉ : ∠ c:m:r = ∟ := a₂ r (by euclid_finish) (by euclid_finish)
+  obtain ⟨pP, kP, rp, kp, hNP⟩ : p.onLine PK ∧ k.onLine PK ∧ r ≠ p ∧ k ≠ p ∧ NM ≠ PK := by
+    euclid_finish
+  have a₄ : ∠ r:p:k = ∟ := right_angle_on_lines n p k r k NM PK
+    ⟨pN, nN, rN, pP, kP, kP, pn.symm, rp, kp, kp, hNP, r₆⟩
+  -- the squares [Prop. 1.47]
+  have atN := fun x z (hx : x.onLine DA) (hz : z.onLine NM) (hxn : x ≠ n) (hzn : z ≠ n) =>
+    sq_on_perp d n p x z DA NM ⟨nD, dD, hx, nN, pN, hz, dn, hxn, pn, hzn, hDN, a₁⟩
+  have atM := fun x z (hx : x.onLine BC) (hz : z.onLine NM) (hxm : x ≠ m) (hzm : z ≠ m) =>
+    sq_on_perp b m n x z BC NM ⟨mB, bB, hx, mN, nN, hz, bm', hxm, mn.symm, hzm, hBN, r₃⟩
   have t₁ : |(d─r)| * |(d─r)| = h * h + (h - g) * (h - g) := by
-    rw [sq_of_right d n r ⟨by euclid_finish, by euclid_finish, by euclid_finish⟩, q₆]
-    rw [show |(d─n)| = h by linarith]
+    rw [atN d r dD rN dn rn, q₆, dn']
   have t₂ : |(a─r)| * |(a─r)| = h * h + (h - g) * (h - g) := by
-    rw [sq_of_right a n r ⟨by euclid_finish, by euclid_finish, by euclid_finish⟩, q₆,
-      segment_symmetric a n, q₁]
+    rw [atN a r aD rN an rn, q₆, segment_symmetric a n, q₁]
   have t₃ : |(c─s)| * |(c─s)| = h * h + (h - g) * (h - g) := by
-    rw [sq_of_right c m s ⟨by euclid_finish, by euclid_finish, by euclid_finish⟩, q₇]
-    rw [show |(c─m)| = h by linarith [segment_symmetric c m]]
+    rw [atM c s cB sN cm sm, q₇, cm']
   have t₄ : |(d─s)| * |(d─s)| = h * h + (h + g) * (h + g) := by
-    rw [sq_of_right d n s ⟨by euclid_finish, by euclid_finish, by euclid_finish⟩, q₈]
-    rw [show |(d─n)| = h by linarith]
+    rw [atN d s dD sN dn sn, q₈, dn']
   have t₅ : |(c─r)| * |(c─r)| = h * h + (h + g) * (h + g) := by
-    rw [sq_of_right c m r ⟨by euclid_finish, by euclid_finish, by euclid_finish⟩, q₉]
-    rw [show |(c─m)| = h by linarith [segment_symmetric c m]]
-  have t₆ : |(k─r)| * |(k─r)| = h * h + g * g := by
-    rw [sq_of_right k p r ⟨by euclid_finish, by euclid_finish, by euclid_finish⟩, q₅,
-      segment_symmetric p r, er]
-  have t₇ : |(k─s)| * |(k─s)| = h * h + g * g := by
-    rw [sq_of_right k p s ⟨by euclid_finish, by euclid_finish, by euclid_finish⟩, q₅, es]
+    rw [atM c r cB rN cm rm, q₉, cm']
   have t₈ : |(p─d)| * |(p─d)| = h * h + h * h := by
-    rw [sq_of_right p n d ⟨by euclid_finish, by euclid_finish, by euclid_finish⟩,
-      segment_symmetric p n, q₄]
-    rw [show |(n─d)| = h by linarith [segment_symmetric n d]]
+    rw [segment_symmetric p d, atN d p dD pN dn pn, dn', q₄]
   have t₉ : |(p─b)| * |(p─b)| = h * h + h * h := by
-    rw [sq_of_right p m b ⟨by euclid_finish, by euclid_finish, by euclid_finish⟩,
-      show |(p─m)| = h by linarith, segment_symmetric m b, q₂]
+    rw [segment_symmetric p b, atM b p bB pN bm' pm, q₂,
+      show |(m─p)| = h by linarith [segment_symmetric m p]]
   have t₁₀ : |(d─b)| * |(d─b)| = (h + h) * (h + h) + (h + h) * (h + h) := by
-    rw [sq_of_right d a b ⟨by euclid_finish, by euclid_finish, by euclid_finish⟩,
-      da, ab]
+    rw [sq_of_right d a b ⟨nda, nab.symm, A⟩, da, ab]
   obtain ⟨p₃, -⟩ := perp_parallel n a m b DA NM AB (by euclid_finish)
-  exact ⟨a₁, q₄, q₆, t₁, t₂, by euclid_finish, r₅, q₅, t₃, t₄, t₅, t₆, t₇, q₁₀,
-    a₄, a₅, t₈, t₉, t₁₀⟩
+  exact ⟨a₁, q₄, q₆, t₁, t₂, by euclid_finish, r₅, q₅, t₃, t₄, t₅, q₁₀, a₄, t₈, t₉, t₁₀⟩
 
 set_option maxHeartbeats 4000000 in
 /-- `square_frame` for a square face in space, in its plane `τ`. -/
@@ -490,9 +482,7 @@ theorem ridge_frame : ∀ (a b c d n m p k r s : Space.Point) (τ : Space.Plane)
     Space.dist c s * Space.dist c s = h * h + (h - g) * (h - g) ∧
     Space.dist d s * Space.dist d s = h * h + (h + g) * (h + g) ∧
     Space.dist c r * Space.dist c r = h * h + (h + g) * (h + g) ∧
-    Space.dist k r * Space.dist k r = h * h + g * g ∧
-    Space.dist k s * Space.dist k s = h * h + g * g ∧
-    Space.dist r s = g + g ∧ Space.angle r p k = ∟ ∧ Space.angle s p k = ∟ ∧
+    Space.dist r s = g + g ∧ Space.angle r p k = ∟ ∧
     Space.dist p d * Space.dist p d = h * h + h * h ∧
     Space.dist p b * Space.dist p b = h * h + h * h ∧
     Space.dist d b * Space.dist d b = (h + h) * (h + h) + (h + h) * (h + h) := by
@@ -558,8 +548,7 @@ theorem ridge_frame : ∀ (a b c d n m p k r s : Space.Point) (τ : Space.Plane)
       Space.over_on_line' τ m' NM' m NM ⟨om, oNM, mN⟩,
       Space.over_on_line' τ a' AB' a AB ⟨oa, oAB, aA⟩,
       Space.over_on_line' τ b' AB' b AB ⟨ob, oAB, bA⟩⟩
-  obtain ⟨f₁, f₂, f₃, f₄, f₅, f₆, f₇, f₈, f₉, f₁₀, f₁₁, f₁₂, f₁₃, f₁₄, f₁₅, f₁₆, f₁₇, f₁₈,
-    f₁₉⟩ := F
+  obtain ⟨f₁, f₂, f₃, f₄, f₅, f₆, f₇, f₈, f₉, f₁₀, f₁₁, f₁₄, f₁₅, f₁₇, f₁₈, f₁₉⟩ := F
   have pN : p.onLine NM := by
     have : p'.onLine NM' := by
       have := Space.over_on_line' τ n' NM' n NM ⟨on', oNM, nN⟩
@@ -584,9 +573,8 @@ theorem ridge_frame : ∀ (a b c d n m p k r s : Space.Point) (τ : Space.Plane)
     ⟨NM, AB, nN, pN, aA, bA, τ, hNM, hAB,
       push_parallel NM AB NM' AB' τ ⟨oNM, oAB, hne, f₆⟩⟩,
     by rw [A' od ok op]; exact f₇, by rw [D' ok op]; exact f₈, by rw [D' oc os]; exact f₉,
-    by rw [D' od os]; exact f₁₀, by rw [D' oc or]; exact f₁₁, by rw [D' ok or]; exact f₁₂,
-    by rw [D' ok os]; exact f₁₃, by rw [D' or os]; exact f₁₄,
-    by rw [A' or op ok]; exact f₁₅, by rw [A' os op ok]; exact f₁₆,
+    by rw [D' od os]; exact f₁₀, by rw [D' oc or]; exact f₁₁,
+    by rw [D' or os]; exact f₁₄, by rw [A' or op ok]; exact f₁₅,
     by rw [D' op od]; exact f₁₇, by rw [D' op ob]; exact f₁₈, by rw [D' od ob]; exact f₁₉⟩
 
 /-! The figure turned
