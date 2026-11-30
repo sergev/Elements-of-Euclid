@@ -1,8 +1,8 @@
 import SystemE
 import Elements.Book1.Prop03
 import Elements.Book1.Prop10
-import Elements.Book1.Prop30
-import Elements.Book1.Prop34
+import Elements.Book1.Prop17
+import Elements.Book1.Prop19
 import Elements.Book1.Prop46
 import Elements.Book1.Prop47
 import Elements.Book2.Prop06
@@ -11,7 +11,6 @@ namespace Elements.Book2
 
 open Elements.Book1
 
-set_option maxHeartbeats 500000 in
 theorem proposition_11 : ∀ (a b : Point) (AB : Line),
   distinctPointsOnLine a b AB →
   ∃ h : Point, between a h b ∧ |(a─b)| * |(b─h)| = |(a─h)| * |(a─h)| :=
@@ -22,69 +21,25 @@ by
   euclid_apply (line_from_points b e) as BE
   euclid_apply (extend_point_longer AC e a (e─b)) as x
   euclid_apply (Elements.Book1.proposition_3 e x e b AC BE) as f
-  -- Missed by Euclid: F falls beyond A, since EB is greater than EA.
-  have h47 := proposition_47 a b e AB BE AC (by euclid_finish)
-  have : |(e─a)| < |(e─b)| := by
-    have hpos : 0 < |(a─b)| := length_pos_of_ne a b ‹_›
-    have := mul_pos hpos hpos
-    apply lt_of_mul_self_lt_mul_self₀ (segment_gte_zero _)
-    rw [segment_symmetric e b, segment_symmetric e a]
-    rw [segment_symmetric b a] at h47
-    linarith
-  euclid_assert between e a f
-  euclid_apply (exists_point_opposite AC b) as z
-  euclid_apply (proposition_46' f a z AC) as (g, h, GH, FG, AH)
-  -- Missed by Euclid: H falls on AB.
-  euclid_apply (right_angle_on_lines c a b f b AC AB)
-  euclid_apply (on_line_of_eq_angle h AB a b f AC)
-  euclid_assert h.onLine AB
-  euclid_assert AH = AB
-  -- CF, FA with the square on AE make the square on EF [Prop. 2.6]
+  -- Missed by Euclid: F falls beyond A, since EB is greater than EA [Props. 1.17, 1.19].
+  euclid_apply (proposition_17 e a b AC AB BE)
+  euclid_apply (proposition_19 e a b AC AB BE)
+  -- CF, FA with the square on AE are the square on EF [Prop. 2.6],
+  -- which is the squares on BA, AE [Prop. 1.47]
   euclid_apply (Elements.Book2.proposition_6 c a e f)
-  euclid_assert |(e─f)| * |(e─f)| = |(e─b)| * |(e─b)|
-  euclid_assert |(e─b)| * |(e─b)| = |(a─b)| * |(a─b)| + |(e─a)| * |(e─a)|
-  euclid_assert |(c─f)| * |(f─a)| = |(a─b)| * |(a─b)|
-  -- Missed by Euclid: H falls between A and B, since AH = FA is less than AB.
-  have hfa : |(f─a)| < |(a─b)| := by
-    have h1 : |(c─f)| * |(f─a)| = |(a─b)| * |(a─b)| := by euclid_finish
-    have h2 : |(c─f)| = |(a─b)| + |(f─a)| := by euclid_finish
-    rw [h2] at h1
+  euclid_apply (proposition_47 a b e AB BE AC)
+  have h₁ : |(c─f)| * |(f─a)| = |(a─b)| * |(a─b)| := by euclid_finish
+  -- Missed by Euclid: FA is less than AB, so H, with AH equal to AF, falls between A and B.
+  have : |(f─a)| < |(a─b)| := by
+    have h₂ : |(c─f)| = |(a─b)| + |(f─a)| := by euclid_finish
+    rw [h₂] at h₁
     nlinarith [segment_gte_zero (f─a), length_pos_of_ne a b ‹_›]
-  have hah : |(a─h)| < |(a─b)| := by
-    have : |(a─h)| = |(f─a)| := by euclid_finish
-    linarith
-  have hhb : h.sameSide b AC := by euclid_finish
-  have : ¬(between a b h) := fun hb => by
-    have := between_if a b h hb
-    have := segment_gte_zero (b─h)
-    linarith
-  have : ¬(between h a b) := fun hb => pasch_3 h a b AC ⟨hb, ‹_›⟩ hhb
-  have : between a h b := by
-    rcases between_points a h b AB (by euclid_finish) with hb | hb | hb
-    · exact hb
-    · contradiction
-    · contradiction
-  euclid_apply (proposition_30 GH BD AC)
-  euclid_apply (intersection_lines GH CD) as k
-  euclid_apply (proposition_30 FG CD AB)
-  -- FK is the rectangle on CF, FA; AD the square on AB
-  euclid_apply (proposition_34' f g c k FG CD AC GH)
-  euclid_apply (rectangle_area f g c k FG CD AC GH)
-  euclid_apply (rectangle_area a b c d AB CD AC BD)
-  euclid_assert |(f─g)| = |(f─a)|
-  euclid_assert ▱ f:g:c:k = |(c─f)| * |(f─a)|
-  -- take away AK: FH = HD
-  euclid_apply (sum_parallelograms_area f c g k a h AC GH FG CD)
-  euclid_apply (sum_parallelograms_area a b c d h k AB CD AC BD)
-  euclid_apply (proposition_34' h b k d AB CD GH BD)
-  euclid_apply (rectangle_area h b k d AB CD GH BD)
-  euclid_apply (rectangle_area f g a h FG AB AC GH)
-  euclid_assert ▱ f:g:a:h = ▱ h:b:k:d
-  -- HD is the rectangle on AB, BH; FH the square on AH
-  euclid_assert |(h─k)| = |(a─b)| ∧ |(a─h)| = |(f─a)| ∧ |(f─g)| = |(f─a)|
-  euclid_assert ▱ h:b:k:d = |(a─b)| * |(b─h)|
-  euclid_assert ▱ f:g:a:h = |(f─g)| * |(f─a)|
-  euclid_assert ▱ f:g:a:h = |(a─h)| * |(a─h)|
+  euclid_apply (Elements.Book1.proposition_3 a b f a AB AC) as h
+  -- AD is AK and HD
+  euclid_apply (rectangle_cut a b h c d CD AB AC BD) as (k, GH)
+  -- FK, the rectangle on CF, FA, is AK and the square FH
+  euclid_apply (rectangle_extend c a f k h GH AC CD AB) as (g, FG)
+  -- FK = AD; take away AK: FH = HD, the rectangle on AB, BH
   use h
   euclid_finish
 

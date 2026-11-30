@@ -34,7 +34,6 @@ by
   euclid_apply (Elements.Book2.proposition_7 d b c)
   -- the angle at D is right [Prop. 1.47]
   euclid_apply (proposition_47 d b a BC AB AD)
-  euclid_apply (right_angle_on_lines a d b a c AD BC)
   euclid_apply (proposition_47 d c a BC AC AD)
   euclid_finish
 

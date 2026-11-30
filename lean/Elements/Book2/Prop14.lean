@@ -56,18 +56,16 @@ by
       as (f, l, k, m, FL, KM, FK, LM)
     euclid_apply (proposition_34' f l k m FL KM FK LM)
     euclid_apply (rectangle_area f l k m FL KM FK LM)
-    euclid_assert Triangle.area △ a:b:d + Triangle.area △ d:b:c = |(k─f)| * |(k─m)|
-    by_cases hq : |(k─f)| = |(k─m)|
+    rcases lt_trichotomy |(k─f)| |(k─m)| with hlt | heq | hgt
+    · obtain ⟨h, hh⟩ := proposition_14_lemma m k f KM FK (by euclid_finish)
+      use k, h
+      euclid_finish
     · -- it is a square already
       use k, f
       euclid_finish
-    · rcases lt_or_gt_of_ne hq with hlt | hgt
-      · obtain ⟨h, hh⟩ := proposition_14_lemma m k f KM FK (by euclid_finish)
-        use k, h
-        euclid_finish
-      · obtain ⟨h, hh⟩ := proposition_14_lemma f k m FK KM (by euclid_finish)
-        use k, h
-        euclid_finish
+    · obtain ⟨h, hh⟩ := proposition_14_lemma f k m FK KM (by euclid_finish)
+      use k, h
+      euclid_finish
   obtain ⟨e, h, heh⟩ := this
   -- Missed by Euclid: E and H differ, since the figure has an area.
   have : e ≠ h := fun heq => by

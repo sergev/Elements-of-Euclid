@@ -1,13 +1,7 @@
 import SystemE
-import Elements.Book1.Prop29
-import Elements.Book1.Prop30
-import Elements.Book1.Prop31
-import Elements.Book1.Prop34
-import Elements.Book1.Prop46
+import Elements.Book2.Lemmas
 
 namespace Elements.Book2
-
-open Elements.Book1
 
 theorem proposition_3 : ∀ (a b c : Point),
   between a c b →
@@ -15,22 +9,10 @@ theorem proposition_3 : ∀ (a b c : Point),
 by
   euclid_intros
   euclid_apply (line_from_points a b) as AB
-  euclid_apply (proposition_46 c b AB) as (d, e, DE, CD, BE)
-  euclid_apply (proposition_31 a c d CD) as AF
-  euclid_apply (intersection_lines AF DE) as f
-  -- Missed by Euclid.
-  euclid_apply (proposition_30 AF BE CD)
-  euclid_apply (proposition_29_interior d f c a CD AF AB)
-  euclid_apply (proposition_34' f d a c DE AB AF CD)
-  euclid_apply (proposition_34' f e a b DE AB AF BE)
-  euclid_apply (rectangle_area f d a c DE AB AF CD)
-  euclid_apply (rectangle_area f e a b DE AB AF BE)
-  euclid_apply (rectangle_area d e c b DE AB CD BE)
-  euclid_apply (sum_parallelograms_area f e a b d c DE AB AF BE)
-  euclid_assert ▱ f:e:a:b = |(a─b)| * |(b─c)|
-  euclid_assert ▱ f:d:a:c = |(a─c)| * |(c─b)|
-  euclid_assert ▱ d:e:c:b = |(b─c)| * |(b─c)|
-  euclid_assert ▱ f:e:a:b = ▱ f:d:a:c + ▱ d:e:c:b
+  -- AE, with AF equal to CB
+  euclid_apply (rectangle_on' a b c b AB) as (f, e, FE, AF, BE)
+  -- AD, and the square CE
+  euclid_apply (rectangle_cut a b c f e FE AB AF BE) as (d, CD)
   euclid_finish
 
 end Elements.Book2

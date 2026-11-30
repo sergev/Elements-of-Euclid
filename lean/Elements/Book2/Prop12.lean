@@ -22,7 +22,6 @@ by
       euclid_apply (proposition_17 b a d AB AC BC)
       euclid_finish
     · euclid_apply (line_from_points b d) as BD
-      euclid_apply (equal_angles a b b c d AB AC)
       euclid_apply (proposition_17 b a d AB AC BD)
       euclid_finish
   euclid_apply (line_from_points b d) as BD
