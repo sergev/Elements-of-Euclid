@@ -302,6 +302,12 @@ theorem ne_o (E : Equator π o o' α k v L K) (j : ℕ) : v j ≠ o' := by
   have := E.G.2.2.1 j
   euclid_finish
 
+theorem radius_eq (E : Equator π o o' α k v L K) (j : ℕ) : |(o'─v j)| = |(o'─v 0)| := by
+  have := E.ho
+  have := E.G.2.2.1 j
+  have := E.G.2.2.1 0
+  euclid_finish
+
 /-- The vertex `m` on from `v j`, for `m` up to half the sides, makes with it the angle
 `m θ`. -/
 theorem angle (E : Equator π o o' α k v L K) (j m : ℕ) (h₁ : 1 ≤ m) (h₂ : m < 2 * 2 ^ k) :
@@ -640,6 +646,10 @@ theorem merid_radius (j i : ℕ) (h : i ≤ 2 ^ k) :
       ⟨by euclid_finish, r'⟩
     exact sq_inj (Space.dist_nonneg _ _) (segment_gte_zero _) (by
       rw [e₁, q])
+
+theorem merid_rad (j i : ℕ) (h : i ≤ 2 ^ k) :
+    Space.dist o (merid (2 ^ k) K P S j i) = |(o'─v 0)| := by
+  rw [merid_radius E T RP hP j i h, E.radius_eq]
 
 omit T RP hP in
 /-- The vertices a quarter on or less are off the radius. -/
@@ -1709,11 +1719,7 @@ theorem quad_face (j i : ℕ) (hi : i + 1 < 2 ^ k) :
   set B := merid (2 ^ k) K P S (j + 1) i
   set C := merid (2 ^ k) K P S (j + 1) (i + 1)
   set D := merid (2 ^ k) K P S j (i + 1)
-  have rad : ∀ j' i', i' ≤ 2 ^ k →
-      Space.dist o (merid (2 ^ k) K P S j' i') = |(o'─v 0)| := by
-    intro j' i' h
-    rw [merid_radius E T RP hP j' i' h]
-    have := E.G.2.2.1 (j' + i'); have := E.G.2.2.1 0; euclid_finish
+  have rad := merid_rad E T RP hP
   have hAD : Space.dist A D = |(v 0─v 1)| := by
     rw [merid_dist E T RP hP j i (i + 1) (by omega) hi.le,
       show j + (i + 1) = j + i + 1 by omega,
@@ -1812,11 +1818,7 @@ theorem top_face (j : ℕ) :
   set B := merid (2 ^ k) K P S (j + 1) i
   have hP' : ∀ j', merid (2 ^ k) K P S j' (2 ^ k) = P := by
     intro j'; simp [merid]
-  have rad : ∀ j' i', i' ≤ 2 ^ k →
-      Space.dist o (merid (2 ^ k) K P S j' i') = |(o'─v 0)| := by
-    intro j' i' h
-    rw [merid_radius E T RP hP j' i' h]
-    have := E.G.2.2.1 (j' + i'); have := E.G.2.2.1 0; euclid_finish
+  have rad := merid_rad E T RP hP
   have hc : 0 < |(v 0─v 1)| := by
     have := size_segment_pos.mpr (E.G.2.2.2.1 0).2.2
     rwa [size_segment] at this
@@ -2585,8 +2587,7 @@ theorem merid_pull (j : ℕ) {σ : Space.Plane} (oσ : o.onPlane σ)
   have rad : ∀ a, a ≤ 2 ^ k → |(o₂─x a)| = |(o'─v (j + a))| := by
     intro a ha
     rw [← Space.over_dist σ o₂ (x a) o _ ⟨oo, hx a ha⟩, merid_radius E T RP hP j a ha]
-  have rad0 : ∀ a, |(o'─v (j + a))| = |(o'─v 0)| := by
-    intro a; have := E.G.2.2.1 (j + a); have := E.G.2.2.1 0; euclid_finish
+  have rad0 := fun a => E.radius_eq (j + a)
   have hpos : 0 < |(o'─v 0)| := by
     have h0 := E.G.2.2.1 0
     have := size_segment_pos.mpr (show o' ≠ v 0 by euclid_finish)
@@ -3250,8 +3251,7 @@ theorem column_cells (c : ℕ) {τ₁ τ₂ : Space.Plane} (oτ₁ : o.onPlane �
   have hm0 : ∀ j', M j' 0 = K j' := by intro j'; simp [M, merid]
   have rad : ∀ j' i, i ≤ n → Space.dist o (M j' i) = R := by
     intro j' i h
-    rw [merid_radius E T RP hP j' i h]
-    have := E.G.2.2.1 (j' + i); have := E.G.2.2.1 0; have := E.ho; euclid_finish
+    rw [merid_rad E T RP hP j' i h]
   -- the planes of the latitudes and of the diagonals
   have hL : ∀ l, ∃ Λ : Space.Plane, o.onPlane Λ ∧ (M c l).onPlane Λ ∧
       (M (c + 1) l).onPlane Λ := fun l => Space.plane_from_points o _ _
@@ -3438,14 +3438,17 @@ section
 variable {π : Space.Plane} {o : Space.Point} {o' : Point} {α : Circle} {k : ℕ}
   {v : ℕ → Point} {L : ℕ → Line} {K : ℕ → Space.Point}
 
+/-- The planes `Mp c` at right angles to `π` on the diameters through `v c`. -/
+abbrev MeridPlanes (π : Space.Plane) (o' : Point) (v : ℕ → Point) (k : ℕ)
+    (Mp : ℕ → Space.Plane) : Prop :=
+  ∀ c, ∃ (M : Space.Line) (M' : Line), π.overLine M' M ∧ M.inPlane (Mp c) ∧
+    π ≠ Mp c ∧ (∀ p q : Space.Point, RightToPlane p q π → (p.onPlane (Mp c) ↔
+      q.onLine M)) ∧ o'.onLine M' ∧ (v c).onLine M' ∧ (v (c + 2 * 2 ^ k)).onLine M'
+
 /-- The planes of the meridians: one for each diameter of the equator, at right angles
 to `π` on it. -/
 theorem meridian_planes (E : Equator π o o' α k v L K) :
-    ∃ Mp : ℕ → Space.Plane, (∀ c, Mp (c + 2 * 2 ^ k) = Mp c) ∧
-      ∀ c, ∃ (M : Space.Line) (M' : Line), π.overLine M' M ∧ M.inPlane (Mp c) ∧
-        π ≠ Mp c ∧ (∀ p q : Space.Point, RightToPlane p q π → (p.onPlane (Mp c) ↔
-          q.onLine M)) ∧ o'.onLine M' ∧ (v c).onLine M' ∧ (v (c + 2 * 2 ^ k)).onLine M'
-              := by
+    ∃ Mp : ℕ → Space.Plane, (∀ c, Mp (c + 2 * 2 ^ k) = Mp c) ∧ MeridPlanes π o' v k Mp := by
   have H : ∀ j, ∃ (σ : Space.Plane) (M : Space.Line) (M' : Line), π.overLine M' M ∧
       M.inPlane σ ∧ π ≠ σ ∧ (∀ p q : Space.Point, RightToPlane p q π → (p.onPlane σ ↔
         q.onLine M)) ∧ o'.onLine M' ∧ (v j).onLine M' := exists_meridian E
@@ -3476,9 +3479,7 @@ variable (E : Equator π o o' α k v L K) (T : Turned π o' v P (2 ^ k) f F S)
   (RP : RightToPlane P o π) (hP : Space.dist P o = |(o'─v 0)|)
   (hS : ∀ j i, S (j + (gonN k + 3)) i = S j i)
   {Mp : ℕ → Space.Plane} (hMp : ∀ c, Mp (c + 2 * 2 ^ k) = Mp c)
-  (DM : ∀ c, ∃ (M : Space.Line) (M' : Line), π.overLine M' M ∧ M.inPlane (Mp c) ∧
-    π ≠ Mp c ∧ (∀ p q : Space.Point, RightToPlane p q π → (p.onPlane (Mp c) ↔
-      q.onLine M)) ∧ o'.onLine M' ∧ (v c).onLine M' ∧ (v (c + 2 * 2 ^ k)).onLine M')
+  (DM : MeridPlanes π o' v k Mp)
 
 include E hS in
 theorem merid_period (c i : ℕ) :
@@ -3530,9 +3531,7 @@ variable (E : Equator π o o' α k v L K) (T : Turned π o' v P (2 ^ k) f F S)
   (RP : RightToPlane P o π) (hP : Space.dist P o = |(o'─v 0)|)
   (hS : ∀ j i, S (j + (gonN k + 3)) i = S j i)
   {Mp : ℕ → Space.Plane} (hMp : ∀ c, Mp (c + 2 * 2 ^ k) = Mp c)
-  (DM : ∀ c, ∃ (M : Space.Line) (M' : Line), π.overLine M' M ∧ M.inPlane (Mp c) ∧
-    π ≠ Mp c ∧ (∀ p q : Space.Point, RightToPlane p q π → (p.onPlane (Mp c) ↔
-      q.onLine M)) ∧ o'.onLine M' ∧ (v c).onLine M' ∧ (v (c + 2 * 2 ^ k)).onLine M')
+  (DM : MeridPlanes π o' v k Mp)
 
 include E DM in
 theorem centre_in (c : ℕ) : o.onPlane (Mp c) := by
@@ -3713,9 +3712,7 @@ variable (E : Equator π o o' α k v L K) (T : Turned π o' v P (2 ^ k) f F S)
   (RP : RightToPlane P o π) (hP : Space.dist P o = |(o'─v 0)|)
   (hS : ∀ j i, S (j + (gonN k + 3)) i = S j i)
   {Mp : ℕ → Space.Plane} (hMp : ∀ c, Mp (c + 2 * 2 ^ k) = Mp c)
-  (DM : ∀ c, ∃ (M : Space.Line) (M' : Line), π.overLine M' M ∧ M.inPlane (Mp c) ∧
-    π ≠ Mp c ∧ (∀ p q : Space.Point, RightToPlane p q π → (p.onPlane (Mp c) ↔
-      q.onLine M)) ∧ o'.onLine M' ∧ (v c).onLine M' ∧ (v (c + 2 * 2 ^ k)).onLine M')
+  (DM : MeridPlanes π o' v k Mp)
 
 include E T RP hP hS hMp DM in
 /-- The hemisphere on the side of the pole `P`: the lesser sphere has in it no more than
@@ -3863,9 +3860,7 @@ variable {π : Space.Plane} {o : Space.Point} {o' : Point} {α : Circle} {k : �
 variable (E : Equator π o o' α k v L K) (T : Turned π o' v P (2 ^ k) f F S)
   (RP : RightToPlane P o π) (hP : Space.dist P o = |(o'─v 0)|)
   {Mp : ℕ → Space.Plane}
-  (DM : ∀ c, ∃ (M : Space.Line) (M' : Line), π.overLine M' M ∧ M.inPlane (Mp c) ∧
-    π ≠ Mp c ∧ (∀ p q : Space.Point, RightToPlane p q π → (p.onPlane (Mp c) ↔
-      q.onLine M)) ∧ o'.onLine M' ∧ (v c).onLine M' ∧ (v (c + 2 * 2 ^ k)).onLine M')
+  (DM : MeridPlanes π o' v k Mp)
 include E T RP hP DM
 
 /-- Every plane through a face of the column through `v c`, `v (c + 1)` is clear of the
@@ -3879,11 +3874,7 @@ theorem face_clear_col (c u : ℕ) (hu : u < 2 * 2 ^ k - 1) {s : ℝ} (hs₀ : 0
   have h2 := two_le E
   have hmn : ∀ j', merid (2 ^ k) K P S j' (2 ^ k) = P := by
     intro j'; simp only [merid, show (2 ^ k) ≠ 0 by omega, ↓reduceIte]
-  have rad : ∀ j' i, i ≤ (2 ^ k) → Space.dist o (merid (2 ^ k) K P S j' i) = |(o'─v 0)|
-      := by
-    intro j' i h
-    rw [merid_radius E T RP hP j' i h]
-    have := E.G.2.2.1 (j' + i); have := E.G.2.2.1 0; have := E.ho; euclid_finish
+  have rad := merid_rad E T RP hP
   have same : ∀ j i i', i < i' → i' ≤ (2 ^ k) → merid (2 ^ k) K P S j i ≠ merid (2 ^ k)
       K P S j i' := by
     intro j i i' h₁ h₂ e
