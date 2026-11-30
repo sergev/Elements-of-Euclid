@@ -49,6 +49,8 @@ is not used: the proofs are plain Lean. The basis, in `Elements/Book5/Magnitude.
   third both exceed, are both equal to, or are both less than equal multiples of the
   second and the fourth. `a`, `b` are of one kind `M`, and `c`, `d` of a kind `N`, the
   same or another. Ratios are not numbers: there are no reals and no division.
+  It is enough that they do so one way (`Proportion.of_imp`, or `of_together` for the
+  three at once, as Props. 5.14, 5.20, 5.21 conclude them).
 - Def. 5.7, `GreaterRatio a b c d`: for some equimultiples, the multiple of the first
   exceeds that of the second, and the multiple of the third does not exceed that of the
   fourth. A lesser ratio is a greater one read the other way.

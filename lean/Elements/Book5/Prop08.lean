@@ -1,6 +1,5 @@
 import Elements.Book5.Prop01
 import Elements.Book5.Prop02
-import Mathlib.Data.Nat.Find
 
 namespace Elements.Book5
 
@@ -14,23 +13,12 @@ The first multiple of `D` greater than `K`, when `D` is not greater than `K`: it
 -/
 theorem proposition_8_lemma {d k : M} (h : d ≤ k) :
     ∃ n : ℕ+, k < (n + 1) • d ∧ n • d ≤ k := by
-  classical
   -- some multiple of `D` is greater than `K` [Def. 5.4]
-  have hex : ∃ j : ℕ, k < j.succPNat • d := by
-    obtain ⟨p, hp⟩ := archimedes d k
-    exact ⟨p.natPred, by rwa [PNat.succPNat_natPred]⟩
+  obtain ⟨p, hp⟩ := archimedes d k
   -- take the double, the triple, … of `D`, until it is greater than `K`
-  have hj : k < (Nat.find hex).succPNat • d := Nat.find_spec hex
-  have hj0 : Nat.find hex ≠ 0 := by
-    intro h0
-    rw [h0] at hj
-    exact not_lt_of_ge h hj
-  obtain ⟨i, hi⟩ := Nat.exists_eq_succ_of_ne_zero hj0
-  refine ⟨i.succPNat, ?_, ?_⟩
-  · have : i.succPNat + 1 = (Nat.find hex).succPNat := PNat.eq (by simp [hi])
-    rw [this]
-    exact hj
-  · exact not_lt.mp (Nat.find_min hex (by omega : i < Nat.find hex))
+  induction p using PNat.recOn with
+  | one => exact absurd hp (not_lt_of_ge h)
+  | succ p ih => exact (le_or_gt (p • d) k).elim (fun hle => ⟨p, hp, hle⟩) ih
 
 /--
 Of unequal magnitudes `AB` and `C`, the greater `AB` has a greater ratio to the same `D`

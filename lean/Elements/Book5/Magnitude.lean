@@ -36,13 +36,10 @@ theorem one_mult (a : M) : (1 : ℕ+) • a = a := rfl
 
 /-- `a` taken `n + 1` times is `a` taken `n` times, and `a`. -/
 theorem mult_succ (n : ℕ+) (a : M) : (n + 1) • a = n • a + a := by
-  show (· + a)^[(n + 1).natPred] a = (· + a)^[n.natPred] a + a
-  have : (n + 1).natPred = n.natPred + 1 := by
-    rw [← Nat.natPred_succPNat (n.natPred + 1)]
-    congr 1
-    apply PNat.eq
-    simp [PNat.natPred_add_one]
-  rw [this, Function.iterate_succ_apply']
+  have : (n + 1).natPred = n.natPred + 1 := by rw [PNat.natPred_add_one]; rfl
+  show (· + a)^[(n + 1).natPred] a = _
+  rw [this]
+  exact Function.iterate_succ_apply' ..
 
 /-- Def. 5.4: a multiple of `a` exceeds `b`. -/
 theorem archimedes (a b : M) : ∃ n : ℕ+, b < n • a := by
@@ -55,50 +52,25 @@ theorem lt_add' (a b : M) : b < a + b := add_comm b a ▸ lt_add b a
 
 /-! The common notions for addition and order, which Euclid takes for granted. -/
 
-theorem add_lt_add_right' {a b : M} (c : M) (h : a < b) : a + c < b + c := by
-  obtain ⟨d, rfl⟩ := remainder a b h
-  rw [add_right_comm]
-  exact lt_add _ _
-
-instance : AddRightStrictMono M := ⟨fun c _ _ h => add_lt_add_right' c h⟩
-
 instance : AddLeftStrictMono M := ⟨fun c a b (h : a < b) => by
-  show c + a < c + b
-  rw [add_comm c a, add_comm c b]
-  exact add_lt_add_right' c h⟩
+  obtain ⟨d, rfl⟩ := remainder a b h
+  show c + a < c + (a + d)
+  rw [← add_assoc]
+  exact lt_add _ _⟩
 
-instance : AddRightMono M := ⟨fun c a b (h : a ≤ b) => by
-  show a + c ≤ b + c
-  rcases h.lt_or_eq with h | rfl
-  · exact (add_lt_add_right' c h).le
-  · rfl⟩
+instance : AddLeftMono M := addLeftMono_of_addLeftStrictMono M
 
-instance : AddLeftMono M := ⟨fun c a b (h : a ≤ b) => by
-  show c + a ≤ c + b
-  rw [add_comm c a, add_comm c b]
-  exact add_le_add_left h c⟩
+instance : AddLeftReflectLE M :=
+  ⟨fun h => not_lt.mp fun k => h.not_gt (add_lt_add_right k _)⟩
 
-theorem lt_of_add_lt_add_right' {a b c : M} (h : a + c < b + c) : a < b := by
-  rcases lt_trichotomy a b with h' | rfl | h'
-  · exact h'
-  · exact absurd h (lt_irrefl _)
-  · exact absurd (add_lt_add_right' c h') (lt_asymm h)
-
-instance : AddRightReflectLT M := ⟨fun c _ _ h => lt_of_add_lt_add_right' (c := c) h⟩
-
-instance : AddLeftReflectLT M := ⟨fun c a b (h : c + a < c + b) => by
-  rw [add_comm c a, add_comm c b] at h
-  exact lt_of_add_lt_add_right' h⟩
-
-theorem add_right_cancel' {a b c : M} (h : a + c = b + c) : a = b := by
-  rcases lt_trichotomy a b with h' | h' | h'
-  · exact absurd h (ne_of_lt (add_lt_add_right' c h'))
-  · exact h'
-  · exact absurd h (ne_of_gt (add_lt_add_right' c h'))
+instance : AddLeftReflectLT M :=
+  ⟨(covariant_le_iff_contravariant_lt ..).mp CovariantClass.elim⟩
 
 instance : IsCancelAdd M where
-  add_left_cancel c a b h := add_right_cancel' (by rwa [add_comm a c, add_comm b c])
-  add_right_cancel _ _ _ h := add_right_cancel' h
+  add_left_cancel _ _ _ h :=
+    le_antisymm (le_of_add_le_add_left h.le) (le_of_add_le_add_left h.ge)
+  add_right_cancel _ _ _ h :=
+    le_antisymm (le_of_add_le_add_right h.le) (le_of_add_le_add_right h.ge)
 
 /-! Multiples, as Euclid takes them for granted. -/
 
@@ -108,17 +80,14 @@ theorem mult_lt_mult (n : ℕ+) {a b : M} (h : a < b) : n • a < n • b := by
   | one => exact h
   | succ n ih => rw [mult_succ, mult_succ]; exact add_lt_add ih h
 
-theorem mult_le_mult (n : ℕ+) {a b : M} (h : a ≤ b) : n • a ≤ n • b := by
-  rcases h.lt_or_eq with h | rfl
-  · exact (mult_lt_mult n h).le
-  · rfl
+theorem mult_strictMono (n : ℕ+) : StrictMono (n • · : M → M) := fun _ _ => mult_lt_mult n
+
+theorem mult_le_mult (n : ℕ+) {a b : M} (h : a ≤ b) : n • a ≤ n • b :=
+  (mult_strictMono n).monotone h
 
 /-- Equal multiples are of equal magnitudes. -/
-theorem mult_inj (n : ℕ+) {a b : M} (h : n • a = n • b) : a = b := by
-  rcases lt_trichotomy a b with h' | h' | h'
-  · exact absurd h (ne_of_lt (mult_lt_mult n h'))
-  · exact h'
-  · exact absurd h (ne_of_gt (mult_lt_mult n h'))
+theorem mult_inj (n : ℕ+) {a b : M} (h : n • a = n • b) : a = b :=
+  (mult_strictMono n).injective h
 
 /-- The greater multiple of a magnitude is greater. -/
 theorem mult_lt_mult_left {m n : ℕ+} (a : M) (h : m < n) : m • a < n • a := by
@@ -130,21 +99,22 @@ theorem mult_lt_mult_left {m n : ℕ+} (a : M) (h : m < n) : m • a < n • a :
     · exact lt_trans (ih h) (lt_add _ _)
     · exact lt_add _ _
 
-theorem mult_le_mult_left {m n : ℕ+} (a : M) (h : m ≤ n) : m • a ≤ n • a := by
-  rcases h.lt_or_eq with h | rfl
-  · exact (mult_lt_mult_left a h).le
-  · rfl
+theorem mult_strictMono_left (a : M) : StrictMono (· • a : ℕ+ → M) :=
+  fun _ _ => mult_lt_mult_left a
+
+theorem mult_le_mult_left {m n : ℕ+} (a : M) (h : m ≤ n) : m • a ≤ n • a :=
+  (mult_strictMono_left a).monotone h
 
 /-- The multiple which is greater is taken more times. -/
+theorem mult_lt_mult_iff {m n : ℕ+} {a : M} : m • a < n • a ↔ m < n :=
+  (mult_strictMono_left a).lt_iff_lt
+
 theorem lt_of_mult_lt_mult_left {m n : ℕ+} {a : M} (h : m • a < n • a) : m < n :=
-  lt_of_not_ge fun h' => not_lt_of_ge (mult_le_mult_left a h') h
+  mult_lt_mult_iff.mp h
 
 /-- A magnitude is equal multiples of itself only. -/
-theorem mult_inj_left {m n : ℕ+} {a : M} (h : m • a = n • a) : m = n := by
-  rcases lt_trichotomy m n with h' | h' | h'
-  · exact absurd h (ne_of_lt (mult_lt_mult_left a h'))
-  · exact h'
-  · exact absurd h (ne_of_gt (mult_lt_mult_left a h'))
+theorem mult_inj_left {m n : ℕ+} {a : M} (h : m • a = n • a) : m = n :=
+  (mult_strictMono_left a).injective h
 
 /-! Any number of magnitudes: `a 0`, `a 1`, …, `a n`, a function on `Fin (n + 1)`. -/
 
@@ -158,10 +128,6 @@ theorem sum_lt_sum {n : ℕ} {a b : Fin (n + 1) → M} (h : ∀ i, a i < b i) :
   induction n with
   | zero => exact h 0
   | succ n ih => exact add_lt_add (ih fun i => h _) (h _)
-
-theorem sum_eq_sum {n : ℕ} {a b : Fin (n + 1) → M} (h : ∀ i, a i = b i) :
-    sum a = sum b := by
-  rw [funext h]
 
 /-- `n + 1` magnitudes equal to `c` make `c` taken `n + 1` times. -/
 theorem sum_const (n : ℕ) (c : M) : sum (fun _ : Fin (n + 1) => c) = n.succPNat • c := by
@@ -211,6 +177,18 @@ namespace Proportion
 
 variable {a b : M} {c d : N}
 
+/-- If two pairs exceed, are equal and are less together, then also conversely. -/
+theorem together {α β : Type*} [LinearOrder α] [LinearOrder β] {x y : α} {x' y' : β}
+    (gt : y < x → y' < x') (eq : x = y → x' = y') (lt : x < y → x' < y') :
+    (y < x ↔ y' < x') ∧ (x = y ↔ x' = y') ∧ (x < y ↔ x' < y') := by
+  rcases lt_trichotomy x y with h | h | h
+  · exact ⟨iff_of_false (lt_asymm h) (lt_asymm (lt h)), iff_of_false h.ne (lt h).ne,
+      iff_of_true h (lt h)⟩
+  · exact ⟨iff_of_false h.not_gt (eq h).not_gt, iff_of_true h (eq h),
+      iff_of_false h.not_lt (eq h).not_lt⟩
+  · exact ⟨iff_of_true h (gt h), iff_of_false h.ne' (gt h).ne',
+      iff_of_false (lt_asymm h) (lt_asymm (gt h))⟩
+
 /--
 Def. 5.5 in one direction: if the multiples of the first and the third exceed together,
 are equal together and are less together, then also conversely, since of two magnitudes
@@ -220,21 +198,15 @@ theorem of_imp
     (gt : ∀ m n : ℕ+, n • b < m • a → n • d < m • c)
     (eq : ∀ m n : ℕ+, m • a = n • b → m • c = n • d)
     (lt : ∀ m n : ℕ+, m • a < n • b → m • c < n • d) : Proportion a b c d where
-  gt m n := ⟨gt m n, fun h => by
-    rcases lt_trichotomy (n • b) (m • a) with h' | h' | h'
-    · exact h'
-    · exact absurd (eq m n h'.symm) (ne_of_gt h)
-    · exact absurd (lt m n h') (lt_asymm h)⟩
-  eq m n := ⟨eq m n, fun h => by
-    rcases lt_trichotomy (m • a) (n • b) with h' | h' | h'
-    · exact absurd h (ne_of_lt (lt m n h'))
-    · exact h'
-    · exact absurd h (ne_of_gt (gt m n h'))⟩
-  lt m n := ⟨lt m n, fun h => by
-    rcases lt_trichotomy (m • a) (n • b) with h' | h' | h'
-    · exact h'
-    · exact absurd (eq m n h') (ne_of_lt h)
-    · exact absurd (gt m n h') (lt_asymm h)⟩
+  gt m n := (together (gt m n) (eq m n) (lt m n)).1
+  eq m n := (together (gt m n) (eq m n) (lt m n)).2.1
+  lt m n := (together (gt m n) (eq m n) (lt m n)).2.2
+
+/-- The same, with the three taken together, as Props. 5.14, 5.20, 5.21 conclude them. -/
+theorem of_together
+    (h : ∀ m n : ℕ+, (n • b < m • a → n • d < m • c) ∧ (m • a = n • b → m • c = n • d) ∧
+      (m • a < n • b → m • c < n • d)) : Proportion a b c d :=
+  of_imp (fun m n => (h m n).1) (fun m n => (h m n).2.1) (fun m n => (h m n).2.2)
 
 /-- Def. 5.5 reads the same from either pair. -/
 theorem symm (h : Proportion a b c d) : Proportion c d a b where

@@ -18,7 +18,4 @@ theorem proposition_16 {a b c d : M} (h : Proportion a b c d) : Proportion a c b
     -- `C : D :: G : H` [Prop. 5.15], so `E : F :: G : H` [Prop. 5.11]
     exact proposition_11 h₁.symm (proposition_15 c d n)
   -- if `E` exceeds `G`, `F` exceeds `H`; if equal, equal; if less, less [Prop. 5.14]
-  apply Proportion.of_imp <;> intro m n h₁
-  · exact (proposition_14 (key m n)).1 h₁
-  · exact (proposition_14 (key m n)).2.1 h₁
-  · exact (proposition_14 (key m n)).2.2 h₁
+  exact .of_together fun m n => proposition_14 (key m n)

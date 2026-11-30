@@ -66,10 +66,6 @@ theorem Commensurable.of_measures {a b : M} (h : Measures a b) : Commensurable a
 theorem not_commensurable_symm {a b : M} (h : ¬ Commensurable a b) :
     ¬ Commensurable b a := fun h' => h h'.symm
 
-/-- The greater multiple of a magnitude is greater, and conversely. -/
-theorem mult_lt_mult_iff {m n : ℕ+} {a : M} : m • a < n • a ↔ m < n :=
-  ⟨lt_of_mult_lt_mult_left, mult_lt_mult_left a⟩
-
 /--
 Def. 7.20 for magnitudes: if `c` measures `a` as many times as `u` measures `d`, then as
 `c` is to `a`, so `u` is to `d`. Euclid takes it from Def. 7.20 (10.5, 10.6, with `u` the

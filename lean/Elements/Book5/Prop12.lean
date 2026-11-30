@@ -21,6 +21,6 @@ theorem proposition_12 {n : ℕ} {a b : Fin (n + 1) → M}
   -- if `G` exceeds `L`, `H` exceeds `M`, `K` exceeds `N`, … [Def. 5.5]: all exceed all
   · exact sum_lt_sum fun i => ((h i).gt m k).mp h₁
   -- the same if equal
-  · exact sum_eq_sum fun i => ((h i).eq m k).mp h₁
+  · exact congrArg sum (funext fun i => ((h i).eq m k).mp h₁)
   -- and if less
   · exact sum_lt_sum fun i => ((h i).lt m k).mp h₁

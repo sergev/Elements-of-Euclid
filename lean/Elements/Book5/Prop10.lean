@@ -8,6 +8,16 @@ open Magnitude
 
 variable {M N : Type*} [Magnitude M] [Magnitude N]
 
+/-- If `n • b < m • a` and `m' • a ≤ n' • b`, then `m' * n < m * n'`. -/
+theorem proposition_10_cross {a b : M} {m n m' n' : ℕ+} (h₁ : n • b < m • a)
+    (h₂ : m' • a ≤ n' • b) : m' * n < m * n' := by
+  apply lt_of_mult_lt_mult_left (a := b)
+  calc (m' * n) • b = m' • (n • b) := (proposition_3 _ _ _).symm
+    _ < m' • (m • a) := mult_lt_mult m' h₁
+    _ = m • (m' • a) := by rw [proposition_3, proposition_3, mul_comm]
+    _ ≤ m • (n' • b) := mult_le_mult m h₂
+    _ = (m * n') • b := proposition_3 _ _ _
+
 /--
 Missed by Euclid: a ratio is not both greater and less than another. If `A : B` is
 greater than `C : D` by the multiples `m`, `n`, and `C : D` greater than `A : B` by `m'`,
@@ -17,22 +27,8 @@ theorem proposition_10_lemma {a b : M} {c d : N} (h : GreaterRatio a b c d) :
     ¬ GreaterRatio c d a b := by
   rintro ⟨m', n', h₃, h₄⟩
   obtain ⟨m, n, h₁, h₂⟩ := h
-  rw [not_lt] at h₂ h₄
-  have hab : m' * n < m * n' := by
-    apply lt_of_mult_lt_mult_left (a := b)
-    calc (m' * n) • b = m' • (n • b) := (proposition_3 _ _ _).symm
-      _ < m' • (m • a) := mult_lt_mult m' h₁
-      _ = m • (m' • a) := by rw [proposition_3, proposition_3, mul_comm]
-      _ ≤ m • (n' • b) := mult_le_mult m h₄
-      _ = (m * n') • b := proposition_3 _ _ _
-  have hcd : m * n' < m' * n := by
-    apply lt_of_mult_lt_mult_left (a := d)
-    calc (m * n') • d = m • (n' • d) := (proposition_3 _ _ _).symm
-      _ < m • (m' • c) := mult_lt_mult m h₃
-      _ = m' • (m • c) := by rw [proposition_3, proposition_3, mul_comm]
-      _ ≤ m' • (n • d) := mult_le_mult m' h₂
-      _ = (m' * n) • d := proposition_3 _ _ _
-  exact lt_asymm hab hcd
+  exact lt_asymm (proposition_10_cross h₁ (not_lt.mp h₄))
+    (proposition_10_cross h₃ (not_lt.mp h₂))
 
 /--
 Of magnitudes `A`, `B` having a ratio to the same `C`, that which has the greater ratio

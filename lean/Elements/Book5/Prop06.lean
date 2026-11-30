@@ -15,27 +15,18 @@ theorem proposition_6 {m n : ℕ+} {a b e : M} {c d f : N}
     (h₁ : a + b = m • e) (h₂ : c + d = m • f) (h₃ : a = n • e) (h₄ : c = n • f) :
     (b = e ∧ d = f) ∨ ∃ k : ℕ+, b = k • e ∧ d = k • f := by
   -- Missed by Euclid: `GB` is equal to `E`, or a multiple `k • e` of it
-  have hnm : n < m := by
-    exact lt_of_mult_lt_mult_left (h₃ ▸ h₁ ▸ lt_add a b)
-  set k := m - n
-  have hm : n + k = m := PNat.add_sub_of_lt hnm
+  have hnm : n < m := lt_of_mult_lt_mult_left (h₃ ▸ h₁ ▸ lt_add a b)
+  obtain ⟨k, rfl⟩ : ∃ k, n + k = m := ⟨m - n, PNat.add_sub_of_lt hnm⟩
   have hb : b = k • e := by
-    rw [← hm, ← proposition_2, h₃] at h₁
+    rw [← proposition_2, h₃] at h₁
     exact add_left_cancel h₁
-  -- if `GB` is `k • e`, then `HD` is `k • f`:
+  -- if `GB` is `k • e`, then `HD` is `k • f`: let `CK` be made equal to `k • f`; `KH` is
+  -- the same multiple of `F` as `AB` of `E` [Prop. 5.2], so equal to `CD`; take `CH`
+  -- away from both
   have hd : d = k • f := by
-    -- let `CK` be made equal to `k • f`; `AB`, `KH` are equal multiples of `E`, `F`
-    -- [Prop. 5.2]
-    have hAB : a + b = (n + k) • e := by rw [h₃, hb, proposition_2]
-    have hKH : c + k • f = (n + k) • f := by rw [h₄, proposition_2]
-    -- `AB`, `CD` are equal multiples of `E`, `F`: so `KH` is equal to `CD`
-    have : n + k = m := mult_inj_left (hAB.symm.trans h₁)
-    rw [this, ← h₂] at hKH
-    -- take `CH` away from both: `KC` is equal to `HD`
-    exact (add_left_cancel hKH).symm
+    rw [← proposition_2, h₄] at h₂
+    exact add_left_cancel h₂
   -- `GB` equal to `E`, first, or a multiple of it
-  by_cases hk : k = 1
-  · left
-    rw [hb, hd, hk, one_mult, one_mult]
-    exact ⟨rfl, rfl⟩
-  · exact Or.inr ⟨k, hb, hd⟩
+  rcases eq_or_ne k 1 with rfl | _
+  · exact .inl ⟨hb, hd⟩
+  · exact .inr ⟨k, hb, hd⟩

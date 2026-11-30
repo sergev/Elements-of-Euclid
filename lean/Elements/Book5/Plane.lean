@@ -14,6 +14,16 @@ namespace Elements.Book5
 
 open Magnitude
 
+/-- `a` added to itself `n` times is `(n + 1) * a`. -/
+theorem Positive.iterate_val (a : {x : ℝ // 0 < x}) (n : ℕ) :
+    ((· + a)^[n] a).val = (n + 1) * a.val := by
+  induction n with
+  | zero => simp
+  | succ n ih =>
+    rw [Function.iterate_succ_apply', Positive.coe_add, ih]
+    push_cast
+    ring
+
 /--
 The positive reals are a kind of magnitude. Def. 5.4 holds since the reals are
 Archimedean: a fact of the model, not one Euclid proves.
@@ -27,30 +37,17 @@ noncomputable instance : Magnitude {x : ℝ // 0 < x} where
     rw [Positive.coe_add]
     ring)⟩
   ratio a b := by
-    have hval : ∀ n : ℕ, ((· + a)^[n] a).val = (n + 1) * a.val := by
-      intro n
-      induction n with
-      | zero => simp
-      | succ n ih =>
-        rw [Function.iterate_succ_apply', Positive.coe_add, ih]
-        push_cast
-        ring
     obtain ⟨n, hn⟩ := exists_nat_gt (b.val / a.val)
-    refine ⟨n, ?_⟩
-    show b.val < ((· + a)^[n] a).val
-    rw [hval, ← div_lt_iff₀ a.2]
+    refine ⟨n, show b.val < _ from ?_⟩
+    rw [Positive.iterate_val, ← div_lt_iff₀ a.2]
     linarith
 
 namespace Positive
 
 /-- A multiple `n • x` of a positive real is `n * x`. -/
 theorem mult_val (n : ℕ+) (x : {x : ℝ // 0 < x}) : (n • x).val = n * x.val := by
-  induction n using PNat.recOn with
-  | one => simp [one_mult]
-  | succ n ih =>
-    rw [mult_succ, Positive.coe_add, ih]
-    push_cast
-    ring
+  show ((· + x)^[n.natPred] x).val = _
+  rw [iterate_val, ← Nat.cast_add_one, PNat.natPred_add_one]
 
 /--
 Positive reals `p`, `q`, `r`, `s` are proportional when `p * s = q * r`. A fact of the
@@ -62,25 +59,14 @@ theorem proportion_of_mul_eq {p q r s : {x : ℝ // 0 < x}}
   have hq := q.2
   have hr := r.2
   have hs := s.2
-  refine ⟨fun m n => ?_, fun m n => ?_, fun m n => ?_⟩
-  · show (n • q).val < (m • p).val ↔ (n • s).val < (m • r).val
-    simp only [mult_val]
-    have hm : (0 : ℝ) < m := by exact_mod_cast m.pos
-    have hn : (0 : ℝ) < n := by exact_mod_cast n.pos
-    constructor <;> intro h' <;> nlinarith
-  · rw [Subtype.ext_iff, Subtype.ext_iff, mult_val, mult_val, mult_val, mult_val]
-    have hm : (0 : ℝ) < m := by exact_mod_cast m.pos
-    have hn : (0 : ℝ) < n := by exact_mod_cast n.pos
-    constructor <;> intro h'
-    · apply mul_right_cancel₀ (ne_of_gt hq)
-      linear_combination s.val * h' - (m : ℝ) * h
-    · apply mul_right_cancel₀ (ne_of_gt hs)
-      linear_combination q.val * h' + (m : ℝ) * h
-  · show (m • p).val < (n • q).val ↔ (m • r).val < (n • s).val
-    simp only [mult_val]
-    have hm : (0 : ℝ) < m := by exact_mod_cast m.pos
-    have hn : (0 : ℝ) < n := by exact_mod_cast n.pos
-    constructor <;> intro h' <;> nlinarith
+  have pos : ∀ k : ℕ+, (0 : ℝ) < k := fun k => by exact_mod_cast k.pos
+  apply Proportion.of_imp <;> intro m n <;>
+    simp only [← Subtype.coe_lt_coe, Subtype.ext_iff, mult_val] <;> intro h' <;>
+    have hm := pos m <;> have hn := pos n
+  · nlinarith
+  · apply mul_right_cancel₀ (ne_of_gt hq)
+    linear_combination s.val * h' - (m : ℝ) * h
+  · nlinarith
 
 /-- A fourth proportional to three positive reals exists (for Props. 5.18, 5.24). -/
 theorem fourth (p q r : {x : ℝ // 0 < x}) : ∃ s, Proportion p q r s :=
