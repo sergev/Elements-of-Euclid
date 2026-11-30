@@ -162,8 +162,8 @@ proportional, 6.8) is `semicircle_mean`.
 13.16's figure is built in two lemmas: `icosa_base` in the plane (the pentagon of 4.11,
 the middles of its circumferences, 13.9, 13.10; that the middles are a pentagon's side
 apart needs `bisector_side`, missed by Euclid), and `icosa_figure` in space, each of the
-thirty sides one of three kinds (`edge_level`, `edge_slant`, `edge_apex`, by Book 12's
-`above_sq`, `above_dist`). Its sphere's centre is the middle of `VW`, Euclid's `a`.
+thirty sides one of three kinds (`edge_level`, `edge_slant`, `edge_apex` in `Space.lean`,
+by Book 12's `above_sq`, `above_dist`). Its sphere's centre is the middle of `VW`, Euclid's `a`.
 
 13.17's figure is `Ridged v h g` (`Dodecahedron.lean`): the cube with the side `2h`, and
 over each face a ridge (`RidgeOver`, its facts `RidgeFacts`), its ends raised `g` over
