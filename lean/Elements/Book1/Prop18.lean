@@ -1,4 +1,3 @@
-import SystemE
 import Elements.Book1.Prop03
 import Elements.Book1.Prop05
 import Elements.Book1.Prop16
@@ -14,7 +13,6 @@ by
   euclid_apply (line_from_points b d) as BD
   euclid_apply (proposition_16 b c d a BC AC BD)
   euclid_apply (proposition_5' a b d AB BD AC)
-  euclid_apply (sum_angles_if b a c d AB BC)
   euclid_finish
 
 end Elements.Book1

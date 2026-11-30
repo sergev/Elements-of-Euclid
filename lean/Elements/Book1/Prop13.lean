@@ -1,4 +1,3 @@
-import SystemE
 import Elements.Book1.Prop11
 
 namespace Elements.Book1
@@ -16,16 +15,11 @@ by
     euclid_apply (perpendicular_onlyif d c b e CD)
     by_cases a.onLine BE
     · -- Omitted by Euclid.
-      euclid_apply (equal_angles b c c e a CD BE)
-      euclid_apply (equal_angles b d d e a CD BE)
       euclid_finish
     · by_cases a.sameSide d BE
       · euclid_apply (sum_angles_onlyif b d e a CD BE)
-        euclid_apply (sum_angles_onlyif b c a e CD AB)
         euclid_finish
       · -- Omitted by Euclid.
-        euclid_apply (sum_angles_onlyif b c e a CD BE)
-        euclid_apply (sum_angles_onlyif b a d e AB CD)
         euclid_finish
 
 end Elements.Book1

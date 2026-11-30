@@ -1,4 +1,3 @@
-import SystemE
 import Elements.Book1.Prop01
 
 namespace Elements.Book1
@@ -16,10 +15,7 @@ by
   euclid_apply (intersection_circle_line_extending_points CGH BF b d) as g
   euclid_apply (circle_from_points d g) as GKL
   euclid_apply (intersection_circle_line_extending_points GKL AE a d) as l
-  euclid_apply (point_on_circle_onlyif b c g CGH)
   euclid_apply (point_on_circle_onlyif d l g GKL)
-  euclid_apply (between_if l a d)
-  euclid_apply (between_if g b d)
   use l
   euclid_finish
 

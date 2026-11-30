@@ -1,4 +1,3 @@
-import SystemE
 import Elements.Book1.Prop02
 
 namespace Elements.Book1
@@ -11,7 +10,6 @@ by
   euclid_apply (proposition_2' a c₀ c₁ C) as d
   euclid_apply (circle_from_points a d) as DEF
   euclid_apply (intersection_circle_line_between_points DEF AB a b) as e
-  euclid_apply (point_on_circle_onlyif a d e)
   use e
   euclid_finish
 

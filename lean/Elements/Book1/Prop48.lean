@@ -1,4 +1,3 @@
-import SystemE
 import Elements.Book1.Prop03
 import Elements.Book1.Prop08
 import Elements.Book1.Prop11
@@ -24,7 +23,6 @@ by
   have : |(d─c)| * |(d─c)| = |(b─c)| * |(b─c)| := by linarith
   have : |(d─c)| = |(b─c)| := (mul_self_inj (segment_gte_zero _) (segment_gte_zero _)).1 this
   euclid_apply (proposition_8 a b c a d c AB BC AC AD DC AC)
-  euclid_apply (equal_angles a d' d c c AD AC)
   euclid_finish
 
 end Elements.Book1

@@ -1,6 +1,4 @@
-import SystemE
 import Elements.Book1.Prop34
-
 
 namespace Elements.Book1
 
@@ -16,15 +14,9 @@ by
   -- Split both triangles along AC and the side points, then express the
   -- complementary parallelograms using the same triangle areas.
   euclid_apply (sum_areas_if a c k d AC)
-  euclid_apply (sum_areas_if a d h k AD)
-  euclid_apply (sum_areas_if d c f k CD)
   euclid_apply (parallelogram_area h d k f AD EF GH CD)
   euclid_apply (sum_areas_if a c k b AC)
-  euclid_apply (sum_areas_if a b e k AB)
-  euclid_apply (sum_areas_if b c g k BC)
   euclid_apply (parallelogram_area e b k g AB GH EF BC)
-  euclid_assert (Triangle.area △ a:e:k : ℝ) + Triangle.area △ k:g:c = Triangle.area △ a:h:k + Triangle.area △ k:f:c
-  euclid_assert (Triangle.area △ a:h:k : ℝ) + Triangle.area △ k:f:c + Triangle.area △ h:k:f + Triangle.area △ h:f:d = Triangle.area △ d:a:c
   euclid_finish
 
 end Elements.Book1

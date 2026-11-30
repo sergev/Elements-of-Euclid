@@ -1,4 +1,3 @@
-import SystemE
 import Elements.Book1.Prop01
 import Elements.Book1.Prop04
 import Elements.Book1.Prop09

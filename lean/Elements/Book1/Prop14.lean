@@ -1,4 +1,3 @@
-import SystemE
 import Elements.Book1.Prop13
 
 namespace Elements.Book1
@@ -16,7 +15,6 @@ by
   · euclid_apply (sum_angles_onlyif b a d e AB BD)
     euclid_finish
   · -- Omitted by Euclid.
-    euclid_apply (sum_angles_onlyif b a e d AB BC)
     euclid_finish
 
 end Elements.Book1

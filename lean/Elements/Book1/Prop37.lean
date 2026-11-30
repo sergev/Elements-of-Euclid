@@ -1,8 +1,6 @@
-import SystemE
 import Elements.Book1.Prop31
 import Elements.Book1.Prop34
 import Elements.Book1.Prop35
-
 
 namespace Elements.Book1
 

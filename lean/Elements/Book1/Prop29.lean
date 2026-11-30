@@ -1,8 +1,18 @@
-import SystemE
 import Elements.Book1.Prop13
 import Elements.Book1.Prop15
 
 namespace Elements.Book1
+
+-- [Post. 5] The internal angles BGH, GHD of parallels are not less than two right angles.
+theorem proposition_29_not_less : ∀ (b d g h : Point) (AB CD EF : Line),
+  distinctPointsOnLine g b AB ∧ distinctPointsOnLine h d CD ∧ distinctPointsOnLine g h EF ∧
+  b.sameSide d EF ∧ ¬(AB.intersectsLine CD) → ¬(∠ b:g:h + ∠ g:h:d < ∟ + ∟) :=
+by
+  euclid_intros
+  by_contra
+  have hne : AB ≠ CD := by euclid_finish
+  obtain ⟨k, hk, hk', -⟩ := lines_intersect b g h d AB EF CD (by euclid_finish)
+  exact ‹¬AB.intersectsLine CD› (intersection_lines_common_point k AB CD ⟨hk, hk', hne⟩)
 
 theorem proposition_29 : ∀ (a b c d e f g h : Point) (AB CD EF : Line),
   distinctPointsOnLine a b AB ∧ distinctPointsOnLine c d CD ∧ distinctPointsOnLine e f EF ∧
@@ -10,27 +20,12 @@ theorem proposition_29 : ∀ (a b c d e f g h : Point) (AB CD EF : Line),
   → ∠ a:g:h = ∠ g:h:d ∧ ∠ e:g:b = ∠ g:h:d ∧ ∠ b:g:h + ∠ g:h:d = ∟ + ∟ :=
 by
   euclid_intros
-  have hne : AB ≠ CD := by euclid_finish
-  have : ∠ a:g:h = ∠ g:h:d := by
-    by_contra
-    by_cases ∠ a:g:h > ∠ g:h:d
-    · euclid_assert ∠ a:g:h + ∠ b:g:h > ∠ b:g:h + ∠ g:h:d
-      euclid_apply (proposition_13 h g a b EF AB)
-      euclid_assert ∠ b:g:h + ∠ g:h:d < ∟ + ∟
-      -- [Post. 5]
-      obtain ⟨k, hk, hk', -⟩ := lines_intersect b g h d AB EF CD (by euclid_finish)
-      exact ‹¬AB.intersectsLine CD› (intersection_lines_common_point k AB CD ⟨hk, hk', hne⟩)
-    · -- Omitted by Euclid.
-      euclid_assert ∠ a:g:h < ∠ g:h:d
-      euclid_assert ∠ a:g:h + ∠ c:h:g < ∠ g:h:d + ∠ c:h:g
-      euclid_apply (proposition_13 g h c d EF CD)
-      euclid_assert ∠ a:g:h + ∠ c:h:g < ∟ + ∟
-      -- [Post. 5]
-      obtain ⟨k, hk, hk', -⟩ := lines_intersect a g h c AB EF CD (by euclid_finish)
-      exact ‹¬AB.intersectsLine CD› (intersection_lines_common_point k AB CD ⟨hk, hk', hne⟩)
-
+  euclid_apply (proposition_29_not_less b d g h AB CD EF)
+  -- Omitted by Euclid: nor are the angles AGH, GHC on the other side.
+  euclid_apply (proposition_29_not_less a c g h AB CD EF)
+  euclid_apply (proposition_13 h g a b EF AB)
+  euclid_apply (proposition_13 g h c d EF CD)
   euclid_apply (proposition_15 a b e h g AB EF)
-  euclid_apply (proposition_13 b g e h AB EF)
   euclid_finish
 
 theorem proposition_29' : ∀ (a b c d e g h : Point) (AB CD EF : Line),

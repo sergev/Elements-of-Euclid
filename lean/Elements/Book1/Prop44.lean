@@ -1,11 +1,9 @@
-import SystemE
 import Elements.Book1.Prop15
 import Elements.Book1.Prop29
 import Elements.Book1.Prop30
 import Elements.Book1.Prop31
 import Elements.Book1.Prop42
 import Elements.Book1.Prop43
-
 
 namespace Elements.Book1
 

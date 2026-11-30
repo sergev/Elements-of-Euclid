@@ -1,4 +1,3 @@
-import SystemE
 import Elements.Book1.Prop08
 import Elements.Book1.Prop20
 import Elements.Book1.Prop22
@@ -36,11 +35,8 @@ by
       refine ⟨b, ?_, Or.inl ?_, ?_⟩ <;> euclid_finish
     · have : between d c e := by
         by_contra
-        euclid_apply (degenerated_angle_if c d e CE)
         euclid_finish
-      euclid_apply (flat_angle_onlyif d c e)
       euclid_apply (extend_point AB b a) as b'
-      euclid_apply (flat_angle_onlyif b' a b)
       refine ⟨b', ?_, Or.inl ?_, ?_⟩ <;> euclid_finish
   euclid_apply (proposition_23_side a b c d e x AB CD CE) as f
   refine ⟨f, ?_, Or.inr ?_, ?_⟩ <;> euclid_finish

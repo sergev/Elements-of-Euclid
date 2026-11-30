@@ -11,8 +11,6 @@ by
   euclid_intros
   euclid_apply (superposition a b c d e f AB BC AC DE) as (b', c', BC', DC')
   euclid_assert b' = e
-  euclid_assert ∠ e:d:c' = ∠ e:d:f
-  euclid_assert DC' = DF
   euclid_assert c' = f
   euclid_apply (area_congruence a b c d e f)
   euclid_finish

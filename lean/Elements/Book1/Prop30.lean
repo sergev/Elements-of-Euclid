@@ -1,7 +1,5 @@
-import SystemE
 import Elements.Book1.Prop27
 import Elements.Book1.Prop29
-
 
 namespace Elements.Book1
 
@@ -24,22 +22,16 @@ by
   rcases between_points g h k GK (by euclid_finish) with hb | hb | hb
   · euclid_apply (proposition_29_alternate a f g h AB EF GK)
     euclid_apply (proposition_29' e f c d g h k EF CD GK)
-    euclid_apply (equal_angles g a a h k AB GK)
-    euclid_apply (equal_angles k g h d d GK CD)
     euclid_apply (proposition_27 a d g k AB CD GK)
     euclid_finish
   · -- Omitted by Euclid.
     euclid_apply (proposition_29_alternate d e k h CD EF GK)
     euclid_apply (proposition_29' b a f e k g h AB EF GK)
-    euclid_apply (equal_angles h g k e e GK EF)
-    euclid_apply (equal_angles k h g d d GK CD)
     euclid_apply (proposition_27 a d g k AB CD GK)
     euclid_finish
   · -- Omitted by Euclid.
     euclid_apply (proposition_29_alternate a f g h AB EF GK)
     euclid_apply (proposition_29' c d e f g k h CD EF GK)
-    euclid_apply (equal_angles h k g f f GK EF)
-    euclid_apply (equal_angles g a a h k AB GK)
     euclid_apply (proposition_27 a d g k AB CD GK)
     euclid_finish
 

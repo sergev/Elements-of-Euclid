@@ -1,10 +1,8 @@
-import SystemE
 import Elements.Book1.Prop10
 import Elements.Book1.Prop23
 import Elements.Book1.Prop31
 import Elements.Book1.Prop38
 import Elements.Book1.Prop41
-
 
 namespace Elements.Book1
 
@@ -23,7 +21,6 @@ by
   euclid_apply (intersection_lines AG EF) as f
   euclid_apply (proposition_31 c e f EF) as CG
   euclid_apply (intersection_lines CG AG) as g
-  euclid_assert (formParallelogram f g e c AG BC EF CG)
   euclid_apply (proposition_38 a b e a e c AG BC AB AE AE AC)
   euclid_apply (proposition_41 f e c g a AG BC EF CG AE AC)
   use f, g, AG, EF, CG
@@ -62,17 +59,5 @@ by
   euclid_apply (proposition_42' l k j d₁ d₂ d₃ i KL HI LJ D₁₂ D₂₃) as (f, g, FG, FI, GJ)
   use f, g, j, FG, FI, GJ
   euclid_finish
-
--- Prop. 42 with the parallelogram on a given straight line HI, beyond I.
-theorem proposition_42_on_line : ∀ (a b c d₁ d₂ d₃ h i : Point) (AB BC AC D₁₂ D₂₃ HI : Line),
-  formTriangle a b c AB BC AC ∧ formRectilinearAngle d₁ d₂ d₃ D₁₂ D₂₃ ∧
-  (∠ d₁:d₂:d₃ : ℝ) > 0 ∧ (∠ d₁:d₂:d₃ : ℝ) < ∟ + ∟ ∧ distinctPointsOnLine h i HI →
-  ∃ (f g j : Point) (FG FI GJ : Line), between h i j ∧ formParallelogram f g i j FG HI FI GJ ∧
-  (∠ j:i:f : ℝ) = (∠ d₁:d₂:d₃) ∧ (Triangle.area △ f:i:j : ℝ) + (Triangle.area △ f:j:g) = (Triangle.area △ a:b:c) :=
-by
-  euclid_intros
-  euclid_apply (proposition_1 h i HI) as x
-  euclid_apply (proposition_42_on_line_side a b c d₁ d₂ d₃ h i x AB BC AC D₁₂ D₂₃ HI) as (f, g, j, FG, FI, GJ)
-  use f, g, j, FG, FI, GJ
 
 end Elements.Book1

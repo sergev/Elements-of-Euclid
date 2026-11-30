@@ -1,4 +1,3 @@
-import SystemE
 import Elements.Book1.Prop07
 
 namespace Elements.Book1

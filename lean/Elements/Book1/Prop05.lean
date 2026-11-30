@@ -1,4 +1,3 @@
-import SystemE
 import Elements.Book1.Prop03
 import Elements.Book1.Prop04
 
@@ -16,8 +15,6 @@ by
   euclid_apply (line_from_points b g) as GB
   euclid_apply (proposition_4 a f c a g b AB FC AC AC GB AB)
   euclid_apply (proposition_4 f b c g c b AB BC FC AC BC GB)
-  euclid_apply (sum_angles_onlyif b a g c AB GB)
-  euclid_apply (sum_angles_onlyif c a f b AC FC)
   euclid_finish
 
 -- A restriction of proposition_5.
