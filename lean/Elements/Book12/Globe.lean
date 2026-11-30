@@ -2415,9 +2415,10 @@ theorem ray_order (o : Point) (x : ℕ → Point) (n : ℕ) (θ : ℝ) (hθ : 0 
   have hO : ∀ a, a ≤ n → x a ≠ o := fun a ha => (ne_of_seg_eq (hr a ha) ho.symm).symm
   have hang : ∀ a b, a ≤ n → b ≤ n → a ≠ b → x a ≠ x b ∧ 0 < ∠ (x a):o:(x b) ∧
       ∠ (x a):o:(x b) < ∟ + ∟ := by
-    intro a b ha hb hab
-    rcases lt_or_gt_of_ne hab with h | h
-    · obtain ⟨d, e⟩ := hd a b h hb
+    have lt : ∀ a b, a < b → b ≤ n → x a ≠ x b ∧ 0 < ∠ (x a):o:(x b) ∧
+        ∠ (x a):o:(x b) < ∟ + ∟ := by
+      intro a b h hb
+      obtain ⟨d, e⟩ := hd a b h hb
       have : (1 : ℝ) ≤ (b : ℝ) - a := by
         have : (a : ℝ) + 1 ≤ b := by exact_mod_cast h
         linarith
@@ -2425,17 +2426,12 @@ theorem ray_order (o : Point) (x : ℕ → Point) (n : ℕ) (θ : ℝ) (hθ : 0 
         have : (b : ℝ) ≤ n := by exact_mod_cast hb
         have : (0 : ℝ) ≤ a := by positivity
         linarith
-      refine ⟨d, by rw [e]; nlinarith, by rw [e]; nlinarith⟩
-    · obtain ⟨d, e⟩ := hd b a h ha
-      have : (1 : ℝ) ≤ (a : ℝ) - b := by
-        have : (b : ℝ) + 1 ≤ a := by exact_mod_cast h
-        linarith
-      have : ((a : ℝ) - b) ≤ n := by
-        have : (a : ℝ) ≤ n := by exact_mod_cast ha
-        have : (0 : ℝ) ≤ b := by positivity
-        linarith
-      have s := angle_symm (x a) o (x b) ⟨hO a ha, (hO b hb).symm⟩
-      refine ⟨d.symm, by rw [s, e]; nlinarith, by rw [s, e]; nlinarith⟩
+      exact ⟨d, by rw [e]; nlinarith, by rw [e]; nlinarith⟩
+    intro a b ha hb hab
+    rcases lt_or_gt_of_ne hab with h | h
+    · exact lt a b h hb
+    · rw [angle_symm (x a) o (x b) ⟨hO a ha, (hO b hb).symm⟩]
+      exact ⟨(lt b a h ha).1.symm, (lt b a h ha).2⟩
   obtain ⟨γ, hγ⟩ := circle_from_points o (x 0) ho.symm
   have onγ : ∀ a, a ≤ n → (x a).onCircle γ := by
     intro a ha; have := hr a ha; euclid_finish
@@ -2981,24 +2977,16 @@ theorem cell_strict {σ δab : Space.Plane} {o a b c : Space.Point}
   have Xw : w ∈ X := hXc x w (hX a b x Xa Xb hx) hbw'
   have cut := volume_cut (sphere o r ∩ X) σ o w ((sbounded_sphere o r).mono
     Set.inter_subset_left) ho wσ opp
-  have p₁ : volumeOf (coneOver o σ (triangle a' b' c' AB BC CA)) ≤
-      volumeOf (sphere o r ∩ X ∩ halfSpace σ o) := by
-    apply volume_mono _ _ (((sbounded_sphere o r).mono Set.inter_subset_left).mono
-      Set.inter_subset_left)
-    intro p hp
-    exact ⟨⟨pyramid_sub oa ob oc T _ conv_s so sa sb sc hp,
-      pyramid_sub oa ob oc T X hX Xo Xa Xb Xc hp⟩,
-      pyramid_sub oa ob oc T _ (fun u w y hu hw h => halfSpace_between hu hw h)
-        (Or.inr (Space.same_side_refl o σ ho)) (Or.inl aσ) (Or.inl bσ) (Or.inl cσ) hp⟩
-  have p₂ : volumeOf (coneOver w σ (triangle a' b' c' AB BC CA)) ≤
-      volumeOf (sphere o r ∩ X ∩ halfSpace σ w) := by
-    apply volume_mono _ _ (((sbounded_sphere o r).mono Set.inter_subset_left).mono
-      Set.inter_subset_left)
-    intro p hp
-    exact ⟨⟨pyramid_sub oa ob oc T _ conv_s sw sa sb sc hp,
-      pyramid_sub oa ob oc T X hX Xw Xa Xb Xc hp⟩,
-      pyramid_sub oa ob oc T _ (fun u w y hu hw h => halfSpace_between hu hw h)
-        (Or.inr (Space.same_side_refl w σ wσ)) (Or.inl aσ) (Or.inl bσ) (Or.inl cσ) hp⟩
+  -- the pyramids on `abc` with apexes `o`, `w` are in the parts of the sphere
+  have p := fun (t : Space.Point) (st : t ∈ sphere o r) (Xt : t ∈ X) (tσ : ¬ t.onPlane σ) =>
+    volume_mono (coneOver t σ (triangle a' b' c' AB BC CA)) (sphere o r ∩ X ∩ halfSpace σ t)
+      (((sbounded_sphere o r).mono Set.inter_subset_left).mono Set.inter_subset_left)
+      fun p hp => ⟨⟨pyramid_sub oa ob oc T _ conv_s st sa sb sc hp,
+        pyramid_sub oa ob oc T X hX Xt Xa Xb Xc hp⟩,
+        pyramid_sub oa ob oc T _ (fun u w y hu hw h => halfSpace_between hu hw h)
+          (Or.inr (Space.same_side_refl t σ tσ)) (Or.inl aσ) (Or.inl bσ) (Or.inl cσ) hp⟩
+  have p₁ := p o so Xo ho
+  have p₂ := p w sw Xw wσ
   rw [V] at p₁
   rw [Vw] at p₂
   linarith
