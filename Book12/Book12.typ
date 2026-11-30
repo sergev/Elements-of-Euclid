@@ -45,6 +45,8 @@
 
 #lean-proof("/lean/Elements/Book12/Globe.lean", title: [The polyhedron in the sphere, for the Lean proofs])
 
+#lean-proof("/lean/Elements/Book12/Polyhedron.lean", title: [Polyhedra built in spheres, for the Lean proofs])
+
 #if with-lean { pagebreak() }
 
 #include "Prop17.typ"
