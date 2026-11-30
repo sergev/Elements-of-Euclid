@@ -23,15 +23,6 @@ theorem lay_short : ∀ (p n r : Point) (L : Line), p.onLine L ∧ n.onLine L �
     have := length_pos_of_ne n r hrn.symm
     linarith
 
-/-- The side `UV`: `b`, `c` and `w` on one side. -/
-theorem axis_side_uv : ∀ (u b w c v x h : Point) (UV BC XH : Line),
-    u.onLine UV ∧ x.onLine UV ∧ v.onLine UV ∧ b.onLine BC ∧ h.onLine BC ∧ c.onLine BC ∧
-    x.onLine XH ∧ h.onLine XH ∧ w.onLine XH ∧ between x h w ∧ between u x v ∧
-    between b h c ∧ ¬ UV.intersectsLine BC ∧ ¬ h.onLine UV →
-    b.sameSide w UV ∧ w.sameSide c UV := by
-  euclid_intros
-  euclid_finish
-
 /-- The side `UB`: `w`, `c`, `v` on one side. The parallel `uk` to the axis, `k` on
 `BC` [Prop. 1.31]: `hk` is `xu` [Prop. 1.34], less than `hb`, so `k` is between `h`, `b`.
 -/
@@ -65,34 +56,6 @@ theorem axis_side_ub : ∀ (u b w c v x h : Point) (UV BC XH UB : Line),
     · euclid_finish
   euclid_finish
 
-/-- The side `BW`: `c`, `v`, `u` on one side. If `BW` met `UV` at `p`, `p` would be on
-`b`'s side of the axis beyond `b`; the parallel `bk` to the axis, `k` on `UV`: `xk` is
-`hb` [Props. 1.31, 1.34], and `k` between `x`, `p`, so `p` beyond `u`. -/
-theorem axis_side_bw : ∀ (u b w c v x h : Point) (UV BC XH BW : Line),
-    u.onLine UV ∧ x.onLine UV ∧ v.onLine UV ∧ b.onLine BC ∧ h.onLine BC ∧ c.onLine BC ∧
-    x.onLine XH ∧ h.onLine XH ∧ w.onLine XH ∧ b.onLine BW ∧ w.onLine BW ∧
-    between x h w ∧ between u x v ∧ between b h c ∧ ¬ UV.intersectsLine BC ∧
-    u.sameSide b XH ∧ |(x─u)| < |(h─b)| ∧ ¬ h.onLine UV →
-    c.sameSide v BW ∧ v.sameSide u BW := by
-  euclid_intros
-  -- `u`, `x`, `v` on one side of `BW`
-  have side : u.sameSide x BW ∧ x.sameSide v BW := by
-    by_cases hq : BW.intersectsLine UV
-    · euclid_apply intersection_lines BW UV hq as p
-      have hpb : p.sameSide b XH := by by_contra hn; euclid_finish
-      -- `bk` parallel to the axis meets `UV` at `k`
-      euclid_apply Elements.Book1.proposition_31 b x h XH as K
-      have hK : K.intersectsLine UV := by
-        by_contra hn
-        have := parallel_line_unique x K XH UV (by euclid_finish)
-        euclid_finish
-      euclid_apply intersection_lines K UV hK as k
-      have e := (proposition_34' k x b h UV BC K XH (by euclid_finish)).1
-      have hxup : between x u p := lay_short x p u UV (by euclid_finish)
-      euclid_finish
-    · euclid_finish
-  euclid_finish
-
 /-- The face `wcvub` of 13.17 about its axis `xhw` is a pentagon: `uv` parallel to `bc`,
 the axis through their middles `x`, `h`, `xu` less than `hb`, `xv` than `hc`. -/
 theorem pentagon_of_axis : ∀ (u b w c v x h : Point) (WC CV VU UB BW BC XH : Line),
@@ -103,11 +66,8 @@ theorem pentagon_of_axis : ∀ (u b w c v x h : Point) (WC CV VU UB BW BC XH : L
     u.sameSide b XH ∧ |(x─u)| < |(h─b)| ∧ |(x─v)| < |(h─c)| ∧ ¬ h.onLine VU →
     pentagon w c v u b WC CV VU UB BW := by
   euclid_intros
-  have s₁ := axis_side_uv u b w c v x h VU BC XH (by euclid_finish)
   have s₂ := axis_side_ub u b w c v x h VU BC XH UB (by euclid_finish)
-  have s₃ := axis_side_bw u b w c v x h VU BC XH BW (by euclid_finish)
   have s₄ := axis_side_ub v c w b u x h VU BC XH CV (by euclid_finish)
-  have s₅ := axis_side_bw v c w b u x h VU BC XH WC (by euclid_finish)
   euclid_finish
 
 /-! The ridge and the axis -/
@@ -122,12 +82,8 @@ theorem ridge_straight : ∀ (h q t w p x : Point) (HQ HP : Line) (g k : ℝ),
     t.opposingSides x HP → between w h x := by
   rintro h q t w p x HQ HP g k ⟨a₁, bt, a₂, a₃, e₁, e₂, e₃, e₄, hg, g0, gk, hH, qH, hP, pP, o₁, o₂⟩
   have nt : t ≠ h := fun e => by subst e; rw [zero_segment_onlyif t t rfl] at e₂; linarith
-  have nw : w ≠ t := fun e => by subst e; rw [zero_segment_onlyif w w rfl] at e₁; linarith
-  have np : p ≠ h := fun e => by subst e; rw [zero_segment_onlyif p p rfl] at e₃; linarith
-  have nx : x ≠ p := fun e => by subst e; rw [zero_segment_onlyif x x rfl] at e₄; linarith
   euclid_apply line_from_points t w as TW
   euclid_apply line_from_points p x as PX
-  have a₄ : ∠ t:h:p = ∟ := by euclid_finish
   euclid_apply line_from_points w h as WH
   euclid_apply line_from_points h x as HX
   -- `tw` parallel to `hp`, `th` to `px` [Prop. 1.28]
@@ -140,9 +96,7 @@ theorem ridge_straight : ∀ (h q t w p x : Point) (HQ HP : Line) (g k : ℝ),
     (by show 0 < |(p─x)|; linarith) (by
       show |(t─w)| * |(p─x)| = |(t─h)| * |(p─h)|
       rw [e₁, e₄, segment_symmetric t h, segment_symmetric p h, e₂, e₃, hg]; ring)
-  exact Elements.Book6.proposition_32 t w h p x TW WH HQ HP HX PX ⟨by euclid_finish,
-    by euclid_finish, by euclid_finish, by euclid_finish, by euclid_finish,
-    by euclid_finish, r⟩
+  exact Elements.Book6.proposition_32 t w h p x TW WH HQ HP HX PX (by euclid_finish)
 
 /-- Points `u`, `x`, `v` raised to equal heights over `r`, `p`, `s` of `τ`,
 on one side, `p` between `r`, `s` [Props. 11.6, 11.7]. -/
@@ -328,9 +282,6 @@ theorem between_join : ∀ (n r p s m : Space.Point), Space.between n r p ∧
   euclid_apply Space.pull_point p π as p'
   euclid_apply Space.pull_point r π as r'
   euclid_apply Space.pull_point s π as s'
-  have b₁ := Space.over_between' π n' r' p' n r p ⟨‹_›, ‹_›, ‹_›, h₁⟩
-  have b₂ := Space.over_between' π p' s' m' p s m ⟨‹_›, ‹_›, ‹_›, h₂⟩
-  have b₃ := Space.over_between' π n' p' m' n p m ⟨‹_›, ‹_›, ‹_›, h₃⟩
   have : between r' p' s' := by euclid_finish
   exact Space.over_between π r' p' s' r p s ⟨‹_›, ‹_›, ‹_›, this⟩
 
@@ -615,26 +566,18 @@ theorem ridge_points : ∀ (a b c d c₀ c₁ : Point) (h g : ℝ),
   have ne : ∀ {x y : Point} {l : ℝ}, |(x─y)| = l → 0 < l → x ≠ y := fun e hl hxy => by
     rw [zero_segment_onlyif _ _ hxy] at e; linarith
   have h0 : 0 < h + h := by linarith
-  have nab := ne ab h0
-  have nbc := ne bc h0
   have ncd := ne cd h0
   have nda := ne da h0
-  have n₀ := ne e₀ g0
   euclid_apply line_from_points a b as AB
   euclid_apply line_from_points d a as DA
   euclid_apply line_from_points b c as BC
   euclid_apply line_from_points c d as CD
-  have A' : ∠ b:a:d = ∟ := by euclid_finish
-  have D' : ∠ a:d:c = ∟ := by euclid_finish
-  have o₁ := off_line_of_right d a b DA ⟨by euclid_finish, by euclid_finish, nda.symm, nab.symm, A⟩
-  have o₂ := off_line_of_right a d c DA ⟨by euclid_finish, by euclid_finish, nda, ncd, D'⟩
-  have o₃ := off_line_of_right b a d AB ⟨by euclid_finish, by euclid_finish, nab, nda, A'⟩
-  have o₄ := off_line_of_right a b c AB ⟨by euclid_finish, by euclid_finish, nab.symm, nbc.symm, B⟩
+  have o₁ := off_line_of_right d a b DA (by euclid_finish)
+  have o₂ := off_line_of_right a d c DA (by euclid_finish)
   obtain ⟨p₁, s₁⟩ := perp_parallel a d b c DA AB CD (by euclid_finish)
   euclid_apply Elements.Book1.proposition_10 d a DA as n
   euclid_apply Elements.Book1.proposition_10 b c BC as m
   obtain ⟨r₁, -, -⟩ := rect_side a b n m AB (by euclid_finish)
-  have hnm : n ≠ m := by euclid_finish
   euclid_apply line_from_points n m as NM
   euclid_apply Elements.Book1.proposition_10 n m NM as p
   euclid_apply Elements.Book6.lay_on_ray p n c₀ c₁ NM as r
@@ -676,7 +619,6 @@ outside the cube [Props. 11.12, 1.3]. -/
 theorem exists_ridge {v : ℕ → Space.Point} {h g : ℝ} (CU : Cube v (h + h)) (g0 : 0 < g)
     (gh : g < h) {c₀ c₁ : Space.Point} (hc : Space.dist c₀ c₁ = g) :
     ∃ u w : Space.Point, RidgeOver v h g (1, 2, 3, 0, 5, 6, 7, 4) u w := by
-  have h0 : 0 < h := by linarith
   have mem := fun (f : ℕ × ℕ × ℕ × ℕ) (hf : f ∈ cubeFaces) => CU.2 f hf
   obtain ⟨⟨π, p1, p2, p3, p0⟩, d₁₂, d₂₃, d₃₀, d₀₁, A₀, A₁, A₂, A₃⟩ :=
     (mem (0, 1, 2, 3) (by simp [cubeFaces])).rot
@@ -845,7 +787,6 @@ theorem dodeca_figure : ∀ (a b : Space.Point), a ≠ b →
   have y0 := y.2
   set c := |(d'─b')| with hc
   set s := |(d'─e)| with hs
-  have c0 : 0 < c := length_pos_of_ne d' b' hdb'
   have s0 : 0 < s := length_pos_of_ne d' e hde
   -- halves `h`, `g` of `c`, `s`; `g` the greater piece of `h`
   set h := c / 2 with hh

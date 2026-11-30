@@ -58,13 +58,11 @@ theorem proposition_7 : ∀ (a b c d e : Point) (AB BC CD DE EA : Line),
   rintro a b c d e AB BC CD DE EA ⟨hP, hE, h | h⟩
   · have h₁ := proposition_7_consecutive a b c d e AB BC CD DE EA ⟨hP, hE, h⟩
     -- similarly, `cde` with `e`, `a`, `b`
-    have h₂ := proposition_7_consecutive e a b c d EA AB BC CD DE
-      ⟨by euclid_finish, by euclid_finish, by linarith, h.1⟩
+    have h₂ := proposition_7_consecutive e a b c d EA AB BC CD DE (by euclid_finish)
     refine ⟨h.1, h.2, by linarith, by linarith⟩
   · have h₁ := proposition_7_apart a b c d e AB BC CD DE EA ⟨hP, hE, h⟩
     -- `c`, `d`, `e` consecutive: `abc` too
-    have h₂ := proposition_7_consecutive c d e a b CD DE EA AB BC
-      ⟨by euclid_finish, by euclid_finish, h.2, by linarith⟩
+    have h₂ := proposition_7_consecutive c d e a b CD DE EA AB BC (by euclid_finish)
     refine ⟨by linarith, by linarith, h.2, by linarith⟩
 
 end Elements.Book13
